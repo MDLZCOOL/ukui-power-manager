@@ -1,0 +1,631 @@
+ukui-power-manager (3.1.1.3-0k0) v101; urgency=medium
+
+  * 修改为quilt格式
+
+ -- Xie Wei <xiewei@kylinos.cn>  Fri, 20 May 2022 16:39:57 +0800
+
+ukui-power-manager (3.1.1-3) v101; urgency=medium
+
+  *BUG号:108693-【电源管理】【自适应升级】升级后任务栏电池图标消失
+         108131-电源管理任务栏图标闪烁
+  *需求号：无
+  *其他改动说明: 无
+  *影响域: 无
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Mon, 07 Mar 2022 08:58:11 +0800
+
+ukui-power-manager (3.1.1-2) v101; urgency=medium
+
+  * BUG号:105448 - 【电源管理】【任务栏】【UI】托盘区电源图标打开后的小窗口，续航、性能文字前方无对应小图标（必现）
+   *需求号：无
+   *其他改动说明: 无
+   *影响域: 无
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Tue, 22 Feb 2022 11:37:57 +0800
+
+ukui-power-manager (3.1.1-1) v101; urgency=medium
+
+  *BUG号:100412-UI托盘区电源图标打开后的小窗口，续航/性能模式切换条与UI不符
+  *需求号：无
+  *其他改动说明: 无
+  *影响域: 无
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Mon, 24 Jan 2022 11:26:35 +0800
+
+ukui-power-manager (3.1.0-12) v101; urgency=medium
+
+  *BUG号:103679-更改控制面板下默认电源使用计划下默认从平衡模式更改未性能模式
+  *需求号：无
+  *其他改动说明: 无
+  *影响域: 无
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Tue, 18 Jan 2022 14:45:42 +0800
+
+ukui-power-manager (3.1.0-11) v101; urgency=medium
+
+  *BUG号:95749 - 用户使用截图工具，电源界面没有做到自动吸附
+  *需求号：无
+  *其他改动说明:匹配个别session版本不生效问题
+  *影响域: 电源管理空闲相关功能，托盘主界面
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Mon, 27 Dec 2021 10:45:40 +0800
+
+ukui-power-manager (3.1.0-10) v101; urgency=medium
+
+  *BUG号:100221 - 系统无法通过闲置进入自动睡眠
+  *需求号：无
+  *其他改动说明:无
+  *影响域: 电源管理空闲相关功能
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Mon, 27 Dec 2021 08:59:24 +0800
+
+ukui-power-manager (3.1.0-9) v101; urgency=medium
+
+  *BUG号:93853-电源界面UI与设计图不一致
+  *需求号：无
+  *其他改动说明:无
+  *影响域: 电源管理托盘UI界面
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Wed, 22 Dec 2021 09:58:51 +0800
+
+ukui-power-manager (3.1.0-8) v101; urgency=medium
+
+  *BUG号:94509-电池供给模式下设置关闭笔记本电脑上盖时的所执行的操作未生效，会按照电源供给模式下“关闭笔记本上盖时”的设置执行动作
+         97527-在英文模式下，低电量要休眠的通知显示为中文
+  *需求号：无
+  *其他改动说明:无
+  *影响域: 电源管理合盖操作、低电量消息通知翻译
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Mon, 13 Dec 2021 14:00:26 +0800
+
+ukui-power-manager (3.1.0-7) v101; urgency=medium
+
+  *BUG号:91933-设置低电量时自动开启节能模式，系统电量降至20%以下，系统未开启节能模式
+  *需求号：无
+  *其他改动说明:添加S3->S4接口
+  *影响域:电源管理低电量自动调节策略
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Wed, 08 Dec 2021 20:50:46 +0800
+
+ukui-power-manager (3.1.0-6) v101; urgency=medium
+
+  *BUG号:92159-任务栏没有显示电源管理图标，重启系统页也没有显示电源管理图标
+         92149、93507-任务栏缺少电源图标
+  *需求号：无
+  *其他改动说明:托盘界面百分比字体大小监听系统字体大小
+  *影响域:电源管理托盘界面UI及托盘图标
+ 
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Tue, 30 Nov 2021 16:15:56 +0800
+
+ukui-power-manager (3.1.0-5) v101; urgency=medium
+
+  *BUG号:无
+  *需求号：无
+  *其他改动说明:电源托盘右键及通知翻译修正
+  *影响域:电源管理托盘界面UI
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Mon, 29 Nov 2021 17:42:48 +0800
+
+ukui-power-manager (3.1.0-4) v101; urgency=medium
+
+  *BUG号:78626-图标主题时尚模式下，任务栏电池图标鼠标左键弹出界面电池图标边界不明显
+  *需求号：无
+  *其他改动说明:无
+  *影响域:电源管理托盘界面UI
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Mon, 29 Nov 2021 16:12:24 +0800
+
+ukui-power-manager (3.1.0-3) v101; urgency=medium
+  
+  *BUG号:93806-背景透明度和毛玻璃效果未跟随系统设置
+         92472-已打开设置的时间界面，再在任务栏通过电源图标打开电源设置，不会自动弹出电源设置界面
+  *需求号：无
+  *其他改动说明:监听系统wakeup信号
+  *影响域:电源管理托盘界面UI、电源管理空闲信号打断
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Fri, 26 Nov 2021 10:27:07 +0800
+
+ukui-power-manager (3.1.0-2) v101; urgency=medium
+
+  *BUG号:58383-笔记本电池放电时亮度立马变暗，设置空闲时间亮度变低失效
+  *需求号：无
+  *其他改动说明:空闲亮度时间变更，此版本后会减去空闲时间
+  *影响域:电源管理空闲随睡、关闭显示器、降低亮度
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Wed, 10 Nov 2021 15:30:09 +0800
+
+ukui-power-manager (3.1.0-1.7) v101; urgency=medium
+
+  *BUG号：88730-托盘区电池图标打开后的界面，点击“电源设置”无反应，无法打开设置界面
+  *需求号：无
+  *其他改动说明:无
+  *影响域:无 
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Fri, 05 Nov 2021 17:24:47 +0800
+
+ukui-power-manager (3.1.0-1.6) v101; urgency=medium
+
+  * BUG号：85644 笔记连接电源充慢满电的情况下，通知提醒低电量操作
+           88719  自动睡眠功能错误
+  *需求号：无
+  *其他改动说明:无
+  *影响域:无
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Wed, 03 Nov 2021 15:37:50 +0800
+
+ukui-power-manager (3.1.0-1.5) v101; urgency=medium
+
+  *BUG号：86414-【x100】插入电源不会出现“正在充电的提示”，长城反馈问题
+          85129-无法通过控制面板及快捷键调节屏幕亮度
+  *需求号：无
+  *其他改动说明:无
+  *影响域:无
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Tue, 26 Oct 2021 14:42:45 +0800
+
+ukui-power-manager (3.1.0-1.4) v101; urgency=medium
+
+  *BUG号：84419-[intel]低电量通知  84233-极低电量通知
+  *需求号：无
+  *其他改动说明:无
+  *影响域:无
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Tue, 26 Oct 2021 13:56:59 +0800
+
+ukui-power-manager (3.1.0-1.3) v101; urgency=medium
+
+  *BUG号：无
+  *需求号：无
+  *其他改动说明:更换获取upower中电池信息路径地址
+  *影响域:电源管理自身低电量弹窗及托盘电池图标显示等
+
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Mon, 25 Oct 2021 16:53:28 +0800
+
+ukui-power-manager (3.1.0-1.2) v101; urgency=medium
+
+  *BUG号：84929、84955、82251-托盘图标修正 
+  *       84241-极低电量插电源先黑再亮
+  *需求号：无
+  *其他改动说明:无
+  *影响域:无
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Wed, 20 Oct 2021 14:34:16 +0800
+
+ukui-power-manager (2.2.1-12.2) v101; urgency=medium
+
+  *BUG号：85129-3A5000机型亮度调节问题
+  *需求号：无
+  *其他改动说明:sp1极低电量内部相关接口替换成ukui-upower接口
+  *影响域:电源管理中极低电量操作及消息弹窗相关功能
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Thu, 14 Oct 2021 08:52:44 +0800
+
+ukui-power-manager (2.2.1-12hw2) v101.hw; urgency=medium
+
+  *BUG号：无
+  *需求号：无
+  *其他改动说明:极低电量通知添加初始化 
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Wed, 13 Oct 2021 16:11:42 +0800
+
+ukui-power-manager (2.2.1-12hw1) v101.hw; urgency=medium
+
+  *BUG号：85113、84171-托盘图标显示及极低电量接口替换未判断
+  *需求号：无
+  *其他改动说明：极低电量接口替换
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Wed, 13 Oct 2021 14:09:34 +0800
+
+ukui-power-manager (2.2.1-11hw6) v101.hw; urgency=medium
+
+  *BUG号：84600-极低电量通知两次
+  *需求号：无
+  *其他改动说明：无 
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Mon, 11 Oct 2021 11:22:32 +0800
+
+ukui-power-manager (2.2.1-11hw5) v101.hw; urgency=medium
+
+  *BUG号：82997、82650-低电量通知以及极低电量通知相关问题
+  *需求号：无
+  *其他改动说明：无 
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Sat, 09 Oct 2021 14:52:10 +0800
+
+ukui-power-manager (2.2.1-11.5) v101; urgency=medium
+
+  *BUG号：76526、60248-3A5000亮度无法调节
+  *需求号：无
+  *其他改动说明：无
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Sat, 09 Oct 2021 08:51:28 +0800
+
+ukui-power-manager (2.2.1-11.4) v101; urgency=medium
+
+  *BUG号：78002
+  *需求号：无
+  *其他改动说明：修改日志为全英文
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Fri, 08 Oct 2021 15:38:12 +0800
+
+ukui-power-manager (2.2.1-11hw3) v101.hw; urgency=medium
+
+  *BUG号：无
+  *需求号：无
+  *其他改动说明：区分台式机电源管理初始化时不启动托盘图标
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Wed, 29 Sep 2021 15:47:31 +0800
+
+ukui-power-manager (2.2.1-11.2) v101; urgency=medium
+
+  *BUG号：79748、79749-无法在设定的时间内进入睡眠模式
+  *需求号：无
+  *其他改动说明：添加xorg配置文件,并修复编包失败
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Tue, 28 Sep 2021 09:25:19 +0800
+
+ukui-power-manager (2.2.1-11.1) v101; urgency=medium
+
+  *BUG号：79748、79749-无法在设定的时间内进入睡眠模式
+  *需求号：无
+  *其他改动说明：添加xorg配置文件
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Mon, 27 Sep 2021 19:51:28 +0800
+
+ukui-power-manager (2.2.1-10hw4) v101.hw; urgency=medium
+
+  * 添加托盘图标初始化及极低电量延迟
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Sun, 26 Sep 2021 10:54:39 +0800
+
+ukui-power-manager (2.2.1-10hw3) v101.hw; urgency=medium
+
+  * fix bug#80008
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Fri, 24 Sep 2021 09:22:30 +0800
+
+ukui-power-manager (2.2.1-10.2) v101; urgency=medium
+
+  * 显示电源托盘图标
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Thu, 23 Sep 2021 14:58:41 +0800
+
+ukui-power-manager (2.2.1-10hw1) v101.hw; urgency=medium
+
+  * fix bug #82146 #82259
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Thu, 23 Sep 2021 13:43:01 +0800
+
+ukui-power-manager (2.2.1-10.1) v101; urgency=medium
+
+  * fix bug#82146 #82259
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Thu, 23 Sep 2021 10:40:02 +0800
+
+ukui-power-manager (2.2.1-8.4) v101; urgency=medium
+
+  *D2000亮度异常问题 
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Tue, 14 Sep 2021 09:16:49 +0800
+
+ukui-power-manager (2.2.1-8.4) v101; urgency=medium
+
+  *FT-D2000亮度异常问题 
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Tue, 14 Sep 2021 09:08:34 +0800
+
+ukui-power-manager (2.2.1-8.3) v101; urgency=medium
+
+  *test2 
+
+ -- lza <lza@lza-GW-001M1A-FTF>  Mon, 13 Sep 2021 20:34:51 +0800
+
+ukui-power-manager (2.2.1-8.2) v101; urgency=medium
+
+  *test 
+
+ -- lizhuoan <lizhuoan@kylinos.cn>  Mon, 13 Sep 2021 19:51:28 +0800
+
+ukui-power-manager (2.2.1-1) v101; urgency=medium
+
+  * 空闲事件处理改为qt处理
+
+ -- hepuyao <hepuyao@kylinos.cn>  Thu, 19 Aug 2021 21:25:30 +0800
+
+ukui-power-manager (2.1.30-2) v101; urgency=medium
+
+  * ukui3.1 新功能 对应需求 5240
+
+ -- hepuyao <hepuyao@kylinos.cn>  Thu, 19 Aug 2021 09:51:03 +0800
+
+ukui-power-manager (2.1.29~rc16) v101; urgency=medium
+
+  * 解决bug#68516 【电源管理】电源策略的服务默认带有执行权限
+
+ -- hepuyao <hepuyao@kylinos.cn>  Wed, 11 Aug 2021 18:19:12 +0800
+
+ukui-power-manager (2.1.29~rc14) v101; urgency=medium
+
+  * BUG:无
+    需求:#6670 #6436 #6431 #6437
+    其他:无
+
+ -- fengzhaoxiang <fengzhaoxiang@kylinos.cn>  Fri, 25 Jun 2021 15:11:47 +0800
+
+ukui-power-manager (2.1.29~rc6) v101; urgency=medium
+  * BUG 号：#57906 #57813 #56054 #58261 #58383 
+  * 需求号：无
+  * 改动说明：1.更改按键调节亮度的显示控件的颜色和透度
+  *           2.修改定时器执行回调函数
+  *           3.修改定时睡眠，定时息屏回调的执行函数                                
+ -- lifa <lifa@kylinos.cn>  Sat, 19 Jun 2021 15:47:16 +0800
+
+ukui-power-manager (2.1.29~rc5) v101; urgency=medium
+
+  * BUG 号: None
+  * 需求号: #6423 
+  * 其他改动说明:无 
+
+ -- zhangxinyu1 <zhangxinyu1@kylinos.cn>  Fri, 04 Jun 2021 19:56:35 +0800
+
+ukui-power-manager (2.1.29~rc2) v101; urgency=medium
+
+  * 添加日志打印輸出
+
+ -- zhangxinyu1 <zhangxinyu1@kylinos.cn>  Wed, 21 Apr 2021 17:49:15 +0800
+
+ukui-power-manager (2.1.29~rc1) v101; urgency=medium
+
+  * 去除CPU自动调频 
+
+ -- zhangxinyu1 <zhangxinyu1@kylinos.cn>  Sat, 17 Apr 2021 10:10:55 +0800
+
+ukui-power-manager (2.1.28) v101; urgency=medium
+
+  * 使用电池时候保存亮度gsettings值.
+
+ -- jianghong <jianghong@kylinos.cn>  Sat, 06 Feb 2021 18:55:21 +0800
+
+ukui-power-manager (2.1.27) v101; urgency=medium
+
+  * 亮度背景问题等.
+
+ -- jianghong <jianghong@kylinos.cn>  Wed, 03 Feb 2021 11:15:08 +0800
+
+ukui-power-manager (2.1.26) v101; urgency=medium
+
+  * 修复bug35862，安装电源统计的翻译文件和使用主题图标.
+
+ -- jianghong <jianghong@kylinos.cn>  Mon, 25 Jan 2021 16:01:49 +0800
+
+ukui-power-manager (2.1.25) v101; urgency=medium
+
+  * 更改了右键菜单的图标名称.
+
+ -- jianghong <jianghong@kylinos.cn>  Thu, 21 Jan 2021 18:59:48 +0800
+
+ukui-power-manager (2.1.24) v101; urgency=medium
+
+  * 990要求百分之５电量ｓ３.
+
+ -- jianghong <jianghong@kylinos.cn>  Mon, 18 Jan 2021 19:32:17 +0800
+
+ukui-power-manager (2.1.23) v101; urgency=medium
+
+  * 修复一些bug.
+
+ -- jianghong <jianghong@kylinos.cn>  Fri, 15 Jan 2021 09:56:42 +0800
+
+ukui-power-manager (2.1.20) v101; urgency=medium
+
+  * 增加低电量通知.
+
+ -- jianghong <jianghong@kylinos.cn>  Mon, 04 Jan 2021 16:30:30 +0800
+
+ukui-power-manager (2.1.19) v101; urgency=medium
+
+  * sleep control.睡眠黑屏控制
+
+ -- jianghong <jianghong@kylinos.cn>  Sat, 02 Jan 2021 16:57:32 +0800
+
+ukui-power-manager (2.1.18) v101; urgency=medium
+
+  * brightness recorvery.
+
+ -- jianghong <jianghong@kylinos.cn>  Thu, 31 Dec 2020 18:13:05 +0800
+
+ukui-power-manager (2.1.17) v101; urgency=medium
+
+  * add charge notification.
+
+ -- jianghong <jianghong@kylinos.cn>  Mon, 28 Dec 2020 11:45:53 +0800
+
+ukui-power-manager (2.1.16) v101; urgency=medium
+
+  * mate-notification to ukui-notification.
+
+ -- jianghong <jianghong@kylinos.cn>  Sat, 26 Dec 2020 20:48:03 +0800
+
+ukui-power-manager (2.1.15) v101; urgency=medium
+
+  * mate-notification to ukui-notification.
+
+ -- jianghong <jianghong@kylinos.cn>  Sat, 26 Dec 2020 18:53:12 +0800
+
+ukui-power-manager (2.1.14) v101; urgency=medium
+
+  * remove statistic button。去除统计按钮，去除无用的调试代码。
+
+ -- jianghong <jianghong@kylinos.cn>  Thu, 24 Dec 2020 11:26:22 +0800
+
+ukui-power-manager (2.1.13) v101; urgency=medium
+
+  * power save, mode switch ,power button etc. 测试可以按照控制面板选项进行。
+
+ -- jianghong <jianghong@kylinos.cn>  Wed, 23 Dec 2020 09:26:13 +0800
+
+ukui-power-manager (2.1.10) v101; urgency=medium
+
+  * add low power action.
+
+ -- jianghong <jianghong@kylinos.cn>  Wed, 16 Dec 2020 11:56:16 +0800
+
+ukui-power-manager (2.1.9) v101; urgency=medium
+
+  * fix the problem that CPU frequence changing-failed and notification twice
+  * FT plug out line-power lead to suspend
+  * brightness down when close the lid and open again
+  * statistics font changed when system font size changed
+
+ -- zhangxinyu1 <zhangxinyu1@kylinos.cn>  Thu, 05 Nov 2020 20:20:10 +0800
+
+ukui-power-manager (2.1.8) v101; urgency=medium
+
+  * change for vnc support.支持vnc
+
+ -- jianghong <jianghong@kylinos.cn>  Mon, 26 Oct 2020 19:49:05 +0800
+
+ukui-power-manager (2.1.7) v101; urgency=medium
+
+  * ui recreate by code 
+
+ -- zhangxinyu1 <zhangxinyu1@kylinos.cn>  Tue, 20 Oct 2020 16:43:21 +0800
+
+ukui-power-manager (2.1.6) v101; urgency=medium
+
+  * Fixed the problem of power statistics starting from boot and loading error of translation files
+
+ -- zhangxinyu1 <zhangxinyu1@kylinos.cn>  Fri, 16 Oct 2020 11:25:41 +0800
+
+ukui-power-manager (2.1.5) v101; urgency=medium
+
+  * add powersave
+
+ -- zhangxinyu1 <zhangxinyu1@kylinos.cn>  Thu, 08 Oct 2020 17:00:45 +0800
+
+ukui-power-manager (2.1.4) v101; urgency=medium
+
+  * solve the problem that brightness decreasing abnormally on BAT and
+    mode-changing 
+
+ -- zhangxinyu1 <zhangxinyu1@kylinos.cn>  Thu, 08 Oct 2020 15:38:45 +0800
+
+ukui-power-manager (2.1.3) v101; urgency=medium
+
+  * add nodispay as true and add udev rules for wakeup by mouse.
+
+ -- jianghong <jianghong@kylinos.cn>  Fri, 25 Sep 2020 09:12:51 +0800
+
+ukui-power-manager (2.1.2) v101; urgency=medium
+
+  * fix application name translation problem by modifying desktop file.
+
+ -- jianghong <jianghong@kylinos.cn>  Wed, 09 Sep 2020 16:29:20 +0800
+
+ukui-power-manager (2.1.1) v101; urgency=medium
+
+  * fix some ui problems.
+
+ -- jianghong <jianghong@kylinos.cn>  Tue, 04 Aug 2020 20:17:04 +0800
+
+ukui-power-manager (2.1.0) v101; urgency=medium
+
+  * rename version number.
+
+ -- jianghong <jianghong@kylinos.cn>  Thu, 30 Jul 2020 19:01:52 +0800
+
+ukui-power-manager (2.0.2-7) v101; urgency=medium
+
+  * use foggy window by itself.
+
+ -- jianghong <jianghong@kylinos.cn>  Mon, 27 Jul 2020 09:53:18 +0800
+
+ukui-power-manager (2.0.2-6) v101; urgency=medium
+
+  * add transparency.
+
+ -- jianghong <jianghong@kylinos.cn>  Fri, 03 Jul 2020 15:48:22 +0800
+
+ukui-power-manager (2.0.2-5) v101; urgency=medium
+
+  * make different animation for mouse keybord phone and make the qtabwidget changing tab smooth.
+
+ -- jianghong <jianghong@kylinos.cn>  Mon, 22 Jun 2020 11:09:59 +0800
+
+ukui-power-manager (2.0.2-4) v101; urgency=medium
+
+  * change gsettings of sleep type on battery,fix wrong position on first click on tray icon.
+
+ -- jianghong <jianghong@kylinos.cn>  Thu, 11 Jun 2020 10:18:34 +0800
+
+ukui-power-manager (2.0.2-3) v101; urgency=medium
+
+  * rebuild.
+
+ -- jianghong <jianghong@kylinos.cn>  Thu, 28 May 2020 19:59:49 +0800
+
+ukui-power-manager (2.0.2-2) v101; urgency=medium
+
+  * change and rename battery icons.
+
+ -- jianghong <jianghong@kylinos.cn>  Thu, 28 May 2020 19:07:16 +0800
+
+ukui-power-manager (2.0.2-1) v101; urgency=medium
+
+  * rebuild for v101.
+
+ -- jianghong <jianghong@kylinos.cn>  Thu, 07 May 2020 21:04:00 +0800
+
+ukui-power-manager (2.0.2-1) unstable; urgency=medium
+
+  * New upstream bugfix release:
+    - won't start sleep timer when session is not idle.
+    - Won't start sleep timer when session is not idle.
+    - Fix the wrong parameters when invoke ukui-control-center.
+    - Set EnableHighDpiScalling to avoid high dpi issue.
+    - Fix the wrong style of tooltip.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 30 Mar 2020 17:54:36 +0800
+
+ukui-power-manager (2.0.1-1) unstable; urgency=medium
+
+  * New upstream release.
+    - Fix the focus issue.
+    - Fix the wrong layout in English.
+    - Fix the wrong popup place in multi-screen.
+    - Update the icon at the beginning.
+    - Adjust the right-click menu.
+    - Adjust the style.
+    - Add support for device addition/removal.
+    - Add charging effects.
+    - Show icon when battery is charging.
+    - Alway show predict time.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Fri, 20 Mar 2020 20:54:20 +0800
+
+ukui-power-manager (2.0.0-1) unstable; urgency=medium
+
+  * New upstream release.
+    - Display line_power and battery in qt way.
+  * d/control:
+    - Bump standards-version to 4.5.0.
+    - Bump compat level to 12.
+    - Set Rules-Requires-Root to no.
+    - Refresh the build-depends.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 03 Feb 2020 16:12:24 +0800
+
+ukui-power-manager (1.1.2-1) unstable; urgency=medium
+
+  * Fix the error that can't open preferences dialog. (LP: #1764669)
+  * Drop the depends on libgnome-keyring. (LP: #1767165)
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 24 Dec 2018 11:47:10 +0800
+
+ukui-power-manager (1.1.1-1) unstable; urgency=medium
+
+  * Initial release. (Closes: #903946)
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Tue, 17 Jul 2018 13:34:54 +0800
