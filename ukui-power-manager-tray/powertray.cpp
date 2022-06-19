@@ -33,6 +33,10 @@
 #include <unistd.h>
 #include "kwindowsystem.h"
 
+#include "ukuistylehelper/ukuistylehelper.h"
+
+#include "windowmanager/windowmanager.h"
+
 PowerTray::PowerTray(QObject *parent) : QObject(parent)
 {
     iface = new QDBusInterface("org.ukui.upower", "/", "org.ukui.upower", QDBusConnection::sessionBus());
@@ -124,6 +128,7 @@ void PowerTray::onActivatedIcon(QSystemTrayIcon::ActivationReason reason)
             return;
         }
         powerWindow->set_window_position();
+	powerWindow->showByWaylandHelper();
         KWindowSystem::setState(powerWindow->winId(), NET::SkipTaskbar | NET::SkipPager);
         powerWindow->show();
     }

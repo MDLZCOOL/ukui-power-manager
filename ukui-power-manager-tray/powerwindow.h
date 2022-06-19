@@ -137,6 +137,7 @@ private :
     bool eventFilter(QObject *watched, QEvent *event);
     void watchTranspartency();
     void setSliderValue();
+    void showByWaylandHelper();
 private Q_SLOTS:
 
     void batteryChange(int dev);
