@@ -59,10 +59,11 @@ void LidWatcher::dealLidWatcherMssage(void)
         qDebug() << "lid state:" << reply.value();
         if (getBatteryState()) {
             contrl = mPowerManagementGsettings->get(BUTTON_LID_BATTERY).toString();
+            qDebug() << "lid close contrl on battery state：" << contrl;
         } else {
             contrl = mPowerManagementGsettings->get(BUTTON_LID_AC).toString();
+            qDebug() << "lid close contrl on ac state：" << contrl;
         }
-        qDebug() << "lid close contrl：" << contrl;
         bool value = reply.value().toBool();
         if (true == value) {
             if ("blank" == contrl) {

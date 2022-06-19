@@ -90,16 +90,14 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
 
 powerwindow::~powerwindow()
 {
-    delete m_pmainlayout;
-    delete m_firstlayout;
-    delete lastlayout;
-    delete m_firstwidget;
-    delete iconButton;
-    delete percentageLabel;
-    delete powerStateLabel;
-    delete powerTimeToEmpty;
-    delete settingLabel;
-    delete transparency_gsettings;
+    if (nullptr != transparency_gsettings) {
+        delete transparency_gsettings;
+        transparency_gsettings = nullptr;
+    }
+    if (nullptr != percentageLabel) {
+        delete percentageLabel;
+        percentageLabel = nullptr;
+    }
 }
 
 void powerwindow::setWindowProperty()
@@ -123,27 +121,27 @@ void powerwindow::initUI()
     hints.decorations = MWM_DECOR_BORDER;
     XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
 
-    m_pmainlayout = new QVBoxLayout();
+    m_pmainlayout = new QVBoxLayout(this);
     m_firstlayout = new QHBoxLayout(this);
     m_firstlayout->setContentsMargins(0, 0, 0, 0);
-    m_toplayout = new QHBoxLayout();
-    lastlayout = new QHBoxLayout();
-    m_statelayout = new QHBoxLayout();
+    m_toplayout = new QHBoxLayout(this);
+    lastlayout = new QHBoxLayout(this);
+    m_statelayout = new QHBoxLayout(this);
 
-    m_firstwidget = new QWidget();
-    m_topwidget = new QWidget();
-    lastWidget = new QWidget();
-    m_statewidget = new QWidget();
+    m_firstwidget = new QWidget(this);
+    m_topwidget = new QWidget(this);
+    lastWidget = new QWidget(this);
+    m_statewidget = new QWidget(this);
 
-    iconButton = new BatteryIcon();
+    iconButton = new BatteryIcon(this);
 
     percentageLabel = new PercentageLabel();
 
-    powerStateLabel = new QLabel();
+    powerStateLabel = new QLabel(this);
     powerStateLabel->setText(tr("Charging"));
     powerStateLabel->setVisible(false);
 
-    powerTimeToEmpty = new QLabel();
+    powerTimeToEmpty = new QLabel(this);
     powerTimeToEmpty->setVisible(true);
 
     m_segmentationLine_1 = new Divider(this);
