@@ -359,7 +359,7 @@
       <summary>power policy current</summary>
     </key>
     <key name="power-policy-battery" type="i">
-      <default>0</default>
+      <default>3</default>
       <summary>power policy current</summary>
     </key>
     <key name="on-battery-auto-save" type="i">

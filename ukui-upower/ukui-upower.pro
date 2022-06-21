@@ -45,6 +45,10 @@ conf.files += resources/org.ukui.power-manager.gschema.xml
 conf.path=/usr/share/glib-2.0/schemas/
 INSTALLS += conf
 
+cf.files += resources/power-manager.conf
+cf.path = /etc/ukui/power
+INSTALLS += cf
+
 rules.files += resources/99-upower-wake-up-usb-device.rules
 rules.path = /usr/lib/udev/rules.d/
 INSTALLS += rules

@@ -24,6 +24,10 @@
 #include <QTimer>
 #include <KWindowEffects>
 
+#include "ukuistylehelper/ukuistylehelper.h"
+
+#include "windowmanager/windowmanager.h"
+
 #define PANEL_DBUS_SERVICE "com.ukui.panel.desktop"
 #define PANEL_DBUS_PATH "/"
 #define PANEL_DBUS_INTERFACE "com.ukui.panel.desktop"
@@ -90,16 +94,14 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
 
 powerwindow::~powerwindow()
 {
-    delete m_pmainlayout;
-    delete m_firstlayout;
-    delete lastlayout;
-    delete m_firstwidget;
-    delete iconButton;
-    delete percentageLabel;
-    delete powerStateLabel;
-    delete powerTimeToEmpty;
-    delete settingLabel;
-    delete transparency_gsettings;
+    if (nullptr != transparency_gsettings) {
+        delete transparency_gsettings;
+        transparency_gsettings = nullptr;
+    }
+    if (nullptr != percentageLabel) {
+        delete percentageLabel;
+        percentageLabel = nullptr;
+    }
 }
 
 void powerwindow::setWindowProperty()
@@ -117,33 +119,34 @@ void powerwindow::initUI()
     KWindowEffects::enableBlurBehind(this->winId(), true);
 
     // 添加窗管协议
+#if 0
     MotifWmHints hints;
     hints.flags = MWM_HINTS_FUNCTIONS | MWM_HINTS_DECORATIONS;
     hints.functions = MWM_FUNC_ALL;
     hints.decorations = MWM_DECOR_BORDER;
     XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
-
-    m_pmainlayout = new QVBoxLayout();
+#endif
+    m_pmainlayout = new QVBoxLayout(this);
     m_firstlayout = new QHBoxLayout(this);
     m_firstlayout->setContentsMargins(0, 0, 0, 0);
-    m_toplayout = new QHBoxLayout();
-    lastlayout = new QHBoxLayout();
-    m_statelayout = new QHBoxLayout();
+    m_toplayout = new QHBoxLayout(this);
+    lastlayout = new QHBoxLayout(this);
+    m_statelayout = new QHBoxLayout(this);
 
-    m_firstwidget = new QWidget();
-    m_topwidget = new QWidget();
-    lastWidget = new QWidget();
-    m_statewidget = new QWidget();
+    m_firstwidget = new QWidget(this);
+    m_topwidget = new QWidget(this);
+    lastWidget = new QWidget(this);
+    m_statewidget = new QWidget(this);
 
-    iconButton = new BatteryIcon();
+    iconButton = new BatteryIcon(this);
 
     percentageLabel = new PercentageLabel();
 
-    powerStateLabel = new QLabel();
+    powerStateLabel = new QLabel(this);
     powerStateLabel->setText(tr("Charging"));
     powerStateLabel->setVisible(false);
 
-    powerTimeToEmpty = new QLabel();
+    powerTimeToEmpty = new QLabel(this);
     powerTimeToEmpty->setVisible(true);
 
     m_segmentationLine_1 = new Divider(this);
@@ -355,42 +358,56 @@ void powerwindow::criticalBatteryNotify()
 //    m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
 }
 
+void powerwindow::showByWaylandHelper()
+
+{
+
+    //去除窗管标题栏，传入参数为QWidget*
+
+    //kdk::UkuiStyleHelper::self()->removeHeader(this);
+
+    //this->show();
+
+    //resetWindowPosition();
+
+    //设置窗体位置，传入参数为QWindow*，QRect
+
+
+
+}
+
 void powerwindow::set_window_position()
 {
+    kdk::UkuiStyleHelper::self()->removeHeader(this);
+    this->show();
+    QRect rect;
     QDBusInterface iface("org.ukui.panel", "/panel/position", "org.ukui.panel", QDBusConnection::sessionBus());
     QDBusReply<QVariantList> reply = iface.call("GetPrimaryScreenGeometry");
+    QVariantList position_list = reply.value();
     //    qDebug() << reply.value().at(2).toInt();
     switch (reply.value().at(4).toInt()) {
         case 1:
-            this->setGeometry(
-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                reply.value().at(1).toInt() + MARGIN,
-                this->width(),
-                this->height());
+		rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
+                     position_list.at(1).toInt() + MARGIN,
+                     this->width(), this->height());
             break;
         case 2:
-            this->setGeometry(
-                reply.value().at(0).toInt() + MARGIN,
-                // position_list.at(1).toInt()+reply.value().at(3).toInt()-this->height()-MARGIN,
-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                this->width(),
-                this->height());
+	    rect = QRect(position_list.at(0).toInt() + MARGIN,
+                     position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+                     this->width(), this->height());
             break;
         case 3:
-            this->setGeometry(
-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                this->width(),
-                this->height());
+	    rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
+                     position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+                     this->width(), this->height());
             break;
         default:
-            this->setGeometry(
-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                this->width(),
-                this->height());
+	    rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
+                     position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+                     this->width(), this->height());
             break;
     }
+    kdk::WindowManager::setGeometry(this->windowHandle(), rect);
 }
 
 void powerwindow::watchTranspartency()

@@ -29,6 +29,27 @@ EventWatcher::~EventWatcher()
     delete mPowerManagementGsettings;
 }
 
+bool EventWatcher::isNeedConfig()
+{
+    if (Unknown == mPowerManagementGsettings->get(POWER_POLICY_BATTERY).toInt()) {
+        return true;
+    } else if (Unknown == mPowerManagementGsettings->get(POWER_POLICY_AC).toInt()) {
+        return true;
+    } else {
+        return false;
+    }
+}
+
+void EventWatcher::initGsettings()
+{
+    if (Unknown == mPowerManagementGsettings->get(POWER_POLICY_BATTERY).toInt()) {
+        setGsettings(POWER_POLICY_BATTERY,0);
+    }
+    if (Unknown == mPowerManagementGsettings->get(POWER_POLICY_AC).toInt()) {
+        setGsettings(POWER_POLICY_AC,0);
+    }
+}
+
 void EventWatcher::initEventWatcher()
 {
     getUserBrightness();
@@ -57,6 +78,11 @@ void EventWatcher::getUserBrightness()
 void EventWatcher::setBrightness()
 {
     controlPowerManagement(REGULATE_BRIGHTNESS, mUserBrightness);
+}
+
+void EventWatcher::setGsettings(QString key, QVariant value)
+{
+    mPowerManagementGsettings->set(key, value);
 }
 
 void EventWatcher::turnOffDisplay()
