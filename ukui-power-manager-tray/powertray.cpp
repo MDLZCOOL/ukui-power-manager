@@ -128,7 +128,7 @@ void PowerTray::onActivatedIcon(QSystemTrayIcon::ActivationReason reason)
             return;
         }
         powerWindow->set_window_position();
-	powerWindow->showByWaylandHelper();
+	//powerWindow->showByWaylandHelper();
         KWindowSystem::setState(powerWindow->winId(), NET::SkipTaskbar | NET::SkipPager);
         powerWindow->show();
     }

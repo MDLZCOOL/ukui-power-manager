@@ -358,17 +358,17 @@ void powerwindow::criticalBatteryNotify()
 //    m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
 }
 
-void MainWindow::showByWaylandHelper()
+void powerwindow::showByWaylandHelper()
 
 {
 
     //去除窗管标题栏，传入参数为QWidget*
 
-    kdk::UkuiStyleHelper::self()->removeHeader(this);
+    //kdk::UkuiStyleHelper::self()->removeHeader(this);
 
-    this->show();
+    //this->show();
 
-    resetWindowPosition();
+    //resetWindowPosition();
 
     //设置窗体位置，传入参数为QWindow*，QRect
 
@@ -378,9 +378,12 @@ void MainWindow::showByWaylandHelper()
 
 void powerwindow::set_window_position()
 {
+    kdk::UkuiStyleHelper::self()->removeHeader(this);
+    this->show();
     QRect rect;
     QDBusInterface iface("org.ukui.panel", "/panel/position", "org.ukui.panel", QDBusConnection::sessionBus());
     QDBusReply<QVariantList> reply = iface.call("GetPrimaryScreenGeometry");
+    QVariantList position_list = reply.value();
     //    qDebug() << reply.value().at(2).toInt();
     switch (reply.value().at(4).toInt()) {
         case 1:
