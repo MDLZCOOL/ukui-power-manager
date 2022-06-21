@@ -61,6 +61,7 @@ void BatteryInfo::readSettings()
 
 void BatteryInfo::getBatteryInfo()
 {
+    QThread::msleep(500);
     batteryState = mUpower->OnBattery();
     mPercentage = Percentage();
 }
@@ -174,6 +175,7 @@ void BatteryInfo::dealLowBatteryMessage(const bool &state)
     } else {
         if (mLowBatteryState) {
             mLowBatteryState = false;
+            emit LowBatteryChanged(mLowBatteryState);
         }
     }
 }

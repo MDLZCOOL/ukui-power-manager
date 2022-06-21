@@ -92,7 +92,7 @@ public:
     QWidget      *m_statewidget;
 
     BatteryIcon *iconButton;
-    PercentageLabel *percentageLabel;
+    PercentageLabel *percentageLabel = nullptr;
     QLabel *powerStateLabel;
     QLabel *powerTimeToEmpty;
     QLabel *toplabel;
@@ -123,7 +123,7 @@ private :
     int              m_sysFontSize;
     int              m_batteryState;
     double transparency;
-    QGSettings *transparency_gsettings;
+    QGSettings *transparency_gsettings = nullptr;
     QDBusInterface *m_notifyInterface;
     QGSettings *m_PowerManagerGsettings;
     enum powerPolicy
@@ -137,6 +137,7 @@ private :
     bool eventFilter(QObject *watched, QEvent *event);
     void watchTranspartency();
     void setSliderValue();
+    void showByWaylandHelper();
 private Q_SLOTS:
 
     void batteryChange(int dev);

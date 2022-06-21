@@ -40,6 +40,7 @@
 #define BUTTON_LID_BATTERY       "buttonLidBattery"
 #define POWER_POLICY_AC          "powerPolicyAc"         //电源策略(0:性能 1:平衡 2:节能)
 #define POWER_POLICY_BATTERY     "powerPolicyBattery"
+#define POWER_POLICY_AUTO        "powerPolicyAuto"
 #define ON_BATTERY_AUTO_SAVE     "onBatteryAutoSave"     //电池自动开启节能模式
 #define LOW_BATTERY_ATUO_SAVE    "lowBatteryAutoSave"    //低电量时自动开启节能模式
 #define PERCENTAGE_LOW           "percentageLow"         //低电量百分百通知
