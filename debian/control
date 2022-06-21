@@ -2,22 +2,24 @@ Source: ukui-power-manager
 Section: x11
 Priority: optional
 Maintainer: kylin Team <team+kylin@tracker.debian.org>
-Uploaders: hepuyao <hepuyao@kylinos.cn>, lizhuoan <lizhuoan@kylinos.cn>
+Uploaders: hepuyao <hepuyao@kylinos.cn>,
+           lizhuoan <lizhuoan@kylinos.cn>,
 Build-Depends: debhelper-compat (= 12),
-               libglib2.0-dev,
-               libgsettings-qt-dev,
-               libkf5windowsystem-dev,
-               libkysdk-qtwidgets-dev,
-               libqt5x11extras5-dev,
+               qtbase5-dev,
+	       qttools5-dev-tools,
                libukui-log4qt-dev,
-               libupower-glib-dev,
+               libglib2.0-dev,
+	       libupower-glib-dev,
                libx11-dev,
                libxext-dev,
                libxml-parser-perl,
                libxrandr-dev,
                pkg-config,
-               qtbase5-dev,
-               qttools5-dev-tools
+               libgsettings-qt-dev,
+               libkf5windowsystem-dev,
+               libqt5x11extras5-dev,
+	       libkysdk-waylandhelper-dev(>= 1.2.0kylin2),
+	       libkysdk-qtwidgets-dev
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
 Homepage: http://www.ukui.org/
@@ -26,7 +28,12 @@ Vcs-Browser: https://github.com/ukui/ukui-power-manager
 
 Package: ukui-power-manager
 Architecture: any
-Depends: dbus-x11, systemd, upower, ${misc:Depends}, ${shlibs:Depends}
+Depends: dbus-x11,
+         systemd,
+         upower,
+	 libkysdk-waylandhelper(>= 1.2.0kylin2),
+         ${misc:Depends},
+         ${shlibs:Depends},
 Replaces: ukui-power-manager-common
 Description: power management tool for the UKUI desktop
  UKUI Power Manager is a session daemon for the UKUI desktop
@@ -38,3 +45,4 @@ Description: power management tool for the UKUI desktop
  events, display brightness, CPU, graphics card and hard disk drive
  power saving, and can trigger suspend-to-RAM, hibernate or shutdown
  events, all integrated to other components of the UKUI desktop.
+
