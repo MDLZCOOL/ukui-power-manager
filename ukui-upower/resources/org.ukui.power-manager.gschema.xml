@@ -371,7 +371,7 @@
       <summary>power policy current</summary>
     </key>
     <key name="dispaly-left-time-of-charge-and-discharge" type="i">
-      <default>1</default>
+      <default>0</default>
       <summary>power policy current</summary>
     </key>
     <key name="power-policy-current" type="i">
