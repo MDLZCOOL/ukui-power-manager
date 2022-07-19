@@ -42,7 +42,7 @@ public:
     ~PowerTray();
     void initPowerTray();
     QString getMachineType();
-    void initUi();
+    void initUi(QString tooltip);
 
 private:
     powerwindow *powerWindow;
