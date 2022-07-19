@@ -1,0 +1,22 @@
+From: cckylin-cibot <cckylin-cibot@kylinos.cn>
+Date: Fri, 24 Jun 2022 09:14:14 +0000
+Subject: =?utf-8?b?ITIg55S15rqQ566h55CGd2F5bGFuZOmAgumFjSBNZXJnZSBwdWxsIHJl?=
+ =?utf-8?b?cXVlc3QgITIgZnJvbSDkvZXmnLTlsKcvb3Blbmt5bGluL3lhbmd0emU=?=
+
+---
+ ukui-upower/resources/org.ukui.power-manager.gschema.xml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/ukui-upower/resources/org.ukui.power-manager.gschema.xml b/ukui-upower/resources/org.ukui.power-manager.gschema.xml
+index ecf69b6..5c85ea5 100644
+--- a/ukui-upower/resources/org.ukui.power-manager.gschema.xml
++++ b/ukui-upower/resources/org.ukui.power-manager.gschema.xml
+@@ -371,7 +371,7 @@
+       <summary>power policy current</summary>
+     </key>
+     <key name="dispaly-left-time-of-charge-and-discharge" type="i">
+-      <default>1</default>
++      <default>0</default>
+       <summary>power policy current</summary>
+     </key>
+     <key name="power-policy-current" type="i">
