@@ -1,0 +1,114 @@
+From: =?utf-8?b?5L2V5py05bCn?= <18373370753@163.com>
+Date: Tue, 19 Jul 2022 11:54:59 +0000
+Subject: =?utf-8?b?ITUg5L+u5aSN5omY55uY55WM6Z2i5pi+56S65pyq5rGJ5YyW6Zeu6aKY?=
+ =?utf-8?b?IE1lcmdlIHB1bGwgcmVxdWVzdCAhNSBmcm9tIOadjuWNk+WuiS9vcGVua3lsaW4v?=
+ =?utf-8?b?eWFuZ3R6ZQ==?=
+
+---
+ ukui-power-manager-tray/powertray.cpp | 43 +++++++++++++++++++++++------------
+ ukui-power-manager-tray/powertray.h   |  2 +-
+ 2 files changed, 29 insertions(+), 16 deletions(-)
+
+diff --git a/ukui-power-manager-tray/powertray.cpp b/ukui-power-manager-tray/powertray.cpp
+index 8e04506..a94f6e7 100644
+--- a/ukui-power-manager-tray/powertray.cpp
++++ b/ukui-power-manager-tray/powertray.cpp
+@@ -55,7 +55,7 @@ PowerTray::PowerTray(QObject *parent) : QObject(parent)
+     replyState.waitForFinished();
+     if (replyState.isValid()) {
+         qDebug() << "BatteryState is:" << replyState.value();
+-        if (0 == replyState.value()){
++        if (0 == replyState.value()) {
+             qDebug() << "ukui-power-manager-tray is about to quit";
+             exit(0);
+         }
+@@ -69,11 +69,11 @@ void PowerTray::initPowerTray()
+     trayIcon = new QSystemTrayIcon(this);
+     EngineDevice *ed;
+     ed = EngineDevice::getInstance();
+-//    m_isPowerWindowInit = false;
++    //    m_isPowerWindowInit = false;
+     QDBusConnection::sessionBus().connect(
+         QString(), "/", "org.ukui.upower", "BatteryIcon", this, SLOT(IconChanged(QString)));
+     connect(ed, SIGNAL(engine_signal_summary_change(QString)), this, SLOT(onSumChanged(QString)));
+-    initUi();
++    initUi(ed->engine_get_summary());
+     connect(
+         trayIcon,
+         SIGNAL(activated(QSystemTrayIcon::ActivationReason)),
+@@ -116,28 +116,29 @@ void PowerTray::IconChanged(QString str)
+ 
+ void PowerTray::onActivatedIcon(QSystemTrayIcon::ActivationReason reason)
+ {
+-//    if (!m_isPowerWindowInit) {
+-//        powerWindow = new powerwindow();
+-//        m_isPowerWindowInit = true;
+-//    } else {
+-//        qDebug() << "power window init is :" << m_isPowerWindowInit;
+-//    }
++    //    if (!m_isPowerWindowInit) {
++    //        powerWindow = new powerwindow();
++    //        m_isPowerWindowInit = true;
++    //    } else {
++    //        qDebug() << "power window init is :" << m_isPowerWindowInit;
++    //    }
+     if (reason == 3) {
+         if (powerWindow->isVisible()) {
+             powerWindow->hide();
+             return;
+         }
+         powerWindow->set_window_position();
+-	//powerWindow->showByWaylandHelper();
++        // powerWindow->showByWaylandHelper();
+         KWindowSystem::setState(powerWindow->winId(), NET::SkipTaskbar | NET::SkipPager);
+         powerWindow->show();
+     }
+ }
+ 
+-void PowerTray::initUi()
++void PowerTray::initUi(QString tooltip)
+ {
+     menu = new QMenu();
+     menu->setAttribute(Qt::WA_TranslucentBackground);
++    trayIcon->setToolTip(tooltip);
+     trayIcon->setContextMenu(menu);
+     QAction *pset_preference = new QAction(menu);
+     QIcon icon = QIcon::fromTheme("document-page-setup-symbolic");
+@@ -170,8 +171,20 @@ void PowerTray::set_preference_func()
+ 
+ PowerTray::~PowerTray()
+ {
+-    delete powerWindow;
+-    delete menu;
+-    delete trayIcon;
+-    delete iface;
++    if (nullptr != powerWindow) {
++        delete powerWindow;
++        powerWindow = nullptr;
++    }
++    if (nullptr != menu) {
++        delete menu;
++        menu = nullptr;
++    }
++    if (nullptr != trayIcon) {
++        delete trayIcon;
++        trayIcon = nullptr;
++    }
++    if (nullptr != iface) {
++        delete iface;
++        iface = nullptr;
++    }
+ }
+diff --git a/ukui-power-manager-tray/powertray.h b/ukui-power-manager-tray/powertray.h
+index ca2cb05..5227330 100644
+--- a/ukui-power-manager-tray/powertray.h
++++ b/ukui-power-manager-tray/powertray.h
+@@ -42,7 +42,7 @@ public:
+     ~PowerTray();
+     void initPowerTray();
+     QString getMachineType();
+-    void initUi();
++    void initUi(QString tooltip);
+ 
+ private:
+     powerwindow *powerWindow;
