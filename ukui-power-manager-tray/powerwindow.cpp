@@ -107,7 +107,7 @@ void powerwindow::setWindowProperty()
     setAttribute(Qt::WA_TranslucentBackground); //设置窗口背景透明
     setProperty("useSystemStyleBlur", true);    //设置毛玻璃效果
     setProperty("useStyleWindowManager", false);
-    this->setFixedSize(360, 300);
+    //this->setFixedSize(360, 300);
 }
 
 void powerwindow::initUI()
@@ -170,7 +170,7 @@ void powerwindow::initUI()
 
     get_power_list();
 
-    this->setFixedSize(420, 258 + deviceNum * 48);
+    //this->setFixedSize(420, 258 + deviceNum * 48);
 
     //电源设置按钮
     settingLabel = new KyLable();
