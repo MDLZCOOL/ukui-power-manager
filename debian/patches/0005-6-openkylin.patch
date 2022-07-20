@@ -1,0 +1,32 @@
+From: =?utf-8?b?5L2V5py05bCn?= <18373370753@163.com>
+Date: Wed, 20 Jul 2022 14:07:48 +0000
+Subject: =?utf-8?b?ITYg6Kej5Yazb3Blbmt5bGlu54mI5pys55S15rqQ566h55CG55WM6Z2i?=
+ =?utf-8?b?5a2Y5Zyo5qCH6aKY5qCP55qE6Zeu6aKYIE1lcmdlIHB1bGwgcmVxdWVzdCAhNiBm?=
+ =?utf-8?b?cm9tIOS9leactOWwpy9vcGVua3lsaW4veWFuZ3R6ZQ==?=
+
+---
+ ukui-power-manager-tray/powerwindow.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/ukui-power-manager-tray/powerwindow.cpp b/ukui-power-manager-tray/powerwindow.cpp
+index 2990f15..e100d3b 100755
+--- a/ukui-power-manager-tray/powerwindow.cpp
++++ b/ukui-power-manager-tray/powerwindow.cpp
+@@ -107,7 +107,7 @@ void powerwindow::setWindowProperty()
+     setAttribute(Qt::WA_TranslucentBackground); //设置窗口背景透明
+     setProperty("useSystemStyleBlur", true);    //设置毛玻璃效果
+     setProperty("useStyleWindowManager", false);
+-    this->setFixedSize(360, 300);
++    //this->setFixedSize(360, 300);
+ }
+ 
+ void powerwindow::initUI()
+@@ -170,7 +170,7 @@ void powerwindow::initUI()
+ 
+     get_power_list();
+ 
+-    this->setFixedSize(420, 258 + deviceNum * 48);
++    //this->setFixedSize(420, 258 + deviceNum * 48);
+ 
+     //电源设置按钮
+     settingLabel = new KyLable();
