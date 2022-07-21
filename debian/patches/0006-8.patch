@@ -1,0 +1,21 @@
+From: =?utf-8?b?5L2V5py05bCn?= <18373370753@163.com>
+Date: Thu, 21 Jul 2022 06:35:50 +0000
+Subject: =?utf-8?b?ITgg5re75Yqg5peg6L655qGG56qX5Y+j5bGe5oCnIE1lcmdlIHB1bGwg?=
+ =?utf-8?b?cmVxdWVzdCAhOCBmcm9tIOS9leactOWwpy9vcGVua3lsaW4veWFuZ3R6ZQ==?=
+
+---
+ ukui-power-manager-tray/powerwindow.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/ukui-power-manager-tray/powerwindow.cpp b/ukui-power-manager-tray/powerwindow.cpp
+index e100d3b..b9a7acd 100755
+--- a/ukui-power-manager-tray/powerwindow.cpp
++++ b/ukui-power-manager-tray/powerwindow.cpp
+@@ -374,6 +374,7 @@ void powerwindow::showByWaylandHelper()
+ 
+ void powerwindow::set_window_position()
+ {
++    this->setWindowFlag(Qt::FramelessWindowHint);
+     kdk::UkuiStyleHelper::self()->removeHeader(this);
+     this->show();
+     QRect rect;
