@@ -374,6 +374,7 @@ void powerwindow::showByWaylandHelper()
 
 void powerwindow::set_window_position()
 {
+    this->setWindowFlag(Qt::FramelessWindowHint);
     kdk::UkuiStyleHelper::self()->removeHeader(this);
     this->show();
     QRect rect;
