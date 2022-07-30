@@ -1,0 +1,40 @@
+From: =?utf-8?b?5L2V5py05bCn?= <18373370753@163.com>
+Date: Sat, 30 Jul 2022 08:11:44 +0000
+Subject: =?utf-8?b?6Kej5YazICAxMzEwMzUg44CQd2F5bGFuZOOAkeOAkOaOp+WItumdog==?=
+ =?utf-8?b?5p2/44CR44CQ57O757uf44CR6K6+572u57yp5pS+5bGP5bmV5oiW5pa55ZCR5ZCO?=
+ =?utf-8?b?77yM5Y+z5LiL6KeS6Ieq5Yqo5by55Ye655S15rGg5qih5byP56qX5Y+jOw==?=
+
+---
+ ukui-power-manager-tray/powerwindow.cpp | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/ukui-power-manager-tray/powerwindow.cpp b/ukui-power-manager-tray/powerwindow.cpp
+index b9a7acd..1485f8f 100755
+--- a/ukui-power-manager-tray/powerwindow.cpp
++++ b/ukui-power-manager-tray/powerwindow.cpp
+@@ -77,14 +77,14 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
+     initgsetting();
+ //    set_window_position(); //设置出现在屏幕的位置以及大小
+     watchTranspartency();
+-
++#if 0
+     //监听屏幕改变的信号
+     connect(QApplication::desktop(), &QDesktopWidget::resized, this, [=]() {
+         QTimer::singleShot(1000, this, [=]() { set_window_position(); });
+     });
+     connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, [=]() { set_window_position(); });
+     connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() { set_window_position(); });
+-
++#endif
+     installEventFilter(this);
+ }
+ 
+@@ -170,7 +170,7 @@ void powerwindow::initUI()
+ 
+     get_power_list();
+ 
+-    //this->setFixedSize(420, 258 + deviceNum * 48);
++    this->setFixedSize(420, 258 + deviceNum * 48);
+ 
+     //电源设置按钮
+     settingLabel = new KyLable();
