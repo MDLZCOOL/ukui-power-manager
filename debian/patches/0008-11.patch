@@ -1,0 +1,44 @@
+From: zhaikangning <857458455@qq.com>
+Date: Wed, 7 Sep 2022 08:02:49 +0000
+Subject: =?utf-8?b?ITExIOS6ruW6puiwg+iKguiMg+WbtOS/ruaUuSBNZXJnZSBwdWxsIHJl?=
+ =?utf-8?b?cXVlc3QgITExIGZyb20g5p2O5Y2T5a6JL29wZW5reWxpbi95YW5ndHpl?=
+
+---
+ PowerManagementDaemon/eventwatcher.cpp                    | 4 ++--
+ PowerManagementDaemon/gsettingwatcher/gsettingwatcher.cpp | 6 +++---
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/PowerManagementDaemon/eventwatcher.cpp b/PowerManagementDaemon/eventwatcher.cpp
+index 63665a4..2b05788 100644
+--- a/PowerManagementDaemon/eventwatcher.cpp
++++ b/PowerManagementDaemon/eventwatcher.cpp
+@@ -66,8 +66,8 @@ void EventWatcher::getUserBrightness()
+ {
+     mMaxBrightness = controlPowerManagement(GET_MAX_BRIGHTNESS);
+     qDebug() << "max brightness is :" << mMaxBrightness;
+-    if (10.0 > mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
+-        mUserBrightness = 10.0;
++    if (0.0 > mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
++        mUserBrightness = 0.0;
+     } else {
+         mUserBrightness = mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble() * 0.01 * mMaxBrightness;
+     }
+diff --git a/PowerManagementDaemon/gsettingwatcher/gsettingwatcher.cpp b/PowerManagementDaemon/gsettingwatcher/gsettingwatcher.cpp
+index 365f66a..d8cdabb 100644
+--- a/PowerManagementDaemon/gsettingwatcher/gsettingwatcher.cpp
++++ b/PowerManagementDaemon/gsettingwatcher/gsettingwatcher.cpp
+@@ -163,11 +163,11 @@ bool GsettingWatcher::lowBatteryState()
+ 
+ void GsettingWatcher::reduceBrightness()
+ {
+-    if (10.0 < mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
++    if (0.0 < mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
+         mMaxBrightness = controlPowerManagement(GET_MAX_BRIGHTNESS);
+         mUserBrightness = mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble() - 10;
+-        if (10 > mUserBrightness) {
+-            mUserBrightness = 10;
++        if (0 > mUserBrightness) {
++            mUserBrightness = 0;
+         }
+         mBrightness = mUserBrightness * 0.01 * mMaxBrightness;
+         mPowerManagementGsettings->set(BRIGHTNESS_AC, mUserBrightness);
