@@ -66,8 +66,8 @@ void EventWatcher::getUserBrightness()
 {
     mMaxBrightness = controlPowerManagement(GET_MAX_BRIGHTNESS);
     qDebug() << "max brightness is :" << mMaxBrightness;
-    if (10.0 > mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
-        mUserBrightness = 10.0;
+    if (0.0 > mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
+        mUserBrightness = 0.0;
     } else {
         mUserBrightness = mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble() * 0.01 * mMaxBrightness;
     }
