@@ -1,3 +1,14 @@
+ukui-power-manager (3.1.1.3-ok4) yangtze; urgency=medium
+
+  * bug:#131221 设置任务栏尺寸,电源托盘界面显示位置存在偏移
+        #131184 电源托盘界面弹窗中的“续航”、“性能”左侧图标，图标反白 
+        #136962 亮度调节至10以下存在过度调节问题 
+  * 需求号:无
+  * 其他改动说明:无
+  * 其他改动影响域:无
+
+ -- 李卓安 <lizhuoan@kylinos.cn>  Tue, 13 Sep 2022 10:37:53 +0800
+
 ukui-power-manager (3.1.1.3-ok3) yangtze; urgency=medium
 
   * close-cd #131035 设置缩放屏幕或方向后，右下角自动弹出电池模式窗口;
