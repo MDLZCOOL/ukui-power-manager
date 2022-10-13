@@ -1,0 +1,27 @@
+From: =?utf-8?b?5L2V5py05bCn?= <18373370753@163.com>
+Date: Thu, 13 Oct 2022 08:30:44 +0000
+Subject: =?utf-8?b?ITEzIOavj+asoeiwg+aVtOS7u+WKoeagj+WwuuWvuOaIluiAheS9jQ==?=
+ =?utf-8?b?572u77yM6YO95Lya5by55Ye65omY55uYIE1lcmdlIHB1bGwgcmVxdWVzdCAhMTMg?=
+ =?utf-8?b?ZnJvbSDkvZXmnLTlsKcvb3Blbmt5bGluL3lhbmd0emU=?=
+
+---
+ ukui-power-manager-tray/powerwindow.cpp | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/ukui-power-manager-tray/powerwindow.cpp b/ukui-power-manager-tray/powerwindow.cpp
+index ef36717..1baf7c5 100755
+--- a/ukui-power-manager-tray/powerwindow.cpp
++++ b/ukui-power-manager-tray/powerwindow.cpp
+@@ -389,7 +389,11 @@ void powerwindow::set_window_position()
+ {
+     this->setWindowFlag(Qt::FramelessWindowHint);
+     kdk::UkuiStyleHelper::self()->removeHeader(this);
+-    this->show();
++    if (this->isVisible()) {
++        this->show();
++    } else {
++        this->hide();
++    }
+     QRect rect;
+     QDBusInterface iface("org.ukui.panel", "/panel/position", "org.ukui.panel", QDBusConnection::sessionBus());
+     QDBusReply<QVariantList> reply = iface.call("GetPrimaryScreenGeometry");
