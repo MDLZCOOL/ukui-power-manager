@@ -389,7 +389,11 @@ void powerwindow::set_window_position()
 {
     this->setWindowFlag(Qt::FramelessWindowHint);
     kdk::UkuiStyleHelper::self()->removeHeader(this);
-    this->show();
+    if (this->isVisible()) {
+        this->show();
+    } else {
+        this->hide();
+    }
     QRect rect;
     QDBusInterface iface("org.ukui.panel", "/panel/position", "org.ukui.panel", QDBusConnection::sessionBus());
     QDBusReply<QVariantList> reply = iface.call("GetPrimaryScreenGeometry");
