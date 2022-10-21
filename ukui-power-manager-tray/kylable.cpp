@@ -3,6 +3,7 @@
 #include <QProcess>
 #include <QPainter>
 #include <QApplication>
+#include <QDebug>
 
 #define FOREGROUND_COLOR_NORMAL qApp->palette().text().color()
 
@@ -10,7 +11,6 @@ static inline qreal mixQreal(qreal a, qreal b, qreal bias)
 {
     return a + (b - a) * bias;
 }
-
 
 QColor mixColor(const QColor &c1, const QColor &c2, qreal bias)
 {
@@ -24,37 +24,44 @@ QColor mixColor(const QColor &c1, const QColor &c2, qreal bias)
         return c1;
     }
 
-    qreal r = mixQreal(c1.redF(),   c2.redF(),   bias);
+    qreal r = mixQreal(c1.redF(), c2.redF(), bias);
     qreal g = mixQreal(c1.greenF(), c2.greenF(), bias);
-    qreal b = mixQreal(c1.blueF(),  c2.blueF(),  bias);
+    qreal b = mixQreal(c1.blueF(), c2.blueF(), bias);
     qreal a = mixQreal(c1.alphaF(), c2.alphaF(), bias);
 
     return QColor::fromRgbF(r, g, b, a);
 }
 
-KyLable::KyLable(QWidget *parent) : QLabel(parent)
+KyLable::KyLable(QWidget *parent) : QLabel(parent), m_styleSettings(new QGSettings(QByteArray("org.ukui.style")))
 {
     connect(qApp, &QApplication::paletteChanged, this, &KyLable::onPaletteChanged);
+    connect(m_styleSettings, &QGSettings::changed, this, [=](QString key) {
+        if ("styleName" == key) {
+            setNormalColor();
+            this->update();
+        }
+    });
     onPaletteChanged();
 }
 
 void KyLable::onPaletteChanged()
 {
+    qDebug() << "palette changed!";
     m_foregroundColor = FOREGROUND_COLOR_NORMAL;
     this->repaint();
 }
 
 void KyLable::setPressColor()
 {
-    QColor hightlight = this->palette().color(QPalette::Active,QPalette::Highlight);
-    QColor mix = this->palette().color(QPalette::Active,QPalette::BrightText);
+    QColor hightlight = this->palette().color(QPalette::Active, QPalette::Highlight);
+    QColor mix = this->palette().color(QPalette::Active, QPalette::BrightText);
     m_foregroundColor = mixColor(hightlight, mix, 0.05);
 }
 
 void KyLable::setHoverColor()
 {
-    QColor hightlight = this->palette().color(QPalette::Active,QPalette::Highlight);
-    QColor mix = this->palette().color(QPalette::Active,QPalette::BrightText);
+    QColor hightlight = this->palette().color(QPalette::Active, QPalette::Highlight);
+    QColor mix = this->palette().color(QPalette::Active, QPalette::BrightText);
     m_foregroundColor = mixColor(hightlight, mix, 0.2);
 }
 

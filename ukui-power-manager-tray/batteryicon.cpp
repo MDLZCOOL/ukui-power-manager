@@ -17,10 +17,9 @@ BatteryIcon::BatteryIcon(QWidget *parent) : QPushButton(parent)
     this->setIconSize(QSize(30, 30));
     this->setStyle(new CustomStyle);
 
-    m_iface = new QDBusInterface("org.ukui.upower", "/", "org.ukui.upower", QDBusConnection::sessionBus());
+    m_iface = new QDBusInterface("org.ukui.upower", "/upower/BatteryInfo", "org.ukui.upower.battery", QDBusConnection::sessionBus());
     QDBusConnection::sessionBus().connect(
-        QString(), "/", "org.ukui.upower", "BatteryIcon", this, SLOT(iconChange(QString)));
-
+        "org.ukui.upower", "/upower/BatteryInfo", "org.ukui.upower.battery", "BatteryIcon", this, SLOT(iconChange(QString)));
     QDBusReply<QString> reply = m_iface->call("IconName");
     this->setIcon(QIcon::fromTheme(reply.value()));
     this->setProperty("useIconHighlightEffect", 0x10);
@@ -58,7 +57,7 @@ void BatteryIcon::gsettingWacther()
 //    QStyleOption opt;
 //    opt.init(this);
 //    QPainter p(this);
-////    double transparence = transparency * 255;
+//    double transparence = transparency * 255;
 //    QColor color = palette().color(QPalette::Base);
 //    color.setAlpha(100);
 //    QBrush brush = QBrush(QColor(0,0,0,0));

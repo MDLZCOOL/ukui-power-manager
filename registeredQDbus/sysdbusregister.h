@@ -15,21 +15,17 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef SYSDBUSREGISTER_H
 #define SYSDBUSREGISTER_H
 
-#include <QObject>
 #include <QCoreApplication>
 #include <QProcess>
-#include <QFile>
 #include <QDir>
-#include <QSettings>
 #include <QDBusMessage>
 #include <QtDBus/QDBusInterface>
 #include <QDBusConnection>
 #include <QDBusReply>
-
+#include "powerconfig.h"
 
 #include <stdio.h>
 class SysdbusRegister : public QObject
@@ -37,7 +33,6 @@ class SysdbusRegister : public QObject
     Q_OBJECT
 
     Q_CLASSINFO("D-Bus Interface", "org.ukui.powermanagement.interface")
-
 public:
     explicit SysdbusRegister();
 
@@ -55,9 +50,9 @@ private:
      * @brief controlLogin1Connection
      * 创建与login1的dbus连接
      */
-    void controlLogin1Connection(QString );
+    void controlLogin1Connection(QString);
 
-    QString canControl(const QString );
+    QString canControl(const QString);
 
     /**
      * @brief setSuspendThenHibernate
@@ -87,16 +82,59 @@ private:
      */
     int getBacklightFileNum();
 
-    QProcess mProcess;
+    /**
+     * @brief getCpuFreqMode
+     * 获取CPU支持模式
+     */
+    void getCpuFreqMode();
 
-    QByteArray mCpuType;
+    /**
+     * @brief setCpuFreqMode
+     * 设置CPU模式
+     */
+    void setCpuFreqMode(const QString mode);
 
-    QSettings *mSusThenHibSet;
+    /**
+     * @brief GetMaxBrightness
+     * 获取屏幕亮度的最大值
+     */
+
+    qulonglong GetMaxBrightness();
+
+    /**
+     * @brief GetMaxBrightness
+     * 获取屏幕当前亮度
+     */
+    int GetBrightness();
+    qulonglong convertbrightness(const int brightness);
+
+    int convertbrightness(const qulonglong sysBrightness);
+
+    QProcess m_process;
+
+    QByteArray m_cpuType;
+
+    QByteArray m_cpuMode;
+
+    QSettings *m_susThenHibSet;
+
+    QPointer<PowerConfig> m_conf;
+
+    qulonglong m_maxBrightness;
+
+    int m_modelName;
+
+    int m_policyCpu;
+    int m_policyGpu;
+    int m_policy;
+
+    int version;
     enum policy
     {
         Performance = 0,
         Balance,
         EnergySaving,
+
     };
 
     enum cpuModelName
@@ -110,7 +148,7 @@ private:
     };
 
 signals:
-    Q_SCRIPTABLE void nameChanged(QString);
+//    Q_SCRIPTABLE void nameChanged(QString);
 
 public slots:
 
@@ -120,7 +158,7 @@ public slots:
      * @brief RegulateBrightness
      * 调整屏幕亮度
      */
-    Q_SCRIPTABLE QString RegulateBrightness(qulonglong);
+    Q_SCRIPTABLE QString RegulateBrightness(int);
 
     /**
      * @brief TurnOffDisplay
@@ -132,7 +170,7 @@ public slots:
      * @brief CpuFreqencyModulation
      * cpu调频策略修改
      */
-    Q_SCRIPTABLE void CpuFreqencyModulation(const QString);
+    Q_SCRIPTABLE void CpuFreqencyModulation(const int);
 
     /**
      * @brief GpuFreqencyModulation
@@ -141,53 +179,50 @@ public slots:
     Q_SCRIPTABLE void GpuFreqencyModulation(const int);
 
     /**
-     * @brief LockScreen
-     * 锁屏
-     */
-    Q_SCRIPTABLE void LockScreen();
-
-    /**
      * @brief Hibernate
      * 重写休眠接口，以适应不同项目的休眠需求
      */
-    Q_SCRIPTABLE void Hibernate();
+    Q_SCRIPTABLE void Hibernate(const bool);
 
     /**
      * @brief Suspend
      * 重写睡眠接口，以适应不同项目的休眠需求
      */
-    Q_SCRIPTABLE void Suspend();
+    Q_SCRIPTABLE void Suspend(const bool);
     /**
      * @brief PowerOff
      * 关机接口
      */
-    Q_SCRIPTABLE void PowerOff();
+    Q_SCRIPTABLE void PowerOff(const bool);
     /**
      * @brief Reboot
      * 重启接口
      */
-    Q_SCRIPTABLE void Reboot();
+    Q_SCRIPTABLE void Reboot(const bool);
 
     /**
-     * @brief GetMaxBrightness
-     * 获取屏幕亮度的最大值
+     * @brief SetPowerConfig
+     * 设置电源配置项
      */
-    Q_SCRIPTABLE qulonglong GetMaxBrightness();
-
-    /**
-     * @brief GetMaxBrightness
-     * 获取屏幕当前亮度
-     */
-    Q_SCRIPTABLE int GetBrightness();
+    Q_SCRIPTABLE void SetPowerConfig(const QString, const QDBusVariant);
 
     /**
      * @brief SuspendThenHibernate
      * 睡眠转休眠（时间默认设置为2小时）
      */
-    Q_SCRIPTABLE void SuspendThenHibernate();
+    Q_SCRIPTABLE void SuspendThenHibernate(const bool);
 
-private:
-    int modelName;
+    /**
+     * @brief TurnOffDisplay
+     * 声音设置
+     */
+    Q_SCRIPTABLE void SetAudioMode(const int);
+
+    /**
+     * @brief TurnOffDisplay
+     * pcie相关设置
+     */
+    Q_SCRIPTABLE QString SetPcieAspmMode(const int);
 };
 
 #endif // SYSDBUSREGISTER_H

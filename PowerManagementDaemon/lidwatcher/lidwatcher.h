@@ -37,11 +37,13 @@ public:
 private:
     void inhibitSystemdLogin();
     bool getBatteryState();
-    QDBusUnixFileDescriptor logindLock;
+    QDBusUnixFileDescriptor m_logindLock;
 
-    bool displayState;
+    bool m_displayState;
+    bool m_lidState;
 private slots:
     void dealLidWatcherMssage(void);
+    void dealWakeUpSignal(bool);
 };
 
 #endif // LIDWATCHER_H

@@ -27,7 +27,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 TRANSLATIONS+=\
     translations/ukui-power-manager-tray_bo.ts \
     translations/ukui-power-manager-tray_zh_CN.ts \
-    translations/ukui-power-manager-tray_tr.ts
+    translations/ukui-power-manager-tray_tr.ts \
 
 QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/tray/translations/
 
@@ -56,7 +56,7 @@ DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
 LIBS += -lukui-log4qt
 
 CONFIG += c++11 no_keywords link_pkgconfig
-PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets kysdk-waylandhelper
+PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets
 
 SOURCES += \
     batteryicon.cpp \

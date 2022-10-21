@@ -33,16 +33,12 @@
 #include <unistd.h>
 #include "kwindowsystem.h"
 
-#include "ukuistylehelper/ukuistylehelper.h"
-
-#include "windowmanager/windowmanager.h"
-
 PowerTray::PowerTray(QObject *parent) : QObject(parent)
 {
-    iface = new QDBusInterface("org.ukui.upower", "/", "org.ukui.upower", QDBusConnection::sessionBus());
+    iface = new QDBusInterface("org.ukui.upower", "/upower", "org.ukui.upower", QDBusConnection::sessionBus());
     while (!iface->isValid()) {
         QThread::sleep(1);
-        iface = new QDBusInterface("org.ukui.upower", "/", "org.ukui.upower", QDBusConnection::sessionBus());
+        iface = new QDBusInterface("org.ukui.upower", "/upower", "org.ukui.upower", QDBusConnection::sessionBus());
     }
     QDBusPendingReply<QString> reply = iface->call("DaemonVersion");
     reply.waitForFinished();
@@ -51,7 +47,9 @@ PowerTray::PowerTray(QObject *parent) : QObject(parent)
     } else {
         qDebug() << "upower version get error!";
     }
-    QDBusPendingReply<int> replyState = iface->call("BatteryState");
+    batIface = new QDBusInterface(
+        "org.ukui.upower", "/upower/BatteryInfo", "org.ukui.upower.battery", QDBusConnection::sessionBus());
+    QDBusPendingReply<int> replyState = batIface->call("BatteryState");
     replyState.waitForFinished();
     if (replyState.isValid()) {
         qDebug() << "BatteryState is:" << replyState.value();
@@ -69,11 +67,11 @@ void PowerTray::initPowerTray()
     trayIcon = new QSystemTrayIcon(this);
     EngineDevice *ed;
     ed = EngineDevice::getInstance();
-    //    m_isPowerWindowInit = false;
     QDBusConnection::sessionBus().connect(
-        QString(), "/", "org.ukui.upower", "BatteryIcon", this, SLOT(IconChanged(QString)));
+        QString(), "/upower/BatteryInfo", "org.ukui.upower.battery", "BatteryIcon", this, SLOT(IconChanged(QString)));
     connect(ed, SIGNAL(engine_signal_summary_change(QString)), this, SLOT(onSumChanged(QString)));
-    initUi(ed->engine_get_summary());
+    trayIcon->setToolTip(ed->engine_get_summary());
+    initUi();
     connect(
         trayIcon,
         SIGNAL(activated(QSystemTrayIcon::ActivationReason)),
@@ -83,9 +81,9 @@ void PowerTray::initPowerTray()
 
 QString PowerTray::getMachineType()
 {
-    QDBusReply<QString> reply = iface->call("MachineType");
+    QDBusReply<int> reply = iface->call("MachineType");
     if (reply.isValid()) {
-        if ("book" == reply.value()) {
+        if (1 == reply.value()) {
             qDebug() << "book";
             return "book";
         } else {
@@ -105,6 +103,7 @@ void PowerTray::onSumChanged(QString str)
 
 void PowerTray::IconChanged(QString str)
 {
+    qDebug() << "icon name is : " << str;
     if (!str.isNull()) {
         QIcon icon = QIcon::fromTheme(str);
         trayIcon->setIcon(icon);
@@ -128,23 +127,21 @@ void PowerTray::onActivatedIcon(QSystemTrayIcon::ActivationReason reason)
             return;
         }
         powerWindow->set_window_position();
-        // powerWindow->showByWaylandHelper();
         KWindowSystem::setState(powerWindow->winId(), NET::SkipTaskbar | NET::SkipPager);
         powerWindow->show();
     }
 }
 
-void PowerTray::initUi(QString tooltip)
+void PowerTray::initUi()
 {
     menu = new QMenu();
     menu->setAttribute(Qt::WA_TranslucentBackground);
-    trayIcon->setToolTip(tooltip);
     trayIcon->setContextMenu(menu);
     QAction *pset_preference = new QAction(menu);
     QIcon icon = QIcon::fromTheme("document-page-setup-symbolic");
     pset_preference->setIcon(icon);
     pset_preference->setText(tr("SetPower"));
-    QDBusReply<QString> reply = iface->call("IconName");
+    QDBusReply<QString> reply = batIface->call("IconName");
     qDebug() << reply.value();
     IconChanged(reply.value());
     connect(pset_preference, &QAction::triggered, this, &PowerTray::set_preference_func);
@@ -186,5 +183,9 @@ PowerTray::~PowerTray()
     if (nullptr != iface) {
         delete iface;
         iface = nullptr;
+    }
+    if (nullptr != batIface) {
+        delete batIface;
+        batIface = nullptr;
     }
 }
