@@ -47,11 +47,13 @@ QWidget *Power::pluginUi()
         const QByteArray styleID(STYLE_FONT_SCHEMA);
         const QByteArray id(SESSION_SCHEMA);
         const QByteArray iid(SCREENSAVER_SCHEMA);
+        const QByteArray powerID(POWER_SCHEMA);
         if (QGSettings::isSchemaInstalled(id) && QGSettings::isSchemaInstalled(styleID)
             && QGSettings::isSchemaInstalled(iid)) {
             stylesettings = new QGSettings(styleID, QByteArray(), this);
             sessionsettings = new QGSettings(id, QByteArray(), this);
             screensettings = new QGSettings(iid, QByteArray(), this);
+            settings = new QGSettings(powerID, QByteArray(), this);
             connect(stylesettings, &QGSettings::changed, [=](QString key) {
                 if ("systemFont" == key || "systemFontSize" == key) {
                     retranslateUi();
@@ -253,6 +255,27 @@ void Power::InitUI(QWidget *widget)
     PowerPlanwidget->setMaximumSize(QSize(16777215, 16777215));
     PowerPlanwidget->setFrameShape(QFrame::Box);
 
+
+    powerPlan();
+    batterySavingWidget();
+
+    mverticalLayout->addWidget(PowerPlanwidget);
+    mverticalLayout->addSpacing(24);
+
+    BatteryPlanTitleLabel = new TitleLabel(Powerwidget);
+    mverticalLayout->addWidget(BatteryPlanTitleLabel);
+
+    BatterySavePlanTitleLabel = new TitleLabel(Powerwidget);
+    mverticalLayout->addWidget(BatterySavePlanTitleLabel);
+
+    mverticalLayout->addWidget(Batterywidget);
+    mverticalLayout->addStretch();
+
+    retranslateUi();
+}
+
+void Power::powerPlan()
+{
     // 电源计划布局
     QVBoxLayout *PowerPlanLayout = new QVBoxLayout(PowerPlanwidget);
     PowerPlanLayout->setContentsMargins(0, 0, 0, 0);
@@ -296,14 +319,16 @@ void Power::InitUI(QWidget *widget)
     mBatteryLayout->addWidget(mBatteryComboBox);
 
     PowerPlanLayout->addWidget(mBatteryFrame);
+}
 
-    mverticalLayout->addWidget(PowerPlanwidget);
-    mverticalLayout->addSpacing(24);
+void Power::batterySavingWidget()
+{
+    /* 电池节电计划
+     * Batterywidget 为电池节电计划的主界面
+     * BatteryLayout 纵向布局
+     * mOpenBatterySaveFrame  mBatterySaveOpenLayout mBatterySaveLevel 开启节电模式选项
+     */
 
-    BatteryPlanTitleLabel = new TitleLabel(Powerwidget);
-    mverticalLayout->addWidget(BatteryPlanTitleLabel);
-
-    // 电池节能计划
     Batterywidget = new QFrame(widget);
     Batterywidget->setMinimumSize(QSize(550, 0));
     Batterywidget->setMaximumSize(QSize(16777215, 16777215));
@@ -313,55 +338,63 @@ void Power::InitUI(QWidget *widget)
     BatteryLayout->setContentsMargins(0, 0, 0, 0);
     BatteryLayout->setSpacing(0);
 
-    mDarkenFrame = new QFrame(Batterywidget);
-    setFrame_Noframe(mDarkenFrame);
+    /********************************************************
+    ************************开启节能模式***********************
+    *********************************************************/
+    mOpenBatterySaveFrame = new QFrame(Batterywidget);
+    setFrame_Noframe(mOpenBatterySaveFrame);
 
-    QHBoxLayout *mDarkenLayout = new QHBoxLayout(mDarkenFrame);
-    mDarkenLayout->setContentsMargins(16, 0, 16, 0);
+    QHBoxLayout *mBatterySaveOpenLayout = new QHBoxLayout(mOpenBatterySaveFrame);
+    mBatterySaveOpenLayout->setContentsMargins(16, 0, 16, 0);
 
-    mDarkenLabel = new QLabel(mDarkenFrame);
-    mDarkenLabel->setFixedSize(550, 59);
 
-    mDarkenComboBox = new QComboBox(mDarkenFrame);
-    mDarkenComboBox->setObjectName("darken");
-    mDarkenComboBox->setMinimumWidth(200);
+    mBatterySaveLevel = new QLabel(mOpenBatterySaveFrame);
+    mBatterySaveLevel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    mBatterySaveLevel->setText(tr("Open BatterySaving"));
 
-    mDarkenLayout->addWidget(mDarkenLabel);
-    mDarkenLayout->addWidget(mDarkenComboBox);
 
-    BatteryLayout->addWidget(mDarkenFrame);
+    mOpenBatterySavingBtn = new KSwitchButton(mOpenBatterySaveFrame);
+    mOpenBatterySavingBtn->setObjectName("OpenBatterySaving");
+    mOpenBatterySavingBtn->setMinimumWidth(50);
 
-    line_8 = setLine(Batterywidget);
-    BatteryLayout->addWidget(line_8);
+    mBatterySaveOpenLayout->addWidget(mBatterySaveLevel);
+    mBatterySaveOpenLayout->addWidget(mOpenBatterySavingBtn);
 
-    mLowpowerFrame = new QFrame(Batterywidget);
-    setFrame_Noframe(mLowpowerFrame);
+    BatteryLayout->addWidget(mOpenBatterySaveFrame);
 
-    mLowpowerLabel1 = new QLabel(mLowpowerFrame);
-    mLowpowerLabel1->setFixedSize(84, 60);
-    mLowpowerLabel2 = new QLabel(mLowpowerFrame);
-    mLowpowerLabel2->setFixedSize(370, 60);
-
-    QHBoxLayout *mLowpowerLayout = new QHBoxLayout(mLowpowerFrame);
-    mLowpowerLayout->setContentsMargins(16, 0, 16, 0);
-
-    mLowpowerComboBox1 = new QComboBox(mLowpowerFrame);
-    mLowpowerComboBox1->setObjectName("lowbatterylimit");
-    mLowpowerComboBox1->setFixedWidth(80);
-    mLowpowerComboBox2 = new QComboBox(mLowpowerFrame);
-    mLowpowerComboBox2->setObjectName("lowbatterysettings");
-    mLowpowerComboBox2->setMinimumWidth(200);
-
-    mLowpowerLayout->setSpacing(8);
-    mLowpowerLayout->addWidget(mLowpowerLabel1);
-    mLowpowerLayout->addWidget(mLowpowerComboBox1);
-    mLowpowerLayout->addWidget(mLowpowerLabel2);
-    mLowpowerLayout->addWidget(mLowpowerComboBox2);
-
-    BatteryLayout->addWidget(mLowpowerFrame);
 
     line_9 = setLine(Batterywidget);
     BatteryLayout->addWidget(line_9);
+
+
+    /********************************************************
+    *****************节电模式自动降低屏幕亮度********************
+    *********************************************************/
+    mAutoBrightnessFrame = new QFrame(Batterywidget);
+    setFrame_Noframe(mAutoBrightnessFrame);
+
+    QHBoxLayout *mAutoBrightnessLayout = new QHBoxLayout(mAutoBrightnessFrame);
+    mAutoBrightnessLayout->setContentsMargins(16, 0, 16, 0);
+
+
+    mAutoBrightnessLevel = new QLabel(mOpenBatterySaveFrame);
+    mAutoBrightnessLevel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    mAutoBrightnessLevel->setText(tr("Auto Display BrightnessLevel"));
+
+
+    mAutoBrightnessBtn = new KSwitchButton(mAutoBrightnessFrame);
+    mAutoBrightnessBtn->setObjectName("mAutoBrightnessBtn");
+    mAutoBrightnessBtn->setMinimumWidth(50);
+
+    mAutoBrightnessLayout->addWidget(mAutoBrightnessLevel);
+    mAutoBrightnessLayout->addWidget(mAutoBrightnessBtn);
+
+    BatteryLayout->addWidget(mAutoBrightnessFrame);
+
+
+    /********************************************************
+    ***************电量低于%20自动开启节电模式*******************
+    *********************************************************/
 
     mNoticeLFrame = new QFrame(Batterywidget);
     setFrame_Noframe(mNoticeLFrame);
@@ -370,84 +403,30 @@ void Power::InitUI(QWidget *widget)
     mNoticeLayout->setContentsMargins(16, 0, 16, 0);
 
     mNoticeLabel = new QLabel(mNoticeLFrame);
-    mNoticeLabel->setFixedSize(550, 59);
+    mNoticeLabel->setFixedSize(60, 59);
+    mNoticeLabel->setText(tr("Battery Lower than"));
 
     mNoticeComboBox = new QComboBox(mNoticeLFrame);
     mNoticeComboBox->setObjectName("noticesettings");
-    mNoticeComboBox->setMinimumWidth(200);
+    mNoticeComboBox->setFixedWidth(85);
+
+    mLowBatteryAutoSavingLebel = new QLabel(mNoticeLFrame);
+    mLowBatteryAutoSavingLebel->setFixedSize(550, 59);
+    mLowBatteryAutoSavingLebel->setText(tr("Open AutoSaving Mode"));
+
+    mLowBatteryAutoSavingBtn = new KSwitchButton(mNoticeLFrame);
+    mLowBatteryAutoSavingBtn->setObjectName("mLowBatteryAutoSavingBtn");
+    mLowBatteryAutoSavingBtn->setFixedWidth(50);
 
     mNoticeLayout->addWidget(mNoticeLabel);
     mNoticeLayout->addWidget(mNoticeComboBox);
+    mNoticeLayout->addWidget(mLowBatteryAutoSavingLebel);
+    mNoticeLayout->addSpacerItem(new QSpacerItem(0,160,QSizePolicy::Expanding,QSizePolicy::Expanding));
+    mNoticeLayout->addWidget(mLowBatteryAutoSavingBtn);
+
+
 
     BatteryLayout->addWidget(mNoticeLFrame);
-
-    line_10 = setLine(Batterywidget);
-    BatteryLayout->addWidget(line_10);
-
-    mLowSaveFrame = new QFrame(Batterywidget);
-    setFrame_Noframe(mLowSaveFrame);
-
-    QHBoxLayout *mLowSaveLayout = new QHBoxLayout(mLowSaveFrame);
-    mLowSaveLayout->setContentsMargins(16, 0, 16, 0);
-
-    mLowSaveLabel = new QLabel(mLowSaveFrame);
-    mLowSaveLabel->setFixedSize(550, 59);
-
-    mLowSaveBtn = new KSwitchButton(mLowSaveFrame);
-    mLowSaveBtn->setObjectName("lowbatterysave");
-
-    mLowSaveLayout->addWidget(mLowSaveLabel);
-    mLowSaveLayout->addStretch();
-    mLowSaveLayout->addWidget(mLowSaveBtn);
-
-    BatteryLayout->addWidget(mLowSaveFrame);
-
-    line_11 = setLine(Batterywidget);
-    BatteryLayout->addWidget(line_11);
-
-    mBatterySaveFrame = new QFrame(Batterywidget);
-    setFrame_Noframe(mBatterySaveFrame);
-
-    QHBoxLayout *mBatterySaveLayout = new QHBoxLayout(mBatterySaveFrame);
-    mBatterySaveLayout->setContentsMargins(16, 0, 16, 0);
-
-    mBatterySaveLabel = new QLabel(mBatterySaveFrame);
-    mBatterySaveLabel->setFixedSize(550, 59);
-
-    mBatterySaveBtn = new KSwitchButton(mBatterySaveFrame);
-    mBatterySaveBtn->setObjectName("batterysave");
-
-    mBatterySaveLayout->addWidget(mBatterySaveLabel);
-    mBatterySaveLayout->addStretch();
-    mBatterySaveLayout->addWidget(mBatterySaveBtn);
-
-    BatteryLayout->addWidget(mBatterySaveFrame);
-
-    line_12 = setLine(Batterywidget);
-    BatteryLayout->addWidget(line_12);
-
-    mDisplayTimeFrame = new QFrame(Batterywidget);
-    setFrame_Noframe(mDisplayTimeFrame);
-
-    QHBoxLayout *mDisplayTimeLayout = new QHBoxLayout(mDisplayTimeFrame);
-    mDisplayTimeLayout->setContentsMargins(16, 0, 16, 0);
-
-    mDisplayTimeLabel = new QLabel(mDisplayTimeFrame);
-    mDisplayTimeLabel->setFixedSize(550, 59);
-
-    mDisplayTimeBtn = new KSwitchButton(mDisplayTimeFrame);
-    mDisplayTimeBtn->setObjectName("powershowtime");
-
-    mDisplayTimeLayout->addWidget(mDisplayTimeLabel);
-    mDisplayTimeLayout->addStretch();
-    mDisplayTimeLayout->addWidget(mDisplayTimeBtn);
-
-    BatteryLayout->addWidget(mDisplayTimeFrame);
-
-    mverticalLayout->addWidget(Batterywidget);
-    mverticalLayout->addStretch();
-
-    retranslateUi();
 }
 
 void Power::retranslateUi()
@@ -484,43 +463,10 @@ void Power::retranslateUi()
         mBatteryLabel->setToolTip(tr("Using power"));
     }
 
-    if (QLabelSetText(mDarkenLabel, tr(" Time to darken"))) {
-        mDarkenLabel->setToolTip(tr(" Time to darken"));
-    }
-
-    if (QLabelSetText(mLowpowerLabel1, tr("Battery level is lower than"))) {
-        mLowpowerLabel1->setToolTip(tr("Battery level is lower than"));
-    }
-
-    mLowpowerLabel2->setText(tr("Run"));
-
-    if (QLabelSetText(mNoticeLabel, tr("Low battery notification"))) {
-        mNoticeLabel->setToolTip(tr("Low battery notification"));
-    }
-
-    if (QLabelSetText(mLowSaveLabel, tr("Automatically run saving mode when low battery"))) {
-        mLowSaveLabel->setToolTip(tr("Automatically run saving mode when the low battery"));
-    }
-
-    if (QLabelSetText(mBatterySaveLabel, tr("Automatically run saving mode when using battery"))) {
-        mBatterySaveLabel->setToolTip(tr("Automatically run saving mode when using battery"));
-    }
-
-    if (QLabelSetText(mDisplayTimeLabel, tr("Display remaining charging time and usage time"))) {
-        mDisplayTimeLabel->setToolTip(tr("Display remaining charging time and usage time"));
-    }
 }
 
 void Power::resetui()
 {
-    mBatterySaveFrame->hide();
-    mDarkenFrame->hide();
-    mDisplayTimeFrame->hide();
-    mLowSaveFrame->hide();
-    line_8->hide();
-    line_10->hide();
-    line_11->hide();
-    line_12->hide();
     //不存在盖子隐藏该项
     if (!isExitsLid) {
         mCloseLidFrame->hide();
@@ -600,30 +546,13 @@ void Power::setupComponent()
     mBatteryComboBox->insertItem(1, BatteryplanStringList.at(1), "Save Model");
     mBatteryComboBox->insertItem(2, BatteryplanStringList.at(2), "Performance Model");
 
-    //低电量时执行
-    //    LowpowerStringList << tr("nothing") << tr("blank") << tr("suspend") << tr("shutdown");
-    //    mLowpowerComboBox2->insertItem(0, LowpowerStringList.at(0), "nothing");
-    //    mLowpowerComboBox2->insertItem(1, LowpowerStringList.at(1), "blank");
-    //    mLowpowerComboBox2->insertItem(2, LowpowerStringList.at(2), "suspend");
     LowpowerStringList << tr("shutdown");
-    mLowpowerComboBox2->insertItem(0, LowpowerStringList.at(0), "shutdown");
-    if (isExitHibernate) {
-        LowpowerStringList << tr("hibernate");
-        mLowpowerComboBox2->insertItem(1, LowpowerStringList.at(1), "hibernate");
-    }
 
     //低电量通知
     for (int i = 1; i < 5; i++) {
         mNoticeComboBox->insertItem(i - 1, QString("%1%").arg(i * 10));
     }
-
-    //电池低电量范围
-    const int batteryRemain = 10;
-    for (int i = 5; i < batteryRemain; i++) {
-        mLowpowerComboBox1->insertItem(i - 5, QString("%1%").arg(i));
-    }
 }
-
 void Power::setupConnect()
 {
     connect(mSleepPwdBtn, &KSwitchButton::stateChanged, [=](bool checked) {
@@ -638,7 +567,7 @@ void Power::setupConnect()
 
     connect(mPowerKeyComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
         //        设置电源键
-        //        settings->set(BUTTON_POWER_KEY, mPowerKeyComboBox->itemData(index));
+                settings->set(BUTTON_POWER_KEY, mPowerKeyComboBox->itemData(index));
     });
 
     connect(mSleepComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
@@ -658,20 +587,6 @@ void Power::setupConnect()
         }
     });
 
-//    connect(mSleepComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
-//        Q_UNUSED(index)
-//        int closeDisplayTime = mCloseComboBox->currentData(Qt::UserRole).toInt() * 60;
-//        int sleepComputerTime = mSleepComboBox->currentData(Qt::UserRole).toInt() * 60;
-//        if (0 == sleepComputerTime) {
-//            setConfigValue(SLEEP_COMPUTER_BATTERY, -1);
-//        } else {
-//            setConfigValue(SLEEP_COMPUTER_BATTERY, QVariant(sleepComputerTime));
-//            if (sleepComputerTime < closeDisplayTime) {
-//                setConfigValue(SLEEP_DISPLAY_BAT_KEY, QVariant(sleepComputerTime));
-//            }
-//        }
-//    });
-
     connect(mCloseComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
         Q_UNUSED(index)
         int closeDisplayTime = mCloseComboBox->currentData(Qt::UserRole).toInt() * 60;
@@ -688,20 +603,6 @@ void Power::setupConnect()
             }
         }
     });
-
-//    connect(mCloseComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
-//        Q_UNUSED(index)
-//        int closeDisplayTime = mCloseComboBox->currentData(Qt::UserRole).toInt() * 60;
-//        int sleepComputerTime = mSleepComboBox->currentData(Qt::UserRole).toInt() * 60;
-//        if (0 == closeDisplayTime) {
-//            setConfigValue(SLEEP_DISPLAY_BAT_KEY, -1);
-//        } else {
-//            setConfigValue(SLEEP_DISPLAY_BAT_KEY, QVariant(closeDisplayTime));
-//            if (closeDisplayTime > sleepComputerTime) {
-//                setConfigValue(SLEEP_COMPUTER_BATTERY, QVariant(closeDisplayTime));
-//            }
-//        }
-//    });
 
     connect(mCloseLidComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
         setConfigValue(BUTTON_LID_AC, mCloseLidComboBox->itemData(index));
@@ -728,26 +629,6 @@ void Power::setupConnect()
         }
     });
 
-    connect(mLowpowerComboBox1, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
-        setConfigValue(CRITICAL_BATTERY, index + 5);
-        //        settings->set(PER_ACTION_KEY, index);
-    });
-
-    connect(mLowpowerComboBox2, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
-        setConfigValue(ACTION_CRITICAL_BATTERY, mLowpowerComboBox2->itemData(index));
-        //        settings->set(ACTION_CRI_BTY, mLowpowerComboBox2->itemData(index));
-    });
-
-    connect(mNoticeComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
-        setConfigValue(LOW_BATTERY, (index + 1) * 10);
-    });
-
-    //    connect(mLowSaveBtn, &KSwitchButton::stateChanged, [=](bool checked) {
-    //        m_iface->call("", checked);
-    //    });
-
-    //    connect(settings, &QGSettings::changed, this, &Power::initCustomPlanStatus);
-
     connect(screensettings, &QGSettings::changed, [=]() {
         mSleepPwdBtn->blockSignals(true);
         mWakenPwdBtn->blockSignals(true);
@@ -760,6 +641,22 @@ void Power::setupConnect()
         mSleepPwdBtn->blockSignals(false);
         mWakenPwdBtn->blockSignals(false);
     });
+
+    connect(mOpenBatterySavingBtn, &KSwitchButton::stateChanged, [=](bool checked) {
+        setConfigValue(BATTERY_SAVER, (int)checked);
+        qDebug()<<"BATTERY_SAVER"<<(int)checked;
+    });
+
+    connect(mAutoBrightnessBtn, &KSwitchButton::stateChanged, [=](bool checked) {
+        setConfigValue(BATTERY_SAVER_BRIGHTNESS, checked);
+        qDebug()<<"BATTERY_SAVER_BRIGHTNESS"<<checked;
+    });
+
+    connect(mLowBatteryAutoSavingBtn, &KSwitchButton::stateChanged, [=](bool checked) {
+        setConfigValue(BATTERY_SAVER_AUTO, checked);
+        qDebug()<<"BATTERY_SAVER_AUTO"<<checked;
+    });
+
 
     QDBusConnection::sessionBus().connect(
         UKUI_UPOWER_SERVICE,
@@ -774,7 +671,7 @@ void Power::initCustomPlanStatus(QStringList list)
 {
     if (mFirstLoad) {
         list << SLEEP_COMPUTER_AC << SLEEP_DISPLAY_AC_KEY << BUTTON_LID_AC << POWER_POLICY_AC << POWER_POLICY_BATTERY
-             << CRITICAL_BATTERY << ACTION_CRITICAL_BATTERY << LOW_BATTERY;
+             << CRITICAL_BATTERY << ACTION_CRITICAL_BATTERY << LOW_BATTERY << BATTERY_SAVER << BATTERY_SAVER_BRIGHTNESS <<BATTERY_SAVER_AUTO;
     }
     // 信号阻塞
     mPowerKeyComboBox->blockSignals(true);
@@ -783,11 +680,7 @@ void Power::initCustomPlanStatus(QStringList list)
     mCloseLidComboBox->blockSignals(true);
     mPowerComboBox->blockSignals(true);
     mBatteryComboBox->blockSignals(true);
-    mLowpowerComboBox1->blockSignals(true);
-    mLowpowerComboBox2->blockSignals(true);
     mNoticeComboBox->blockSignals(true);
-    mLowSaveBtn->blockSignals(true);
-    mBatterySaveBtn->blockSignals(true);
     //    mPowerKeyComboBox->setCurrentIndex(mPowerKeyComboBox->findData(settings->get(BUTTON_POWER_KEY).toString()));
     //    if (settings->get(SLEEP_COMPUTER_AC_KEY).toInt() == -1) {
     if (-1 != list.indexOf(SLEEP_COMPUTER_AC)) {
@@ -827,22 +720,28 @@ void Power::initCustomPlanStatus(QStringList list)
             mBatteryComboBox->setCurrentIndex(2);
         }
     }
-    if (-1 != list.indexOf(CRITICAL_BATTERY)) {
-        mLowpowerComboBox1->setCurrentIndex(getPowerConfData("GetCriticalBattery", t1.Int) - 5);
+
+    if (-1 != list.indexOf(BATTERY_SAVER)) {
+        int batterysaver = getPowerConfData("GetBatterySaver", t1.Int) ;
+        if (2 == batterysaver) {
+            Batterywidget->setVisible(false);
+            BatteryPlanTitleLabel->setVisible(false);
+        } else {
+            Batterywidget->setVisible(true);
+            BatteryPlanTitleLabel->setVisible(true);
+            mOpenBatterySavingBtn->setChecked((bool)batterysaver);
+        }
     }
-    if (-1 != list.indexOf(ACTION_CRITICAL_BATTERY)) {
-        mLowpowerComboBox2->setCurrentIndex(
-            mLowpowerComboBox2->findData(getPowerConfData("GetActionCriticalBat", t1.Str)));
+
+    if (-1 != list.indexOf(BATTERY_SAVER_BRIGHTNESS)) {
+        qDebug()<<"GetBatterySaverBrightness"<<getPowerConfData("GetBatterySaverBrightness", t1.Bool);
+        mAutoBrightnessBtn->setChecked((bool)getPowerConfData("GetBatterySaverBrightness", t1.Bool));
     }
-    if (-1 != list.indexOf(LOW_BATTERY)) {
-        mNoticeComboBox->setCurrentIndex(getPowerConfData("GetLowBattery", t1.Int) / 10 - 1);
+
+    if (-1 != list.indexOf(BATTERY_SAVER_AUTO)) {
+        qDebug()<<"GetBatterySaverAuto"<<getPowerConfData("GetBatterySaverAuto", t1.Bool);
+        mLowBatteryAutoSavingBtn->setChecked(getPowerConfData("GetBatterySaverAuto", t1.Bool));
     }
-    //    if (mKeys.contains("lowBatteryAutoSave")) {
-    //        mLowSaveBtn->setChecked(settings->get(LOW_BATTERY_AUTO_SAVE).toBool());
-    //    } else {
-    //        mLowSaveFrame->hide();
-    //        line_10->hide();
-    //    }
 
     // 信号阻塞解除
     mPowerKeyComboBox->blockSignals(false);
@@ -851,11 +750,7 @@ void Power::initCustomPlanStatus(QStringList list)
     mCloseLidComboBox->blockSignals(false);
     mPowerComboBox->blockSignals(false);
     mBatteryComboBox->blockSignals(false);
-    mLowpowerComboBox1->blockSignals(false);
-    mLowpowerComboBox2->blockSignals(false);
     mNoticeComboBox->blockSignals(false);
-    mLowSaveBtn->blockSignals(false);
-    mBatterySaveBtn->blockSignals(false);
 }
 
 void Power::isLidPresent()

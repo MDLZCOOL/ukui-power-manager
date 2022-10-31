@@ -47,6 +47,7 @@ DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
 SOURCES += \
     src/batterysaving.cpp \
     src/brightness.cpp \
+    src/compatibleinterface.cpp \
     src/config.cpp \
     src/idle.cpp \
     src/lid.cpp \
@@ -61,6 +62,7 @@ SOURCES += \
 HEADERS += \
     src/batterysaving.h \
     src/brightness.h \
+    src/compatibleinterface.h \
     src/config.h \
     src/idle.h \
     src/lid.h \

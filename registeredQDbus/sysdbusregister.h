@@ -110,6 +110,8 @@ private:
 
     int convertbrightness(const qulonglong sysBrightness);
 
+    bool m_CanSetBrightness = true;
+
     QProcess m_process;
 
     QByteArray m_cpuType;
@@ -223,6 +225,13 @@ public slots:
      * pcie相关设置
      */
     Q_SCRIPTABLE QString SetPcieAspmMode(const int);
+
+    /**
+     * @brief CanSetBrightness
+     * @return
+     * 电源管理是否调整调整亮度
+     */
+    Q_SCRIPTABLE bool CanSetBrightness();
 };
 
 #endif // SYSDBUSREGISTER_H

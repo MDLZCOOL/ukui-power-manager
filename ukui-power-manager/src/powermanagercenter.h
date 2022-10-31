@@ -29,6 +29,7 @@ class Notification;
 class PowerManagerControl;
 class PowerPolicy;
 class LowBattery;
+class CompatibleInterface;
 
 
 class PowerManagerCenter : public QObject
@@ -61,6 +62,7 @@ private:
     QPointer<PowerManagerControl> m_control;
     QPointer<PowerPolicy> m_policy;
     QPointer<LowBattery> m_lowBattery;
+    QPointer<CompatibleInterface> m_compatibleInterface;
     bool m_onBattery;
     bool m_isIdleBrightness=false;
 private slots:

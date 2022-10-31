@@ -79,4 +79,5 @@
 #define POWER_MODE             "power-mode"
 
 #define STYLE_FONT_SCHEMA  "org.ukui.style"
+#define POWER_SCHEMA  "org.ukui.power-manager"
 #endif // POWERMACRODATA_H

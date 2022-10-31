@@ -27,14 +27,20 @@ SysdbusRegister::SysdbusRegister() : m_conf(new PowerConfig)
 {
     if (1 == getBacklightFileNum()) {
         m_modelName = OTHER;
+    } else if (1 > getBacklightFileNum()) {
+        m_CanSetBrightness = false;
     } else {
         m_modelName = getCpuInfo();
     }
     m_susThenHibSet = new QSettings(QString("/etc/systemd/sleep.conf"), QSettings::IniFormat, this);
     m_susThenHibSet->setIniCodec("UTF-8");
     getCpuFreqMode();
-    m_maxBrightness = GetMaxBrightness();
-    m_conf->initBrightness(GetBrightness());
+    if (m_CanSetBrightness) {
+        m_maxBrightness = GetMaxBrightness();
+        m_conf->initBrightness(GetBrightness());
+    } else {
+        m_maxBrightness = 1;
+    }
 }
 
 SysdbusRegister::~SysdbusRegister() {}
@@ -42,6 +48,11 @@ SysdbusRegister::~SysdbusRegister() {}
 void SysdbusRegister::ExitService()
 {
     qApp->exit(0);
+}
+
+bool SysdbusRegister::CanSetBrightness()
+{
+    return m_CanSetBrightness;
 }
 
 QString SysdbusRegister::executeLinuxCmd(QString strCmd)

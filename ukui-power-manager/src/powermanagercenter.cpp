@@ -24,6 +24,7 @@
 #include "powermanagercontrol.h"
 #include "notification.h"
 #include "batterysaving.h"
+#include "compatibleinterface.h"
 
 PowerManagerCenter::PowerManagerCenter() : m_config(Singleton<Config>::Instance())
 {
@@ -48,6 +49,7 @@ void PowerManagerCenter::initPowerManagerCenter()
 void PowerManagerCenter::initPowerModule(const int &type)
 {
     m_idle = Singleton<Idle>::Instance();
+    m_compatibleInterface = Singleton<CompatibleInterface>::Instance();
     m_control = Singleton<PowerManagerControl>::Instance();
     if (Laptop == type) {
         m_notification = Singleton<Notification>::Instance();

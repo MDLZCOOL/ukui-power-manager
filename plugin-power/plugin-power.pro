@@ -24,6 +24,9 @@ isEmpty(PREFIX) {
 qm_files.files = translations/*
 qm_files.path = /usr/share/ukui-power-manager/power-plugin/translations
 
+ts_files.files = translations/*
+ts_files.path = /usr/share/ukui-power-manager/power-plugin/translations
+
 CONFIG(release, debug|release) {
     !system($$PWD/translate_generation.sh): error("Failed to generate translation")
 }
@@ -31,6 +34,7 @@ CONFIG(release, debug|release) {
 
 INSTALLS += target \
             qm_files \
+	    ts_files \
 
 HEADERS += \
     power.h \

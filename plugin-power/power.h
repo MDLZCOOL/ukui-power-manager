@@ -24,6 +24,7 @@ struct dataType
 {
     const QString Str = "";
     const int Int = -101;
+    const bool Bool = true;
 };
 
 class Power : public QObject, CommonInterface
@@ -51,6 +52,16 @@ public:
     void retranslateUi();
     void resetui();
     void initSearchText();      // 搜索翻译
+    /**
+     * @brief batterySavingWidget
+     * 电池节电计划界面
+     */
+    void batterySavingWidget();
+    /**
+     * @brief powerPlan
+     * 电源计划
+     */
+    void powerPlan();
     void setupComponent();
     void setupConnect();
     void isLidPresent();
@@ -59,6 +70,8 @@ public:
     bool QLabelSetText(QLabel *label, QString string);
     void clearAutoItem(QVBoxLayout *mLyt);
     void setFrame_Noframe(QFrame *frame);
+
+
     QFrame *setLine(QFrame *frame);
 
 public slots:
@@ -68,6 +81,7 @@ private:
     QGSettings *screensettings;
     QGSettings *stylesettings;
     QGSettings *sessionsettings;
+    QGSettings *settings;
 
     bool mFirstLoad;
     QDBusInterface *m_iface;
@@ -79,6 +93,7 @@ private:
     TitleLabel *CustomTitleLabel;
     TitleLabel *PowerPlanTitleLabel;
     TitleLabel *BatteryPlanTitleLabel;
+    TitleLabel *BatterySavePlanTitleLabel;
     QLabel *mSleepPwdLabel;
     QLabel *mWakenPwdLabel;
     QLabel *mPowerKeyLabel;
@@ -87,13 +102,11 @@ private:
     QLabel *mCloseLidLabel;
     QLabel *mPowerLabel;
     QLabel *mBatteryLabel;
-    QLabel *mDarkenLabel;
-    QLabel *mLowpowerLabel1;
-    QLabel *mLowpowerLabel2;
     QLabel *mNoticeLabel;
-    QLabel *mLowSaveLabel;
-    QLabel *mBatterySaveLabel;
     QLabel *mDisplayTimeLabel;
+    QLabel *mBatterySaveLevel;
+    QLabel *mAutoBrightnessLevel;
+    QLabel *mLowBatteryAutoSavingLebel;
 
     QFrame *Powerwidget;
     QFrame *PowerPlanwidget;
@@ -106,12 +119,10 @@ private:
     QFrame *mCloseLidFrame;
     QFrame *mPowerFrame;
     QFrame *mBatteryFrame;
-    QFrame *mDarkenFrame;
-    QFrame *mLowpowerFrame;
     QFrame *mNoticeLFrame;
-    QFrame *mLowSaveFrame;
-    QFrame *mBatterySaveFrame;
-    QFrame *mDisplayTimeFrame;
+    //开启节电计划
+    QFrame *mOpenBatterySaveFrame;
+    QFrame *mAutoBrightnessFrame;
 
     QFrame *line_1;
     QFrame *line_2;
@@ -120,11 +131,7 @@ private:
     QFrame *line_5;
     QFrame *line_6;
     QFrame *line_7;
-    QFrame *line_8;
     QFrame *line_9;
-    QFrame *line_10;
-    QFrame *line_11;
-    QFrame *line_12;
 
     QSpacerItem *mItem;
 
@@ -135,15 +142,14 @@ private:
     QComboBox *mPowerComboBox;
     QComboBox *mBatteryComboBox;
     QComboBox *mDarkenComboBox;
-    QComboBox *mLowpowerComboBox1;
-    QComboBox *mLowpowerComboBox2;
     QComboBox *mNoticeComboBox;
 
     KSwitchButton *mSleepPwdBtn;
     KSwitchButton *mWakenPwdBtn;
-    KSwitchButton *mLowSaveBtn;
-    KSwitchButton *mBatterySaveBtn;
-    KSwitchButton *mDisplayTimeBtn;
+    //开启节电模式
+    KSwitchButton *mOpenBatterySavingBtn;
+    KSwitchButton *mAutoBrightnessBtn;
+    KSwitchButton *mLowBatteryAutoSavingBtn;
 
     QButtonGroup *mPowerBtnGroup;
 
