@@ -1,0 +1,1215 @@
+From: hepuyao <hepuyao@kylinos.cn>
+Date: Mon, 31 Oct 2022 14:33:52 +0800
+Subject: =?utf-8?b?6YCa6L+HZ2l0bGFi55qE5pS55Yqo?=
+
+---
+ plugin-power/plugin-power.pro                  |   4 +
+ plugin-power/power.cpp                         | 355 +++++++++----------------
+ plugin-power/power.h                           |  44 +--
+ plugin-power/powermacrodata.h                  |   1 +
+ plugin-power/translations/zh_CN.qm             | Bin 2221 -> 1951 bytes
+ plugin-power/translations/zh_CN.ts             | 156 +++++------
+ powermanagement.pro                            |   1 +
+ registeredQDbus/sysdbusregister.cpp            |  15 +-
+ registeredQDbus/sysdbusregister.h              |   9 +
+ ukui-power-manager/src/compatibleinterface.cpp |  21 ++
+ ukui-power-manager/src/compatibleinterface.h   |  23 ++
+ ukui-power-manager/src/powermanagercenter.cpp  |   2 +
+ ukui-power-manager/src/powermanagercenter.h    |   2 +
+ ukui-power-manager/ukui-power-manager.pro      |   2 +
+ ukui-upower/resources/power-manager.conf       |   2 +-
+ 15 files changed, 308 insertions(+), 329 deletions(-)
+ create mode 100644 ukui-power-manager/src/compatibleinterface.cpp
+ create mode 100644 ukui-power-manager/src/compatibleinterface.h
+
+diff --git a/plugin-power/plugin-power.pro b/plugin-power/plugin-power.pro
+index c65374c..f7e660a 100644
+--- a/plugin-power/plugin-power.pro
++++ b/plugin-power/plugin-power.pro
+@@ -24,6 +24,9 @@ isEmpty(PREFIX) {
+ qm_files.files = translations/*
+ qm_files.path = /usr/share/ukui-power-manager/power-plugin/translations
+ 
++ts_files.files = translations/*
++ts_files.path = /usr/share/ukui-power-manager/power-plugin/translations
++
+ CONFIG(release, debug|release) {
+     !system($$PWD/translate_generation.sh): error("Failed to generate translation")
+ }
+@@ -31,6 +34,7 @@ CONFIG(release, debug|release) {
+ 
+ INSTALLS += target \
+             qm_files \
++	    ts_files \
+ 
+ HEADERS += \
+     power.h \
+diff --git a/plugin-power/power.cpp b/plugin-power/power.cpp
+index 7538c6f..91c1e2f 100644
+--- a/plugin-power/power.cpp
++++ b/plugin-power/power.cpp
+@@ -47,11 +47,13 @@ QWidget *Power::pluginUi()
+         const QByteArray styleID(STYLE_FONT_SCHEMA);
+         const QByteArray id(SESSION_SCHEMA);
+         const QByteArray iid(SCREENSAVER_SCHEMA);
++        const QByteArray powerID(POWER_SCHEMA);
+         if (QGSettings::isSchemaInstalled(id) && QGSettings::isSchemaInstalled(styleID)
+             && QGSettings::isSchemaInstalled(iid)) {
+             stylesettings = new QGSettings(styleID, QByteArray(), this);
+             sessionsettings = new QGSettings(id, QByteArray(), this);
+             screensettings = new QGSettings(iid, QByteArray(), this);
++            settings = new QGSettings(powerID, QByteArray(), this);
+             connect(stylesettings, &QGSettings::changed, [=](QString key) {
+                 if ("systemFont" == key || "systemFontSize" == key) {
+                     retranslateUi();
+@@ -253,6 +255,27 @@ void Power::InitUI(QWidget *widget)
+     PowerPlanwidget->setMaximumSize(QSize(16777215, 16777215));
+     PowerPlanwidget->setFrameShape(QFrame::Box);
+ 
++
++    powerPlan();
++    batterySavingWidget();
++
++    mverticalLayout->addWidget(PowerPlanwidget);
++    mverticalLayout->addSpacing(24);
++
++    BatteryPlanTitleLabel = new TitleLabel(Powerwidget);
++    mverticalLayout->addWidget(BatteryPlanTitleLabel);
++
++    BatterySavePlanTitleLabel = new TitleLabel(Powerwidget);
++    mverticalLayout->addWidget(BatterySavePlanTitleLabel);
++
++    mverticalLayout->addWidget(Batterywidget);
++    mverticalLayout->addStretch();
++
++    retranslateUi();
++}
++
++void Power::powerPlan()
++{
+     // ç”µæºè®¡åˆ’å¸ƒå±€
+     QVBoxLayout *PowerPlanLayout = new QVBoxLayout(PowerPlanwidget);
+     PowerPlanLayout->setContentsMargins(0, 0, 0, 0);
+@@ -296,14 +319,16 @@ void Power::InitUI(QWidget *widget)
+     mBatteryLayout->addWidget(mBatteryComboBox);
+ 
+     PowerPlanLayout->addWidget(mBatteryFrame);
++}
+ 
+-    mverticalLayout->addWidget(PowerPlanwidget);
+-    mverticalLayout->addSpacing(24);
+-
+-    BatteryPlanTitleLabel = new TitleLabel(Powerwidget);
+-    mverticalLayout->addWidget(BatteryPlanTitleLabel);
++void Power::batterySavingWidget()
++{
++    /* ç”µæ± èŠ‚ç”µè®¡åˆ’
++     * Batterywidget ä¸ºç”µæ± èŠ‚ç”µè®¡åˆ’çš„ä¸»ç•Œé¢
++     * BatteryLayout çºµå‘å¸ƒå±€
++     * mOpenBatterySaveFrame  mBatterySaveOpenLayout mBatterySaveLevel å¼€å¯èŠ‚ç”µæ¨¡å¼é€‰é¡¹
++     */
+ 
+-    // ç”µæ± èŠ‚èƒ½è®¡åˆ’
+     Batterywidget = new QFrame(widget);
+     Batterywidget->setMinimumSize(QSize(550, 0));
+     Batterywidget->setMaximumSize(QSize(16777215, 16777215));
+@@ -313,141 +338,95 @@ void Power::InitUI(QWidget *widget)
+     BatteryLayout->setContentsMargins(0, 0, 0, 0);
+     BatteryLayout->setSpacing(0);
+ 
+-    mDarkenFrame = new QFrame(Batterywidget);
+-    setFrame_Noframe(mDarkenFrame);
+-
+-    QHBoxLayout *mDarkenLayout = new QHBoxLayout(mDarkenFrame);
+-    mDarkenLayout->setContentsMargins(16, 0, 16, 0);
+-
+-    mDarkenLabel = new QLabel(mDarkenFrame);
+-    mDarkenLabel->setFixedSize(550, 59);
++    /********************************************************
++    ************************å¼€å¯èŠ‚èƒ½æ¨¡å¼***********************
++    *********************************************************/
++    mOpenBatterySaveFrame = new QFrame(Batterywidget);
++    setFrame_Noframe(mOpenBatterySaveFrame);
+ 
+-    mDarkenComboBox = new QComboBox(mDarkenFrame);
+-    mDarkenComboBox->setObjectName("darken");
+-    mDarkenComboBox->setMinimumWidth(200);
++    QHBoxLayout *mBatterySaveOpenLayout = new QHBoxLayout(mOpenBatterySaveFrame);
++    mBatterySaveOpenLayout->setContentsMargins(16, 0, 16, 0);
+ 
+-    mDarkenLayout->addWidget(mDarkenLabel);
+-    mDarkenLayout->addWidget(mDarkenComboBox);
+ 
+-    BatteryLayout->addWidget(mDarkenFrame);
++    mBatterySaveLevel = new QLabel(mOpenBatterySaveFrame);
++    mBatterySaveLevel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
++    mBatterySaveLevel->setText(tr("Open BatterySaving"));
+ 
+-    line_8 = setLine(Batterywidget);
+-    BatteryLayout->addWidget(line_8);
+ 
+-    mLowpowerFrame = new QFrame(Batterywidget);
+-    setFrame_Noframe(mLowpowerFrame);
++    mOpenBatterySavingBtn = new KSwitchButton(mOpenBatterySaveFrame);
++    mOpenBatterySavingBtn->setObjectName("OpenBatterySaving");
++    mOpenBatterySavingBtn->setMinimumWidth(50);
+ 
+-    mLowpowerLabel1 = new QLabel(mLowpowerFrame);
+-    mLowpowerLabel1->setFixedSize(84, 60);
+-    mLowpowerLabel2 = new QLabel(mLowpowerFrame);
+-    mLowpowerLabel2->setFixedSize(370, 60);
++    mBatterySaveOpenLayout->addWidget(mBatterySaveLevel);
++    mBatterySaveOpenLayout->addWidget(mOpenBatterySavingBtn);
+ 
+-    QHBoxLayout *mLowpowerLayout = new QHBoxLayout(mLowpowerFrame);
+-    mLowpowerLayout->setContentsMargins(16, 0, 16, 0);
++    BatteryLayout->addWidget(mOpenBatterySaveFrame);
+ 
+-    mLowpowerComboBox1 = new QComboBox(mLowpowerFrame);
+-    mLowpowerComboBox1->setObjectName("lowbatterylimit");
+-    mLowpowerComboBox1->setFixedWidth(80);
+-    mLowpowerComboBox2 = new QComboBox(mLowpowerFrame);
+-    mLowpowerComboBox2->setObjectName("lowbatterysettings");
+-    mLowpowerComboBox2->setMinimumWidth(200);
+-
+-    mLowpowerLayout->setSpacing(8);
+-    mLowpowerLayout->addWidget(mLowpowerLabel1);
+-    mLowpowerLayout->addWidget(mLowpowerComboBox1);
+-    mLowpowerLayout->addWidget(mLowpowerLabel2);
+-    mLowpowerLayout->addWidget(mLowpowerComboBox2);
+-
+-    BatteryLayout->addWidget(mLowpowerFrame);
+ 
+     line_9 = setLine(Batterywidget);
+     BatteryLayout->addWidget(line_9);
+ 
+-    mNoticeLFrame = new QFrame(Batterywidget);
+-    setFrame_Noframe(mNoticeLFrame);
+-
+-    QHBoxLayout *mNoticeLayout = new QHBoxLayout(mNoticeLFrame);
+-    mNoticeLayout->setContentsMargins(16, 0, 16, 0);
+-
+-    mNoticeLabel = new QLabel(mNoticeLFrame);
+-    mNoticeLabel->setFixedSize(550, 59);
+-
+-    mNoticeComboBox = new QComboBox(mNoticeLFrame);
+-    mNoticeComboBox->setObjectName("noticesettings");
+-    mNoticeComboBox->setMinimumWidth(200);
+-
+-    mNoticeLayout->addWidget(mNoticeLabel);
+-    mNoticeLayout->addWidget(mNoticeComboBox);
+-
+-    BatteryLayout->addWidget(mNoticeLFrame);
+-
+-    line_10 = setLine(Batterywidget);
+-    BatteryLayout->addWidget(line_10);
+ 
+-    mLowSaveFrame = new QFrame(Batterywidget);
+-    setFrame_Noframe(mLowSaveFrame);
++    /********************************************************
++    *****************èŠ‚ç”µæ¨¡å¼è‡ªåŠ¨é™ä½å±å¹•äº®åº¦********************
++    *********************************************************/
++    mAutoBrightnessFrame = new QFrame(Batterywidget);
++    setFrame_Noframe(mAutoBrightnessFrame);
+ 
+-    QHBoxLayout *mLowSaveLayout = new QHBoxLayout(mLowSaveFrame);
+-    mLowSaveLayout->setContentsMargins(16, 0, 16, 0);
++    QHBoxLayout *mAutoBrightnessLayout = new QHBoxLayout(mAutoBrightnessFrame);
++    mAutoBrightnessLayout->setContentsMargins(16, 0, 16, 0);
+ 
+-    mLowSaveLabel = new QLabel(mLowSaveFrame);
+-    mLowSaveLabel->setFixedSize(550, 59);
+ 
+-    mLowSaveBtn = new KSwitchButton(mLowSaveFrame);
+-    mLowSaveBtn->setObjectName("lowbatterysave");
++    mAutoBrightnessLevel = new QLabel(mOpenBatterySaveFrame);
++    mAutoBrightnessLevel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
++    mAutoBrightnessLevel->setText(tr("Auto Display BrightnessLevel"));
+ 
+-    mLowSaveLayout->addWidget(mLowSaveLabel);
+-    mLowSaveLayout->addStretch();
+-    mLowSaveLayout->addWidget(mLowSaveBtn);
+ 
+-    BatteryLayout->addWidget(mLowSaveFrame);
++    mAutoBrightnessBtn = new KSwitchButton(mAutoBrightnessFrame);
++    mAutoBrightnessBtn->setObjectName("mAutoBrightnessBtn");
++    mAutoBrightnessBtn->setMinimumWidth(50);
+ 
+-    line_11 = setLine(Batterywidget);
+-    BatteryLayout->addWidget(line_11);
++    mAutoBrightnessLayout->addWidget(mAutoBrightnessLevel);
++    mAutoBrightnessLayout->addWidget(mAutoBrightnessBtn);
+ 
+-    mBatterySaveFrame = new QFrame(Batterywidget);
+-    setFrame_Noframe(mBatterySaveFrame);
++    BatteryLayout->addWidget(mAutoBrightnessFrame);
+ 
+-    QHBoxLayout *mBatterySaveLayout = new QHBoxLayout(mBatterySaveFrame);
+-    mBatterySaveLayout->setContentsMargins(16, 0, 16, 0);
+ 
+-    mBatterySaveLabel = new QLabel(mBatterySaveFrame);
+-    mBatterySaveLabel->setFixedSize(550, 59);
++    /********************************************************
++    ***************ç”µé‡ä½äº%20è‡ªåŠ¨å¼€å¯èŠ‚ç”µæ¨¡å¼*******************
++    *********************************************************/
+ 
+-    mBatterySaveBtn = new KSwitchButton(mBatterySaveFrame);
+-    mBatterySaveBtn->setObjectName("batterysave");
+-
+-    mBatterySaveLayout->addWidget(mBatterySaveLabel);
+-    mBatterySaveLayout->addStretch();
+-    mBatterySaveLayout->addWidget(mBatterySaveBtn);
+-
+-    BatteryLayout->addWidget(mBatterySaveFrame);
++    mNoticeLFrame = new QFrame(Batterywidget);
++    setFrame_Noframe(mNoticeLFrame);
+ 
+-    line_12 = setLine(Batterywidget);
+-    BatteryLayout->addWidget(line_12);
++    QHBoxLayout *mNoticeLayout = new QHBoxLayout(mNoticeLFrame);
++    mNoticeLayout->setContentsMargins(16, 0, 16, 0);
+ 
+-    mDisplayTimeFrame = new QFrame(Batterywidget);
+-    setFrame_Noframe(mDisplayTimeFrame);
++    mNoticeLabel = new QLabel(mNoticeLFrame);
++    mNoticeLabel->setFixedSize(60, 59);
++    mNoticeLabel->setText(tr("Battery Lower than"));
+ 
+-    QHBoxLayout *mDisplayTimeLayout = new QHBoxLayout(mDisplayTimeFrame);
+-    mDisplayTimeLayout->setContentsMargins(16, 0, 16, 0);
++    mNoticeComboBox = new QComboBox(mNoticeLFrame);
++    mNoticeComboBox->setObjectName("noticesettings");
++    mNoticeComboBox->setFixedWidth(85);
+ 
+-    mDisplayTimeLabel = new QLabel(mDisplayTimeFrame);
+-    mDisplayTimeLabel->setFixedSize(550, 59);
++    mLowBatteryAutoSavingLebel = new QLabel(mNoticeLFrame);
++    mLowBatteryAutoSavingLebel->setFixedSize(550, 59);
++    mLowBatteryAutoSavingLebel->setText(tr("Open AutoSaving Mode"));
+ 
+-    mDisplayTimeBtn = new KSwitchButton(mDisplayTimeFrame);
+-    mDisplayTimeBtn->setObjectName("powershowtime");
++    mLowBatteryAutoSavingBtn = new KSwitchButton(mNoticeLFrame);
++    mLowBatteryAutoSavingBtn->setObjectName("mLowBatteryAutoSavingBtn");
++    mLowBatteryAutoSavingBtn->setFixedWidth(50);
+ 
+-    mDisplayTimeLayout->addWidget(mDisplayTimeLabel);
+-    mDisplayTimeLayout->addStretch();
+-    mDisplayTimeLayout->addWidget(mDisplayTimeBtn);
++    mNoticeLayout->addWidget(mNoticeLabel);
++    mNoticeLayout->addWidget(mNoticeComboBox);
++    mNoticeLayout->addWidget(mLowBatteryAutoSavingLebel);
++    mNoticeLayout->addSpacerItem(new QSpacerItem(0,160,QSizePolicy::Expanding,QSizePolicy::Expanding));
++    mNoticeLayout->addWidget(mLowBatteryAutoSavingBtn);
+ 
+-    BatteryLayout->addWidget(mDisplayTimeFrame);
+ 
+-    mverticalLayout->addWidget(Batterywidget);
+-    mverticalLayout->addStretch();
+ 
+-    retranslateUi();
++    BatteryLayout->addWidget(mNoticeLFrame);
+ }
+ 
+ void Power::retranslateUi()
+@@ -484,43 +463,10 @@ void Power::retranslateUi()
+         mBatteryLabel->setToolTip(tr("Using power"));
+     }
+ 
+-    if (QLabelSetText(mDarkenLabel, tr(" Time to darken"))) {
+-        mDarkenLabel->setToolTip(tr(" Time to darken"));
+-    }
+-
+-    if (QLabelSetText(mLowpowerLabel1, tr("Battery level is lower than"))) {
+-        mLowpowerLabel1->setToolTip(tr("Battery level is lower than"));
+-    }
+-
+-    mLowpowerLabel2->setText(tr("Run"));
+-
+-    if (QLabelSetText(mNoticeLabel, tr("Low battery notification"))) {
+-        mNoticeLabel->setToolTip(tr("Low battery notification"));
+-    }
+-
+-    if (QLabelSetText(mLowSaveLabel, tr("Automatically run saving mode when low battery"))) {
+-        mLowSaveLabel->setToolTip(tr("Automatically run saving mode when the low battery"));
+-    }
+-
+-    if (QLabelSetText(mBatterySaveLabel, tr("Automatically run saving mode when using battery"))) {
+-        mBatterySaveLabel->setToolTip(tr("Automatically run saving mode when using battery"));
+-    }
+-
+-    if (QLabelSetText(mDisplayTimeLabel, tr("Display remaining charging time and usage time"))) {
+-        mDisplayTimeLabel->setToolTip(tr("Display remaining charging time and usage time"));
+-    }
+ }
+ 
+ void Power::resetui()
+ {
+-    mBatterySaveFrame->hide();
+-    mDarkenFrame->hide();
+-    mDisplayTimeFrame->hide();
+-    mLowSaveFrame->hide();
+-    line_8->hide();
+-    line_10->hide();
+-    line_11->hide();
+-    line_12->hide();
+     //ä¸å­˜åœ¨ç›–å­éšè—è¯¥é¡¹
+     if (!isExitsLid) {
+         mCloseLidFrame->hide();
+@@ -600,30 +546,13 @@ void Power::setupComponent()
+     mBatteryComboBox->insertItem(1, BatteryplanStringList.at(1), "Save Model");
+     mBatteryComboBox->insertItem(2, BatteryplanStringList.at(2), "Performance Model");
+ 
+-    //ä½ç”µé‡æ—¶æ‰§è¡Œ
+-    //    LowpowerStringList << tr("nothing") << tr("blank") << tr("suspend") << tr("shutdown");
+-    //    mLowpowerComboBox2->insertItem(0, LowpowerStringList.at(0), "nothing");
+-    //    mLowpowerComboBox2->insertItem(1, LowpowerStringList.at(1), "blank");
+-    //    mLowpowerComboBox2->insertItem(2, LowpowerStringList.at(2), "suspend");
+     LowpowerStringList << tr("shutdown");
+-    mLowpowerComboBox2->insertItem(0, LowpowerStringList.at(0), "shutdown");
+-    if (isExitHibernate) {
+-        LowpowerStringList << tr("hibernate");
+-        mLowpowerComboBox2->insertItem(1, LowpowerStringList.at(1), "hibernate");
+-    }
+ 
+     //ä½ç”µé‡é€šçŸ¥
+     for (int i = 1; i < 5; i++) {
+         mNoticeComboBox->insertItem(i - 1, QString("%1%").arg(i * 10));
+     }
+-
+-    //ç”µæ± ä½ç”µé‡èŒƒå›´
+-    const int batteryRemain = 10;
+-    for (int i = 5; i < batteryRemain; i++) {
+-        mLowpowerComboBox1->insertItem(i - 5, QString("%1%").arg(i));
+-    }
+ }
+-
+ void Power::setupConnect()
+ {
+     connect(mSleepPwdBtn, &KSwitchButton::stateChanged, [=](bool checked) {
+@@ -638,7 +567,7 @@ void Power::setupConnect()
+ 
+     connect(mPowerKeyComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
+         //        è®¾ç½®ç”µæºé”®
+-        //        settings->set(BUTTON_POWER_KEY, mPowerKeyComboBox->itemData(index));
++                settings->set(BUTTON_POWER_KEY, mPowerKeyComboBox->itemData(index));
+     });
+ 
+     connect(mSleepComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
+@@ -658,20 +587,6 @@ void Power::setupConnect()
+         }
+     });
+ 
+-//    connect(mSleepComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
+-//        Q_UNUSED(index)
+-//        int closeDisplayTime = mCloseComboBox->currentData(Qt::UserRole).toInt() * 60;
+-//        int sleepComputerTime = mSleepComboBox->currentData(Qt::UserRole).toInt() * 60;
+-//        if (0 == sleepComputerTime) {
+-//            setConfigValue(SLEEP_COMPUTER_BATTERY, -1);
+-//        } else {
+-//            setConfigValue(SLEEP_COMPUTER_BATTERY, QVariant(sleepComputerTime));
+-//            if (sleepComputerTime < closeDisplayTime) {
+-//                setConfigValue(SLEEP_DISPLAY_BAT_KEY, QVariant(sleepComputerTime));
+-//            }
+-//        }
+-//    });
+-
+     connect(mCloseComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
+         Q_UNUSED(index)
+         int closeDisplayTime = mCloseComboBox->currentData(Qt::UserRole).toInt() * 60;
+@@ -689,20 +604,6 @@ void Power::setupConnect()
+         }
+     });
+ 
+-//    connect(mCloseComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
+-//        Q_UNUSED(index)
+-//        int closeDisplayTime = mCloseComboBox->currentData(Qt::UserRole).toInt() * 60;
+-//        int sleepComputerTime = mSleepComboBox->currentData(Qt::UserRole).toInt() * 60;
+-//        if (0 == closeDisplayTime) {
+-//            setConfigValue(SLEEP_DISPLAY_BAT_KEY, -1);
+-//        } else {
+-//            setConfigValue(SLEEP_DISPLAY_BAT_KEY, QVariant(closeDisplayTime));
+-//            if (closeDisplayTime > sleepComputerTime) {
+-//                setConfigValue(SLEEP_COMPUTER_BATTERY, QVariant(closeDisplayTime));
+-//            }
+-//        }
+-//    });
+-
+     connect(mCloseLidComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
+         setConfigValue(BUTTON_LID_AC, mCloseLidComboBox->itemData(index));
+         setConfigValue(BUTTON_LID_BATTERY, mCloseLidComboBox->itemData(index));
+@@ -728,26 +629,6 @@ void Power::setupConnect()
+         }
+     });
+ 
+-    connect(mLowpowerComboBox1, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
+-        setConfigValue(CRITICAL_BATTERY, index + 5);
+-        //        settings->set(PER_ACTION_KEY, index);
+-    });
+-
+-    connect(mLowpowerComboBox2, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
+-        setConfigValue(ACTION_CRITICAL_BATTERY, mLowpowerComboBox2->itemData(index));
+-        //        settings->set(ACTION_CRI_BTY, mLowpowerComboBox2->itemData(index));
+-    });
+-
+-    connect(mNoticeComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
+-        setConfigValue(LOW_BATTERY, (index + 1) * 10);
+-    });
+-
+-    //    connect(mLowSaveBtn, &KSwitchButton::stateChanged, [=](bool checked) {
+-    //        m_iface->call("", checked);
+-    //    });
+-
+-    //    connect(settings, &QGSettings::changed, this, &Power::initCustomPlanStatus);
+-
+     connect(screensettings, &QGSettings::changed, [=]() {
+         mSleepPwdBtn->blockSignals(true);
+         mWakenPwdBtn->blockSignals(true);
+@@ -761,6 +642,22 @@ void Power::setupConnect()
+         mWakenPwdBtn->blockSignals(false);
+     });
+ 
++    connect(mOpenBatterySavingBtn, &KSwitchButton::stateChanged, [=](bool checked) {
++        setConfigValue(BATTERY_SAVER, (int)checked);
++        qDebug()<<"BATTERY_SAVER"<<(int)checked;
++    });
++
++    connect(mAutoBrightnessBtn, &KSwitchButton::stateChanged, [=](bool checked) {
++        setConfigValue(BATTERY_SAVER_BRIGHTNESS, checked);
++        qDebug()<<"BATTERY_SAVER_BRIGHTNESS"<<checked;
++    });
++
++    connect(mLowBatteryAutoSavingBtn, &KSwitchButton::stateChanged, [=](bool checked) {
++        setConfigValue(BATTERY_SAVER_AUTO, checked);
++        qDebug()<<"BATTERY_SAVER_AUTO"<<checked;
++    });
++
++
+     QDBusConnection::sessionBus().connect(
+         UKUI_UPOWER_SERVICE,
+         UKUI_UPOWER_PATH,
+@@ -774,7 +671,7 @@ void Power::initCustomPlanStatus(QStringList list)
+ {
+     if (mFirstLoad) {
+         list << SLEEP_COMPUTER_AC << SLEEP_DISPLAY_AC_KEY << BUTTON_LID_AC << POWER_POLICY_AC << POWER_POLICY_BATTERY
+-             << CRITICAL_BATTERY << ACTION_CRITICAL_BATTERY << LOW_BATTERY;
++             << CRITICAL_BATTERY << ACTION_CRITICAL_BATTERY << LOW_BATTERY << BATTERY_SAVER << BATTERY_SAVER_BRIGHTNESS <<BATTERY_SAVER_AUTO;
+     }
+     // ä¿¡å·é˜»å¡
+     mPowerKeyComboBox->blockSignals(true);
+@@ -783,11 +680,7 @@ void Power::initCustomPlanStatus(QStringList list)
+     mCloseLidComboBox->blockSignals(true);
+     mPowerComboBox->blockSignals(true);
+     mBatteryComboBox->blockSignals(true);
+-    mLowpowerComboBox1->blockSignals(true);
+-    mLowpowerComboBox2->blockSignals(true);
+     mNoticeComboBox->blockSignals(true);
+-    mLowSaveBtn->blockSignals(true);
+-    mBatterySaveBtn->blockSignals(true);
+     //    mPowerKeyComboBox->setCurrentIndex(mPowerKeyComboBox->findData(settings->get(BUTTON_POWER_KEY).toString()));
+     //    if (settings->get(SLEEP_COMPUTER_AC_KEY).toInt() == -1) {
+     if (-1 != list.indexOf(SLEEP_COMPUTER_AC)) {
+@@ -827,22 +720,28 @@ void Power::initCustomPlanStatus(QStringList list)
+             mBatteryComboBox->setCurrentIndex(2);
+         }
+     }
+-    if (-1 != list.indexOf(CRITICAL_BATTERY)) {
+-        mLowpowerComboBox1->setCurrentIndex(getPowerConfData("GetCriticalBattery", t1.Int) - 5);
++
++    if (-1 != list.indexOf(BATTERY_SAVER)) {
++        int batterysaver = getPowerConfData("GetBatterySaver", t1.Int) ;
++        if (2 == batterysaver) {
++            Batterywidget->setVisible(false);
++            BatteryPlanTitleLabel->setVisible(false);
++        } else {
++            Batterywidget->setVisible(true);
++            BatteryPlanTitleLabel->setVisible(true);
++            mOpenBatterySavingBtn->setChecked((bool)batterysaver);
++        }
+     }
+-    if (-1 != list.indexOf(ACTION_CRITICAL_BATTERY)) {
+-        mLowpowerComboBox2->setCurrentIndex(
+-            mLowpowerComboBox2->findData(getPowerConfData("GetActionCriticalBat", t1.Str)));
++
++    if (-1 != list.indexOf(BATTERY_SAVER_BRIGHTNESS)) {
++        qDebug()<<"GetBatterySaverBrightness"<<getPowerConfData("GetBatterySaverBrightness", t1.Bool);
++        mAutoBrightnessBtn->setChecked((bool)getPowerConfData("GetBatterySaverBrightness", t1.Bool));
+     }
+-    if (-1 != list.indexOf(LOW_BATTERY)) {
+-        mNoticeComboBox->setCurrentIndex(getPowerConfData("GetLowBattery", t1.Int) / 10 - 1);
++
++    if (-1 != list.indexOf(BATTERY_SAVER_AUTO)) {
++        qDebug()<<"GetBatterySaverAuto"<<getPowerConfData("GetBatterySaverAuto", t1.Bool);
++        mLowBatteryAutoSavingBtn->setChecked(getPowerConfData("GetBatterySaverAuto", t1.Bool));
+     }
+-    //    if (mKeys.contains("lowBatteryAutoSave")) {
+-    //        mLowSaveBtn->setChecked(settings->get(LOW_BATTERY_AUTO_SAVE).toBool());
+-    //    } else {
+-    //        mLowSaveFrame->hide();
+-    //        line_10->hide();
+-    //    }
+ 
+     // ä¿¡å·é˜»å¡è§£é™¤
+     mPowerKeyComboBox->blockSignals(false);
+@@ -851,11 +750,7 @@ void Power::initCustomPlanStatus(QStringList list)
+     mCloseLidComboBox->blockSignals(false);
+     mPowerComboBox->blockSignals(false);
+     mBatteryComboBox->blockSignals(false);
+-    mLowpowerComboBox1->blockSignals(false);
+-    mLowpowerComboBox2->blockSignals(false);
+     mNoticeComboBox->blockSignals(false);
+-    mLowSaveBtn->blockSignals(false);
+-    mBatterySaveBtn->blockSignals(false);
+ }
+ 
+ void Power::isLidPresent()
+diff --git a/plugin-power/power.h b/plugin-power/power.h
+index 686f3c1..af0ac8f 100644
+--- a/plugin-power/power.h
++++ b/plugin-power/power.h
+@@ -24,6 +24,7 @@ struct dataType
+ {
+     const QString Str = "";
+     const int Int = -101;
++    const bool Bool = true;
+ };
+ 
+ class Power : public QObject, CommonInterface
+@@ -51,6 +52,16 @@ public:
+     void retranslateUi();
+     void resetui();
+     void initSearchText();      // æœç´¢ç¿»è¯‘
++    /**
++     * @brief batterySavingWidget
++     * ç”µæ± èŠ‚ç”µè®¡åˆ’ç•Œé¢
++     */
++    void batterySavingWidget();
++    /**
++     * @brief powerPlan
++     * ç”µæºè®¡åˆ’
++     */
++    void powerPlan();
+     void setupComponent();
+     void setupConnect();
+     void isLidPresent();
+@@ -59,6 +70,8 @@ public:
+     bool QLabelSetText(QLabel *label, QString string);
+     void clearAutoItem(QVBoxLayout *mLyt);
+     void setFrame_Noframe(QFrame *frame);
++
++
+     QFrame *setLine(QFrame *frame);
+ 
+ public slots:
+@@ -68,6 +81,7 @@ private:
+     QGSettings *screensettings;
+     QGSettings *stylesettings;
+     QGSettings *sessionsettings;
++    QGSettings *settings;
+ 
+     bool mFirstLoad;
+     QDBusInterface *m_iface;
+@@ -79,6 +93,7 @@ private:
+     TitleLabel *CustomTitleLabel;
+     TitleLabel *PowerPlanTitleLabel;
+     TitleLabel *BatteryPlanTitleLabel;
++    TitleLabel *BatterySavePlanTitleLabel;
+     QLabel *mSleepPwdLabel;
+     QLabel *mWakenPwdLabel;
+     QLabel *mPowerKeyLabel;
+@@ -87,13 +102,11 @@ private:
+     QLabel *mCloseLidLabel;
+     QLabel *mPowerLabel;
+     QLabel *mBatteryLabel;
+-    QLabel *mDarkenLabel;
+-    QLabel *mLowpowerLabel1;
+-    QLabel *mLowpowerLabel2;
+     QLabel *mNoticeLabel;
+-    QLabel *mLowSaveLabel;
+-    QLabel *mBatterySaveLabel;
+     QLabel *mDisplayTimeLabel;
++    QLabel *mBatterySaveLevel;
++    QLabel *mAutoBrightnessLevel;
++    QLabel *mLowBatteryAutoSavingLebel;
+ 
+     QFrame *Powerwidget;
+     QFrame *PowerPlanwidget;
+@@ -106,12 +119,10 @@ private:
+     QFrame *mCloseLidFrame;
+     QFrame *mPowerFrame;
+     QFrame *mBatteryFrame;
+-    QFrame *mDarkenFrame;
+-    QFrame *mLowpowerFrame;
+     QFrame *mNoticeLFrame;
+-    QFrame *mLowSaveFrame;
+-    QFrame *mBatterySaveFrame;
+-    QFrame *mDisplayTimeFrame;
++    //å¼€å¯èŠ‚ç”µè®¡åˆ’
++    QFrame *mOpenBatterySaveFrame;
++    QFrame *mAutoBrightnessFrame;
+ 
+     QFrame *line_1;
+     QFrame *line_2;
+@@ -120,11 +131,7 @@ private:
+     QFrame *line_5;
+     QFrame *line_6;
+     QFrame *line_7;
+-    QFrame *line_8;
+     QFrame *line_9;
+-    QFrame *line_10;
+-    QFrame *line_11;
+-    QFrame *line_12;
+ 
+     QSpacerItem *mItem;
+ 
+@@ -135,15 +142,14 @@ private:
+     QComboBox *mPowerComboBox;
+     QComboBox *mBatteryComboBox;
+     QComboBox *mDarkenComboBox;
+-    QComboBox *mLowpowerComboBox1;
+-    QComboBox *mLowpowerComboBox2;
+     QComboBox *mNoticeComboBox;
+ 
+     KSwitchButton *mSleepPwdBtn;
+     KSwitchButton *mWakenPwdBtn;
+-    KSwitchButton *mLowSaveBtn;
+-    KSwitchButton *mBatterySaveBtn;
+-    KSwitchButton *mDisplayTimeBtn;
++    //å¼€å¯èŠ‚ç”µæ¨¡å¼
++    KSwitchButton *mOpenBatterySavingBtn;
++    KSwitchButton *mAutoBrightnessBtn;
++    KSwitchButton *mLowBatteryAutoSavingBtn;
+ 
+     QButtonGroup *mPowerBtnGroup;
+ 
+diff --git a/plugin-power/powermacrodata.h b/plugin-power/powermacrodata.h
+index f00c4a8..93f1b99 100644
+--- a/plugin-power/powermacrodata.h
++++ b/plugin-power/powermacrodata.h
+@@ -79,4 +79,5 @@
+ #define POWER_MODE             "power-mode"
+ 
+ #define STYLE_FONT_SCHEMA  "org.ukui.style"
++#define POWER_SCHEMA  "org.ukui.power-manager"
+ #endif // POWERMACRODATA_H
+diff --git a/plugin-power/translations/zh_CN.qm b/plugin-power/translations/zh_CN.qm
+index 10ee007..27a1532 100644
+--- a/plugin-power/translations/zh_CN.qm
++++ b/plugin-power/translations/zh_CN.qm
+@@ -1,5 +1,6 @@
+-<¸dÊïœ•Í!¿`¡½İB  (  x   {  ˆ     ˜   æ  Y¾  5 Ãş   4sş   - 4Ãş   T 6sş   ¿ WmÂ  B i(K  Œ tÌÂ  ÖT©I  ‚·–ü  II™  Üe‰  ´¥Å5  ÕB`®  T›Y  ,+å©  0jğ7  ùpõ  cU†  £U†°  ìj¹>  ‚Ÿñ    ¬ÿ®  ¸WÂ|  VeRN   É&U  ¯	+Í‚  _
+-{SÀ  ÷
+-Êl4  FÃıÂ  †Ø±®  eÄÈ<  /Ê±N   ÒŞl  4i  k   eö•ô        Time to darken   Power    1 0R”Ÿ       10min   Power    1 5R”Ÿ       15min   Power    1\eö       1h   Power    2\eö       2h   Power    3 0R”Ÿ       30min   Power    3\eö       3h   Power    5R”Ÿ       5min   Power   gONu5‘ÏeöbgˆL       .Automatically run saving mode when low battery   Power   gONu5‘ÏeöbgˆL       2Automatically run saving mode when the low battery   Power   gONu5‘ÏeöbgˆL       0Automatically run saving mode when using battery   Power   ^sˆaj!_       Balance Model   Power   u5nONN       Battery level is lower than   Power   wu5‹¡R       Battery saving plan   Power   f>y:RiOYQEe>u5eö•ô       .Display remaining charging time and usage time   Power   u(       General   Powerÿÿÿÿ       Low battery notification   Power   
+-Ou({‹°g,       Notebook cover   Power   U$‘’\O^Ueö— ‰[Æx       +Password required when waking up the screen   Power   `'€ıj!_       Performance Model   Power   u5n       Power   Power   c	Nu5n•.bgˆL       Press the power button   Power   NÎwaw N-U$‘’— ‰[Æx       Require Password when sleep   Power   NÎwaw N-U$‘’— ‰[Æx       Require password when sleep   Power   ĞˆL       Run   Power   ‚‚€ıj!_       
+-Save Model   Power   ‚‚u5‹¡R       Select Powerplan   Power   kdeö•ôkµTQs•íf>y:Vh       Time to close display   Power   kdeö•ôkµTÛQewaw        Time to sleep   Power   Ou(u5l`       Using battery   Power   Ou(u5n       Using power   Power   •\O       blank   Power   Ow        	hibernate   Power   NÎN       never   Power   eàdÍO\       nothing   Power   Qsg:       shutdown   Power   waw        suspend   Power
+\ No newline at end of file
++<¸dÊïœ•Í!¿`¡½İB    x   N  ˆ   p  ˜   ¹ Ãş   Û 4sş     4Ãş   ' 6sş   ’ WmÂ  D i(K  m tÌÂ  àzn  ~·–ü  e‰  •u¤—  ‚+å©  jğ7  U†  ¥U†°  îj¹>  cy·   ÿ¬ÿ®  ºWÂ|  7eRN  ²
++  ·É&U  	Å  B	+Í‚  @
++{SÀ  Ø
++Êl4  PÃıÂ  Ø±®  gÄÈ<  çÊ±N  *ÒŞl  Oi  u    1 0R”Ÿ       10min   Power    1 5R”Ÿ       15min   Power    1\eö       1h   Power    2\eö       2h   Power    3 0R”Ÿ       30min   Power    3\eö       3h   Power    5R”Ÿ       5min   Power   ‚‚u5j!_NêR¨–MON\O^UN®^¦       Auto Display BrightnessLevel   Power   ^sˆaj!_       Balance Model   Power   u5‘ÏONN       Battery Lower than   Power   ‚‚u5‹¡R       Battery saving plan   Power   u(       General   Power   TN
++vÖ[PeöbgˆL       Notebook cover   Power   eöêR¨_ T/‚‚u5j!_       Open AutoSaving Mode   Power   _ T/‚‚u5‹¡R       Open BatterySaving   Power   U$‘’\O^Ueö— ‰[Æx       +Password required when waking up the screen   Power   `'€ıj!_       Performance Model   Power   u5n       Power   Power   c	Nu5n•.bgˆL       Press the power button   Power   NÎwaw N-U$‘’— ‰[Æx       Require Password when sleep   Power   NÎwaw N-U$‘’— ‰[Æx       Require password when sleep   Power   ‚‚€ıj!_       
++Save Model   Power   u5n‹¡R       Select Powerplan   Power   kdeö•ôkµTQs•íf>y:Vh       Time to close display   Power   kdeö•ôkµTÛQewaw        Time to sleep   Power   Ou(u5l`       Using battery   Power   Ou(u5n       Using power   Power   •\O       blank   Power   Ow        	hibernate   Power   ‹â•î       interactive   Power   NÎN       never   Power   eàdÍO\       nothing   Power   Qsg:       shutdown   Power   waw        suspend   Power
+\ No newline at end of file
+diff --git a/plugin-power/translations/zh_CN.ts b/plugin-power/translations/zh_CN.ts
+index 607e842..52a98dd 100644
+--- a/plugin-power/translations/zh_CN.ts
++++ b/plugin-power/translations/zh_CN.ts
+@@ -9,215 +9,217 @@
+         <translation>ç”µæº</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="455"/>
++        <location filename="../power.cpp" line="348"/>
++        <source>Open BatterySaving</source>
++        <translation>å¼€å¯èŠ‚ç”µè®¡åˆ’</translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="377"/>
++        <source>Auto Display BrightnessLevel</source>
++        <translation>èŠ‚ç”µæ¨¡å¼ä¸‹è‡ªåŠ¨é™ä½å±å¹•äº®åº¦</translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="402"/>
++        <source>Battery Lower than</source>
++        <translation>ç”µé‡ä½äº</translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="410"/>
++        <source>Open AutoSaving Mode</source>
++        <translation>æ—¶è‡ªåŠ¨å¼€å¯èŠ‚ç”µæ¨¡å¼</translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="428"/>
+         <source>Require Password when sleep</source>
+         <translation>ä»ç¡çœ ä¸­å”¤é†’éœ€è¦å¯†ç </translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="456"/>
++        <location filename="../power.cpp" line="429"/>
+         <source>Require password when sleep</source>
+         <translation>ä»ç¡çœ ä¸­å”¤é†’éœ€è¦å¯†ç </translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="459"/>
+-        <location filename="../power.cpp" line="460"/>
++        <location filename="../power.cpp" line="432"/>
++        <location filename="../power.cpp" line="433"/>
+         <source>Password required when waking up the screen</source>
+         <translation>å”¤é†’å±å¹•æ—¶éœ€è¦å¯†ç </translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="463"/>
++        <location filename="../power.cpp" line="436"/>
+         <source>Press the power button</source>
+         <translation>æŒ‰ä¸‹ç”µæºé”®æ‰§è¡Œ</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="467"/>
+-        <location filename="../power.cpp" line="468"/>
++        <location filename="../power.cpp" line="440"/>
++        <location filename="../power.cpp" line="441"/>
+         <source>Time to close display</source>
+         <translation>æ­¤æ—¶é—´æ®µåå…³é—­æ˜¾ç¤ºå™¨</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="471"/>
+-        <location filename="../power.cpp" line="472"/>
++        <location filename="../power.cpp" line="444"/>
++        <location filename="../power.cpp" line="445"/>
+         <source>Time to sleep</source>
+         <translation>æ­¤æ—¶é—´æ®µåè¿›å…¥ç¡çœ </translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="475"/>
+-        <location filename="../power.cpp" line="476"/>
++        <location filename="../power.cpp" line="448"/>
++        <location filename="../power.cpp" line="449"/>
+         <source>Notebook cover</source>
+-        <translation>ä½¿ç”¨ç¬”è®°æœ¬</translation>
++        <translation>åˆä¸Šç›–å­æ—¶æ‰§è¡Œ</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="479"/>
+-        <location filename="../power.cpp" line="480"/>
+-        <location filename="../power.cpp" line="484"/>
++        <location filename="../power.cpp" line="452"/>
++        <location filename="../power.cpp" line="453"/>
++        <location filename="../power.cpp" line="457"/>
+         <source>Using power</source>
+         <translation>ä½¿ç”¨ç”µæº</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="483"/>
++        <location filename="../power.cpp" line="456"/>
+         <source>Using battery</source>
+         <translation>ä½¿ç”¨ç”µæ± </translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="487"/>
+-        <location filename="../power.cpp" line="488"/>
+         <source> Time to darken</source>
+-        <translation>æ—¶é—´</translation>
++        <translation type="vanished">æ—¶é—´</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="491"/>
+-        <location filename="../power.cpp" line="492"/>
+         <source>Battery level is lower than</source>
+-        <translation>ç”µæºä½äº</translation>
++        <translation type="vanished">ç”µæºä½äº</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="495"/>
+         <source>Run</source>
+-        <translation>è¿è¡Œ</translation>
++        <translation type="vanished">è¿è¡Œ</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="497"/>
+-        <location filename="../power.cpp" line="498"/>
+-        <source>Low battery notification</source>
+-        <translation></translation>
+-    </message>
+-    <message>
+-        <location filename="../power.cpp" line="501"/>
+         <source>Automatically run saving mode when low battery</source>
+-        <translation>æä½ç”µé‡æ—¶æ‰§è¡Œ</translation>
++        <translation type="vanished">æä½ç”µé‡æ—¶æ‰§è¡Œ</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="502"/>
+         <source>Automatically run saving mode when the low battery</source>
+-        <translation>æä½ç”µé‡æ—¶æ‰§è¡Œ</translation>
++        <translation type="vanished">æä½ç”µé‡æ—¶æ‰§è¡Œ</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="505"/>
+-        <location filename="../power.cpp" line="506"/>
+         <source>Automatically run saving mode when using battery</source>
+-        <translation>æä½ç”µé‡æ—¶æ‰§è¡Œ</translation>
++        <translation type="vanished">æä½ç”µé‡æ—¶æ‰§è¡Œ</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="509"/>
+-        <location filename="../power.cpp" line="510"/>
+         <source>Display remaining charging time and usage time</source>
+-        <translation>æ˜¾ç¤ºå‰©ä½™å……æ”¾ç”µæ—¶é—´</translation>
++        <translation type="vanished">æ˜¾ç¤ºå‰©ä½™å……æ”¾ç”µæ—¶é—´</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="543"/>
++        <location filename="../power.cpp" line="483"/>
+         <source>General</source>
+         <translation>é€šç”¨</translation>
+         <extra-contents_path>/Power/General</extra-contents_path>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="545"/>
++        <location filename="../power.cpp" line="485"/>
+         <source>Select Powerplan</source>
+-        <translation>èŠ‚ç”µè®¡åˆ’</translation>
++        <translation>ç”µæºè®¡åˆ’</translation>
+         <extra-contents_path>/Power/Select Powerplan</extra-contents_path>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="547"/>
++        <location filename="../power.cpp" line="487"/>
+         <source>Battery saving plan</source>
+-        <translation>çœç”µè®¡åˆ’</translation>
++        <translation>èŠ‚ç”µè®¡åˆ’</translation>
+         <extra-contents_path>/Power/Battery saving plan</extra-contents_path>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="553"/>
++        <location filename="../power.cpp" line="493"/>
+         <source>nothing</source>
+         <translation>æ— æ“ä½œ</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="553"/>
++        <location filename="../power.cpp" line="493"/>
+         <source>blank</source>
+         <translation>é”å±</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="553"/>
+-        <location filename="../power.cpp" line="564"/>
++        <location filename="../power.cpp" line="493"/>
++        <location filename="../power.cpp" line="504"/>
+         <source>suspend</source>
+         <translation>ç¡çœ </translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="553"/>
+-        <location filename="../power.cpp" line="564"/>
+-        <location filename="../power.cpp" line="608"/>
++        <location filename="../power.cpp" line="493"/>
++        <location filename="../power.cpp" line="504"/>
++        <location filename="../power.cpp" line="543"/>
+         <source>shutdown</source>
+         <translation>å…³æœº</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="559"/>
+-        <location filename="../power.cpp" line="564"/>
+-        <location filename="../power.cpp" line="611"/>
++        <location filename="../power.cpp" line="499"/>
++        <location filename="../power.cpp" line="504"/>
+         <source>hibernate</source>
+         <translation>ä¼‘çœ </translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="564"/>
++        <location filename="../power.cpp" line="504"/>
+         <source>interactive</source>
+-        <translation type="unfinished"></translation>
++        <translation>è¯¢é—®</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="573"/>
++        <location filename="../power.cpp" line="513"/>
+         <source>5min</source>
+         <translation>5åˆ†é’Ÿ</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="573"/>
+-        <location filename="../power.cpp" line="583"/>
++        <location filename="../power.cpp" line="513"/>
++        <location filename="../power.cpp" line="523"/>
+         <source>10min</source>
+         <translation>10åˆ†é’Ÿ</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="573"/>
+-        <location filename="../power.cpp" line="583"/>
++        <location filename="../power.cpp" line="513"/>
++        <location filename="../power.cpp" line="523"/>
+         <source>15min</source>
+         <translation>15åˆ†é’Ÿ</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="573"/>
+-        <location filename="../power.cpp" line="583"/>
++        <location filename="../power.cpp" line="513"/>
++        <location filename="../power.cpp" line="523"/>
+         <source>30min</source>
+         <translation>30åˆ†é’Ÿ</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="573"/>
+-        <location filename="../power.cpp" line="583"/>
++        <location filename="../power.cpp" line="513"/>
++        <location filename="../power.cpp" line="523"/>
+         <source>1h</source>
+         <translation>1å°æ—¶</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="573"/>
+-        <location filename="../power.cpp" line="583"/>
++        <location filename="../power.cpp" line="513"/>
++        <location filename="../power.cpp" line="523"/>
+         <source>2h</source>
+         <translation>2å°æ—¶</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="573"/>
+-        <location filename="../power.cpp" line="583"/>
++        <location filename="../power.cpp" line="513"/>
++        <location filename="../power.cpp" line="523"/>
+         <source>never</source>
+         <translation>ä»ä¸</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="583"/>
++        <location filename="../power.cpp" line="523"/>
+         <source>3h</source>
+         <translation>3å°æ—¶</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="593"/>
+-        <location filename="../power.cpp" line="598"/>
++        <location filename="../power.cpp" line="533"/>
++        <location filename="../power.cpp" line="538"/>
+         <source>Balance Model</source>
+         <translation>å¹³è¡¡æ¨¡å¼</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="593"/>
+-        <location filename="../power.cpp" line="598"/>
++        <location filename="../power.cpp" line="533"/>
++        <location filename="../power.cpp" line="538"/>
+         <source>Save Model</source>
+         <translation>èŠ‚èƒ½æ¨¡å¼</translation>
+     </message>
+     <message>
+-        <location filename="../power.cpp" line="593"/>
+-        <location filename="../power.cpp" line="598"/>
++        <location filename="../power.cpp" line="533"/>
++        <location filename="../power.cpp" line="538"/>
+         <source>Performance Model</source>
+         <translation>æ€§èƒ½æ¨¡å¼</translation>
+     </message>
+diff --git a/powermanagement.pro b/powermanagement.pro
+index 178a9a7..79d795a 100644
+--- a/powermanagement.pro
++++ b/powermanagement.pro
+@@ -8,3 +8,4 @@ SUBDIRS = \
+     ukui-power-manager-tray \
+     ukui-upower \
+     ukui-power-manager \
++    plugin-power \
+diff --git a/registeredQDbus/sysdbusregister.cpp b/registeredQDbus/sysdbusregister.cpp
+index 10ea35a..98d5b18 100644
+--- a/registeredQDbus/sysdbusregister.cpp
++++ b/registeredQDbus/sysdbusregister.cpp
+@@ -27,14 +27,20 @@ SysdbusRegister::SysdbusRegister() : m_conf(new PowerConfig)
+ {
+     if (1 == getBacklightFileNum()) {
+         m_modelName = OTHER;
++    } else if (1 > getBacklightFileNum()) {
++        m_CanSetBrightness = false;
+     } else {
+         m_modelName = getCpuInfo();
+     }
+     m_susThenHibSet = new QSettings(QString("/etc/systemd/sleep.conf"), QSettings::IniFormat, this);
+     m_susThenHibSet->setIniCodec("UTF-8");
+     getCpuFreqMode();
+-    m_maxBrightness = GetMaxBrightness();
+-    m_conf->initBrightness(GetBrightness());
++    if (m_CanSetBrightness) {
++        m_maxBrightness = GetMaxBrightness();
++        m_conf->initBrightness(GetBrightness());
++    } else {
++        m_maxBrightness = 1;
++    }
+ }
+ 
+ SysdbusRegister::~SysdbusRegister() {}
+@@ -44,6 +50,11 @@ void SysdbusRegister::ExitService()
+     qApp->exit(0);
+ }
+ 
++bool SysdbusRegister::CanSetBrightness()
++{
++    return m_CanSetBrightness;
++}
++
+ QString SysdbusRegister::executeLinuxCmd(QString strCmd)
+ {
+     //è°ƒç”¨linuxç»ˆç«¯å‘½ä»¤
+diff --git a/registeredQDbus/sysdbusregister.h b/registeredQDbus/sysdbusregister.h
+index 856cff7..14fb59b 100644
+--- a/registeredQDbus/sysdbusregister.h
++++ b/registeredQDbus/sysdbusregister.h
+@@ -110,6 +110,8 @@ private:
+ 
+     int convertbrightness(const qulonglong sysBrightness);
+ 
++    bool m_CanSetBrightness = true;
++
+     QProcess m_process;
+ 
+     QByteArray m_cpuType;
+@@ -223,6 +225,13 @@ public slots:
+      * pcieç›¸å…³è®¾ç½®
+      */
+     Q_SCRIPTABLE QString SetPcieAspmMode(const int);
++
++    /**
++     * @brief CanSetBrightness
++     * @return
++     * ç”µæºç®¡ç†æ˜¯å¦è°ƒæ•´è°ƒæ•´äº®åº¦
++     */
++    Q_SCRIPTABLE bool CanSetBrightness();
+ };
+ 
+ #endif // SYSDBUSREGISTER_H
+diff --git a/ukui-power-manager/src/compatibleinterface.cpp b/ukui-power-manager/src/compatibleinterface.cpp
+new file mode 100644
+index 0000000..f6887a4
+--- /dev/null
++++ b/ukui-power-manager/src/compatibleinterface.cpp
+@@ -0,0 +1,21 @@
++#include "compatibleinterface.h"
++#include <QtDebug>
++
++#define BRIGHTNESS           "brightnessAc"
++CompatibleInterface::CompatibleInterface(QObject *parent) : QObject(parent)
++{
++
++
++    const QByteArray brightSettings(BRIGHTNESS_SCHEMA);
++    brightnesssettings = new QGSettings(brightSettings, QByteArray(), this);
++    connect(brightnesssettings, &QGSettings::changed, [=](QString key) {
++        if (BRIGHTNESS == key) {
++            QDBusInterface iface("org.ukui.upower",
++                                 "/upower/PowerManager",
++                                 "org.ukui.powerManager",
++                                 QDBusConnection::sessionBus());
++            iface.call("SetBrightness",brightnesssettings->get(BRIGHTNESS).toInt());
++            qDebug()<<""<<brightnesssettings->get(BRIGHTNESS).toInt();
++        }
++        });
++}
+diff --git a/ukui-power-manager/src/compatibleinterface.h b/ukui-power-manager/src/compatibleinterface.h
+new file mode 100644
+index 0000000..d577efe
+--- /dev/null
++++ b/ukui-power-manager/src/compatibleinterface.h
+@@ -0,0 +1,23 @@
++#ifndef COMPATIBLEINTERFACE_H
++#define COMPATIBLEINTERFACE_H
++
++#include <QObject>
++#include <QGSettings>
++#include <QtDBus>
++
++#define BRIGHTNESS_SCHEMA  "org.ukui.power-manager"
++
++class CompatibleInterface : public QObject
++{
++    Q_OBJECT
++public:
++    explicit CompatibleInterface(QObject *parent = nullptr);
++
++private:
++    QGSettings *brightnesssettings;
++
++signals:
++
++};
++
++#endif // COMPATIBLEINTERFACE_H
+diff --git a/ukui-power-manager/src/powermanagercenter.cpp b/ukui-power-manager/src/powermanagercenter.cpp
+index ce88a3c..7186f5f 100644
+--- a/ukui-power-manager/src/powermanagercenter.cpp
++++ b/ukui-power-manager/src/powermanagercenter.cpp
+@@ -24,6 +24,7 @@
+ #include "powermanagercontrol.h"
+ #include "notification.h"
+ #include "batterysaving.h"
++#include "compatibleinterface.h"
+ 
+ PowerManagerCenter::PowerManagerCenter() : m_config(Singleton<Config>::Instance())
+ {
+@@ -48,6 +49,7 @@ void PowerManagerCenter::initPowerManagerCenter()
+ void PowerManagerCenter::initPowerModule(const int &type)
+ {
+     m_idle = Singleton<Idle>::Instance();
++    m_compatibleInterface = Singleton<CompatibleInterface>::Instance();
+     m_control = Singleton<PowerManagerControl>::Instance();
+     if (Laptop == type) {
+         m_notification = Singleton<Notification>::Instance();
+diff --git a/ukui-power-manager/src/powermanagercenter.h b/ukui-power-manager/src/powermanagercenter.h
+index 96f3d9b..6eb5b22 100644
+--- a/ukui-power-manager/src/powermanagercenter.h
++++ b/ukui-power-manager/src/powermanagercenter.h
+@@ -29,6 +29,7 @@ class Notification;
+ class PowerManagerControl;
+ class PowerPolicy;
+ class LowBattery;
++class CompatibleInterface;
+ 
+ 
+ class PowerManagerCenter : public QObject
+@@ -61,6 +62,7 @@ private:
+     QPointer<PowerManagerControl> m_control;
+     QPointer<PowerPolicy> m_policy;
+     QPointer<LowBattery> m_lowBattery;
++    QPointer<CompatibleInterface> m_compatibleInterface;
+     bool m_onBattery;
+     bool m_isIdleBrightness=false;
+ private slots:
+diff --git a/ukui-power-manager/ukui-power-manager.pro b/ukui-power-manager/ukui-power-manager.pro
+index 8629c9e..7675613 100644
+--- a/ukui-power-manager/ukui-power-manager.pro
++++ b/ukui-power-manager/ukui-power-manager.pro
+@@ -47,6 +47,7 @@ DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
+ SOURCES += \
+     src/batterysaving.cpp \
+     src/brightness.cpp \
++    src/compatibleinterface.cpp \
+     src/config.cpp \
+     src/idle.cpp \
+     src/lid.cpp \
+@@ -61,6 +62,7 @@ SOURCES += \
+ HEADERS += \
+     src/batterysaving.h \
+     src/brightness.h \
++    src/compatibleinterface.h \
+     src/config.h \
+     src/idle.h \
+     src/lid.h \
+diff --git a/ukui-upower/resources/power-manager.conf b/ukui-upower/resources/power-manager.conf
+index 8b8269e..f5ea8bf 100644
+--- a/ukui-upower/resources/power-manager.conf
++++ b/ukui-upower/resources/power-manager.conf
+@@ -17,7 +17,7 @@ batterySaver=0
+ batterySaverAuto=true
+ batterySaverPercent=20
+ batterySaverBrightness=true
+-
++initPowerManager=false
+ 
+ [product]
+ 
