@@ -18,6 +18,7 @@ Build-Depends: debhelper-compat (= 12),
                libgsettings-qt-dev,
                libkf5windowsystem-dev,
                libqt5x11extras5-dev,
+	       libkysdk-waylandhelper-dev(>= 1.2.0kylin2),
 	       libkysdk-qtwidgets-dev
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
@@ -30,6 +31,7 @@ Architecture: any
 Depends: dbus-x11,
          systemd,
          upower,
+	 libkysdk-waylandhelper(>= 1.2.0kylin2),
          ${misc:Depends},
          ${shlibs:Depends},
 Replaces: ukui-power-manager-common

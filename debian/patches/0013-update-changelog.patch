@@ -1,0 +1,2526 @@
+From: hepuyao <hepuyao@kylinos.cn>
+Date: Wed, 2 Nov 2022 17:50:05 +0800
+Subject: update changelog
+
+---
+ ukui-power-manager-tray/batteryicon.cpp            |   7 +-
+ ukui-power-manager-tray/enginedevice.cpp           | 570 ++++++++++++++++++++-
+ ukui-power-manager-tray/enginedevice.h             |  10 +
+ ukui-power-manager-tray/kylable.cpp                |  23 +-
+ ukui-power-manager-tray/kylable.h                  |   2 -
+ ukui-power-manager-tray/powertray.cpp              |  33 +-
+ ukui-power-manager-tray/powertray.h                |   3 +-
+ ukui-power-manager-tray/powerwindow.cpp            | 213 ++++----
+ ukui-power-manager-tray/powerwindow.h              |   4 +-
+ ukui-power-manager-tray/stateslider.cpp            |   7 +-
+ .../translations/ukui-power-manager-tray_bo.ts     | 178 +++++--
+ .../translations/ukui-power-manager-tray_tr.ts     | 166 +++---
+ .../translations/ukui-power-manager-tray_zh_CN.qm  | Bin 3018 -> 3372 bytes
+ .../translations/ukui-power-manager-tray_zh_CN.ts  | 148 +++---
+ .../ukui-power-manager-tray.pro                    |   4 +-
+ 15 files changed, 1062 insertions(+), 306 deletions(-)
+
+diff --git a/ukui-power-manager-tray/batteryicon.cpp b/ukui-power-manager-tray/batteryicon.cpp
+index 3d983eb..15b7597 100644
+--- a/ukui-power-manager-tray/batteryicon.cpp
++++ b/ukui-power-manager-tray/batteryicon.cpp
+@@ -17,9 +17,10 @@ BatteryIcon::BatteryIcon(QWidget *parent) : QPushButton(parent)
+     this->setIconSize(QSize(30, 30));
+     this->setStyle(new CustomStyle);
+ 
+-    m_iface = new QDBusInterface("org.ukui.upower", "/upower/BatteryInfo", "org.ukui.upower.battery", QDBusConnection::sessionBus());
++    m_iface = new QDBusInterface("org.ukui.upower", "/", "org.ukui.upower", QDBusConnection::sessionBus());
+     QDBusConnection::sessionBus().connect(
+-        "org.ukui.upower", "/upower/BatteryInfo", "org.ukui.upower.battery", "BatteryIcon", this, SLOT(iconChange(QString)));
++        QString(), "/", "org.ukui.upower", "BatteryIcon", this, SLOT(iconChange(QString)));
++
+     QDBusReply<QString> reply = m_iface->call("IconName");
+     this->setIcon(QIcon::fromTheme(reply.value()));
+     this->setProperty("useIconHighlightEffect", 0x10);
+@@ -57,7 +58,7 @@ void BatteryIcon::gsettingWacther()
+ //    QStyleOption opt;
+ //    opt.init(this);
+ //    QPainter p(this);
+-//    double transparence = transparency * 255;
++////    double transparence = transparency * 255;
+ //    QColor color = palette().color(QPalette::Base);
+ //    color.setAlpha(100);
+ //    QBrush brush = QBrush(QColor(0,0,0,0));
+diff --git a/ukui-power-manager-tray/enginedevice.cpp b/ukui-power-manager-tray/enginedevice.cpp
+index f67ff9c..a97fd60 100644
+--- a/ukui-power-manager-tray/enginedevice.cpp
++++ b/ukui-power-manager-tray/enginedevice.cpp
+@@ -65,6 +65,8 @@ void EngineDevice::power_device_get_devices()
+ 
+ EngineDevice::EngineDevice(QObject *parent) : QObject(parent)
+ {
++    icon_policy = GPM_ICON_POLICY_PRESENT;
++
+     settings = new QGSettings(GPM_SETTINGS_SCHEMA);
+     power_device_get_devices();
+ }
+@@ -84,15 +86,24 @@ void EngineDevice::getProperty(QString path, DEV &dev)
+         dev.Type = engine_kind_to_localised_text((UpDeviceKind)map.value(QString("Type")).toInt(), 1);
+         dev.Model = map.value(QString("Model")).toString();
+         dev.Device = map.value(QString("NativePath")).toString();
++
++        dev.Capacity = (map.value(QString("Capacity")).toDouble());
++        dev.Energy = QString::number(map.value(QString("Energy")).toDouble(), 'f', 1) + " Wh";
++        dev.EnergyEmpty = QString::number(map.value(QString("EnergyEmpty")).toDouble(), 'f', 1) + " Wh";
++        dev.EnergyFull = QString::number(map.value(QString("EnergyFull")).toDouble(), 'f', 1) + " Wh";
++        dev.EnergyRate = QString::number(map.value(QString("EnergyRate")).toDouble(), 'f', 1) + " W";
+         dev.IsPresent = (map.value(QString("IsPresent")).toBool());
+         dev.PowerSupply = boolToString(map.value(QString("PowerSupply")).toBool());
+         dev.Percentage = map.value(QString("Percentage")).toDouble();
+         dev.Percentage = ((float)((int)((dev.Percentage + 0.05) * 10))) / 10;
+ 
+         dev.Online = boolToString(map.value(QString("Online")).toBool());
++
+         dev.State = (UpDeviceState)map.value(QString("State")).toInt();
++
+         dev.TimeToEmpty = map.value(QString("TimeToEmpty")).toLongLong();
+         dev.TimeToFull = map.value(QString("TimeToFull")).toLongLong();
++        dev.Voltage = QString::number(map.value(QString("Voltage")).toDouble(), 'f', 1) + " V";
+     }
+ }
+ 
+@@ -106,28 +117,41 @@ void EngineDevice::putAttributes(QMap<QString, QVariant> &map, DEV &btrDetailDat
+     if (map.contains("TimeToFull")) {
+         btrDetailData.TimeToFull = map.value(QString("TimeToFull")).toLongLong();
+     }
+-    if (map.contains("TimeToEmpty")) {
++    if (map.contains("TimeToEmpty"))
+         btrDetailData.TimeToEmpty = map.value(QString("TimeToEmpty")).toLongLong();
++    if (map.contains("EnergyRate"))
++        btrDetailData.EnergyRate = QString::number(map.value(QString("EnergyRate")).toDouble(), 'f', 1) + " W";
++    if (map.contains("Energy"))
++        btrDetailData.Energy = QString::number(map.value(QString("Energy")).toDouble(), 'f', 1) + " Wh";
++    if (map.contains("Voltage"))
++        btrDetailData.Voltage = QString::number(map.value(QString("Voltage")).toDouble(), 'f', 1) + " V";
++    if (map.contains("WarnLevel")) {
++        btrDetailData.warnlevel = (UpDeviceLevel)map.value(QString("WarnLevel")).toInt();
+     }
++
+     if (map.contains("State")) {
+         btrDetailData.State = (UpDeviceState)map.value(QString("State")).toInt();
++        ////qDebug()<< "state:" << btrDetailData.State;
+     }
+     if (map.contains("Percentage")) {
+         btrDetailData.Percentage = map.value(QString("Percentage")).toDouble();
+         btrDetailData.Percentage = ((float)((int)((btrDetailData.Percentage + 0.05) * 10))) / 10;
+     }
+-    if (map.contains("PowerSupply")) {
++
++    if (map.contains("PowerSupply"))
+         btrDetailData.PowerSupply = (map.value(QString("PowerSupply")).toBool()) ? tr("Yes") : tr("No");
+-    }
+-    if (map.contains("IsPresent")) {
++
++    if (map.contains("IsPresent"))
+         btrDetailData.IsPresent = (map.value(QString("IsPresent")).toBool());
+-    }
+ }
+ 
+ void EngineDevice::power_device_change_callback(QDBusMessage msg, QString path)
+ {
+     /* if battery change to display devices */
+     /* judge state */
++    static bool init_level = true;
++    static UpDeviceLevel level_old;
++    UpDeviceLevel level;
+     DEVICE *item = nullptr;
+     Q_FOREACH (auto item_tmp, devices) {
+         if (item_tmp->m_dev.path == path) {
+@@ -138,20 +162,225 @@ void EngineDevice::power_device_change_callback(QDBusMessage msg, QString path)
+ 
+     if (item == nullptr)
+         return;
++    DEV tmp_dev = item->m_dev;
+     const QDBusArgument &arg = msg.arguments().at(1).value<QDBusArgument>();
+     QMap<QString, QVariant> map;
+     arg >> map;
+     putAttributes(map, item->m_dev);
+ 
++    if ((item->m_dev.kind != UP_DEVICE_KIND_BATTERY) && (item->m_dev.kind != UP_DEVICE_KIND_UPS))
++        return;
++    if (item->m_dev.State != tmp_dev.State) {
++        if (item->m_dev.State == UP_DEVICE_STATE_DISCHARGING) {
++            Q_EMIT engine_signal_discharge(item->m_dev);
++        } else if (item->m_dev.State == UP_DEVICE_STATE_FULLY_CHARGED) {
++            Q_EMIT engine_signal_fullycharge(item->m_dev);
++        } else if (item->m_dev.State == UP_DEVICE_STATE_CHARGING) {
++            Q_EMIT engine_signal_charge(item->m_dev);
++        }
++        // save new state
++    }
++    level = engine_get_warning(item->m_dev);
++
++    if (init_level) {
++        level_old = level;
++        init_level = false;
++    }
++    /* check the warning state has not changed */
++    if (level != level_old) {
++        if (level == UP_DEVICE_LEVEL_LOW) {
++            int save = settings->get(GPM_SETTINGS_LOW_BAT_AUTO_SAVE).toInt();
++            if (save)
++                settings->set(GPM_SETTINGS_BAT_POLICY, 1);
++            Q_EMIT engine_signal_charge_low(item->m_dev);
++        } else if (level == UP_DEVICE_LEVEL_CRITICAL) {
++            Q_EMIT engine_signal_charge_critical(item->m_dev);
++        } else if (level == UP_DEVICE_LEVEL_ACTION) {
++            Q_EMIT engine_signal_charge_action(item->m_dev);
++        }
++        level_old = level;
++    }
++
+     /*recaculate state*/
+     power_device_recalculate_state();
+ }
+ 
+ void EngineDevice::power_device_recalculate_state()
+ {
++    /*recaculate icon*/
++    power_device_recalculate_icon();
++    /*recaculate sum*/
+     engine_recalculate_summary();
+ }
+ 
++bool EngineDevice::power_device_recalculate_icon()
++{
++    //    /*call a function to obtain icon*/
++    //    QString icon;
++    //    icon = power_device_get_icon();
++    //    if(icon.isNull())
++    //    {
++    //        if(previous_icon.isNull())
++    //            return false;
++    //        Q_EMIT icon_changed(QString());
++    //        previous_icon.clear();
++    //        return true;
++    //    }
++    //    if(previous_icon.isNull())
++    //    {
++    //        Q_EMIT icon_changed(icon);
++    //        previous_icon = icon;
++    //        return true;
++    //    }
++
++    //    if(previous_icon != icon)
++    //    {
++    //        Q_EMIT icon_changed(icon);
++    //        previous_icon = icon;
++    //        return true;
++    //    }
++    return true;
++}
++
++/**
++ * power_device_get_icon:
++ *
++ * Returns the icon
++ **/
++#if 0
++QString EngineDevice::power_device_get_icon()
++{
++    QString icon;
++
++    /* GPM_ICON_POLICY_NEVER */
++    if (icon_policy == GPM_ICON_POLICY_NEVER) {
++        return QString();
++    }
++
++    /* we try CRITICAL: BATTERY, UPS, MOUSE, KEYBOARD */
++    if (icon_policy == GPM_ICON_POLICY_CRITICAL || icon_policy == GPM_ICON_POLICY_ALWAYS) {
++        icon = power_device_get_icon_exact(UP_DEVICE_KIND_BATTERY, UP_DEVICE_LEVEL_CRITICAL, false);
++        if (!icon.isNull()) {
++            return icon;
++        }
++        icon = power_device_get_icon_exact(UP_DEVICE_KIND_UPS, UP_DEVICE_LEVEL_CRITICAL, false);
++        if (!icon.isNull()) {
++            return icon;
++        }
++        icon = power_device_get_icon_exact(UP_DEVICE_KIND_MOUSE, UP_DEVICE_LEVEL_CRITICAL, false);
++        if (!icon.isNull()) {
++            return icon;
++        }
++        icon = power_device_get_icon_exact(UP_DEVICE_KIND_KEYBOARD, UP_DEVICE_LEVEL_CRITICAL, false);
++        if (!icon.isNull()) {
++            return icon;
++        }
++        if (icon_policy == GPM_ICON_POLICY_CRITICAL) {
++            return QString();
++        }
++    }
++
++    /* we try GPM_ENGINE_WARNING_LOW: BATTERY, UPS, MOUSE, KEYBOARD */
++    if (icon_policy == GPM_ICON_POLICY_LOW || icon_policy == GPM_ICON_POLICY_ALWAYS) {
++        icon = power_device_get_icon_exact(UP_DEVICE_KIND_BATTERY, UP_DEVICE_LEVEL_LOW, false);
++        if (!icon.isNull()) {
++            return icon;
++        }
++        icon = power_device_get_icon_exact(UP_DEVICE_KIND_UPS, UP_DEVICE_LEVEL_LOW, false);
++        if (!icon.isNull()) {
++            return icon;
++        }
++        icon = power_device_get_icon_exact(UP_DEVICE_KIND_MOUSE, UP_DEVICE_LEVEL_LOW, false);
++        if (!icon.isNull()) {
++            return icon;
++        }
++        icon = power_device_get_icon_exact(UP_DEVICE_KIND_KEYBOARD, UP_DEVICE_LEVEL_LOW, false);
++        if (!icon.isNull()) {
++            return icon;
++        }
++        if (icon_policy == GPM_ICON_POLICY_LOW) {
++            return QString();
++        }
++    }
++
++    /* we try (DIS)CHARGING: BATTERY, UPS */
++    if (icon_policy == GPM_ICON_POLICY_CHARGE || icon_policy == GPM_ICON_POLICY_ALWAYS) {
++        icon = power_device_get_icon_exact(UP_DEVICE_KIND_BATTERY, UP_DEVICE_LEVEL_NONE, true);
++        if (!icon.isNull()) {
++            return icon;
++        }
++
++        icon = power_device_get_icon_exact(UP_DEVICE_KIND_UPS, UP_DEVICE_LEVEL_NONE, true);
++        if (!icon.isNull()) {
++            return icon;
++        }
++        if (icon_policy == GPM_ICON_POLICY_CHARGE) {
++            return QString();
++        }
++    }
++
++    /* we try PRESENT: BATTERY, UPS */
++    if (icon_policy == GPM_ICON_POLICY_PRESENT || icon_policy == GPM_ICON_POLICY_ALWAYS) {
++        icon = power_device_get_icon_exact(UP_DEVICE_KIND_BATTERY, UP_DEVICE_LEVEL_NONE, false);
++        if (!icon.isNull()) {
++            return icon;
++        }
++        icon = power_device_get_icon_exact(UP_DEVICE_KIND_UPS, UP_DEVICE_LEVEL_NONE, false);
++        if (!icon.isNull()) {
++            return icon;
++        }
++        if (icon_policy == GPM_ICON_POLICY_PRESENT) {
++            return QString();
++        }
++    }
++
++    // always
++    icon = power_device_get_icon_exact(UP_DEVICE_KIND_BATTERY, UP_DEVICE_LEVEL_NONE, false);
++    if (!icon.isNull()) {
++        return icon;
++    }
++    /* we fallback to the ac_adapter icon */
++    return QString("battery-full-symbolic");
++}
++#endif
++/**
++ * power_device_get_icon_exact:
++ *
++ * Returns the icon
++ **/
++QString EngineDevice::power_device_get_icon_exact(UpDeviceKind device_kind, UpDeviceLevel warning, bool use_state)
++{
++    DEVICE *device;
++    UpDeviceLevel warning_temp;
++    UpDeviceState state;
++    /* do we have specific device types? */
++    Q_FOREACH (device, devices) {
++
++        state = device->m_dev.State;
++        warning_temp = device->m_dev.warnlevel;
++        if ((device->m_dev.kind == device_kind) && (device->m_dev.IsPresent)) {
++            if (warning != UP_DEVICE_LEVEL_NONE) {
++                if (warning_temp == warning) {
++                    composite_device = device;
++                    return engine_get_device_icon(device);
++                }
++                continue;
++            }
++            if (use_state) {
++                //                if (state == UP_DEVICE_STATE_CHARGING || state == UP_DEVICE_STATE_DISCHARGING) {
++                if (state == UP_DEVICE_STATE_DISCHARGING) {
++                    composite_device = device;
++                    return engine_get_device_icon(device);
++                }
++                continue;
++            }
++            composite_device = device;
++            return engine_get_device_icon(device);
++        }
++    }
++    return QString();
++}
++
+ /**
+  * engine_recalculate_summary:
+  */
+@@ -162,9 +391,6 @@ bool EngineDevice::engine_recalculate_summary()
+ 
+     Battery_State = engine_get_state();
+     summary = engine_get_summary();
+-    if (Battery_State.isEmpty()) {
+-        return false;
+-    }
+     if (previous_summary.isNull()) {
+         previous_summary = summary;
+         Q_EMIT engine_signal_summary_change(summary);
+@@ -252,6 +478,62 @@ QString EngineDevice::engine_get_summary()
+     return tooltip;
+ }
+ 
++/**
++ *
++ * Returns a localised timestring
++ *
++ * Return value: The time string, e.g. "2 hours 3 minutes"
++ **/
++#if 0
++QString EngineDevice::engine_get_timestring(int time_secs)
++{
++    int hours;
++    int minutes;
++    QString result;
++    QString tmp;
++    QString hour_str;
++    QString minute_str;
++    /* Add 0.5 to do rounding */
++    minutes = (int)((time_secs / 60.0) + 0.5);
++
++    if (minutes == 0) {
++        result = (tr("Unknown time"));
++        return result;
++    }
++
++    if (minutes < 60) {
++        if (minutes == 1)
++            minute_str = tr("minute");
++        else
++            minute_str = tr("minutes");
++        result = QString("%1 %2").arg(minutes).arg(minute_str);
++        return result;
++    }
++
++    hours = minutes / 60;
++    minutes = minutes % 60;
++
++    if (minutes == 0) {
++        if (hours == 1)
++            hour_str = tr("hour");
++        else
++            hour_str = tr("hours");
++        result = QString("%1 %2").arg(hours).arg(hour_str);
++    } else {
++        if (minutes == 1)
++            minute_str = tr("minute");
++        else
++            minute_str = tr("minutes");
++        if (hours == 1)
++            hour_str = tr("hour");
++        else
++            hour_str = tr("hours");
++
++        result = QString("%1 %2 %3 %4").arg(hours).arg(hour_str).arg(minutes).arg(minute_str);
++    }
++    return result;
++}
++#endif
+ /**
+  * engine_get_device_summary:
+  **/
+@@ -259,6 +541,10 @@ QString EngineDevice::engine_get_summary()
+ QString EngineDevice::engine_get_device_summary(DEVICE *dv)
+ {
+     QString kind_desc;
++    int time_to_full_round;
++    int time_to_empty_round;
++    QString time_to_full_str;
++    QString time_to_empty_str;
+     UpDeviceKind kind;
+     UpDeviceState state;
+     double percentage;
+@@ -272,6 +558,11 @@ QString EngineDevice::engine_get_device_summary(DEVICE *dv)
+     is_present = dv->m_dev.IsPresent;
+     state = dv->m_dev.State;
+     percentage = dv->m_dev.Percentage;
++    int i;
++    //    for (i = 0; i < 2;i++)
++    //    {
++    //        time_to_empty = time_to_empty + dv->m_dev.TimeToEmpty;
++    //    }
+     time_to_empty = dv->m_dev.TimeToEmpty;
+     time_to_full = dv->m_dev.TimeToFull;
+     if (!is_present)
+@@ -295,7 +586,11 @@ QString EngineDevice::engine_get_device_summary(DEVICE *dv)
+             result = tr("%1% available").arg(percentage);
+         }
+ 
++        //        result = tr("Left %1h %2m
++        //        (%3%)").arg((time_to_empty)/3600).arg(((time_to_empty)%3600)/60).arg(percentage);
++
+     } else if (state == UP_DEVICE_STATE_CHARGING) {
++        //éœ€è¦connectä¸€ä¸ªdbusæ‰å¯¹ï¼Œå¯ä»¥ä½†æ²¡å¿…è¦ï¼Œå› ä¸ºæˆ‘è§‰å¾—è¿™ä¸ªéœ€æ±‚å¾ˆæ‰¯
+         int is_show = settings->get(GPM_SETTINGS_DISPLAY_LEFT_TIME).toInt();
+         if (is_show) {
+             result = tr("Left %1h %2m to full").arg((time_to_full) / 3600).arg(((time_to_full) % 3600) / 60);
+@@ -321,6 +616,49 @@ QString EngineDevice::engine_get_device_summary(DEVICE *dv)
+     return result;
+ }
+ 
++QString EngineDevice::engine_kind_to_string(UpDeviceKind type_enum)
++{
++    QString ret;
++    switch (type_enum) {
++        case UP_DEVICE_KIND_LINE_POWER:
++            ret = "line-power";
++            break;
++        case UP_DEVICE_KIND_BATTERY:
++            ret = "battery";
++            break;
++        case UP_DEVICE_KIND_UPS:
++            ret = "ups";
++            break;
++        case UP_DEVICE_KIND_MONITOR:
++            ret = "monitor";
++            break;
++        case UP_DEVICE_KIND_MOUSE:
++            ret = "mouse";
++            break;
++        case UP_DEVICE_KIND_KEYBOARD:
++            ret = "keyboard";
++            break;
++        case UP_DEVICE_KIND_PDA:
++            ret = "pda";
++            break;
++        case UP_DEVICE_KIND_PHONE:
++            ret = "phone";
++            break;
++        case UP_DEVICE_KIND_MEDIA_PLAYER:
++            ret = "media-player";
++            break;
++        case UP_DEVICE_KIND_TABLET:
++            ret = "tablet";
++            break;
++        case UP_DEVICE_KIND_COMPUTER:
++            ret = "computer";
++            break;
++        default:
++            ret = "unknown";
++    }
++    return ret;
++}
++
+ /**
+  * engine_kind_to_localised_text:
+  **/
+@@ -379,3 +717,219 @@ QString EngineDevice::engine_kind_to_localised_text(UpDeviceKind kind, uint numb
+     }
+     return text;
+ }
++
++QString EngineDevice::engine_get_device_icon_index(qreal percentage)
++{
++    if (percentage < 10)
++        return "10";
++    else if (percentage < 20)
++        return "20";
++    else if (percentage < 30)
++        return "30";
++    else if (percentage < 40)
++        return "40";
++    else if (percentage < 50)
++        return "50";
++    else if (percentage < 60)
++        return "60";
++    else if (percentage < 70)
++        return "70";
++    else if (percentage < 80)
++        return "80";
++    else if (percentage < 90)
++        return "90";
++    return "100";
++}
++
++/**
++ * engine_get_device_icon:
++ *
++ **/
++QString EngineDevice::engine_get_device_icon(DEVICE *device)
++{
++    QString prefix;
++    QString index_str;
++    UpDeviceKind kind;
++    UpDeviceState state;
++    bool is_present;
++    QString result;
++    qreal percentage;
++
++    kind = device->m_dev.kind;
++    state = device->m_dev.State;
++    percentage = device->m_dev.Percentage;
++    is_present = device->m_dev.IsPresent;
++    /* get correct icon prefix */
++    prefix = engine_kind_to_string(kind);
++
++    /* get the icon from some simple rules */
++    if (kind == UP_DEVICE_KIND_LINE_POWER) {
++        result = ("gpm-ac-adapter");
++    } else if (kind == UP_DEVICE_KIND_MONITOR) {
++        result = ("gpm-monitor");
++    } else if (kind == UP_DEVICE_KIND_UPS) {
++        if (!is_present) {
++            /* battery missing */
++            result.sprintf("gpm-%s-missing", prefix.toStdString().c_str());
++
++        } else if (state == UP_DEVICE_STATE_FULLY_CHARGED) {
++            result.sprintf("gpm-%s-100", prefix.toStdString().c_str());
++
++        } else if (state == UP_DEVICE_STATE_CHARGING) {
++            index_str = engine_get_device_icon_index(percentage);
++            result = QString("gpm-%1-%2-charging").arg(prefix).arg(index_str);
++
++        } else if (state == UP_DEVICE_STATE_DISCHARGING) {
++            index_str = engine_get_device_icon_index(percentage);
++            result = QString("gpm-%1-%2").arg(prefix).arg(index_str);
++        }
++    } else if (kind == UP_DEVICE_KIND_BATTERY) {
++        if (!is_present) {
++            /* battery missing: battery-missing-symbolic*/
++            result = QString("%1-missing-symbolic").arg(prefix);
++
++        } else if (state == UP_DEVICE_STATE_EMPTY) {
++            /* battery-empty-symbolic */
++            result = QString("%1-empty-symbolic").arg(prefix);
++
++        } else if (state == UP_DEVICE_STATE_FULLY_CHARGED) {
++            /* battery-full-charged-symbolic */
++            /* battery-full-charged-symbolic */
++            //   result = QString("%1-full-charged-symbolic").arg(prefix);
++            index_str = engine_get_device_icon_index(percentage);
++            /* battery-level-percent-charging-symbolic */
++            result = QString("%1-level-%2-charging-symbolic").arg(prefix).arg(index_str);
++            // result = QString ("%1-full-charged-symbolic").arg(prefix);
++        } else if (state == UP_DEVICE_STATE_CHARGING) {
++            index_str = engine_get_device_icon_index(percentage);
++            /* battery-level-percent-charging-symbolic */
++            result = QString("%1-level-%2-charging-symbolic").arg(prefix).arg(index_str);
++
++        } else if (state == UP_DEVICE_STATE_DISCHARGING) {
++            index_str = engine_get_device_icon_index(percentage);
++            result = QString("%1-level-%2-symbolic").arg(prefix).arg(index_str);
++
++        } else if (state == UP_DEVICE_STATE_PENDING_CHARGE) {
++            index_str = engine_get_device_icon_index(percentage);
++            /* FIXME: do new grey icons */
++            result = QString("%1-level-%2-charging-symbolic").arg(prefix).arg(index_str);
++
++        } else if (state == UP_DEVICE_STATE_PENDING_DISCHARGE) {
++            index_str = engine_get_device_icon_index(percentage);
++            result = QString("%1-level-%2-symbolic").arg(prefix).arg(index_str);
++
++        } else {
++            result = ("battery-missing-symbolic");
++        }
++
++    } else if (kind == UP_DEVICE_KIND_MOUSE || kind == UP_DEVICE_KIND_KEYBOARD || kind == UP_DEVICE_KIND_PHONE) {
++        if (!is_present) {
++            /* battery missing */
++            result = QString("gpm-%1-000").arg(prefix);
++
++        } else if (state == UP_DEVICE_STATE_FULLY_CHARGED) {
++            result = QString("gpm-%1-100").arg(prefix);
++
++        } else if (state == UP_DEVICE_STATE_DISCHARGING) {
++            index_str = engine_get_device_icon_index(percentage);
++            result = QString("gpm-%1-%2").arg(prefix).arg(index_str);
++        } else if (state == UP_DEVICE_STATE_CHARGING) {
++            index_str = engine_get_device_icon_index(percentage);
++            result = QString("gpm-%1-%2-charging").arg(prefix).arg(index_str);
++        }
++    }
++
++    /* nothing matched */
++    if (result.isNull()) {
++        result = ("dialog-warning");
++    }
++    return result;
++}
++
++QString EngineDevice::engine_get_dev_icon(DEV dev)
++{
++    QString prefix;
++    QString index_str;
++    UpDeviceKind kind;
++    UpDeviceState state;
++    bool is_present;
++    QString result;
++    qreal percentage;
++
++    kind = dev.kind;
++    state = dev.State;
++    percentage = dev.Percentage;
++    is_present = dev.IsPresent;
++    /* get correct icon prefix */
++    prefix = engine_kind_to_string(kind);
++
++    if (kind == UP_DEVICE_KIND_BATTERY) {
++        if (!is_present) {
++            /* battery missing: battery-missing-symbolic*/
++            result = QString("%1-missing-symbolic").arg(prefix);
++
++        } else if (state == UP_DEVICE_STATE_EMPTY) {
++            /* battery-empty-symbolic */
++            result = QString("%1-empty-symbolic").arg(prefix);
++
++        } else if (state == UP_DEVICE_STATE_FULLY_CHARGED) {
++            /* battery-full-charged-symbolic */
++            result = QString("%1-full-charged-symbolic").arg(prefix);
++        } else if (state == UP_DEVICE_STATE_CHARGING) {
++            index_str = engine_get_device_icon_index(percentage);
++            /* battery-level-percent-charging-symbolic */
++            result = QString("%1-level-%2-charging-symbolic").arg(prefix).arg(index_str);
++
++        } else if (state == UP_DEVICE_STATE_DISCHARGING) {
++            index_str = engine_get_device_icon_index(percentage);
++            result = QString("%1-level-%2-symbolic").arg(prefix).arg(index_str);
++
++        } else if (state == UP_DEVICE_STATE_PENDING_CHARGE) {
++            index_str = engine_get_device_icon_index(percentage);
++            /* FIXME: do new grey icons */
++            result = QString("%1-level-%2-charging-symbolic").arg(prefix).arg(index_str);
++
++        } else if (state == UP_DEVICE_STATE_PENDING_DISCHARGE) {
++            index_str = engine_get_device_icon_index(percentage);
++            result = QString("%1-level-%2-symbolic").arg(prefix).arg(index_str);
++
++        } else {
++            result = ("battery-missing-symbolic");
++        }
++    }
++    if (result.isNull()) {
++        result = ("dialog-warning");
++    }
++    return result;
++}
++
++/**
++ * engine_get_warning:
++ *
++ **/
++UpDeviceLevel EngineDevice::engine_get_warning(DEV dev)
++{
++    UpDeviceKind kind;
++    UpDeviceState state;
++    UpDeviceLevel warning_type;
++
++    /* get device properties */
++    kind = dev.kind;
++    state = dev.State;
++
++    /* default to no engine */
++    warning_type = UP_DEVICE_LEVEL_NONE;
++
++    /* if the device in question is on ac, don't give a warning */
++    if (state == UP_DEVICE_STATE_CHARGING)
++        goto out;
++
++    /* If we have no important engines, we should test for discharging */
++    if (warning_type == UP_DEVICE_LEVEL_NONE) {
++        if (state == UP_DEVICE_STATE_DISCHARGING)
++            warning_type = UP_DEVICE_LEVEL_DISCHARGING;
++    }
++
++out:
++    return warning_type;
++}
+diff --git a/ukui-power-manager-tray/enginedevice.h b/ukui-power-manager-tray/enginedevice.h
+index 6916f51..b7a9943 100644
+--- a/ukui-power-manager-tray/enginedevice.h
++++ b/ukui-power-manager-tray/enginedevice.h
+@@ -83,11 +83,15 @@ public:
+     QString previous_summary;
+ 
+     DEVICE *composite_device;
++    GpmIconPolicy icon_policy;
++    bool power_device_recalculate_icon();
+     void power_device_recalculate_state();
++    QString power_device_get_icon_exact(UpDeviceKind device_kind, UpDeviceLevel warning, bool use_state);
+     bool engine_recalculate_summary();
+     void getProperty(QString path, DEV &dev);
+     QString engine_get_summary();
+     QStringList engine_get_state ();
++    QString engine_kind_to_string(UpDeviceKind type_enum);
+     QString engine_kind_to_localised_text(UpDeviceKind kind, uint number);
+     void power_device_get_devices();
+ 
+@@ -95,7 +99,13 @@ public:
+ 
+     QString boolToString(bool ret);
+     QString engine_get_device_summary(DEVICE *dv);
++    QString engine_get_device_icon_index(qreal percentage);
++//    QString power_device_get_icon();
++    QString engine_get_device_icon(DEVICE *device);
+     void putAttributes(QMap<QString, QVariant> &map, DEV &btrDetailData);
++//    QString engine_get_timestring(int time_secs);
++    QString engine_get_dev_icon(DEV dev);
++    UpDeviceLevel engine_get_warning(DEV dev);
+ };
+ 
+ #endif // ENGINEDEVICE_H
+diff --git a/ukui-power-manager-tray/kylable.cpp b/ukui-power-manager-tray/kylable.cpp
+index 92639ce..48f86b3 100644
+--- a/ukui-power-manager-tray/kylable.cpp
++++ b/ukui-power-manager-tray/kylable.cpp
+@@ -3,7 +3,6 @@
+ #include <QProcess>
+ #include <QPainter>
+ #include <QApplication>
+-#include <QDebug>
+ 
+ #define FOREGROUND_COLOR_NORMAL qApp->palette().text().color()
+ 
+@@ -12,6 +11,7 @@ static inline qreal mixQreal(qreal a, qreal b, qreal bias)
+     return a + (b - a) * bias;
+ }
+ 
++
+ QColor mixColor(const QColor &c1, const QColor &c2, qreal bias)
+ {
+     if (bias <= 0.0) {
+@@ -24,44 +24,37 @@ QColor mixColor(const QColor &c1, const QColor &c2, qreal bias)
+         return c1;
+     }
+ 
+-    qreal r = mixQreal(c1.redF(), c2.redF(), bias);
++    qreal r = mixQreal(c1.redF(),   c2.redF(),   bias);
+     qreal g = mixQreal(c1.greenF(), c2.greenF(), bias);
+-    qreal b = mixQreal(c1.blueF(), c2.blueF(), bias);
++    qreal b = mixQreal(c1.blueF(),  c2.blueF(),  bias);
+     qreal a = mixQreal(c1.alphaF(), c2.alphaF(), bias);
+ 
+     return QColor::fromRgbF(r, g, b, a);
+ }
+ 
+-KyLable::KyLable(QWidget *parent) : QLabel(parent), m_styleSettings(new QGSettings(QByteArray("org.ukui.style")))
++KyLable::KyLable(QWidget *parent) : QLabel(parent)
+ {
+     connect(qApp, &QApplication::paletteChanged, this, &KyLable::onPaletteChanged);
+-    connect(m_styleSettings, &QGSettings::changed, this, [=](QString key) {
+-        if ("styleName" == key) {
+-            setNormalColor();
+-            this->update();
+-        }
+-    });
+     onPaletteChanged();
+ }
+ 
+ void KyLable::onPaletteChanged()
+ {
+-    qDebug() << "palette changed!";
+     m_foregroundColor = FOREGROUND_COLOR_NORMAL;
+     this->repaint();
+ }
+ 
+ void KyLable::setPressColor()
+ {
+-    QColor hightlight = this->palette().color(QPalette::Active, QPalette::Highlight);
+-    QColor mix = this->palette().color(QPalette::Active, QPalette::BrightText);
++    QColor hightlight = this->palette().color(QPalette::Active,QPalette::Highlight);
++    QColor mix = this->palette().color(QPalette::Active,QPalette::BrightText);
+     m_foregroundColor = mixColor(hightlight, mix, 0.05);
+ }
+ 
+ void KyLable::setHoverColor()
+ {
+-    QColor hightlight = this->palette().color(QPalette::Active, QPalette::Highlight);
+-    QColor mix = this->palette().color(QPalette::Active, QPalette::BrightText);
++    QColor hightlight = this->palette().color(QPalette::Active,QPalette::Highlight);
++    QColor mix = this->palette().color(QPalette::Active,QPalette::BrightText);
+     m_foregroundColor = mixColor(hightlight, mix, 0.2);
+ }
+ 
+diff --git a/ukui-power-manager-tray/kylable.h b/ukui-power-manager-tray/kylable.h
+index f4b3a20..6bb8683 100644
+--- a/ukui-power-manager-tray/kylable.h
++++ b/ukui-power-manager-tray/kylable.h
+@@ -3,7 +3,6 @@
+ 
+ #include <QObject>
+ #include <QLabel>
+-#include <QGSettings>
+ 
+ class KyLable : public QLabel
+ {
+@@ -21,7 +20,6 @@ protected:
+ 
+ private:
+     QColor m_foregroundColor;
+-    QGSettings *m_styleSettings;
+ 
+     void setPressColor();
+     void setHoverColor();
+diff --git a/ukui-power-manager-tray/powertray.cpp b/ukui-power-manager-tray/powertray.cpp
+index 0458d20..a94f6e7 100644
+--- a/ukui-power-manager-tray/powertray.cpp
++++ b/ukui-power-manager-tray/powertray.cpp
+@@ -33,12 +33,16 @@
+ #include <unistd.h>
+ #include "kwindowsystem.h"
+ 
++#include "ukuistylehelper/ukuistylehelper.h"
++
++#include "windowmanager/windowmanager.h"
++
+ PowerTray::PowerTray(QObject *parent) : QObject(parent)
+ {
+-    iface = new QDBusInterface("org.ukui.upower", "/upower", "org.ukui.upower", QDBusConnection::sessionBus());
++    iface = new QDBusInterface("org.ukui.upower", "/", "org.ukui.upower", QDBusConnection::sessionBus());
+     while (!iface->isValid()) {
+         QThread::sleep(1);
+-        iface = new QDBusInterface("org.ukui.upower", "/upower", "org.ukui.upower", QDBusConnection::sessionBus());
++        iface = new QDBusInterface("org.ukui.upower", "/", "org.ukui.upower", QDBusConnection::sessionBus());
+     }
+     QDBusPendingReply<QString> reply = iface->call("DaemonVersion");
+     reply.waitForFinished();
+@@ -47,9 +51,7 @@ PowerTray::PowerTray(QObject *parent) : QObject(parent)
+     } else {
+         qDebug() << "upower version get error!";
+     }
+-    batIface = new QDBusInterface(
+-        "org.ukui.upower", "/upower/BatteryInfo", "org.ukui.upower.battery", QDBusConnection::sessionBus());
+-    QDBusPendingReply<int> replyState = batIface->call("BatteryState");
++    QDBusPendingReply<int> replyState = iface->call("BatteryState");
+     replyState.waitForFinished();
+     if (replyState.isValid()) {
+         qDebug() << "BatteryState is:" << replyState.value();
+@@ -67,11 +69,11 @@ void PowerTray::initPowerTray()
+     trayIcon = new QSystemTrayIcon(this);
+     EngineDevice *ed;
+     ed = EngineDevice::getInstance();
++    //    m_isPowerWindowInit = false;
+     QDBusConnection::sessionBus().connect(
+-        QString(), "/upower/BatteryInfo", "org.ukui.upower.battery", "BatteryIcon", this, SLOT(IconChanged(QString)));
++        QString(), "/", "org.ukui.upower", "BatteryIcon", this, SLOT(IconChanged(QString)));
+     connect(ed, SIGNAL(engine_signal_summary_change(QString)), this, SLOT(onSumChanged(QString)));
+-    trayIcon->setToolTip(ed->engine_get_summary());
+-    initUi();
++    initUi(ed->engine_get_summary());
+     connect(
+         trayIcon,
+         SIGNAL(activated(QSystemTrayIcon::ActivationReason)),
+@@ -81,9 +83,9 @@ void PowerTray::initPowerTray()
+ 
+ QString PowerTray::getMachineType()
+ {
+-    QDBusReply<int> reply = iface->call("MachineType");
++    QDBusReply<QString> reply = iface->call("MachineType");
+     if (reply.isValid()) {
+-        if (1 == reply.value()) {
++        if ("book" == reply.value()) {
+             qDebug() << "book";
+             return "book";
+         } else {
+@@ -103,7 +105,6 @@ void PowerTray::onSumChanged(QString str)
+ 
+ void PowerTray::IconChanged(QString str)
+ {
+-    qDebug() << "icon name is : " << str;
+     if (!str.isNull()) {
+         QIcon icon = QIcon::fromTheme(str);
+         trayIcon->setIcon(icon);
+@@ -127,21 +128,23 @@ void PowerTray::onActivatedIcon(QSystemTrayIcon::ActivationReason reason)
+             return;
+         }
+         powerWindow->set_window_position();
++        // powerWindow->showByWaylandHelper();
+         KWindowSystem::setState(powerWindow->winId(), NET::SkipTaskbar | NET::SkipPager);
+         powerWindow->show();
+     }
+ }
+ 
+-void PowerTray::initUi()
++void PowerTray::initUi(QString tooltip)
+ {
+     menu = new QMenu();
+     menu->setAttribute(Qt::WA_TranslucentBackground);
++    trayIcon->setToolTip(tooltip);
+     trayIcon->setContextMenu(menu);
+     QAction *pset_preference = new QAction(menu);
+     QIcon icon = QIcon::fromTheme("document-page-setup-symbolic");
+     pset_preference->setIcon(icon);
+     pset_preference->setText(tr("SetPower"));
+-    QDBusReply<QString> reply = batIface->call("IconName");
++    QDBusReply<QString> reply = iface->call("IconName");
+     qDebug() << reply.value();
+     IconChanged(reply.value());
+     connect(pset_preference, &QAction::triggered, this, &PowerTray::set_preference_func);
+@@ -184,8 +187,4 @@ PowerTray::~PowerTray()
+         delete iface;
+         iface = nullptr;
+     }
+-    if (nullptr != batIface) {
+-        delete batIface;
+-        batIface = nullptr;
+-    }
+ }
+diff --git a/ukui-power-manager-tray/powertray.h b/ukui-power-manager-tray/powertray.h
+index 0639721..5227330 100644
+--- a/ukui-power-manager-tray/powertray.h
++++ b/ukui-power-manager-tray/powertray.h
+@@ -42,7 +42,7 @@ public:
+     ~PowerTray();
+     void initPowerTray();
+     QString getMachineType();
+-    void initUi();
++    void initUi(QString tooltip);
+ 
+ private:
+     powerwindow *powerWindow;
+@@ -51,7 +51,6 @@ private:
+     QGSettings * settings;
+     QMenu *menu;
+     QDBusInterface *iface;
+-    QDBusInterface *batIface;
+ //    bool m_isPowerWindowInit = false;
+ private Q_SLOTS:
+     void set_preference_func();
+diff --git a/ukui-power-manager-tray/powerwindow.cpp b/ukui-power-manager-tray/powerwindow.cpp
+index 39ec04b..1baf7c5 100755
+--- a/ukui-power-manager-tray/powerwindow.cpp
++++ b/ukui-power-manager-tray/powerwindow.cpp
+@@ -24,6 +24,10 @@
+ #include <QTimer>
+ #include <KWindowEffects>
+ 
++#include "ukuistylehelper/ukuistylehelper.h"
++
++#include "windowmanager/windowmanager.h"
++
+ #define PANEL_DBUS_SERVICE "com.ukui.panel.desktop"
+ #define PANEL_DBUS_PATH "/"
+ #define PANEL_DBUS_INTERFACE "com.ukui.panel.desktop"
+@@ -41,12 +45,17 @@
+ #define TRANSPARENCY_SETTINGS "org.ukui.control-center.personalise"
+ #define TRANSPARENCY_KEY "transparency"
+ 
++#define PANEL_SIZE "panelsize"
++#define PANEL_POSITION "panelposition"
++
+ #define POWER_POLICY_AC "powerPolicyAc"
+ #define POWER_POLICY_BATTERY "powerPolicyBattery"
+ 
+ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
+ {
+-    qDebug() << " notification  init  start";
++    qDebug()<<"power window init";
++    m_iface = new QDBusInterface("org.ukui.upower", "/", "org.ukui.upower", QDBusConnection::sessionBus());
++    qDebug()<<" notification  init  start";
+     QTimer::singleShot(1000, this, [=] {
+         m_notifyInterface = new QDBusInterface(
+             "org.freedesktop.Notifications",
+@@ -54,34 +63,33 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
+             "org.freedesktop.Notifications",
+             QDBusConnection::sessionBus());
+     });
+-    qDebug() << " notification  init  end";
++        qDebug()<<" notification  init  end";
+ 
+-    //    QDBusConnection::sessionBus().connect(
+-    //        QString(), "/", "org.ukui.upower", "LowBatteryState", this, SLOT(lowBatteryNotify()));
+-    //    QDBusConnection::sessionBus().connect(
+-    //        QString(), "/", "org.ukui.upower", "VeryLowBatteryState", this, SLOT(criticalBatteryNotify()));
+-    //        qDebug()<<"upower init";
+-    //    QDBusConnection::sessionBus().connect(
+-    //        QString(), "/", "org.ukui.upower", "PowerState", this, SLOT(chargeNotify(bool)));
++        qDebug()<<"upower init";
++    QDBusConnection::sessionBus().connect(
++        QString(), "/", "org.ukui.upower", "PowerState", this, SLOT(chargeNotify(bool)));
+ 
+-    qDebug() << "energy divice init start";
++    qDebug()<<"energy divice init start";
+     ed = EngineDevice::getInstance();
+-    qDebug() << "energy divice init end";
+-    //    connect(ed, SIGNAL(engine_signal_fullycharge(DEV)), this, SLOT(full_charge_notify(DEV)));
++    qDebug()<<"energy divice init end";
++
++    connect(ed, SIGNAL(engine_signal_fullycharge(DEV)), this, SLOT(full_charge_notify(DEV)));
+ 
+     setWindowProperty(); //è®¾ç½®çª—å£å±æ€§
+     initUI();            //åˆå§‹åŒ–UI
+     initgsetting();
+-    //    set_window_position(); //è®¾ç½®å‡ºç°åœ¨å±å¹•çš„ä½ç½®ä»¥åŠå¤§å°
++//    set_window_position(); //è®¾ç½®å‡ºç°åœ¨å±å¹•çš„ä½ç½®ä»¥åŠå¤§å°
+     watchTranspartency();
+ 
+     //ç›‘å¬å±å¹•æ”¹å˜çš„ä¿¡å·
++#if 0
+     connect(QApplication::desktop(), &QDesktopWidget::resized, this, [=]() {
+         QTimer::singleShot(1000, this, [=]() { set_window_position(); });
+     });
++    connect(QApplication::desktop(), &QDesktopWidget::workAreaResized, this, [=]() {set_window_position();});
+     connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, [=]() { set_window_position(); });
+     connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() { set_window_position(); });
+-
++#endif
+     installEventFilter(this);
+ }
+ 
+@@ -104,7 +112,7 @@ void powerwindow::setWindowProperty()
+     setAttribute(Qt::WA_TranslucentBackground); //è®¾ç½®çª—å£èƒŒæ™¯é€æ˜
+     setProperty("useSystemStyleBlur", true);    //è®¾ç½®æ¯›ç»ç’ƒæ•ˆæœ
+     setProperty("useStyleWindowManager", false);
+-    this->setFixedSize(360, 300);
++    //this->setFixedSize(360, 300);
+ }
+ 
+ void powerwindow::initUI()
+@@ -112,14 +120,16 @@ void powerwindow::initUI()
+     KWindowEffects::enableBlurBehind(this->winId(), true);
+ 
+     // æ·»åŠ çª—ç®¡åè®®
++#if 0
+     MotifWmHints hints;
+     hints.flags = MWM_HINTS_FUNCTIONS | MWM_HINTS_DECORATIONS;
+     hints.functions = MWM_FUNC_ALL;
+     hints.decorations = MWM_DECOR_BORDER;
+     XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
+-
++#endif
+     m_pmainlayout = new QVBoxLayout(this);
+     m_firstlayout = new QHBoxLayout(this);
++    m_firstlayout->setContentsMargins(0, 0, 0, 0);
+     m_toplayout = new QHBoxLayout(this);
+     lastlayout = new QHBoxLayout(this);
+     m_statelayout = new QHBoxLayout(this);
+@@ -147,13 +157,12 @@ void powerwindow::initUI()
+     connect(m_StateSlider, &StateSlider::valueChanged, this, &powerwindow::sliderValueChanged);
+ 
+     m_enduranceIconButtun = new QToolButton(this);
+-    m_enduranceIconButtun->setIconSize(QSize(16, 16));
++    m_enduranceIconButtun->setIconSize(QSize(16,16));
+     m_enduranceIconButtun->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+     m_enduranceIconButtun->setProperty("useIconHighlightEffect", 0x2);
+     m_enduranceIconButtun->setStyle(new CustomStyle);
+     QIcon icon1 = QIcon::fromTheme("ukui-eco-symbolic");
+     m_enduranceIconButtun->setIcon(icon1);
+-
+     m_enduranceIconButtun->setText(tr("Endurance"));
+ 
+     m_performanceIconButtun = new QToolButton(this);
+@@ -162,67 +171,53 @@ void powerwindow::initUI()
+     m_performanceIconButtun->setStyle(new CustomStyle);
+     QIcon icon2 = QIcon::fromTheme("ukui-performance-symbolic");
+     m_performanceIconButtun->setIcon(icon2);
+-    m_performanceIconButtun->setText(tr("Performance"));
++    m_performanceIconButtun->setText(tr("performance"));
+ 
+     get_power_list();
+ 
+-    this->setFixedSize(420, 259 + deviceNum * 48);
++    this->setFixedSize(420, 258 + deviceNum * 48);
+ 
+     //ç”µæºè®¾ç½®æŒ‰é’®
+-    settingLabel = new KyLable(this);
++    settingLabel = new KyLable();
+     settingLabel->setText(tr("PowerSettings"));
+ 
+     toplabel = new QLabel(this);
+     toplabel->setText(tr("PowerMode"));
+     //    toplabel->setObjectName("");
+-    m_toplayout->setContentsMargins(24, 0, 24, 0);
+-    m_toplayout->setSpacing(0);
+     m_toplayout->addWidget(toplabel);
+     m_toplayout->addItem(new QSpacerItem(10, 2));
+     m_topwidget->setLayout(m_toplayout);
+ 
+     //ç¬¬ä¸€è¡Œå¸ƒå±€
+-    m_firstlayout->setContentsMargins(18, 0, 24, 0);
+-    m_firstlayout->setSpacing(0);
+     m_firstlayout->addWidget(iconButton, 0, Qt::AlignLeft | Qt::AlignCenter);
+-    // m_firstlayout->addStretch();
++    //m_firstlayout->addStretch();
+     m_firstlayout->addWidget(percentageLabel, 0, Qt::AlignLeft | Qt::AlignCenter);
+-     m_firstlayout->addStretch();
+-//    m_firstlayout->addItem(new QSpacerItem(180, 5, QSizePolicy::Expanding, QSizePolicy::Minimum));
++    m_firstlayout->addStretch();
++    m_firstlayout->addItem(new QSpacerItem(100, 5, QSizePolicy::Expanding, QSizePolicy::Minimum));
+     m_firstlayout->addWidget(powerTimeToEmpty, 0, Qt::AlignRight | Qt::AlignCenter);
+     m_firstlayout->addWidget(powerStateLabel, 0, Qt::AlignRight | Qt::AlignCenter);
+-//    m_firstlayout->addStretch();
++    m_firstlayout->addStretch();
+ 
+     m_firstwidget->setLayout(m_firstlayout);
+ 
+     //æ»‘åŠ¨æ¡ä¸‹æ–¹æ ‡è¯†å¸ƒå±€
+-    m_statelayout->setContentsMargins(18, 0, 8, 0);
+-    m_statelayout->setSpacing(0);
++    m_statelayout->setContentsMargins(0, 0, 0, 0);
+     m_statelayout->addWidget(m_enduranceIconButtun, 0, Qt::AlignLeft | Qt::AlignCenter);
+-//    m_statelayout->addItem(new QSpacerItem(280, 2, QSizePolicy::Expanding, QSizePolicy::Minimum));
+-    m_statelayout->addStretch();
++    m_statelayout->addItem(new QSpacerItem(300, 2, QSizePolicy::Expanding, QSizePolicy::Minimum));
+     m_statelayout->addWidget(m_performanceIconButtun, 0, Qt::AlignRight);
+     m_statewidget->setLayout(m_statelayout);
+ 
+     //ç”µæºè®¾ç½®æŒ‰é’®å¸ƒå±€
+-    lastlayout->setContentsMargins(24, 0, 24, 0);
+-    lastlayout->setSpacing(0);
+     lastlayout->addWidget(settingLabel);
+-//    lastlayout->addItem(new QSpacerItem(300, 2));
+-    lastlayout->addStretch();
++    lastlayout->addItem(new QSpacerItem(300, 2));
+     lastWidget->setLayout(lastlayout);
+-    settingLabel->setCursor(Qt::PointingHandCursor);
++    lastWidget->setCursor(Qt::PointingHandCursor);
+ 
+     //æ€»ä½“å¸ƒå±€
+-    m_pmainlayout->setContentsMargins(0, 0, 0, 0);
+-    m_pmainlayout->setSpacing(0);
+     m_pmainlayout->addWidget(m_topwidget);
+     m_pmainlayout->addWidget(m_segmentationLine_1);
+-    m_pmainlayout->addSpacing(14);
+     m_pmainlayout->addWidget(m_firstwidget);
+-    m_pmainlayout->addSpacing(0);
+-    m_pmainlayout->addWidget(m_StateSlider, 0, Qt::AlignCenter);
+-    m_pmainlayout->addSpacing(0);
++    m_pmainlayout->addWidget(m_StateSlider, 0 ,Qt::AlignCenter);
+     m_pmainlayout->addWidget(m_statewidget);
+     m_pmainlayout->addWidget(m_segmentationLine_2);
+     m_pmainlayout->addWidget(lastWidget);
+@@ -248,10 +243,18 @@ void powerwindow::initgsetting()
+     qDebug() << "gsettings  init";
+     connect(m_PowerManagerGsettings, &QGSettings::changed, this, [=](const QString &key) {
+         if (key == POWER_POLICY_AC || key == POWER_POLICY_BATTERY) {
+-            qDebug() << "m_PowerManagerGsettings changed !";
++            qDebug() << "m_PowerManagerGsettings changed !!!!!!!!!!!!!!";
+             setSliderValue();
+         }
+     });
++
++    const QByteArray panelId(UKUI_PANEL_SETTING);
++    m_pPanelSetting = new QGSettings(panelId);
++    connect(m_pPanelSetting, &QGSettings::changed, this, [=](const QString &key){
++       if (key == PANEL_SIZE || key == PANEL_POSITION) {
++           set_window_position();
++       }
++    });
+ }
+ 
+ void powerwindow::get_power_list()
+@@ -319,72 +322,106 @@ void powerwindow::onBatteryChanged(QStringList args)
+ 
+ void powerwindow::chargeNotify(bool state)
+ {
+-    //    qDebug() << "powerwindow::chargeNotify";
+-    //    if (!state) {
+-    //        QList<QVariant> args;
+-    //        args << tr("Power Manager") << ((unsigned int)0) << "ukui-power-manager" << tr("charge notification")
+-    //             << tr("battery is charging") << QStringList() << QVariantMap() << (int)-1;
+-    //        m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
+-    //    } else {
+-    //        QList<QVariant> args;
+-    //        args << tr("Power Manager") << ((unsigned int)0) << "ukui-power-manager" << tr("discharged notification")
+-    //             << tr("battery is discharging") << QStringList() << QVariantMap() << (int)-1;
+-    //        m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
+-    //    }
++    qDebug() << "powerwindow::chargeNotify";
++    if (!state) {
++        QList<QVariant> args;
++        args << tr("Power Manager") << ((unsigned int)0) << "ukui-power-manager" << tr("charge notification")
++             << tr("battery is charging") << QStringList() << QVariantMap() << (int)-1;
++        m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
++    } else {
++        QList<QVariant> args;
++        args << tr("Power Manager") << ((unsigned int)0) << "ukui-power-manager" << tr("discharged notification")
++             << tr("battery is discharging") << QStringList() << QVariantMap() << (int)-1;
++        m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
++    }
+ }
+ 
+ void powerwindow::full_charge_notify(DEV dev)
+ {
+-    //    qDebug() << "powerwindow::full_charge_notify";
+-    //    QList<QVariant> args;
+-    //    args << tr("Power Manager")
+-    //         << ((unsigned int)0)
+-    //         //    <<QString("battery-level-100-symbolic")
+-    //         << "ukui-power-manager" << tr("fullly charged notification") << tr("battery is fullly charged")
+-    //         << QStringList() << QVariantMap() << (int)-1;
+-    //    m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
++    qDebug() << "powerwindow::full_charge_notify";
++    QList<QVariant> args;
++    args << tr("Power Manager")
++         << ((unsigned int)0)
++         //    <<QString("battery-level-100-symbolic")
++         << "ukui-power-manager" << tr("fullly charged notification") << tr("battery is fullly charged")
++         << QStringList() << QVariantMap() << (int)-1;
++    m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
+ }
+ 
+-void powerwindow::lowBatteryNotify() {}
++void powerwindow::lowBatteryNotify()
++{
++//    qDebug() << "powerwindow::lowBatteryNotify";
++//    QList<QVariant> args;
++//    args << tr("Power Manager") << ((unsigned int)0) << "ukui-power-manager" << tr("low battery notification")
++//         << tr("battery is low, please plug in power") << QStringList() << QVariantMap() << (int)-1;
++//    m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
++}
+ 
+-void powerwindow::criticalBatteryNotify() {}
++void powerwindow::criticalBatteryNotify()
++{
++//    qDebug() << "powerwindow::criticalBatteryNotify";
++//    QList<QVariant> args;
++//    args << tr("Power Manager") << ((unsigned int)0) << ed->power_device_get_icon()
++//         << tr("critical battery notification") << tr("battery is critical low,please plug in!") << QStringList()
++//         << QVariantMap() << (int)-1;
++//    m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
++}
++
++void powerwindow::showByWaylandHelper()
++
++{
++
++    //å»é™¤çª—ç®¡æ ‡é¢˜æ ï¼Œä¼ å…¥å‚æ•°ä¸ºQWidget*
++
++    //kdk::UkuiStyleHelper::self()->removeHeader(this);
++
++    //this->show();
++
++    //resetWindowPosition();
++
++    //è®¾ç½®çª—ä½“ä½ç½®ï¼Œä¼ å…¥å‚æ•°ä¸ºQWindow*ï¼ŒQRect
++
++
++
++}
+ 
+ void powerwindow::set_window_position()
+ {
++    this->setWindowFlag(Qt::FramelessWindowHint);
++    kdk::UkuiStyleHelper::self()->removeHeader(this);
++    if (this->isVisible()) {
++        this->show();
++    } else {
++        this->hide();
++    }
++    QRect rect;
+     QDBusInterface iface("org.ukui.panel", "/panel/position", "org.ukui.panel", QDBusConnection::sessionBus());
+     QDBusReply<QVariantList> reply = iface.call("GetPrimaryScreenGeometry");
++    QVariantList position_list = reply.value();
+     //    qDebug() << reply.value().at(2).toInt();
+     switch (reply.value().at(4).toInt()) {
+         case 1:
+-            this->setGeometry(
+-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
+-                reply.value().at(1).toInt() + MARGIN,
+-                this->width(),
+-                this->height());
++		rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
++                     position_list.at(1).toInt() + MARGIN,
++                     this->width(), this->height());
+             break;
+         case 2:
+-            this->setGeometry(
+-                reply.value().at(0).toInt() + MARGIN,
+-                // position_list.at(1).toInt()+reply.value().at(3).toInt()-this->height()-MARGIN,
+-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+-                this->width(),
+-                this->height());
++	    rect = QRect(position_list.at(0).toInt() + MARGIN,
++                     position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
++                     this->width(), this->height());
+             break;
+         case 3:
+-            this->setGeometry(
+-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
+-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+-                this->width(),
+-                this->height());
++	    rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
++                     position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
++                     this->width(), this->height());
+             break;
+         default:
+-            this->setGeometry(
+-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
+-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+-                this->width(),
+-                this->height());
++	    rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
++                     position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
++                     this->width(), this->height());
+             break;
+     }
++    kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+ }
+ 
+ void powerwindow::watchTranspartency()
+diff --git a/ukui-power-manager-tray/powerwindow.h b/ukui-power-manager-tray/powerwindow.h
+index b5d0066..5ce8e0a 100755
+--- a/ukui-power-manager-tray/powerwindow.h
++++ b/ukui-power-manager-tray/powerwindow.h
+@@ -92,7 +92,7 @@ public:
+     QWidget      *m_statewidget;
+ 
+     BatteryIcon *iconButton;
+-    PercentageLabel *percentageLabel;
++    PercentageLabel *percentageLabel = nullptr;
+     QLabel *powerStateLabel;
+     QLabel *powerTimeToEmpty;
+     QLabel *toplabel;
+@@ -114,6 +114,7 @@ protected:
+     void paintEvent(QPaintEvent *e);
+ private :
+     QDBusInterface   *m_pServiceInterface;                            // è·å–ä»»åŠ¡æ çš„é«˜åº¦
++    QDBusInterface   *m_iface;
+     QGSettings       *m_pPanelSetting = nullptr;
+     int              m_nScreenWidth;                                  // å±å¹•åˆ†è¾¨ç‡çš„å®½
+     int              m_nScreenHeight;                                 // å±å¹•åˆ†è¾¨ç‡çš„é«˜
+@@ -136,6 +137,7 @@ private :
+     bool eventFilter(QObject *watched, QEvent *event);
+     void watchTranspartency();
+     void setSliderValue();
++    void showByWaylandHelper();
+ private Q_SLOTS:
+ 
+     void batteryChange(int dev);
+diff --git a/ukui-power-manager-tray/stateslider.cpp b/ukui-power-manager-tray/stateslider.cpp
+index 974350d..646d26a 100644
+--- a/ukui-power-manager-tray/stateslider.cpp
++++ b/ukui-power-manager-tray/stateslider.cpp
+@@ -8,10 +8,13 @@ StateSlider::StateSlider(QWidget *parent) : KSlider(parent)
+     setMaximum(2);
+     setSingleStep(1);
+     setPageStep(1);
+-    setFixedWidth(372);
++    setFixedWidth(392);
+ }
+ 
+-StateSlider::~StateSlider() {}
++StateSlider::~StateSlider()
++{
++
++}
+ 
+ void StateSlider::mousePressEvent(QMouseEvent *event)
+ {
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_bo.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_bo.ts
+index ec27c4e..e1e01a8 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_bo.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_bo.ts
+@@ -4,117 +4,146 @@
+ <context>
+     <name>EngineDevice</name>
+     <message>
+-        <location filename="../enginedevice.cpp" line="101"/>
++        <location filename="../enginedevice.cpp" line="112"/>
+         <source>yes</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="101"/>
++        <location filename="../enginedevice.cpp" line="112"/>
+         <source>no</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="120"/>
++        <location filename="../enginedevice.cpp" line="142"/>
+         <source>Yes</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="120"/>
++        <location filename="../enginedevice.cpp" line="142"/>
+         <source>No</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="287"/>
++        <location filename="../enginedevice.cpp" line="497"/>
++        <source>Unknown time</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../enginedevice.cpp" line="503"/>
++        <location filename="../enginedevice.cpp" line="521"/>
++        <source>minute</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../enginedevice.cpp" line="505"/>
++        <location filename="../enginedevice.cpp" line="523"/>
++        <source>minutes</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../enginedevice.cpp" line="515"/>
++        <location filename="../enginedevice.cpp" line="525"/>
++        <source>hour</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../enginedevice.cpp" line="517"/>
++        <location filename="../enginedevice.cpp" line="527"/>
++        <source>hours</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../enginedevice.cpp" line="578"/>
+         <source>Left %1h %2m (%3%)</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="300"/>
++        <location filename="../enginedevice.cpp" line="595"/>
+         <source>charging (%1%)</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="331"/>
++        <location filename="../enginedevice.cpp" line="669"/>
+         <source>AC adapter</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="281"/>
++        <location filename="../enginedevice.cpp" line="572"/>
+         <source>%1% available, charged</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="292"/>
++        <location filename="../enginedevice.cpp" line="583"/>
+         <source>%1% available</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="298"/>
++        <location filename="../enginedevice.cpp" line="593"/>
+         <source>Left %1h %2m to full</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="306"/>
++        <location filename="../enginedevice.cpp" line="601"/>
+         <source>%1 waiting to discharge (%2%)</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="311"/>
++        <location filename="../enginedevice.cpp" line="606"/>
+         <source>%1 waiting to charge (%2%)</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="335"/>
++        <location filename="../enginedevice.cpp" line="673"/>
+         <source>Laptop battery</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="339"/>
++        <location filename="../enginedevice.cpp" line="677"/>
+         <source>UPS</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="343"/>
++        <location filename="../enginedevice.cpp" line="681"/>
+         <source>Monitor</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="347"/>
++        <location filename="../enginedevice.cpp" line="685"/>
+         <source>Mouse</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="351"/>
++        <location filename="../enginedevice.cpp" line="689"/>
+         <source>Keyboard</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="355"/>
++        <location filename="../enginedevice.cpp" line="693"/>
+         <source>PDA</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="359"/>
++        <location filename="../enginedevice.cpp" line="697"/>
+         <source>Cell phone</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="363"/>
++        <location filename="../enginedevice.cpp" line="701"/>
+         <source>Media player</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="367"/>
++        <location filename="../enginedevice.cpp" line="705"/>
+         <source>Tablet</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="371"/>
++        <location filename="../enginedevice.cpp" line="709"/>
+         <source>Computer</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="375"/>
++        <location filename="../enginedevice.cpp" line="713"/>
+         <source>unrecognised</source>
+         <translation type="unfinished"></translation>
+     </message>
+@@ -122,7 +151,7 @@
+ <context>
+     <name>PowerTray</name>
+     <message>
+-        <location filename="../powertray.cpp" line="143"/>
++        <location filename="../powertray.cpp" line="123"/>
+         <source>SetPower</source>
+         <translation type="unfinished"></translation>
+     </message>
+@@ -139,70 +168,129 @@
+ <context>
+     <name>powerwindow</name>
+     <message>
+-        <location filename="../powerwindow.cpp" line="138"/>
+-        <location filename="../powerwindow.cpp" line="296"/>
++        <location filename="../powerwindow.cpp" line="136"/>
++        <location filename="../powerwindow.cpp" line="294"/>
+         <source>Charging</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="157"/>
++        <location filename="../powerwindow.cpp" line="154"/>
+         <source>Endurance</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="165"/>
+-        <source>Performance</source>
++        <location filename="../powerwindow.cpp" line="162"/>
++        <source>performance</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="173"/>
++        <location filename="../powerwindow.cpp" line="170"/>
+         <source>PowerSettings</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="176"/>
+-        <location filename="../powerwindow.cpp" line="273"/>
++        <location filename="../powerwindow.cpp" line="173"/>
++        <location filename="../powerwindow.cpp" line="271"/>
+         <source>PowerMode</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="277"/>
++        <location filename="../powerwindow.cpp" line="275"/>
+         <source>BatteryMode</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="291"/>
++        <location filename="../powerwindow.cpp" line="289"/>
+         <source>Left %1h %2m</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="293"/>
++        <location filename="../powerwindow.cpp" line="291"/>
+         <source>Discharging</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="299"/>
++        <location filename="../powerwindow.cpp" line="297"/>
+         <source>fully charged</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="402"/>
+-        <location filename="../powerwindow.cpp" line="419"/>
+-        <location filename="../powerwindow.cpp" line="455"/>
++        <location filename="../powerwindow.cpp" line="309"/>
++        <location filename="../powerwindow.cpp" line="314"/>
++        <location filename="../powerwindow.cpp" line="324"/>
++        <location filename="../powerwindow.cpp" line="336"/>
++        <location filename="../powerwindow.cpp" line="345"/>
++        <source>Power Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="309"/>
++        <source>charge notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="310"/>
++        <source>battery is charging</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="314"/>
++        <source>discharged notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="315"/>
++        <source>battery is discharging</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="327"/>
++        <source>fullly charged notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="327"/>
++        <source>battery is fullly charged</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="336"/>
++        <source>low battery notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="337"/>
++        <source>battery is low, please plug in power</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="346"/>
++        <source>critical battery notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="346"/>
++        <source>battery is critical low,please plug in!</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="415"/>
++        <location filename="../powerwindow.cpp" line="432"/>
++        <location filename="../powerwindow.cpp" line="468"/>
+         <source>Better endurance</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="406"/>
+-        <location filename="../powerwindow.cpp" line="423"/>
+-        <location filename="../powerwindow.cpp" line="451"/>
++        <location filename="../powerwindow.cpp" line="419"/>
++        <location filename="../powerwindow.cpp" line="436"/>
++        <location filename="../powerwindow.cpp" line="464"/>
+         <source>Better performance</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="410"/>
+-        <location filename="../powerwindow.cpp" line="427"/>
+-        <location filename="../powerwindow.cpp" line="447"/>
++        <location filename="../powerwindow.cpp" line="423"/>
++        <location filename="../powerwindow.cpp" line="440"/>
++        <location filename="../powerwindow.cpp" line="460"/>
+         <source>Best performance</source>
+         <translation type="unfinished"></translation>
+     </message>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_tr.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_tr.ts
+index 6a8337f..2a644c6 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_tr.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_tr.ts
+@@ -18,44 +18,53 @@
+ <context>
+     <name>EngineDevice</name>
+     <message>
+-        <location filename="../enginedevice.cpp" line="101"/>
++        <location filename="../enginedevice.cpp" line="112"/>
+         <source>yes</source>
+         <translation>æ˜¯</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="101"/>
++        <location filename="../enginedevice.cpp" line="112"/>
+         <source>no</source>
+         <translation>ä¸</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="120"/>
++        <location filename="../enginedevice.cpp" line="142"/>
+         <source>Yes</source>
+         <translation>æ˜¯</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="120"/>
++        <location filename="../enginedevice.cpp" line="142"/>
+         <source>No</source>
+         <translation>ä¸</translation>
+     </message>
+     <message>
++        <location filename="../enginedevice.cpp" line="497"/>
+         <source>Unknown time</source>
+-        <translation type="vanished">æœªçŸ¥</translation>
++        <translation>æœªçŸ¥</translation>
+     </message>
+     <message>
++        <location filename="../enginedevice.cpp" line="503"/>
++        <location filename="../enginedevice.cpp" line="521"/>
+         <source>minute</source>
+-        <translation type="vanished">åˆ†é’Ÿ</translation>
++        <translation>åˆ†é’Ÿ</translation>
+     </message>
+     <message>
++        <location filename="../enginedevice.cpp" line="505"/>
++        <location filename="../enginedevice.cpp" line="523"/>
+         <source>minutes</source>
+-        <translation type="vanished">åˆ†é’Ÿ</translation>
++        <translation>åˆ†é’Ÿ</translation>
+     </message>
+     <message>
++        <location filename="../enginedevice.cpp" line="515"/>
++        <location filename="../enginedevice.cpp" line="525"/>
+         <source>hour</source>
+-        <translation type="vanished">å°æ—¶</translation>
++        <translation>å°æ—¶</translation>
+     </message>
+     <message>
++        <location filename="../enginedevice.cpp" line="517"/>
++        <location filename="../enginedevice.cpp" line="527"/>
+         <source>hours</source>
+-        <translation type="vanished">å°æ—¶</translation>
++        <translation>å°æ—¶</translation>
+     </message>
+     <message>
+         <source>fully charged</source>
+@@ -66,7 +75,7 @@
+         <translation type="vanished">æœªå……ç”µ</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="281"/>
++        <location filename="../enginedevice.cpp" line="572"/>
+         <source>%1% available, charged</source>
+         <translation>%1%å¯ç”¨ï¼Œå·²å……æ»¡</translation>
+     </message>
+@@ -79,12 +88,12 @@
+         <translation type="vanished">%1%å¯ç”¨ï¼Œæ­£åœ¨å……ç”µ</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="306"/>
++        <location filename="../enginedevice.cpp" line="601"/>
+         <source>%1 waiting to discharge (%2%)</source>
+         <translation>%1 ç­‰å¾…æ”¾ç”µ (%2%)</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="311"/>
++        <location filename="../enginedevice.cpp" line="606"/>
+         <source>%1 waiting to charge (%2%)</source>
+         <translation>%1 ç­‰å¾…å……ç”µ (%2%)</translation>
+     </message>
+@@ -97,62 +106,62 @@
+         <translation type="vanished">å……ç”µ(%1%)</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="331"/>
++        <location filename="../enginedevice.cpp" line="669"/>
+         <source>AC adapter</source>
+         <translation>äº¤æµç”µæºé€‚é…å™¨</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="335"/>
++        <location filename="../enginedevice.cpp" line="673"/>
+         <source>Laptop battery</source>
+         <translation>ç¬”è®°æœ¬ç”µæ± </translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="339"/>
++        <location filename="../enginedevice.cpp" line="677"/>
+         <source>UPS</source>
+         <translation></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="343"/>
++        <location filename="../enginedevice.cpp" line="681"/>
+         <source>Monitor</source>
+         <translation></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="347"/>
++        <location filename="../enginedevice.cpp" line="685"/>
+         <source>Mouse</source>
+         <translation>é¼ æ ‡</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="351"/>
++        <location filename="../enginedevice.cpp" line="689"/>
+         <source>Keyboard</source>
+         <translation>é”®ç›˜</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="355"/>
++        <location filename="../enginedevice.cpp" line="693"/>
+         <source>PDA</source>
+         <translation></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="359"/>
++        <location filename="../enginedevice.cpp" line="697"/>
+         <source>Cell phone</source>
+         <translation>æ‰‹æœº</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="363"/>
++        <location filename="../enginedevice.cpp" line="701"/>
+         <source>Media player</source>
+         <translation></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="367"/>
++        <location filename="../enginedevice.cpp" line="705"/>
+         <source>Tablet</source>
+         <translation></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="371"/>
++        <location filename="../enginedevice.cpp" line="709"/>
+         <source>Computer</source>
+         <translation></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="375"/>
++        <location filename="../enginedevice.cpp" line="713"/>
+         <source>unrecognised</source>
+         <translation>æœªè¯†åˆ«</translation>
+     </message>
+@@ -161,22 +170,22 @@
+         <translation type="vanished">æ­£åœ¨å……ç”µ</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="287"/>
++        <location filename="../enginedevice.cpp" line="578"/>
+         <source>Left %1h %2m (%3%)</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="292"/>
++        <location filename="../enginedevice.cpp" line="583"/>
+         <source>%1% available</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="298"/>
++        <location filename="../enginedevice.cpp" line="593"/>
+         <source>Left %1h %2m to full</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="300"/>
++        <location filename="../enginedevice.cpp" line="595"/>
+         <source>charging (%1%)</source>
+         <translation type="unfinished"></translation>
+     </message>
+@@ -284,7 +293,7 @@
+ <context>
+     <name>PowerTray</name>
+     <message>
+-        <location filename="../powertray.cpp" line="143"/>
++        <location filename="../powertray.cpp" line="123"/>
+         <source>SetPower</source>
+         <translation type="unfinished">è®¾ç½®ç”µæºå’Œç¡çœ </translation>
+     </message>
+@@ -301,23 +310,18 @@
+ <context>
+     <name>powerwindow</name>
+     <message>
+-        <location filename="../powerwindow.cpp" line="138"/>
+-        <location filename="../powerwindow.cpp" line="296"/>
++        <location filename="../powerwindow.cpp" line="136"/>
++        <location filename="../powerwindow.cpp" line="294"/>
+         <source>Charging</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="165"/>
+-        <source>Performance</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <location filename="../powerwindow.cpp" line="293"/>
++        <location filename="../powerwindow.cpp" line="291"/>
+         <source>Discharging</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="299"/>
++        <location filename="../powerwindow.cpp" line="297"/>
+         <source>fully charged</source>
+         <translation type="unfinished">å·²å……æ»¡</translation>
+     </message>
+@@ -326,65 +330,113 @@
+         <translation type="obsolete">ç”µæºç®¡ç†</translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="157"/>
++        <location filename="../powerwindow.cpp" line="154"/>
+         <source>Endurance</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="173"/>
++        <location filename="../powerwindow.cpp" line="162"/>
++        <source>performance</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="170"/>
+         <source>PowerSettings</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="176"/>
+-        <location filename="../powerwindow.cpp" line="273"/>
++        <location filename="../powerwindow.cpp" line="173"/>
++        <location filename="../powerwindow.cpp" line="271"/>
+         <source>PowerMode</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="277"/>
++        <location filename="../powerwindow.cpp" line="275"/>
+         <source>BatteryMode</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="291"/>
++        <location filename="../powerwindow.cpp" line="289"/>
+         <source>Left %1h %2m</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="309"/>
++        <location filename="../powerwindow.cpp" line="314"/>
++        <location filename="../powerwindow.cpp" line="324"/>
++        <location filename="../powerwindow.cpp" line="336"/>
++        <location filename="../powerwindow.cpp" line="345"/>
++        <source>Power Manager</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="309"/>
++        <source>charge notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="310"/>
++        <source>battery is charging</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="314"/>
++        <source>discharged notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="315"/>
++        <source>battery is discharging</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="327"/>
+         <source>fullly charged notification</source>
+-        <translation type="obsolete">ç”µæ± å……æ»¡</translation>
++        <translation type="unfinished">ç”µæ± å……æ»¡</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="327"/>
++        <source>battery is fullly charged</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="336"/>
+         <source>low battery notification</source>
+-        <translation type="obsolete">ç”µé‡ä½</translation>
++        <translation type="unfinished">ç”µé‡ä½</translation>
++    </message>
++    <message>
++        <location filename="../powerwindow.cpp" line="337"/>
++        <source>battery is low, please plug in power</source>
++        <translation type="unfinished"></translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="346"/>
+         <source>critical battery notification</source>
+-        <translation type="obsolete">ç”µé‡å¾ˆä½</translation>
++        <translation type="unfinished">ç”µé‡å¾ˆä½</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="346"/>
+         <source>battery is critical low,please plug in!</source>
+-        <translation type="obsolete">ç”µé‡å¾ˆä½ï¼Œè¯·å……ç”µ</translation>
++        <translation type="unfinished">ç”µé‡å¾ˆä½ï¼Œè¯·å……ç”µ</translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="402"/>
+-        <location filename="../powerwindow.cpp" line="419"/>
+-        <location filename="../powerwindow.cpp" line="455"/>
++        <location filename="../powerwindow.cpp" line="415"/>
++        <location filename="../powerwindow.cpp" line="432"/>
++        <location filename="../powerwindow.cpp" line="468"/>
+         <source>Better endurance</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="406"/>
+-        <location filename="../powerwindow.cpp" line="423"/>
+-        <location filename="../powerwindow.cpp" line="451"/>
++        <location filename="../powerwindow.cpp" line="419"/>
++        <location filename="../powerwindow.cpp" line="436"/>
++        <location filename="../powerwindow.cpp" line="464"/>
+         <source>Better performance</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="410"/>
+-        <location filename="../powerwindow.cpp" line="427"/>
+-        <location filename="../powerwindow.cpp" line="447"/>
++        <location filename="../powerwindow.cpp" line="423"/>
++        <location filename="../powerwindow.cpp" line="440"/>
++        <location filename="../powerwindow.cpp" line="460"/>
+         <source>Best performance</source>
+         <translation type="unfinished"></translation>
+     </message>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_CN.qm b/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_CN.qm
+index e0a8fe6..74e1407 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_CN.qm
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_CN.qm
+@@ -1,8 +1,12 @@
+-<¸dÊïœ•Í!¿`¡½İB  ˆ     Ò  O  H  O     T  m  ZS  ¸  _Ã    Ã  x Lô  ë öÂ  v Tl•   ol“  Ÿ ğËÙ  ì@å  ¬e  T'¶é   U.êg  §"‚  Ei ò  É{{Ù  %•®  	®Ê³  ô)¹â  É+¶´  	óe2  ö§’Ä  ‘-Ón  	oGÎb  –‰…  ŒåÌE  š@\¥  É¢Y©  3¬/¢  .ô„   å	Â‹U  ÜÈHÕ  )×C#  1€õ™    —hR  ÖÎ  éèz  |ù]”  ¿Qş­  Vs&'  fÇrÅ   rŠe  gˆÜ×  ÆÃ××  ö&¾  	4ÕÅ   ­i  
+-(    % 1  {I_…QEu5   ( % 2 % )       %1 waiting to charge (%2%)   EngineDevice    % 1  {I_…e>u5   ( % 2 % )       %1 waiting to discharge (%2%)   EngineDevice   
++<¸dÊïœ•Í!¿`¡½İ§   zh_CNB  ¨     Ò  O  H  O     T  m  ZS  ¸  _Ã    Ã  x Lô  	 öÂ  v Tl•   ol“  Ÿ ğËÙ  ì@å  ¬e  T'¶é   U.êg  Ï"‚  Ei ò  É{{Ù  %•®  
++uÊ³  ô)¹â  š+¶´  
++ºe2  öB`®  
++ï§’Ä  ‘-Ón  
++6GÎb  –‰…  ŒÌE  1@\¥  É¢Y©  3¬/¢  .ô„   å	Â‹U  Ü¤4²  	\ÈHÕ  )×C#  [ñ  x€õ™    —hR  ÖÎ  éèz  |ù]”  ¿Qş­  Vs&'  7‰À  	ñÇrÅ  ÑrŠe  gˆÜ×  ÆÃ××  ö&¾  	¶ÕÅ   ­i  `    % 1  {I_…QEu5   ( % 2 % )       %1 waiting to charge (%2%)   EngineDevice    % 1  {I_…e>u5   ( % 2 % )       %1 waiting to discharge (%2%)   EngineDevice   
+  % 1 %Sïu(       %1% available   EngineDevice    % 1 %Sïu(ÿ]òQEná       %1% available, charged   EngineDevice   N¤mAu5n‘MVh       
+ AC adapter   EngineDevice   bKg:       
+ Cell phone   EngineDeviceÿÿÿÿ       Computer   EngineDevice   •.vØ       Keyboard   EngineDevice   
+-{‹°g,u5l`       Laptop battery   EngineDevice   $RiOY   % 1\eö   % 2R”Ÿ   ( % 3 % )       Left %1h %2m (%3%)   EngineDevice   RiOY % 1\eö % 2R”ŸQEná       Left %1h %2m to full   EngineDeviceÿÿÿÿ       Media player   EngineDeviceÿÿÿÿ       Monitor   EngineDevice   Ÿ h       Mouse   EngineDevice   N       No   EngineDeviceÿÿÿÿ       PDA   EngineDeviceÿÿÿÿ       Tablet   EngineDeviceÿÿÿÿ       UPS   EngineDevice   g*wå       Unknown time   EngineDevice   f/       Yes   EngineDevice   kcW(QEu5   ( % 1 % )       charging (%1%)   EngineDevice   \eö       hour   EngineDevice   \eö       hours   EngineDevice   R”Ÿ       minute   EngineDevice   R”Ÿ       minutes   EngineDevice   N       no   EngineDevice   g*‹ÆR+       unrecognised   EngineDevice   f/       yes   EngineDevice   ‹¾nu5nTŒwaw        SetPower   	PowerTrayÿÿÿÿ           S:   u5l`j!_       BatteryMode   powerwindow   g Os`'€ı       Best performance   powerwindow   fôY}~í‚*       Better endurance   powerwindow   fôY}`'€ı       Better performance   powerwindow   kcW(QEu5       Charging   powerwindow   kcW(e>u5       Discharging   powerwindow   ~í‚*       	Endurance   powerwindow   RiOY   % 1\eö   % 2R”Ÿ       Left %1h %2m   powerwindow   `'€ı       Performance   powerwindow   
+-u5n{¡tVh       Power Manager   powerwindow   u5nj!_       	PowerMode   powerwindow   u5n‹¾n       PowerSettings   powerwindow   u5l`kcW(QEu5N-       battery is charging   powerwindow   u5l`kcW(e>u5N-       battery is discharging   powerwindow   u5‘Ïs°W(]ò~ÏQEná       battery is fullly charged   powerwindow   QEu5wå       charge notification   powerwindow   e>u5wå       discharged notification   powerwindow   
+-QEnáu5wå       fullly charged notification   powerwindow   ]òQEnáu5       fully charged   powerwindow
+\ No newline at end of file
++{‹°g,u5l`       Laptop battery   EngineDevice   $RiOY   % 1\eö   % 2R”Ÿ   ( % 3 % )       Left %1h %2m (%3%)   EngineDevice   RiOY % 1\eö % 2R”ŸQEná       Left %1h %2m to full   EngineDeviceÿÿÿÿ       Media player   EngineDeviceÿÿÿÿ       Monitor   EngineDevice   Ÿ h       Mouse   EngineDevice   N       No   EngineDeviceÿÿÿÿ       PDA   EngineDeviceÿÿÿÿ       Tablet   EngineDeviceÿÿÿÿ       UPS   EngineDevice   g*wå       Unknown time   EngineDevice   f/       Yes   EngineDevice   kcW(QEu5   ( % 1 % )       charging (%1%)   EngineDevice   \eö       hour   EngineDevice   \eö       hours   EngineDevice   R”Ÿ       minute   EngineDevice   R”Ÿ       minutes   EngineDevice   N       no   EngineDevice   g*‹ÆR+       unrecognised   EngineDevice   f/       yes   EngineDevice   ‹¾nu5nTŒwaw        SetPower   	PowerTrayÿÿÿÿ           S:   u5l`j!_       BatteryMode   powerwindow   g Os`'€ı       Best performance   powerwindow   fôY}~í‚*       Better endurance   powerwindow   fôY}`'€ı       Better performance   powerwindow   kcW(QEu5       Charging   powerwindow   kcW(e>u5       Discharging   powerwindow   ~í‚*       	Endurance   powerwindow   RiOY   % 1\eö   % 2R”Ÿ       Left %1h %2m   powerwindow   
++u5n{¡tVh       Power Manager   powerwindow   u5nj!_       	PowerMode   powerwindow   u5n‹¾n       PowerSettings   powerwindow   u5l`kcW(QEu5N-       battery is charging   powerwindow   u5‘Ï_ˆONÿ‹÷QEu5       'battery is critical low,please plug in!   powerwindow   u5l`kcW(e>u5N-       battery is discharging   powerwindow   u5‘Ïs°W(]ò~ÏQEná       battery is fullly charged   powerwindow   u5‘Ïl4^sONÿ‹÷SÊeöQEu5       $battery is low, please plug in power   powerwindow   QEu5wå       charge notification   powerwindow   u5‘Ï_ˆON       critical battery notification   powerwindow   e>u5wå       discharged notification   powerwindow   
++QEnáu5wå       fullly charged notification   powerwindow   ]òQEnáu5       fully charged   powerwindow   
++ONu5‘Ïwå       low battery notification   powerwindow   `'€ı       performance   powerwindow
+\ No newline at end of file
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_CN.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_CN.ts
+index bcdbdc4..8298076 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_CN.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_CN.ts
+@@ -18,44 +18,53 @@
+ <context>
+     <name>EngineDevice</name>
+     <message>
+-        <location filename="../enginedevice.cpp" line="101"/>
++        <location filename="../enginedevice.cpp" line="112"/>
+         <source>yes</source>
+         <translation>æ˜¯</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="101"/>
++        <location filename="../enginedevice.cpp" line="112"/>
+         <source>no</source>
+         <translation>ä¸</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="120"/>
++        <location filename="../enginedevice.cpp" line="142"/>
+         <source>Yes</source>
+         <translation>æ˜¯</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="120"/>
++        <location filename="../enginedevice.cpp" line="142"/>
+         <source>No</source>
+         <translation>ä¸</translation>
+     </message>
+     <message>
++        <location filename="../enginedevice.cpp" line="497"/>
+         <source>Unknown time</source>
+-        <translation type="vanished">æœªçŸ¥</translation>
++        <translation>æœªçŸ¥</translation>
+     </message>
+     <message>
++        <location filename="../enginedevice.cpp" line="503"/>
++        <location filename="../enginedevice.cpp" line="521"/>
+         <source>minute</source>
+-        <translation type="vanished">åˆ†é’Ÿ</translation>
++        <translation>åˆ†é’Ÿ</translation>
+     </message>
+     <message>
++        <location filename="../enginedevice.cpp" line="505"/>
++        <location filename="../enginedevice.cpp" line="523"/>
+         <source>minutes</source>
+-        <translation type="vanished">åˆ†é’Ÿ</translation>
++        <translation>åˆ†é’Ÿ</translation>
+     </message>
+     <message>
++        <location filename="../enginedevice.cpp" line="515"/>
++        <location filename="../enginedevice.cpp" line="525"/>
+         <source>hour</source>
+-        <translation type="vanished">å°æ—¶</translation>
++        <translation>å°æ—¶</translation>
+     </message>
+     <message>
++        <location filename="../enginedevice.cpp" line="517"/>
++        <location filename="../enginedevice.cpp" line="527"/>
+         <source>hours</source>
+-        <translation type="vanished">å°æ—¶</translation>
++        <translation>å°æ—¶</translation>
+     </message>
+     <message>
+         <source>fully charged</source>
+@@ -66,7 +75,7 @@
+         <translation type="vanished">æœªå……ç”µ</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="281"/>
++        <location filename="../enginedevice.cpp" line="572"/>
+         <source>%1% available, charged</source>
+         <translation>%1%å¯ç”¨ï¼Œå·²å……æ»¡</translation>
+     </message>
+@@ -79,12 +88,12 @@
+         <translation type="vanished">%1%å¯ç”¨ï¼Œæ­£åœ¨å……ç”µ</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="306"/>
++        <location filename="../enginedevice.cpp" line="601"/>
+         <source>%1 waiting to discharge (%2%)</source>
+         <translation>%1 ç­‰å¾…æ”¾ç”µ (%2%)</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="311"/>
++        <location filename="../enginedevice.cpp" line="606"/>
+         <source>%1 waiting to charge (%2%)</source>
+         <translation>%1 ç­‰å¾…å……ç”µ (%2%)</translation>
+     </message>
+@@ -97,62 +106,62 @@
+         <translation type="vanished">å……ç”µ(%1%)</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="331"/>
++        <location filename="../enginedevice.cpp" line="669"/>
+         <source>AC adapter</source>
+         <translation>äº¤æµç”µæºé€‚é…å™¨</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="335"/>
++        <location filename="../enginedevice.cpp" line="673"/>
+         <source>Laptop battery</source>
+         <translation>ç¬”è®°æœ¬ç”µæ± </translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="339"/>
++        <location filename="../enginedevice.cpp" line="677"/>
+         <source>UPS</source>
+         <translation></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="343"/>
++        <location filename="../enginedevice.cpp" line="681"/>
+         <source>Monitor</source>
+         <translation></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="347"/>
++        <location filename="../enginedevice.cpp" line="685"/>
+         <source>Mouse</source>
+         <translation>é¼ æ ‡</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="351"/>
++        <location filename="../enginedevice.cpp" line="689"/>
+         <source>Keyboard</source>
+         <translation>é”®ç›˜</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="355"/>
++        <location filename="../enginedevice.cpp" line="693"/>
+         <source>PDA</source>
+         <translation></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="359"/>
++        <location filename="../enginedevice.cpp" line="697"/>
+         <source>Cell phone</source>
+         <translation>æ‰‹æœº</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="363"/>
++        <location filename="../enginedevice.cpp" line="701"/>
+         <source>Media player</source>
+         <translation></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="367"/>
++        <location filename="../enginedevice.cpp" line="705"/>
+         <source>Tablet</source>
+         <translation></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="371"/>
++        <location filename="../enginedevice.cpp" line="709"/>
+         <source>Computer</source>
+         <translation></translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="375"/>
++        <location filename="../enginedevice.cpp" line="713"/>
+         <source>unrecognised</source>
+         <translation>æœªè¯†åˆ«</translation>
+     </message>
+@@ -161,22 +170,22 @@
+         <translation type="vanished">æ­£åœ¨å……ç”µ</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="287"/>
++        <location filename="../enginedevice.cpp" line="578"/>
+         <source>Left %1h %2m (%3%)</source>
+         <translation>å‰©ä½™ %1å°æ—¶ %2åˆ†é’Ÿ (%3%)</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="292"/>
++        <location filename="../enginedevice.cpp" line="583"/>
+         <source>%1% available</source>
+         <translation>%1%å¯ç”¨</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="298"/>
++        <location filename="../enginedevice.cpp" line="593"/>
+         <source>Left %1h %2m to full</source>
+         <translation>å‰©ä½™%1å°æ—¶%2åˆ†é’Ÿå……æ»¡</translation>
+     </message>
+     <message>
+-        <location filename="../enginedevice.cpp" line="300"/>
++        <location filename="../enginedevice.cpp" line="595"/>
+         <source>charging (%1%)</source>
+         <translation>æ­£åœ¨å……ç”µ (%1%)</translation>
+     </message>
+@@ -317,7 +326,7 @@
+ <context>
+     <name>PowerTray</name>
+     <message>
+-        <location filename="../powertray.cpp" line="143"/>
++        <location filename="../powertray.cpp" line="123"/>
+         <source>SetPower</source>
+         <translation>è®¾ç½®ç”µæºå’Œç¡çœ </translation>
+     </message>
+@@ -345,8 +354,8 @@
+ <context>
+     <name>powerwindow</name>
+     <message>
+-        <location filename="../powerwindow.cpp" line="138"/>
+-        <location filename="../powerwindow.cpp" line="296"/>
++        <location filename="../powerwindow.cpp" line="136"/>
++        <location filename="../powerwindow.cpp" line="294"/>
+         <source>Charging</source>
+         <translation>æ­£åœ¨å……ç”µ</translation>
+     </message>
+@@ -357,17 +366,17 @@
+  %2åˆ†é’Ÿ</translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="293"/>
++        <location filename="../powerwindow.cpp" line="291"/>
+         <source>Discharging</source>
+         <translation>æ­£åœ¨æ”¾ç”µ</translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="299"/>
++        <location filename="../powerwindow.cpp" line="297"/>
+         <source>fully charged</source>
+         <translation>å·²å……æ»¡ç”µ</translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="291"/>
++        <location filename="../powerwindow.cpp" line="289"/>
+         <source>Left %1h %2m</source>
+         <translation>å‰©ä½™ %1å°æ—¶ %2åˆ†é’Ÿ</translation>
+     </message>
+@@ -376,97 +385,108 @@
+         <translation type="obsolete">ç”µæºç®¡ç†</translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="157"/>
++        <location filename="../powerwindow.cpp" line="154"/>
+         <source>Endurance</source>
+         <translation>ç»­èˆª</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="162"/>
+         <source>performance</source>
+-        <translation type="vanished">æ€§èƒ½</translation>
+-    </message>
+-    <message>
+-        <location filename="../powerwindow.cpp" line="165"/>
+-        <source>Performance</source>
+         <translation>æ€§èƒ½</translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="173"/>
++        <location filename="../powerwindow.cpp" line="170"/>
+         <source>PowerSettings</source>
+         <translation>ç”µæºè®¾ç½®</translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="176"/>
+-        <location filename="../powerwindow.cpp" line="273"/>
++        <location filename="../powerwindow.cpp" line="173"/>
++        <location filename="../powerwindow.cpp" line="271"/>
+         <source>PowerMode</source>
+         <translation>ç”µæºæ¨¡å¼</translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="277"/>
++        <location filename="../powerwindow.cpp" line="275"/>
+         <source>BatteryMode</source>
+         <translation>ç”µæ± æ¨¡å¼</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="309"/>
++        <location filename="../powerwindow.cpp" line="314"/>
++        <location filename="../powerwindow.cpp" line="324"/>
++        <location filename="../powerwindow.cpp" line="336"/>
++        <location filename="../powerwindow.cpp" line="345"/>
+         <source>Power Manager</source>
+-        <translation type="vanished">ç”µæºç®¡ç†å™¨</translation>
++        <translation>ç”µæºç®¡ç†å™¨</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="309"/>
+         <source>charge notification</source>
+-        <translation type="vanished">å……ç”µé€šçŸ¥</translation>
++        <translation>å……ç”µé€šçŸ¥</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="310"/>
+         <source>battery is charging</source>
+-        <translation type="vanished">ç”µæ± æ­£åœ¨å……ç”µä¸­</translation>
++        <translation>ç”µæ± æ­£åœ¨å……ç”µä¸­</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="314"/>
+         <source>discharged notification</source>
+-        <translation type="vanished">æ”¾ç”µé€šçŸ¥</translation>
++        <translation>æ”¾ç”µé€šçŸ¥</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="315"/>
+         <source>battery is discharging</source>
+-        <translation type="vanished">ç”µæ± æ­£åœ¨æ”¾ç”µä¸­</translation>
++        <translation>ç”µæ± æ­£åœ¨æ”¾ç”µä¸­</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="327"/>
+         <source>fullly charged notification</source>
+-        <translation type="vanished">å……æ»¡ç”µé€šçŸ¥</translation>
++        <translation>å……æ»¡ç”µé€šçŸ¥</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="327"/>
+         <source>battery is fullly charged</source>
+-        <translation type="vanished">ç”µé‡ç°åœ¨å·²ç»å……æ»¡</translation>
++        <translation>ç”µé‡ç°åœ¨å·²ç»å……æ»¡</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="336"/>
+         <source>low battery notification</source>
+-        <translation type="vanished">ä½ç”µé‡é€šçŸ¥</translation>
++        <translation>ä½ç”µé‡é€šçŸ¥</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="337"/>
+         <source>battery is low, please plug in power</source>
+-        <translation type="vanished">ç”µé‡æ°´å¹³ä½ï¼Œè¯·åŠæ—¶å……ç”µ</translation>
++        <translation>ç”µé‡æ°´å¹³ä½ï¼Œè¯·åŠæ—¶å……ç”µ</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="346"/>
+         <source>critical battery notification</source>
+-        <translation type="vanished">ç”µé‡å¾ˆä½</translation>
++        <translation>ç”µé‡å¾ˆä½</translation>
+     </message>
+     <message>
++        <location filename="../powerwindow.cpp" line="346"/>
+         <source>battery is critical low,please plug in!</source>
+-        <translation type="vanished">ç”µé‡å¾ˆä½ï¼Œè¯·å……ç”µ</translation>
++        <translation>ç”µé‡å¾ˆä½ï¼Œè¯·å……ç”µ</translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="402"/>
+-        <location filename="../powerwindow.cpp" line="419"/>
+-        <location filename="../powerwindow.cpp" line="455"/>
++        <location filename="../powerwindow.cpp" line="415"/>
++        <location filename="../powerwindow.cpp" line="432"/>
++        <location filename="../powerwindow.cpp" line="468"/>
+         <source>Better endurance</source>
+         <translation>æ›´å¥½ç»­èˆª</translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="406"/>
+-        <location filename="../powerwindow.cpp" line="423"/>
+-        <location filename="../powerwindow.cpp" line="451"/>
++        <location filename="../powerwindow.cpp" line="419"/>
++        <location filename="../powerwindow.cpp" line="436"/>
++        <location filename="../powerwindow.cpp" line="464"/>
+         <source>Better performance</source>
+         <translation>æ›´å¥½æ€§èƒ½</translation>
+     </message>
+     <message>
+-        <location filename="../powerwindow.cpp" line="410"/>
+-        <location filename="../powerwindow.cpp" line="427"/>
+-        <location filename="../powerwindow.cpp" line="447"/>
++        <location filename="../powerwindow.cpp" line="423"/>
++        <location filename="../powerwindow.cpp" line="440"/>
++        <location filename="../powerwindow.cpp" line="460"/>
+         <source>Best performance</source>
+         <translation>æœ€ä½³æ€§èƒ½</translation>
+     </message>
+diff --git a/ukui-power-manager-tray/ukui-power-manager-tray.pro b/ukui-power-manager-tray/ukui-power-manager-tray.pro
+index b01cf56..7f0ae68 100644
+--- a/ukui-power-manager-tray/ukui-power-manager-tray.pro
++++ b/ukui-power-manager-tray/ukui-power-manager-tray.pro
+@@ -27,7 +27,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
+ TRANSLATIONS+=\
+     translations/ukui-power-manager-tray_bo.ts \
+     translations/ukui-power-manager-tray_zh_CN.ts \
+-    translations/ukui-power-manager-tray_tr.ts \
++    translations/ukui-power-manager-tray_tr.ts
+ 
+ QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/tray/translations/
+ 
+@@ -56,7 +56,7 @@ DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
+ LIBS += -lukui-log4qt
+ 
+ CONFIG += c++11 no_keywords link_pkgconfig
+-PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets
++PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets kysdk-waylandhelper
+ 
+ SOURCES += \
+     batteryicon.cpp \
