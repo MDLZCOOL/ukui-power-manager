@@ -92,7 +92,7 @@ public:
     QWidget      *m_statewidget;
 
     BatteryIcon *iconButton;
-    PercentageLabel *percentageLabel;
+    PercentageLabel *percentageLabel = nullptr;
     QLabel *powerStateLabel;
     QLabel *powerTimeToEmpty;
     QLabel *toplabel;
@@ -114,6 +114,7 @@ protected:
     void paintEvent(QPaintEvent *e);
 private :
     QDBusInterface   *m_pServiceInterface;                            // 获取任务栏的高度
+    QDBusInterface   *m_iface;
     QGSettings       *m_pPanelSetting = nullptr;
     int              m_nScreenWidth;                                  // 屏幕分辨率的宽
     int              m_nScreenHeight;                                 // 屏幕分辨率的高
@@ -136,6 +137,7 @@ private :
     bool eventFilter(QObject *watched, QEvent *event);
     void watchTranspartency();
     void setSliderValue();
+    void showByWaylandHelper();
 private Q_SLOTS:
 
     void batteryChange(int dev);

@@ -8,10 +8,13 @@ StateSlider::StateSlider(QWidget *parent) : KSlider(parent)
     setMaximum(2);
     setSingleStep(1);
     setPageStep(1);
-    setFixedWidth(372);
+    setFixedWidth(392);
 }
 
-StateSlider::~StateSlider() {}
+StateSlider::~StateSlider()
+{
+
+}
 
 void StateSlider::mousePressEvent(QMouseEvent *event)
 {

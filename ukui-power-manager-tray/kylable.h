@@ -3,7 +3,6 @@
 
 #include <QObject>
 #include <QLabel>
-#include <QGSettings>
 
 class KyLable : public QLabel
 {
@@ -21,7 +20,6 @@ protected:
 
 private:
     QColor m_foregroundColor;
-    QGSettings *m_styleSettings;
 
     void setPressColor();
     void setHoverColor();

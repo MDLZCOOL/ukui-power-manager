@@ -42,7 +42,7 @@ public:
     ~PowerTray();
     void initPowerTray();
     QString getMachineType();
-    void initUi();
+    void initUi(QString tooltip);
 
 private:
     powerwindow *powerWindow;
@@ -51,7 +51,6 @@ private:
     QGSettings * settings;
     QMenu *menu;
     QDBusInterface *iface;
-    QDBusInterface *batIface;
 //    bool m_isPowerWindowInit = false;
 private Q_SLOTS:
     void set_preference_func();
