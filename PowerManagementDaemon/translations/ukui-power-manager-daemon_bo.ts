@@ -47,37 +47,12 @@
 <context>
     <name>PowerMsgNotificat</name>
     <message>
-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="45"/>
-        <source>charge notification</source>
+        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="38"/>
+        <source>error message</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="46"/>
-        <source>battery is charging</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="49"/>
-        <source>discharged notification</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="50"/>
-        <source>battery is discharging</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="62"/>
-        <source>full charge notification</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="63"/>
-        <source>battery is full</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="94"/>
+        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="52"/>
         <source>Power Manager</source>
         <translation type="unfinished"></translation>
     </message>

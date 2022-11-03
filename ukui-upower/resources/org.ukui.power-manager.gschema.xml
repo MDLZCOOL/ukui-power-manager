@@ -118,7 +118,7 @@
       <description>The DPMS method used to blank the screen when on battery power.</description>
     </key>
     <key name="brightness-ac" type="d">
-      <default>-1.0</default>
+      <default>100.0</default>
       <summary>LCD brightness when on AC</summary>
       <description>The brightness of the display when on AC power. Possible values are between 0.0 and 100.0.</description>
     </key>
@@ -359,7 +359,7 @@
       <summary>power policy current</summary>
     </key>
     <key name="power-policy-battery" type="i">
-      <default>0</default>
+      <default>3</default>
       <summary>power policy current</summary>
     </key>
     <key name="on-battery-auto-save" type="i">
@@ -371,7 +371,7 @@
       <summary>power policy current</summary>
     </key>
     <key name="dispaly-left-time-of-charge-and-discharge" type="i">
-      <default>1</default>
+      <default>0</default>
       <summary>power policy current</summary>
     </key>
     <key name="power-policy-current" type="i">
@@ -382,10 +382,6 @@
       <default>'present'</default>
       <summary>When to show the notification icon</summary>
       <description>Display options for the notification icon.</description>
-    </key>
-    <key name="init-power-manager" type="b">
-      <default>false</default>
-      <summary>init power manager config</summary>
     </key>
   </schema>
 </schemalist>

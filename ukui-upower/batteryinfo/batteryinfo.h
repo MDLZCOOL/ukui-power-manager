@@ -15,38 +15,15 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+
 #ifndef BATTERYINFO_H
 #define BATTERYINFO_H
 
 #include <QObject>
 #include <QtDBus>
-#include <QSettings>
-#include <QPointer>
-#include <QSharedPointer>
-#include "../../common/common.h"
+#include <QGSettings>
+#include "../common/common.h"
 #include "../upowerinfo/upowerinfo.h"
-
-struct BatInfo
-{
-    int warninglevel;
-    bool isPresent;
-    double percentage;
-    int state;
-    qlonglong timeToEmpty;
-    qlonglong timeToFull;
-};
-
-
-enum warningLevel
-{
-    UnKnow = 0,
-    None,
-    Discharging,
-    Low,
-    Critical,
-    Action,
-};
-
 class BatteryInfo : public QObject
 {
     Q_OBJECT
@@ -85,66 +62,47 @@ public:
 
     int getBatteryState();
 
-    int getWarningLevel();
-
     bool IsPresent();
 
-    int LowBatteryState();
-
-    bool getBatterySaverState();
+    bool LowBatteryState();
 
 private:
+    QDBusInterface *iface;
 
-    QPointer<UPowerInfo> m_upower;
+    QGSettings *mPowerManagementGsettings;
 
-    QPointer<QSettings> m_settings;
+    UPowerInfo *mUpower;
 
-    QPointer<QFileSystemWatcher> m_fileWatcher;
-
-    QSharedPointer<QDBusInterface> m_iface;
-
-    bool m_batteryState;
+    bool batteryState;
     /**
      * @brief mPercentage
      * 当前电量百分比
      */
-    double m_percentage;
+    double mPercentage;
 
     /**
      * @brief mSetPercentageLow
      * 用户设置的低电量百分比
      */
-    int m_setPercentageLow;
+    int mSetPercentageLow;
 
     /**
      * @brief mPercentageAction
      * 用户设置的极低电量百分比
      */
-    int m_percentageAction;
+    int mPercentageAction;
 
     /**
      * @brief mLowBatteryState
      * 低电量状态
      */
-    bool m_lowBatteryState;
+    bool mLowBatteryState;
 
-    bool m_veryLowBatteryState;
+    bool mVeryLowBatteryState;
 
-    bool m_batterySaverAuto;
+    QString mIconMessage;
 
-    bool m_batterySaverAutoState = false;
-
-    int m_batterySaverPercent;
-
-    QString m_iconMessage;
-
-    BatInfo m_bat1;
-
-    void initBatteryInfo(BatInfo &data);
-
-    void initConnect(const QString &batPath);
-
-    void initLowBatteryState();
+    void initBatteryInfo();
 
     void readSettings();
 
@@ -152,28 +110,14 @@ private:
 
     void dealLowBatteryMessage(const bool &state);
 
-    void dealBatteryIconMessage(const bool &state, const double &precentage);
-
-    void dealBatterySaverAutoMessage(const bool &state, const double &precentage);
-
-    void msgAnalysis(QDBusMessage);
-
-    void putBatteryInfo(QMap<QString, QVariant> &map, BatInfo &data);
-
-    void showBatteryInfo();
-
-    QVariant getPropertyValue(const QString &method);
-
+    void dealBatteryIconMessage(const bool &state,const double &precentage);
 private slots:
-    void dealMessage(QDBusMessage);
-
-    void dealSleepChanged(bool);
+    void dealMessage(void);
 
 signals:
-    void LowBatteryChanged(int);
-    void BatteryStateChanged(int);
+    void LowBatteryChanged(bool);
+    void VeryLowBatteryChanged(bool);
     void BatteryIconChanged(QString);
-    void BatterySaverAutoChanged(bool);
 };
 
 #endif // BATTERYINFO_H

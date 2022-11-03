@@ -18,26 +18,123 @@
 
 #include "dbus.h"
 
-DBus::DBus(QObject *parent) : QObject(parent), QDBusContext(){}
+#define FREEDESKTOP_UPOWER                  "org.freedesktop.DBus.Properties"
+#define UPOWER_PATH                         "/org/freedesktop/UPower"
+#define UPOWER_SERVICE                      "org.freedesktop.UPower"
+#define UPOWER_DISPLAY_PATH                 "/org/freedesktop/UPower/devices/DisplayDevice"
 
-DBus::~DBus() {}
 
-void DBus::showServiceMsg()
+DBus::DBus(QObject *parent) : QObject(parent)
 {
-    QDBusConnection con = connection();
-    QDBusMessage msg = message();
-    int str = con.interface()->servicePid(msg.service()).value();
-    qDebug() << "Sender Name" << con.interface()->serviceOwner(msg.service()).value();
-    qDebug() << "Sender Uid" << con.interface()->serviceUid(msg.service()).value();
-    qDebug() << "Sender Pid " << str;
-    qDebug() << executeLinuxCmd(QString::number(str));
+    upowerinfo = new UPowerInfo;
+    upowerinfo->initUpowerInfo();
+    batteryinfo = new BatteryInfo;
+    connect(upowerinfo,&UPowerInfo::acChanged,this,&DBus::dealPowerState);
+    connect(upowerinfo,&UPowerInfo::lidChanged,this,&DBus::dealLidState);
+    connect(batteryinfo,&BatteryInfo::LowBatteryChanged,this,&DBus::dealLowBattery);
+    connect(batteryinfo,&BatteryInfo::VeryLowBatteryChanged,this,&DBus::dealVeryLowBattery);
+    connect(batteryinfo,&BatteryInfo::BatteryIconChanged,this,&DBus::dealBatteryIcon);
 }
 
-QString DBus::executeLinuxCmd(QString strCmd)
+DBus::~DBus()
 {
-    QProcess process;
-    process.start("bash", QStringList() << "-c" << QString("ps -p %1 -o comm=").arg(strCmd));
-    process.waitForFinished();
-    QString strResult = process.readAllStandardOutput() + process.readAllStandardError();
-    return strResult;
+    delete upowerinfo;
+    delete batteryinfo;
+}
+
+QString DBus::UPowerVersion()
+{
+    return "3.1";
+}
+
+QString DBus::CanHibernate()
+{
+    return upowerinfo->CanHibernate();
+}
+
+QString DBus::MachineType()
+{
+    return upowerinfo->MachineType();
+}
+
+bool DBus::OnBattery()
+{
+    return upowerinfo->OnBattery();
+}
+
+QString DBus::DaemonVersion()
+{
+    return upowerinfo->DaemonVersion();
+}
+
+
+
+//*****************************************
+
+/******************************************/
+
+
+QString DBus::IconName()
+{
+    return batteryinfo->IconName();
+}
+
+double DBus::Percentage()
+{
+    return batteryinfo->Percentage();
+}
+
+int DBus::TimeToFull()
+{
+    return batteryinfo->TimeToFull();
+}
+
+int DBus::TimeToEmpty()
+{
+    return batteryinfo->TimeToEmpty();
+}
+
+bool DBus::IsPresent()
+{
+    return batteryinfo->IsPresent();
+}
+
+int DBus::BatteryState()
+{
+    return batteryinfo->getBatteryState();
+}
+
+bool DBus::LowBattery()
+{
+    return batteryinfo->LowBatteryState();
+}
+
+bool DBus::CanAdjustBacklight()
+{
+    return upowerinfo->CanAdjustBacklight();
+}
+
+void DBus::dealPowerState(bool state)
+{
+    emit PowerState(state);
+}
+
+void DBus::dealLidState(bool state)
+{
+    emit LidState(state);
+}
+
+void DBus::dealLowBattery(bool state)
+{
+    emit LowBatteryState(state);
+}
+
+void DBus::dealVeryLowBattery(bool state)
+{
+    emit VeryLowBatteryState(state);
+}
+
+void DBus::dealBatteryIcon(QString msg)
+{
+    emit BatteryIcon(msg);
 }

@@ -25,7 +25,5 @@
 #define UPOWER_SERVICE                      "org.freedesktop.UPower"
 #define UPOWER_DISPLAY_PATH                 "/org/freedesktop/UPower/devices/DisplayDevice"
 #define UPOWER_DIVICES_SERVICE              "org.freedesktop.UPower.Device"
-#define POWER_MANAGER_CONF_PATH             "/etc/power/power-manager.conf"
-
 
 #endif // COMMON_H

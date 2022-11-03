@@ -35,12 +35,7 @@ public:
      */
     void initEventWatcher();
 
-    /**
-     * @brief initBrightness
-     * 初始化亮度
-     */
-    void initBrightness();
-
+    void initGsettings();
     /**
      * @brief dealBrightnessMsg
      * 处理亮度信息
@@ -58,6 +53,10 @@ public:
      * 设置亮度值
      */
     void setBrightness();
+
+    void setGsettings(QString key, QVariant value);
+
+    bool isNeedConfig();
 
     /**
      * @brief controlPowerManagement
@@ -128,6 +127,14 @@ public:
      * 用户配置的亮度值
      */
     qulonglong mUserBrightness;
+
+    enum policy
+    {
+        Performance = 0,
+        Balance,
+        EnergySaving,
+        Unknown,
+    };
 
 signals:
 };
