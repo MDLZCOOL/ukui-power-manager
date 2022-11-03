@@ -1,0 +1,2752 @@
+From: hepuyao <hepuyao@kylinos.cn>
+Date: Thu, 3 Nov 2022 16:47:23 +0800
+Subject: update changelog
+
+---
+ PowerManagementDaemon/common.h                     |   1 +
+ PowerManagementDaemon/eventwatcher.cpp             |  58 ++--
+ PowerManagementDaemon/eventwatcher.h               |  19 +-
+ .../gsettingwatcher/gsettingwatcher.cpp            |   6 +-
+ .../gsettingwatcher/gsettingwatcher.h              |   1 +
+ PowerManagementDaemon/lidwatcher/lidwatcher.cpp    |  42 +--
+ PowerManagementDaemon/lidwatcher/lidwatcher.h      |   6 +-
+ PowerManagementDaemon/powermanagementdamon.cpp     |  79 +++++-
+ PowerManagementDaemon/powermanagementdamon.h       |  17 +-
+ .../powermsgnotificat/powermsgnotificat.cpp        |  61 +---
+ .../powermsgnotificat/powermsgnotificat.h          |   6 +-
+ .../translations/ukui-power-manager-daemon_bo.ts   |  31 +-
+ .../translations/ukui-power-manager-daemon_tr.ts   |  31 +-
+ .../ukui-power-manager-daemon_zh_CN.qm             | Bin 1501 -> 1102 bytes
+ .../ukui-power-manager-daemon_zh_CN.ts             |  35 +--
+ powermanagement.pro                                |   4 +-
+ registeredQDbus/main.cpp                           |  12 +-
+ registeredQDbus/registeredQDbus.pro                |   6 +-
+ registeredQDbus/sysdbusregister.cpp                | 213 ++++----------
+ registeredQDbus/sysdbusregister.h                  | 114 +++-----
+ ukui-upower/batterydbus.cpp                        |  47 +--
+ ukui-upower/batterydbus.h                          |  47 +--
+ ukui-upower/batteryinfo/batteryinfo.cpp            | 316 +++++++--------------
+ ukui-upower/batteryinfo/batteryinfo.h              |  94 ++----
+ ukui-upower/common/common.h                        |   2 -
+ ukui-upower/dbus.cpp                               | 129 +++++++--
+ ukui-upower/dbus.h                                 | 145 +++++++++-
+ ukui-upower/main.cpp                               |  60 ++--
+ .../resources/org.ukui.power-manager.gschema.xml   |  10 +-
+ ukui-upower/resources/power-manager.conf           |  26 +-
+ ukui-upower/ukui-upower.pro                        |  32 +--
+ ukui-upower/upowerdbus.cpp                         |   8 +-
+ ukui-upower/upowerdbus.h                           |   9 +-
+ ukui-upower/upowerinfo/upowerinfo.cpp              |  11 +-
+ ukui-upower/upowerinfo/upowerinfo.h                |   8 +-
+ 35 files changed, 713 insertions(+), 973 deletions(-)
+
+diff --git a/PowerManagementDaemon/common.h b/PowerManagementDaemon/common.h
+index 0cc3baf..dadd23f 100644
+--- a/PowerManagementDaemon/common.h
++++ b/PowerManagementDaemon/common.h
+@@ -40,6 +40,7 @@
+ #define BUTTON_LID_BATTERY       "buttonLidBattery"
+ #define POWER_POLICY_AC          "powerPolicyAc"         //电源策略(0:性能 1:平衡 2:节能)
+ #define POWER_POLICY_BATTERY     "powerPolicyBattery"
++#define POWER_POLICY_AUTO        "powerPolicyAuto"
+ #define ON_BATTERY_AUTO_SAVE     "onBatteryAutoSave"     //电池自动开启节能模式
+ #define LOW_BATTERY_ATUO_SAVE    "lowBatteryAutoSave"    //低电量时自动开启节能模式
+ #define PERCENTAGE_LOW           "percentageLow"         //低电量百分百通知
+diff --git a/PowerManagementDaemon/eventwatcher.cpp b/PowerManagementDaemon/eventwatcher.cpp
+index e887f02..2b05788 100644
+--- a/PowerManagementDaemon/eventwatcher.cpp
++++ b/PowerManagementDaemon/eventwatcher.cpp
+@@ -15,6 +15,7 @@
+  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  */
+ 
++
+ #include "eventwatcher.h"
+ 
+ EventWatcher::EventWatcher()
+@@ -28,13 +29,30 @@ EventWatcher::~EventWatcher()
+     delete mPowerManagementGsettings;
+ }
+ 
+-void EventWatcher::initEventWatcher()
++bool EventWatcher::isNeedConfig()
+ {
+-    if (-1.0 == mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
+-        initBrightness();
++    if (Unknown == mPowerManagementGsettings->get(POWER_POLICY_BATTERY).toInt()) {
++        return true;
++    } else if (Unknown == mPowerManagementGsettings->get(POWER_POLICY_AC).toInt()) {
++        return true;
+     } else {
+-        getUserBrightness();
++        return false;
++    }
++}
++
++void EventWatcher::initGsettings()
++{
++    if (Unknown == mPowerManagementGsettings->get(POWER_POLICY_BATTERY).toInt()) {
++        setGsettings(POWER_POLICY_BATTERY,0);
++    }
++    if (Unknown == mPowerManagementGsettings->get(POWER_POLICY_AC).toInt()) {
++        setGsettings(POWER_POLICY_AC,0);
+     }
++}
++
++void EventWatcher::initEventWatcher()
++{
++    getUserBrightness();
+     setBrightness();
+     connect(mPowerManagementGsettings, &QGSettings::changed, this, [=](const QString &key) {
+         if (key == BRIGHTNESS_AC) {
+@@ -44,32 +62,17 @@ void EventWatcher::initEventWatcher()
+     });
+ }
+ 
+-void EventWatcher::initBrightness()
+-{
+-    double brightnessAc;
+-    mUserBrightness = controlPowerManagement(GET_BRIGHTNESS);
+-    qDebug() << "the current brightness value of the machine is :" << mUserBrightness;
+-    brightnessAc = mUserBrightness * 100 / mMaxBrightness;
+-    mPowerManagementGsettings->set(BRIGHTNESS_AC, brightnessAc);
+-    qDebug() << "init user brightness ac is :" << brightnessAc;
+-}
+-
+ void EventWatcher::getUserBrightness()
+ {
+     mMaxBrightness = controlPowerManagement(GET_MAX_BRIGHTNESS);
+     qDebug() << "max brightness is :" << mMaxBrightness;
+-    double maxBrightness = mMaxBrightness * 0.01;
+-    double userBrightness = mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble();
+-    if (10.0 > userBrightness) {
+-        mUserBrightness = 10.0 * maxBrightness;
++    if (0.0 > mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
++        mUserBrightness = 0.0;
+     } else {
+-        if (100 < userBrightness) {
+-            mUserBrightness = 100.0 * maxBrightness;
+-        } else {
+-            mUserBrightness = userBrightness * maxBrightness;
+-        }
++        mUserBrightness = mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble() * 0.01 * mMaxBrightness;
+     }
+-    qDebug() << "user brightness is :" << userBrightness  << "%," << mUserBrightness;
++
++    qDebug() << "user brightness is :" << mUserBrightness;
+ }
+ 
+ void EventWatcher::setBrightness()
+@@ -77,11 +80,16 @@ void EventWatcher::setBrightness()
+     controlPowerManagement(REGULATE_BRIGHTNESS, mUserBrightness);
+ }
+ 
++void EventWatcher::setGsettings(QString key, QVariant value)
++{
++    mPowerManagementGsettings->set(key, value);
++}
++
+ void EventWatcher::turnOffDisplay()
+ {
+     if (mPowerManagementGsettings->get(LOCK_BLANK_SCREEN).toBool()) {
+         lock();
+-        qDebug() << "lock success";
++        qDebug()<<"lock success";
+     }
+     //调用关闭显示器的接口
+     if ("wayland" == qgetenv("XDG_SESSION_TYPE")) {
+diff --git a/PowerManagementDaemon/eventwatcher.h b/PowerManagementDaemon/eventwatcher.h
+index 8e42d96..e6bb33b 100644
+--- a/PowerManagementDaemon/eventwatcher.h
++++ b/PowerManagementDaemon/eventwatcher.h
+@@ -35,12 +35,7 @@ public:
+      */
+     void initEventWatcher();
+ 
+-    /**
+-     * @brief initBrightness
+-     * 初始化亮度
+-     */
+-    void initBrightness();
+-
++    void initGsettings();
+     /**
+      * @brief dealBrightnessMsg
+      * 处理亮度信息
+@@ -59,6 +54,10 @@ public:
+      */
+     void setBrightness();
+ 
++    void setGsettings(QString key, QVariant value);
++
++    bool isNeedConfig();
++
+     /**
+      * @brief controlPowerManagement
+      * 控制电源管理dbus建立
+@@ -129,6 +128,14 @@ public:
+      */
+     qulonglong mUserBrightness;
+ 
++    enum policy
++    {
++        Performance = 0,
++        Balance,
++        EnergySaving,
++        Unknown,
++    };
++
+ signals:
+ };
+ 
+diff --git a/PowerManagementDaemon/gsettingwatcher/gsettingwatcher.cpp b/PowerManagementDaemon/gsettingwatcher/gsettingwatcher.cpp
+index 365f66a..d8cdabb 100644
+--- a/PowerManagementDaemon/gsettingwatcher/gsettingwatcher.cpp
++++ b/PowerManagementDaemon/gsettingwatcher/gsettingwatcher.cpp
+@@ -163,11 +163,11 @@ bool GsettingWatcher::lowBatteryState()
+ 
+ void GsettingWatcher::reduceBrightness()
+ {
+-    if (10.0 < mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
++    if (0.0 < mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
+         mMaxBrightness = controlPowerManagement(GET_MAX_BRIGHTNESS);
+         mUserBrightness = mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble() - 10;
+-        if (10 > mUserBrightness) {
+-            mUserBrightness = 10;
++        if (0 > mUserBrightness) {
++            mUserBrightness = 0;
+         }
+         mBrightness = mUserBrightness * 0.01 * mMaxBrightness;
+         mPowerManagementGsettings->set(BRIGHTNESS_AC, mUserBrightness);
+diff --git a/PowerManagementDaemon/gsettingwatcher/gsettingwatcher.h b/PowerManagementDaemon/gsettingwatcher/gsettingwatcher.h
+index 233f9cc..d169914 100644
+--- a/PowerManagementDaemon/gsettingwatcher/gsettingwatcher.h
++++ b/PowerManagementDaemon/gsettingwatcher/gsettingwatcher.h
+@@ -42,6 +42,7 @@ private:
+         Performance = 0,
+         Balance,
+         EnergySaving,
++        Unknow,
+     };
+     /*
+      * ===============================================
+diff --git a/PowerManagementDaemon/lidwatcher/lidwatcher.cpp b/PowerManagementDaemon/lidwatcher/lidwatcher.cpp
+index fe0f09d..386a938 100644
+--- a/PowerManagementDaemon/lidwatcher/lidwatcher.cpp
++++ b/PowerManagementDaemon/lidwatcher/lidwatcher.cpp
+@@ -24,15 +24,9 @@ LidWatcher::~LidWatcher() {}
+ void LidWatcher::initLidWatcher()
+ {
+     inhibitSystemdLogin();
+-    QDBusConnection::systemBus().connect("org.freedesktop.login1",
+-                                         "/org/freedesktop/login1",
+-                                         "org.freedesktop.login1.Manager",
+-                                         "PrepareForSleep",
+-                                         this,
+-                                         SLOT(dealWakeUpSignal(bool)));
+     QDBusConnection::systemBus().connect(
+         UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, "PropertiesChanged", this, SLOT(dealLidWatcherMssage(void)));
+-    m_displayState = true;
++    displayState = true;
+ }
+ 
+ void LidWatcher::inhibitSystemdLogin()
+@@ -49,8 +43,8 @@ void LidWatcher::inhibitSystemdLogin()
+         QStringLiteral("LidWatcher is in da house!"),
+         QStringLiteral("block"));
+     if (reply.isValid()) {
+-        m_logindLock = reply.value();
+-        qDebug() << "Inhibit got:" << m_logindLock.fileDescriptor();
++        logindLock = reply.value();
++        qDebug() << "Inhibit got:" << logindLock.fileDescriptor();
+     } else {
+         qDebug() << "Error from inhibit:" << reply.error();
+     }
+@@ -62,18 +56,19 @@ void LidWatcher::dealLidWatcherMssage(void)
+     QDBusInterface iface(UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
+     QDBusReply<QVariant> reply = iface.call("Get", "org.freedesktop.UPower", "LidIsClosed");
+     if (reply.isValid()) {
+-        m_lidState = reply.value().toBool();
+-        qDebug() << "lid state:" << m_lidState;
++        qDebug() << "lid state:" << reply.value();
+         if (getBatteryState()) {
+             contrl = mPowerManagementGsettings->get(BUTTON_LID_BATTERY).toString();
++            qDebug() << "lid close contrl on battery state：" << contrl;
+         } else {
+             contrl = mPowerManagementGsettings->get(BUTTON_LID_AC).toString();
++            qDebug() << "lid close contrl on ac state：" << contrl;
+         }
+-        qDebug() << "lid close contrl：" << contrl;
+-        if (m_lidState) {
++        bool value = reply.value().toBool();
++        if (true == value) {
+             if ("blank" == contrl) {
+                 turnOffDisplay();
+-                m_displayState = false;
++                displayState = false;
+             } else if ("suspend" == contrl) {
+                 suspend();
+             } else if ("shutdown" == contrl) {
+@@ -82,9 +77,9 @@ void LidWatcher::dealLidWatcherMssage(void)
+                 hibernate();
+             }
+         } else {
+-            if ("blank" == contrl && false == m_displayState) {
++            if ("blank" == contrl && false == displayState) {
+                 turnOnDisplay();
+-                m_displayState = true;
++                displayState = true;
+             }
+         }
+     } else {
+@@ -94,6 +89,7 @@ void LidWatcher::dealLidWatcherMssage(void)
+ 
+ bool LidWatcher::getBatteryState()
+ {
++
+     QDBusInterface iface(UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
+     QDBusReply<QVariant> reply = iface.call("Get", "org.freedesktop.UPower", "OnBattery");
+     if (reply.isValid()) {
+@@ -102,17 +98,3 @@ bool LidWatcher::getBatteryState()
+         qDebug() << "The battery status obtained by closing the cover is abnormal!";
+     }
+ }
+-
+-void LidWatcher::dealWakeUpSignal(bool isSleepState)
+-{
+-    if (isSleepState) {
+-        qDebug() << "The computer is going to sleep ";
+-    } else {
+-        if (m_lidState) {
+-            qWarning() << "Sleep is awakened unexpectedly!";
+-            suspend();
+-        } else {
+-            qDebug() << "The computer wakes up ";
+-        }
+-    }
+-}
+diff --git a/PowerManagementDaemon/lidwatcher/lidwatcher.h b/PowerManagementDaemon/lidwatcher/lidwatcher.h
+index 0b3cf04..ba505a4 100644
+--- a/PowerManagementDaemon/lidwatcher/lidwatcher.h
++++ b/PowerManagementDaemon/lidwatcher/lidwatcher.h
+@@ -37,13 +37,11 @@ public:
+ private:
+     void inhibitSystemdLogin();
+     bool getBatteryState();
+-    QDBusUnixFileDescriptor m_logindLock;
++    QDBusUnixFileDescriptor logindLock;
+ 
+-    bool m_displayState;
+-    bool m_lidState;
++    bool displayState;
+ private slots:
+     void dealLidWatcherMssage(void);
+-    void dealWakeUpSignal(bool);
+ };
+ 
+ #endif // LIDWATCHER_H
+diff --git a/PowerManagementDaemon/powermanagementdamon.cpp b/PowerManagementDaemon/powermanagementdamon.cpp
+index c7158e0..b2498ed 100644
+--- a/PowerManagementDaemon/powermanagementdamon.cpp
++++ b/PowerManagementDaemon/powermanagementdamon.cpp
+@@ -15,7 +15,6 @@
+  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  */
+ 
+-
+ #include "powermanagementdamon.h"
+ 
+ #include <QDebug>
+@@ -23,6 +22,9 @@
+ PowerManagementDamon::PowerManagementDamon()
+ {
+     eventwatcher = new EventWatcher;
++    if (eventwatcher->isNeedConfig()) {
++        initConfig();
++    }
+     eventwatcher->initEventWatcher();
+     idlenesswatcher = new IdlenessWatchcer;
+     idlenesswatcher->initIdleWatcher();
+@@ -47,3 +49,78 @@ PowerManagementDamon::~PowerManagementDamon()
+     delete gsettingwatcher;
+     delete powermsgnotificat;
+ }
++
++void PowerManagementDamon::initConfig()
++{
++    QSettings Settings("/etc/ukui/power/power-manager.conf", QSettings::NativeFormat);
++    if (Settings.status() != QSettings::NoError) {
++        initGsettings();
++        qDebug() << "init power manager config error!";
++        return;
++    }
++
++    QString proName = getProduct();
++    Settings.beginGroup("product");
++    QStringList str = Settings.childKeys();
++    if (-1 == str.indexOf(proName)) {
++        Settings.endGroup();
++        int manufacturer = getManufacturer();
++        if (Greatwall == manufacturer) {
++            eventwatcher->setGsettings(POWER_POLICY_BATTERY, EventWatcher::Balance);
++            return;
++        } else {
++            initGsettings();
++            qDebug() << "This product does not require customization";
++            return;
++        }
++    }
++    Settings.endGroup();
++    Settings.beginGroup(proName);
++    eventwatcher->setGsettings(POWER_POLICY_BATTERY, Settings.value(POWER_POLICY_BATTERY).toInt());
++    eventwatcher->setGsettings(POWER_POLICY_AC, Settings.value(POWER_POLICY_AC).toInt());
++    Settings.endGroup();
++}
++
++QString PowerManagementDamon::getProduct()
++{
++    QString name;
++    QFile file("/sys/class/dmi/id/product_name");
++    if (!file.open(QIODevice::ReadOnly)) {
++        name = "null";
++        qDebug() << "product name get error, msg is :" << file.errorString();
++        return name;
++    }
++    QByteArray data = file.readAll();
++    file.close();
++    name.prepend(data);
++    name = name.simplified();
++    qDebug() << "product name is :" << name;
++    return name;
++}
++
++int PowerManagementDamon::getManufacturer()
++{
++    QString vendor;
++    QFile file("/sys/class/dmi/id/board_vendor");
++    if (!file.open(QIODevice::ReadOnly)) {
++        qDebug() << "Manufacturer get error, msg is :" << file.errorString();
++        return Unknown;
++    }
++    QByteArray data = file.readAll();
++    file.close();
++    vendor.prepend(data);
++    vendor = vendor.simplified();
++    qDebug() << "Manufacturer is :" << vendor;
++    if (QString("Greatwall") == vendor) {
++        qDebug() << "Greatwall";
++        return Greatwall;
++    } else {
++        qDebug() << "unknow";
++        return Unknown;
++    }
++}
++
++void PowerManagementDamon::initGsettings()
++{
++    eventwatcher->initGsettings();
++}
+diff --git a/PowerManagementDaemon/powermanagementdamon.h b/PowerManagementDaemon/powermanagementdamon.h
+index 72529d3..5d7842f 100644
+--- a/PowerManagementDaemon/powermanagementdamon.h
++++ b/PowerManagementDaemon/powermanagementdamon.h
+@@ -19,6 +19,8 @@
+ #ifndef POWERMANAGEMENTDAMON_H
+ #define POWERMANAGEMENTDAMON_H
+ 
++#include <QSettings>
++#include <QFile>
+ #include "idle/idlenesswatcher.h"
+ #include "lidwatcher/lidwatcher.h"
+ #include "acwatcher/acwatcher.h"
+@@ -35,7 +37,7 @@ public:
+     PowerManagementDamon();
+     ~PowerManagementDamon();
+ 
+-private:
++private:    
+     IdlenessWatchcer *idlenesswatcher;
+     LidWatcher *lidwatcher;
+     EventWatcher *eventwatcher;
+@@ -43,5 +45,18 @@ private:
+     GsettingWatcher *gsettingwatcher;
+     LowPowerWatcher *lowpowerwatcher;
+     PowerMsgNotificat *powermsgnotificat;
++
++    void initConfig();
++    void initGsettings();
++    QString getProduct();
++    int getManufacturer();
++    bool isNeedConfig();
++
++    enum vendor
++    {
++        Unknown = 0,
++        Greatwall,
++    };
++
+ };
+ #endif // POWERMANAGEMENTDAMON_H
+diff --git a/PowerManagementDaemon/powermsgnotificat/powermsgnotificat.cpp b/PowerManagementDaemon/powermsgnotificat/powermsgnotificat.cpp
+index 297bda8..a86c105 100644
+--- a/PowerManagementDaemon/powermsgnotificat/powermsgnotificat.cpp
++++ b/PowerManagementDaemon/powermsgnotificat/powermsgnotificat.cpp
+@@ -24,61 +24,19 @@ PowerMsgNotificat::~PowerMsgNotificat() {}
+ 
+ void PowerMsgNotificat::initPowerMsgNotificat()
+ {
+-    QDBusConnection::sessionBus().connect(
+-        QString(""),
++    QDBusConnection::systemBus().connect(
++        QString(),
+         QString("/"),
+-        QString("org.ukui.upower"),
+-        QString("PowerState"),
++        QString("org.ukui.powermanagement.interface"),
++        QString("CanControl"),
+         this,
+-        SLOT(msgNotification(bool)));
+-    QDBusConnection::systemBus().connect(
+-        UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, "PropertiesChanged", this, SLOT(dealBatteryStateMssage(void)));
+-    m_batteryState = getBateeryState();
+-    m_isFullNotification = false;
+-}
+-
+-void PowerMsgNotificat::msgNotification(bool isPowerState)
+-{
+-    qDebug() << "PowerMsgNotificat::msgNotification" << isPowerState;
+-    QString mType,msg;
+-    if (!isPowerState) {
+-        mType = tr("charge notification");
+-        msg = tr("battery is charging");
+-        notifySend(mType, msg);
+-    } else {
+-        mType = tr("discharged notification");
+-        msg = tr("battery is discharging");
+-        notifySend(mType, msg);
+-    }
+-
+-}
+-
+-void PowerMsgNotificat::dealBatteryStateMssage(void)
+-{
+-    qDebug() << "PowerMsgNotificat::dealBatteryStateMssage";
+-    m_batteryState = getBateeryState();
+-    qDebug() << "m_batState" << m_batteryState;
+-    if (4 == m_batteryState && !m_isFullNotification){
+-        QString mType = tr("full charge notification");
+-        QString msg = tr("battery is full");
+-        notifySend(mType, msg);
+-        m_isFullNotification = true;
+-    } else {
+-        m_isFullNotification = false;
+-    }
++        SLOT(msgNotification(QString)));
+ }
+ 
+-int PowerMsgNotificat::getBateeryState()
++void PowerMsgNotificat::msgNotification(QString msg)
+ {
+-    int state = -1;
+-    QDBusInterface iface("org.ukui.upower","/","org.ukui.upower",QDBusConnection::sessionBus());
+-    QDBusReply<int> reply = iface.call("BatteryState");
+-    if (reply.isValid()) {
+-        state = reply.value();
+-    } else {
+-        qDebug() << "State error!";
+-    }
+-    return state;
++    QString mType = tr("error message");
++    notifySend(mType, msg);
+ }
+ 
+ void PowerMsgNotificat::notifySend(const QString &type, const QString &arg)
+@@ -95,6 +53,5 @@ void PowerMsgNotificat::notifySend(const QString &type, const QString &arg)
+          << type //显示的是什么类型的信息//系统升级
+          << arg  //显示的具体信息
+          << argg << pear_map << (int)-1;
+-    QDBusReply<uint> reply = iface.callWithArgumentList(QDBus::AutoDetect, "Notify", args);
+-    qDebug() << "msg code is ：" << reply.value();
++    iface.callWithArgumentList(QDBus::AutoDetect, "Notify", args);
+ }
+diff --git a/PowerManagementDaemon/powermsgnotificat/powermsgnotificat.h b/PowerManagementDaemon/powermsgnotificat/powermsgnotificat.h
+index 6575c38..31d3dce 100644
+--- a/PowerManagementDaemon/powermsgnotificat/powermsgnotificat.h
++++ b/PowerManagementDaemon/powermsgnotificat/powermsgnotificat.h
+@@ -35,13 +35,9 @@ public:
+ 
+ private:
+     void notifySend(const QString &type, const QString &arg);
+-    int getBateeryState();
+ 
+-    int m_batteryState;
+-    bool m_isFullNotification;
+ public slots:
+-    void msgNotification(bool);
+-    void dealBatteryStateMssage(void);
++    void msgNotification(QString);
+ };
+ 
+ #endif // POWERMSGNOTIFICAT_H
+diff --git a/PowerManagementDaemon/translations/ukui-power-manager-daemon_bo.ts b/PowerManagementDaemon/translations/ukui-power-manager-daemon_bo.ts
+index ae5fac3..b52a86a 100644
+--- a/PowerManagementDaemon/translations/ukui-power-manager-daemon_bo.ts
++++ b/PowerManagementDaemon/translations/ukui-power-manager-daemon_bo.ts
+@@ -47,37 +47,12 @@
+ <context>
+     <name>PowerMsgNotificat</name>
+     <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="45"/>
+-        <source>charge notification</source>
++        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="38"/>
++        <source>error message</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="46"/>
+-        <source>battery is charging</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="49"/>
+-        <source>discharged notification</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="50"/>
+-        <source>battery is discharging</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="62"/>
+-        <source>full charge notification</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="63"/>
+-        <source>battery is full</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="94"/>
++        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="52"/>
+         <source>Power Manager</source>
+         <translation type="unfinished"></translation>
+     </message>
+diff --git a/PowerManagementDaemon/translations/ukui-power-manager-daemon_tr.ts b/PowerManagementDaemon/translations/ukui-power-manager-daemon_tr.ts
+index 14a72d0..1727489 100644
+--- a/PowerManagementDaemon/translations/ukui-power-manager-daemon_tr.ts
++++ b/PowerManagementDaemon/translations/ukui-power-manager-daemon_tr.ts
+@@ -47,37 +47,12 @@
+ <context>
+     <name>PowerMsgNotificat</name>
+     <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="45"/>
+-        <source>charge notification</source>
++        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="38"/>
++        <source>error message</source>
+         <translation type="unfinished"></translation>
+     </message>
+     <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="46"/>
+-        <source>battery is charging</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="49"/>
+-        <source>discharged notification</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="50"/>
+-        <source>battery is discharging</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="62"/>
+-        <source>full charge notification</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="63"/>
+-        <source>battery is full</source>
+-        <translation type="unfinished"></translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="94"/>
++        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="52"/>
+         <source>Power Manager</source>
+         <translation type="unfinished"></translation>
+     </message>
+diff --git a/PowerManagementDaemon/translations/ukui-power-manager-daemon_zh_CN.qm b/PowerManagementDaemon/translations/ukui-power-manager-daemon_zh_CN.qm
+index f089b9d..9703c63 100644
+--- a/PowerManagementDaemon/translations/ukui-power-manager-daemon_zh_CN.qm
++++ b/PowerManagementDaemon/translations/ukui-power-manager-daemon_zh_CN.qm
+@@ -1,4 +1,3 @@
+-<�d��!�`���B   x ��  �.�g  �B`�  ;)��  �)��  l��  �  bu�  ����  &-�n  ���5   ��)�  8s&'  �Ό�    &��  }i  K   ,_SRMu5��N:� % 1�|�~�\N�N R��TQs��f>y:Vh       JCurrent power is：%1%. The system will turn off the display in one minute   LowPowerWatcher   (_SRMu5��N:� % 1 %�|�~�\N�N R��TQsg:       @Current power is：%1%，The system will hibernate in one minute   LowPowerWatcher   (_SRMu5��N:� % 1 %�|�~�\N�N R��TQsg:       ?Current power is：%1%，The system will shutdown in one minute   LowPowerWatcher   (_SRMu5��N:� % 1 %�|�~�\N�N R��Twaw        >Current power is：%1%，The system will suspend in one minute   LowPowerWatcher   ONu5��m�`o�w�       Low battery notification   LowPowerWatcher   
++<�d��!�`���B   P ��  �B`�  ;)��  �)��  l�  bu�  ����  &��5   �Ό�    S��  �i  �   ,_SRMu5��N:� % 1�|�~�\N�N R��TQs��f>y:Vh       JCurrent power is：%1%. The system will turn off the display in one minute   LowPowerWatcher   (_SRMu5��N:� % 1 %�|�~�\N�N R��TQsg:       @Current power is：%1%，The system will hibernate in one minute   LowPowerWatcher   (_SRMu5��N:� % 1 %�|�~�\N�N R��TQsg:       ?Current power is：%1%，The system will shutdown in one minute   LowPowerWatcher   (_SRMu5��N:� % 1 %�|�~�\N�N R��Twaw        >Current power is：%1%，The system will suspend in one minute   LowPowerWatcher   ONu5��m�`o�w�       Low battery notification   LowPowerWatcher   
+ u5n�{�tVh       Power Manager   LowPowerWatcher   |�~ߏ�QeONu5��r�`       %The system enters a low battery state   LowPowerWatcher   g�ONu5��m�`o�w�       Very low battery notification   LowPowerWatcher   
+-u5n�{�tVh       Power Manager   PowerMsgNotificat   u5l`kcW(QEu5       battery is charging   PowerMsgNotificat   u5l`kcW(e>u5N-       battery is discharging   PowerMsgNotificat   u5l`s�W(]�~�QEn�       battery is full   PowerMsgNotificat   QEu5�w�       charge notification   PowerMsgNotificat   e>u5�w�       discharged notification   PowerMsgNotificat   
+-QEn�u5�w�       full charge notification   PowerMsgNotificat
+\ No newline at end of file
++u5n�{�tVh       Power Manager   PowerMsgNotificat   ���m�`o       error message   PowerMsgNotificat
+\ No newline at end of file
+diff --git a/PowerManagementDaemon/translations/ukui-power-manager-daemon_zh_CN.ts b/PowerManagementDaemon/translations/ukui-power-manager-daemon_zh_CN.ts
+index c5eed51..de0f5b2 100644
+--- a/PowerManagementDaemon/translations/ukui-power-manager-daemon_zh_CN.ts
++++ b/PowerManagementDaemon/translations/ukui-power-manager-daemon_zh_CN.ts
+@@ -47,41 +47,12 @@
+ <context>
+     <name>PowerMsgNotificat</name>
+     <message>
++        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="38"/>
+         <source>error message</source>
+-        <translation type="vanished">错误消息</translation>
++        <translation>错误消息</translation>
+     </message>
+     <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="45"/>
+-        <source>charge notification</source>
+-        <translation>充电通知</translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="46"/>
+-        <source>battery is charging</source>
+-        <translation>电池正在充电</translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="49"/>
+-        <source>discharged notification</source>
+-        <translation>放电通知</translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="50"/>
+-        <source>battery is discharging</source>
+-        <translation>电池正在放电中</translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="62"/>
+-        <source>full charge notification</source>
+-        <translation>充满电通知</translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="63"/>
+-        <source>battery is full</source>
+-        <translation>电池现在已经充满</translation>
+-    </message>
+-    <message>
+-        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="94"/>
++        <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="52"/>
+         <source>Power Manager</source>
+         <translation>电源管理器</translation>
+     </message>
+diff --git a/powermanagement.pro b/powermanagement.pro
+index 79d795a..faeb88e 100644
+--- a/powermanagement.pro
++++ b/powermanagement.pro
+@@ -4,8 +4,6 @@ CONFIG += ordered
+ 
+ SUBDIRS = \
+     registeredQDbus \
+-#    PowerManagementDaemon  \
++    PowerManagementDaemon  \
+     ukui-power-manager-tray \
+     ukui-upower \
+-    ukui-power-manager \
+-    plugin-power \
+diff --git a/registeredQDbus/main.cpp b/registeredQDbus/main.cpp
+index 196dafb..437e762 100644
+--- a/registeredQDbus/main.cpp
++++ b/registeredQDbus/main.cpp
+@@ -21,16 +21,15 @@
+ 
+ #include <QDebug>
+ #include <QStandardPaths>
+-#include <ukui-log4qt.h>
+ #include "sysdbusregister.h"
+ 
+ int main(int argc, char *argv[])
+ {
+-    initUkuiLog4qt("ukui-power-manager-service");
++
+     QCoreApplication app(argc, argv);
+     app.setOrganizationName("Kylin Team");
+-    app.setApplicationName("ukui-power-management-service");
+-    qCritical() << "ukui-powermanagement-service";
++    app.setApplicationName("ukui-powermanagement-service");
++
+     QDBusConnection systemBus = QDBusConnection::systemBus();
+     if (!systemBus.registerService("org.ukui.powermanagement")) {
+         qCritical() << "QDbus register service failed reason:" << systemBus.lastError();
+@@ -38,10 +37,7 @@ int main(int argc, char *argv[])
+     }
+ 
+     if (!systemBus.registerObject(
+-            "/",
+-            new SysdbusRegister(),
+-            QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals
+-                | QDBusConnection::ExportAllProperties)) {
++            "/", new SysdbusRegister(), QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)) {
+         qCritical() << "QDbus register object failed reason:" << systemBus.lastError();
+         exit(2);
+     }
+diff --git a/registeredQDbus/registeredQDbus.pro b/registeredQDbus/registeredQDbus.pro
+index 83e8722..2317b02 100644
+--- a/registeredQDbus/registeredQDbus.pro
++++ b/registeredQDbus/registeredQDbus.pro
+@@ -8,8 +8,6 @@ TEMPLATE = app
+ CONFIG += console c++11 link_pkgconfig
+ CONFIG -= app_bundle
+ 
+-LIBS += -lukui-log4qt
+-
+ DESTDIR = .
+ INCLUDEPATH += .
+ DEFINES += MODULE_NAME=\\\"pm\\\"
+@@ -26,12 +24,10 @@ INSTALLS += \
+     inst2 \
+ 
+ HEADERS += \
+-    powerconfig.h \
+     sysdbusregister.h \
+-    ../common/common.h \
++
+ 
+ SOURCES += \
+     main.cpp \
+-    powerconfig.cpp \
+     sysdbusregister.cpp \
+ 
+diff --git a/registeredQDbus/sysdbusregister.cpp b/registeredQDbus/sysdbusregister.cpp
+index 98d5b18..4187e2c 100644
+--- a/registeredQDbus/sysdbusregister.cpp
++++ b/registeredQDbus/sysdbusregister.cpp
+@@ -23,44 +23,33 @@
+ #include <stdlib.h>
+ #include <QX11Info>
+ 
+-SysdbusRegister::SysdbusRegister() : m_conf(new PowerConfig)
++SysdbusRegister::SysdbusRegister()
+ {
+     if (1 == getBacklightFileNum()) {
+-        m_modelName = OTHER;
+-    } else if (1 > getBacklightFileNum()) {
+-        m_CanSetBrightness = false;
++        modelName = OTHER;
+     } else {
+-        m_modelName = getCpuInfo();
+-    }
+-    m_susThenHibSet = new QSettings(QString("/etc/systemd/sleep.conf"), QSettings::IniFormat, this);
+-    m_susThenHibSet->setIniCodec("UTF-8");
+-    getCpuFreqMode();
+-    if (m_CanSetBrightness) {
+-        m_maxBrightness = GetMaxBrightness();
+-        m_conf->initBrightness(GetBrightness());
+-    } else {
+-        m_maxBrightness = 1;
++        modelName = getCpuInfo();
+     }
++    mSusThenHibSet = new QSettings(QString("/etc/systemd/sleep.conf"), QSettings::IniFormat, this);
++    mSusThenHibSet->setIniCodec("UTF-8");
+ }
+ 
+-SysdbusRegister::~SysdbusRegister() {}
+-
+-void SysdbusRegister::ExitService()
++SysdbusRegister::~SysdbusRegister()
+ {
+-    qApp->exit(0);
++    delete  mSusThenHibSet;
+ }
+ 
+-bool SysdbusRegister::CanSetBrightness()
++void SysdbusRegister::ExitService()
+ {
+-    return m_CanSetBrightness;
++    qApp->exit(0);
+ }
+ 
+ QString SysdbusRegister::executeLinuxCmd(QString strCmd)
+ {
+     //调用linux终端命令
+-    m_process.start("bash", QStringList() << "-c" << strCmd);
+-    m_process.waitForFinished();
+-    QString strResult = m_process.readAllStandardOutput() + m_process.readAllStandardError();
++    mProcess.start("bash", QStringList() << "-c" << strCmd);
++    mProcess.waitForFinished();
++    QString strResult = mProcess.readAllStandardOutput() + mProcess.readAllStandardError();
+     return strResult;
+ }
+ 
+@@ -100,9 +89,9 @@ void SysdbusRegister::controlLogin1Connection(QString type)
+ qulonglong SysdbusRegister::GetMaxBrightness()
+ {
+     qulonglong maxValue;
+-    switch (m_modelName) {
++    switch (modelName) {
+         case ZHAOXIN:
+-            maxValue = executeLinuxCmd("cat /sys/class/backlight/acpi_video0/max_brightness").toInt();
++            maxValue = executeLinuxCmd("cat /sys/class/backlight/acpi_video1/max_brightness").toInt();
+             break;
+         case Phytium:
+             maxValue = executeLinuxCmd("cat /sys/class/backlight/ec_bl/max_brightness").toInt();
+@@ -123,75 +112,51 @@ qulonglong SysdbusRegister::GetMaxBrightness()
+ 
+ int SysdbusRegister::GetBrightness()
+ {
+-    qulonglong value;
+-    switch (m_modelName) {
++    int value;
++    switch (modelName) {
+         case ZHAOXIN:
+-            value = executeLinuxCmd("cat /sys/class/backlight/acpi_video0/actual_brightness").toInt();
++            value = executeLinuxCmd("cat /sys/class/backlight/acpi_video1/brightness").toInt();
+             break;
+         case Phytium:
+-            value = executeLinuxCmd("cat /sys/class/backlight/ec_bl/actual_brightness").toInt();
++            value = executeLinuxCmd("cat /sys/class/backlight/ec_bl/brightness").toInt();
+             break;
+         case Loongson3A5000:
+             value = executeLinuxCmd(
+-                        QString("cat /sys/class/backlight/%1/actual_brightness").arg(getBacklightFile(Loongson3A5000)))
++                        QString("cat /sys/class/backlight/%1/brightness").arg(getBacklightFile(Loongson3A5000)))
+                         .toInt();
+             break;
+         case OTHER:
+-            value = executeLinuxCmd("cat /sys/class/backlight/*/actual_brightness").toInt();
++            value = executeLinuxCmd("cat /sys/class/backlight/*/brightness").toInt();
+             break;
+         default:
+             break;
+-    }   
+-    return convertbrightness(value);
++    }
++    return value;
+ }
+ 
+-QString SysdbusRegister::RegulateBrightness(int brightness)
++QString SysdbusRegister::RegulateBrightness(qulonglong brightness)
+ {
+     QString msg;
+-    qulonglong sysBrightness = convertbrightness(brightness);
+-    switch (m_modelName) {
++    switch (modelName) {
+         case ZHAOXIN:
+-            msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/acpi_video0/brightness").arg(brightness));
+             break;
+         case Phytium:
+-            msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/ec_bl/brightness").arg(sysBrightness));
++            msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/ec_bl/brightness").arg(brightness));
+             break;
+         case Loongson3A5000:
+             msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/%2/brightness")
+-                                      .arg(sysBrightness)
++                                      .arg(brightness)
+                                       .arg(getBacklightFile(Loongson3A5000)));
+             break;
+         case OTHER:
+-            msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/*/brightness").arg(sysBrightness));
++            msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/*/brightness").arg(brightness));
+             break;
+         default:
+             break;
+     }
+-    msg = QString("%1 brightness").arg(sysBrightness);
+     return msg;
+ }
+ 
+-int SysdbusRegister::convertbrightness(const qulonglong sysBrightness)
+-{
+-    float brightness = sysBrightness * 100 / m_maxBrightness;
+-    return brightness;
+-}
+-
+-qulonglong SysdbusRegister::convertbrightness(const int brightness)
+-{
+-    qulonglong sysbrightness;
+-    if (1 > brightness) {
+-        sysbrightness = m_maxBrightness * 0.01;
+-    } else {
+-        if (100 < brightness) {
+-            sysbrightness = m_maxBrightness;
+-        } else {
+-            sysbrightness = brightness * m_maxBrightness * 0.01;
+-        }
+-    }
+-    return sysbrightness;
+-}
+-
+ QString SysdbusRegister::getBacklightFile(int type)
+ {
+     if (Loongson3A5000 == type) {
+@@ -225,51 +190,14 @@ void SysdbusRegister::TurnOffDisplay()
+     //关闭显示器由后台处理
+ }
+ 
+-void SysdbusRegister::CpuFreqencyModulation(const int strategy)
++void SysdbusRegister::CpuFreqencyModulation(QString strategy)
+ {
+-    if (m_policy == strategy) {
+-        return;
+-    }
+-    m_policy = strategy;
+-    switch (m_policy) {
+-    case Performance:
+-        setCpuFreqMode("performance");
+-        break;
+-    case Balance:
+-        if (-1 == m_cpuMode.indexOf("schedutil")) {
+-            if (-1 == m_cpuMode.indexOf("ondemand")) {
+-                setCpuFreqMode("powersave");
+-            } else {
+-                setCpuFreqMode("ondemand");
+-            }
+-        } else {
+-            setCpuFreqMode("schedutil");
++    if ("performance" == strategy ||"schedutil" == strategy ||"ondemand" == strategy ||"powersave" == strategy) {
++        int cpuQuantity = executeLinuxCmd("grep -c 'processor' /proc/cpuinfo").toInt();
++        for (int var = 0; var < cpuQuantity; ++var) {
++            executeLinuxCmd(
++                QString("echo %1 | tee /sys/devices/system/cpu/cpu%2/cpufreq/scaling_governor").arg(strategy).arg(var));
+         }
+-        break;
+-    case EnergySaving:
+-        setCpuFreqMode("powersave");
+-        break;
+-    default:
+-        break;
+-    }
+-}
+-
+-void SysdbusRegister::getCpuFreqMode()
+-{
+-    QFile file("/sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors");
+-    if (!file.open(QIODevice::ReadOnly)) {
+-        qCritical() << "get svaling available governors error:" << file.errorString();
+-    }
+-    m_cpuMode = file.readAll();
+-    file.close();
+-}
+-
+-void SysdbusRegister::setCpuFreqMode(const QString mode)
+-{
+-    int cpuQuantity = executeLinuxCmd("grep -c 'processor' /proc/cpuinfo").toInt();
+-    for (int var = 0; var < cpuQuantity; ++var) {
+-        executeLinuxCmd(
+-            QString("echo %1 | tee /sys/devices/system/cpu/cpu%2/cpufreq/scaling_governor").arg(mode).arg(var));
+     }
+ }
+ 
+@@ -312,78 +240,46 @@ void SysdbusRegister::GpuFreqencyModulation(int strategy)
+     }
+ }
+ 
+-void SysdbusRegister::SetAudioMode(int strategy)
+-{
+-    if (Performance == strategy) {
+-        executeLinuxCmd(QString("echo 1 | tee /sys/module/snd_hda_intel/parameters/power_save"));
+-    } else {
+-        executeLinuxCmd(QString("echo 0 | tee /sys/module/snd_hda_intel/parameters/power_save"));
+-    }
+-}
+-
+-QString SysdbusRegister::SetPcieAspmMode(int strategy)
+-{
+-    QString str = "null";
+-    switch (getCpuInfo()) {
+-        case Phytium:
+-            str = "phytium";
+-            break;
+-        case Loongson3A5000:
+-        case ZHAOXIN:
+-        case OTHER:
+-            if (Performance == strategy) {
+-                str = executeLinuxCmd(QString("echo performance | tee /sys/module/pcie_aspm/parameters/policy"));
+-            } else {
+-                str = executeLinuxCmd(QString("echo powersave | tee /sys/module/pcie_aspm/parameters/policy"));
+-            }
+-            break;
+-        default:
+-            str = "unknow";
+-            break;
+-    }
+-    return str;
+-}
+-
+-void SysdbusRegister::SetPowerConfig(const QString key, const QDBusVariant value)
++void SysdbusRegister::LockScreen()
+ {
+-    m_conf->updateConfData(key, value.variant());
++    //锁屏目前由后台处理
+ }
+ 
+-void SysdbusRegister::Hibernate(const bool state)
++void SysdbusRegister::Hibernate()
+ {
+-    if ("yes" == canControl("CanHibernate") && state) {
++    if ("yes" == canControl("CanHibernate")) {
+         controlLogin1Connection("Hibernate");
+     }
+ }
+ 
+-void SysdbusRegister::Suspend(const bool state)
++void SysdbusRegister::Suspend()
+ {
+-    if ("yes" == canControl("CanSuspend") && state) {
++    if ("yes" == canControl("CanSuspend")) {
+         controlLogin1Connection("Suspend");
+     }
+ }
+ 
+-void SysdbusRegister::PowerOff(const bool state)
++void SysdbusRegister::PowerOff()
+ {
+-    if ("yes" == canControl("CanPowerOff") && state) {
++    if ("yes" == canControl("CanPowerOff")) {
+         controlLogin1Connection("PowerOff");
+     }
+ }
+ 
+-void SysdbusRegister::Reboot(const bool state)
++void SysdbusRegister::Reboot()
+ {
+-    if ("yes" == canControl("CanReboot") && state) {
++    if ("yes" == canControl("CanReboot")) {
+         controlLogin1Connection("Reboot");
+     }
+ }
+ 
+-void SysdbusRegister::SuspendThenHibernate(const bool state)
++void SysdbusRegister::SuspendThenHibernate()
+ {
+-    if ("yes" == canControl("CanSuspendThenHibernate") && state) {
+-        m_susThenHibSet->beginGroup("Sleep");
+-        m_susThenHibSet->setValue("HibernateDelaySec", 7200);
+-        m_susThenHibSet->endGroup();
+-        m_susThenHibSet->sync();
++    if ("yes" == canControl("CanSuspendThenHibernate")) {
++        mSusThenHibSet->beginGroup("Sleep");
++        mSusThenHibSet->setValue("HibernateDelaySec", 7200);
++        mSusThenHibSet->endGroup();
++        mSusThenHibSet->sync();
+         controlLogin1Connection("SuspendThenHibernate");
+     }
+ }
+@@ -394,16 +290,15 @@ int SysdbusRegister::getCpuInfo()
+     if (!file.open(QIODevice::ReadOnly)) {
+         qDebug() << file.errorString();
+     }
+-    m_cpuType = file.readAll();
+-    QString type = m_cpuType;
++    mCpuType = file.readAll();
+     file.close();
+-    if (-1 != type.indexOf("ZHAOXIN", 0, Qt::CaseInsensitive)) {
++    if (-1 != mCpuType.indexOf("ZHAOXIN")) {
+         return ZHAOXIN;
+-    } else if (-1 != type.indexOf("D2000", 0, Qt::CaseInsensitive)) {
++    } else if (-1 != mCpuType.indexOf("D2000")) {
+         return Phytium;
+-    } else if (-1 != type.indexOf("3A5000", 0, Qt::CaseInsensitive)) {
++    } else if (-1 != mCpuType.indexOf("3A5000")) {
+         return Loongson3A5000;
+-    } else if (-1 != type.indexOf("Phytium", 0, Qt::CaseInsensitive)) {
++    } else if (-1 != mCpuType.indexOf("FT-2000")) {
+         return Phytium;
+     } else {
+         return OTHER;
+diff --git a/registeredQDbus/sysdbusregister.h b/registeredQDbus/sysdbusregister.h
+index 14fb59b..dd8812b 100644
+--- a/registeredQDbus/sysdbusregister.h
++++ b/registeredQDbus/sysdbusregister.h
+@@ -15,17 +15,21 @@
+  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  */
+ 
++
+ #ifndef SYSDBUSREGISTER_H
+ #define SYSDBUSREGISTER_H
+ 
++#include <QObject>
+ #include <QCoreApplication>
+ #include <QProcess>
++#include <QFile>
+ #include <QDir>
++#include <QSettings>
+ #include <QDBusMessage>
+ #include <QtDBus/QDBusInterface>
+ #include <QDBusConnection>
+ #include <QDBusReply>
+-#include "powerconfig.h"
++
+ 
+ #include <stdio.h>
+ class SysdbusRegister : public QObject
+@@ -33,6 +37,7 @@ class SysdbusRegister : public QObject
+     Q_OBJECT
+ 
+     Q_CLASSINFO("D-Bus Interface", "org.ukui.powermanagement.interface")
++
+ public:
+     explicit SysdbusRegister();
+ 
+@@ -50,9 +55,9 @@ private:
+      * @brief controlLogin1Connection
+      * 创建与login1的dbus连接
+      */
+-    void controlLogin1Connection(QString);
++    void controlLogin1Connection(QString );
+ 
+-    QString canControl(const QString);
++    QString canControl(const QString );
+ 
+     /**
+      * @brief setSuspendThenHibernate
+@@ -82,61 +87,16 @@ private:
+      */
+     int getBacklightFileNum();
+ 
+-    /**
+-     * @brief getCpuFreqMode
+-     * 获取CPU支持模式
+-     */
+-    void getCpuFreqMode();
+-
+-    /**
+-     * @brief setCpuFreqMode
+-     * 设置CPU模式
+-     */
+-    void setCpuFreqMode(const QString mode);
+-
+-    /**
+-     * @brief GetMaxBrightness
+-     * 获取屏幕亮度的最大值
+-     */
+-
+-    qulonglong GetMaxBrightness();
+-
+-    /**
+-     * @brief GetMaxBrightness
+-     * 获取屏幕当前亮度
+-     */
+-    int GetBrightness();
+-    qulonglong convertbrightness(const int brightness);
+-
+-    int convertbrightness(const qulonglong sysBrightness);
+-
+-    bool m_CanSetBrightness = true;
+-
+-    QProcess m_process;
+-
+-    QByteArray m_cpuType;
+-
+-    QByteArray m_cpuMode;
+-
+-    QSettings *m_susThenHibSet;
++    QProcess mProcess;
+ 
+-    QPointer<PowerConfig> m_conf;
++    QByteArray mCpuType;
+ 
+-    qulonglong m_maxBrightness;
+-
+-    int m_modelName;
+-
+-    int m_policyCpu;
+-    int m_policyGpu;
+-    int m_policy;
+-
+-    int version;
++    QSettings *mSusThenHibSet;
+     enum policy
+     {
+         Performance = 0,
+         Balance,
+         EnergySaving,
+-
+     };
+ 
+     enum cpuModelName
+@@ -150,7 +110,7 @@ private:
+     };
+ 
+ signals:
+-//    Q_SCRIPTABLE void nameChanged(QString);
++    Q_SCRIPTABLE void nameChanged(QString);
+ 
+ public slots:
+ 
+@@ -160,7 +120,7 @@ public slots:
+      * @brief RegulateBrightness
+      * 调整屏幕亮度
+      */
+-    Q_SCRIPTABLE QString RegulateBrightness(int);
++    Q_SCRIPTABLE QString RegulateBrightness(qulonglong);
+ 
+     /**
+      * @brief TurnOffDisplay
+@@ -172,7 +132,7 @@ public slots:
+      * @brief CpuFreqencyModulation
+      * cpu调频策略修改
+      */
+-    Q_SCRIPTABLE void CpuFreqencyModulation(const int);
++    Q_SCRIPTABLE void CpuFreqencyModulation(const QString);
+ 
+     /**
+      * @brief GpuFreqencyModulation
+@@ -180,58 +140,54 @@ public slots:
+      */
+     Q_SCRIPTABLE void GpuFreqencyModulation(const int);
+ 
++    /**
++     * @brief LockScreen
++     * 锁屏
++     */
++    Q_SCRIPTABLE void LockScreen();
++
+     /**
+      * @brief Hibernate
+      * 重写休眠接口，以适应不同项目的休眠需求
+      */
+-    Q_SCRIPTABLE void Hibernate(const bool);
++    Q_SCRIPTABLE void Hibernate();
+ 
+     /**
+      * @brief Suspend
+      * 重写睡眠接口，以适应不同项目的休眠需求
+      */
+-    Q_SCRIPTABLE void Suspend(const bool);
++    Q_SCRIPTABLE void Suspend();
+     /**
+      * @brief PowerOff
+      * 关机接口
+      */
+-    Q_SCRIPTABLE void PowerOff(const bool);
++    Q_SCRIPTABLE void PowerOff();
+     /**
+      * @brief Reboot
+      * 重启接口
+      */
+-    Q_SCRIPTABLE void Reboot(const bool);
+-
+-    /**
+-     * @brief SetPowerConfig
+-     * 设置电源配置项
+-     */
+-    Q_SCRIPTABLE void SetPowerConfig(const QString, const QDBusVariant);
++    Q_SCRIPTABLE void Reboot();
+ 
+     /**
+-     * @brief SuspendThenHibernate
+-     * 睡眠转休眠（时间默认设置为2小时）
++     * @brief GetMaxBrightness
++     * 获取屏幕亮度的最大值
+      */
+-    Q_SCRIPTABLE void SuspendThenHibernate(const bool);
++    Q_SCRIPTABLE qulonglong GetMaxBrightness();
+ 
+     /**
+-     * @brief TurnOffDisplay
+-     * 声音设置
++     * @brief GetMaxBrightness
++     * 获取屏幕当前亮度
+      */
+-    Q_SCRIPTABLE void SetAudioMode(const int);
++    Q_SCRIPTABLE int GetBrightness();
+ 
+     /**
+-     * @brief TurnOffDisplay
+-     * pcie相关设置
++     * @brief SuspendThenHibernate
++     * 睡眠转休眠（时间默认设置为2小时）
+      */
+-    Q_SCRIPTABLE QString SetPcieAspmMode(const int);
++    Q_SCRIPTABLE void SuspendThenHibernate();
+ 
+-    /**
+-     * @brief CanSetBrightness
+-     * @return
+-     * 电源管理是否调整调整亮度
+-     */
+-    Q_SCRIPTABLE bool CanSetBrightness();
++private:
++    int modelName;
+ };
+ 
+ #endif // SYSDBUSREGISTER_H
+diff --git a/ukui-upower/batterydbus.cpp b/ukui-upower/batterydbus.cpp
+index 8ad74de..20c83f3 100644
+--- a/ukui-upower/batterydbus.cpp
++++ b/ukui-upower/batterydbus.cpp
+@@ -1,29 +1,11 @@
+-/*
+- * Copyright 2021 KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+- */
+-
+ #include "batterydbus.h"
+ 
+ BatteryDBus::BatteryDBus()
+ {
+     batteryinfo = new BatteryInfo;
+     connect(batteryinfo, &BatteryInfo::LowBatteryChanged, this, &BatteryDBus::dealLowBattery);
+-    connect(batteryinfo, &BatteryInfo::BatteryStateChanged, this, &BatteryDBus::dealBatteryState);
++    connect(batteryinfo, &BatteryInfo::VeryLowBatteryChanged, this, &BatteryDBus::dealVeryLowBattery);
+     connect(batteryinfo, &BatteryInfo::BatteryIconChanged, this, &BatteryDBus::dealBatteryIcon);
+-    connect(batteryinfo, &BatteryInfo::BatterySaverAutoChanged, this, &BatteryDBus::dealBatterySaver);
+ }
+ 
+ BatteryDBus::~BatteryDBus()
+@@ -67,40 +49,23 @@ int BatteryDBus::BatteryState()
+     return batteryinfo->getBatteryState();
+ }
+ 
+-int BatteryDBus::LowBattery()
++bool BatteryDBus::LowBattery()
+ {
+     showServiceMsg();
+     return batteryinfo->LowBatteryState();
+ }
+ 
+-int BatteryDBus::WarningLevel()
+-{
+-    showServiceMsg();
+-    return batteryinfo->getWarningLevel();
+-}
+-
+-bool BatteryDBus::BatteryAutoState()
+-{
+-    showServiceMsg();
+-    return batteryinfo->getBatterySaverState();
+-}
+-
+-void BatteryDBus::dealBatteryState(int state)
++void BatteryDBus::dealLowBattery(bool state)
+ {
+-    emit BatteryState(state);
++    emit LowBatteryState(state);
+ }
+ 
+-void BatteryDBus::dealLowBattery(int state)
++void BatteryDBus::dealVeryLowBattery(bool state)
+ {
+-    emit LowBatteryState(state);
++    emit VeryLowBatteryState(state);
+ }
+ 
+ void BatteryDBus::dealBatteryIcon(QString msg)
+ {
+     emit BatteryIcon(msg);
+ }
+-
+-void BatteryDBus::dealBatterySaver(bool state)
+-{
+-    emit BatterySaverAuto(state);
+-}
+diff --git a/ukui-upower/batterydbus.h b/ukui-upower/batterydbus.h
+index 7dfdac5..feb1c75 100644
+--- a/ukui-upower/batterydbus.h
++++ b/ukui-upower/batterydbus.h
+@@ -1,27 +1,8 @@
+-/*
+- * Copyright 2021 KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+- */
+-
+-
+ #ifndef BATTERYDBUS_H
+ #define BATTERYDBUS_H
+ 
+ #include <dbus.h>
+ #include <batteryinfo/batteryinfo.h>
+-#include "../common/common.h"
+ class BatteryDBus : public DBus
+ {
+     Q_OBJECT
+@@ -80,19 +61,8 @@ public slots:
+      * 低电量
+      * @return
+      */
+-    int LowBattery();
++    bool LowBattery();
+ 
+-    /**
+-     * @brief WarningLevel
+-     * @return
+-     */
+-    int WarningLevel();
+-
+-    /**
+-     * @brief BatteryAutoState
+-     * @return
+-     */
+-    bool BatteryAutoState();
+ signals:
+ 
+     /**
+@@ -100,24 +70,23 @@ signals:
+      * @return
+      * 低电量状态信号
+      */
+-    void LowBatteryState(int);
++    void LowBatteryState(bool);
+ 
+-    void BatteryState(int);
++    /**
++     * @brief VeryLowBatteryState
++     */
++    void VeryLowBatteryState(bool);
+ 
+     void BatteryIcon(QString);
+ 
+-    void BatterySaverAuto(bool);
+-
+ private:
+     BatteryInfo *batteryinfo;
+ 
+-    void dealLowBattery(int);
++    void dealLowBattery(bool);
+ 
+-    void dealBatteryState(int);
++    void dealVeryLowBattery(bool);
+ 
+     void dealBatteryIcon(QString);
+-
+-    void dealBatterySaver(bool);
+ };
+ 
+ #endif // BATTERYDBUS_H
+diff --git a/ukui-upower/batteryinfo/batteryinfo.cpp b/ukui-upower/batteryinfo/batteryinfo.cpp
+index 2985c5a..163c890 100644
+--- a/ukui-upower/batteryinfo/batteryinfo.cpp
++++ b/ukui-upower/batteryinfo/batteryinfo.cpp
+@@ -18,252 +18,165 @@
+ #include <QDebug>
+ #include "batteryinfo.h"
+ 
+-BatteryInfo::BatteryInfo(QObject *parent)
+-    : QObject(parent)
+-    , m_upower(new UPowerInfo)
+-    , m_settings(new QSettings(POWER_MANAGER_CONF_PATH, QSettings::NativeFormat))
+-    , m_fileWatcher(new QFileSystemWatcher)
+-{
+-    if (m_settings->status() != QSettings::NoError) {
+-        qCritical() << "qsettings init error!";
+-    }
+-    QString batteryPath = m_upower->getBatteryPath();
+-    m_iface = QSharedPointer<QDBusInterface>(
+-        new QDBusInterface(UPOWER_SERVICE, batteryPath, FREEDESKTOP_UPOWER, QDBusConnection::systemBus()));
+-    initBatteryInfo(m_bat1);
+-    showBatteryInfo();
+-    initConnect(batteryPath);
+-}
+-
+-BatteryInfo::~BatteryInfo() {}
+-
+-void BatteryInfo::initBatteryInfo(BatInfo &data)
+-{
+-    readSettings();
+-    initLowBatteryState();
+-    QDBusMessage msg = m_iface->call("GetAll", "org.freedesktop.UPower.Device");
+-    qDebug() << "get all bat msg type :" << msg.type();
+-    if (msg.type() == QDBusMessage::ReplyMessage) {
+-        const QDBusArgument &dbusArg = msg.arguments().at(0).value<QDBusArgument>();
+-        QMap<QString, QVariant> map;
+-        dbusArg >> map;
+-        data.isPresent = (map.value(QString("IsPresent")).toBool());
+-        data.percentage = map.value(QString("Percentage")).toDouble();
+-        data.percentage = ((float)((int)((data.percentage + 0.05) * 10))) / 10;
+-        data.state = map.value(QString("State")).toInt();
+-        data.timeToEmpty = map.value(QString("TimeToEmpty")).toLongLong();
+-        data.timeToFull = map.value(QString("TimeToFull")).toLongLong();
+-        data.warninglevel = map.value(QString("WarningLevel")).toInt();
+-    } else {
+-        qDebug() << "init battery data faile";
+-    }
+-}
+-
+-void BatteryInfo::initConnect(const QString &batPath)
+-{
+-    m_fileWatcher->addPath(POWER_MANAGER_CONF_PATH);
+-    connect(m_fileWatcher, &QFileSystemWatcher::fileChanged, this, [=](QString filePath) {
+-        qDebug() << "file changed" << m_fileWatcher->files();
+-        m_fileWatcher->addPath(filePath);
+-        m_settings->sync();
+-        readSettings();
+-        getBatteryInfo();
+-        dealLowBatteryMessage(m_batteryState);
+-        dealBatterySaverAutoMessage(m_batteryState, m_percentage);
+-    });
+-    QDBusConnection::systemBus().connect(
+-        UPOWER_SERVICE, batPath, FREEDESKTOP_UPOWER, "PropertiesChanged", this, SLOT(dealMessage(QDBusMessage)));
++BatteryInfo::BatteryInfo(QObject *parent) : QObject(parent)
++{
++    const QByteArray id("org.ukui.power-manager");
++    mPowerManagementGsettings = new QGSettings(id);
++    mUpower = new UPowerInfo;
++    QString batteryPath = mUpower->getBatteryPath();
++    initBatteryInfo();
++    connect(mPowerManagementGsettings, &QGSettings::changed, this, [=] { readSettings(); });
++    iface = new QDBusInterface(UPOWER_SERVICE, batteryPath, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
+     QDBusConnection::systemBus().connect(
+-        "org.freedesktop.login1",
+-        "/org/freedesktop/login1",
+-        "org.freedesktop.login1.Manager",
+-        "PrepareForSleep",
+-        this,
+-        SLOT(dealSleepChanged(bool)));
++        UPOWER_SERVICE, batteryPath, FREEDESKTOP_UPOWER, "PropertiesChanged", this, SLOT(dealMessage(void)));
+ }
+ 
+-void BatteryInfo::initLowBatteryState()
++BatteryInfo::~BatteryInfo()
+ {
+-    m_lowBatteryState = LowBatteryState();
+-    if (Critical == getWarningLevel()) {
+-        m_veryLowBatteryState = true;
+-        m_lowBatteryState = true;
+-    } else {
+-        if (Low == LowBatteryState()) {
+-            m_lowBatteryState = true;
+-        } else {
+-            m_lowBatteryState = true;
+-        }
+-        m_veryLowBatteryState = false;
+-    }
++    delete iface;
++    delete mUpower;
++    delete mPowerManagementGsettings;
+ }
+ 
+-void BatteryInfo::dealMessage(QDBusMessage msg)
++void BatteryInfo::initBatteryInfo()
+ {
+-    msgAnalysis(msg);
+-    getBatteryInfo();
+-    dealLowBatteryMessage(m_batteryState);
+-    dealBatteryIconMessage(m_batteryState, m_percentage);
+-    dealBatterySaverAutoMessage(m_batteryState, m_percentage);
++    readSettings();
++    //    getBatteryInfo();
++    mLowBatteryState = false;
+ }
+ 
+-void BatteryInfo::dealSleepChanged(bool state)
++void BatteryInfo::dealMessage()
+ {
+-    if (!state && m_veryLowBatteryState) {
+-        emit LowBatteryChanged(Critical);
+-    }
++    readSettings();
++    getBatteryInfo();
++    dealLowBatteryMessage(batteryState);
++    dealBatteryIconMessage(batteryState, mPercentage);
+ }
+ 
+ void BatteryInfo::readSettings()
+ {
+-    m_settings->beginGroup("config");
+-    m_setPercentageLow = m_settings->value(LOW_BATTERY).toInt();
+-    m_percentageAction = m_settings->value(CRITICAL_BATTERY).toInt();
+-    m_batterySaverAuto = m_settings->value(BATTERY_SAVER_AUTO).toBool();
+-    m_batterySaverPercent = m_settings->value(BATTERY_SAVER_PERCENT).toInt();
+-    m_settings->endGroup();
+-    qDebug() << "low battery:" << m_setPercentageLow << "criticla battery:" << m_percentageAction;
++    mSetPercentageLow = mPowerManagementGsettings->get("percentageLow").toInt();
++    mPercentageAction = mPowerManagementGsettings->get("percentageAction").toInt();
+ }
+ 
+ void BatteryInfo::getBatteryInfo()
+ {
+     QThread::msleep(500);
+-    m_batteryState = m_upower->OnBattery();
+-    m_percentage = Percentage();
+-}
+-
+-void BatteryInfo::msgAnalysis(QDBusMessage batData)
+-{
+-    const QDBusArgument &dbusArgs = batData.arguments().at(1).value<QDBusArgument>();
+-    QMap<QString, QVariant> map;
+-    dbusArgs >> map;
+-    putBatteryInfo(map, m_bat1);
+-    showBatteryInfo();
+-}
+-
+-void BatteryInfo::putBatteryInfo(QMap<QString, QVariant> &map, BatInfo &data)
+-{
+-    if (map.contains("TimeToFull")) {
+-        data.timeToFull = map.value(QString("TimeToFull")).toLongLong();
+-    }
+-    if (map.contains("TimeToEmpty")) {
+-        data.timeToEmpty = map.value(QString("TimeToEmpty")).toLongLong();
+-    }
+-    if (map.contains("WarningLevel")) {
+-        data.warninglevel = map.value(QString("WarningLevel")).toInt();
+-    }
+-    if (map.contains("State")) {
+-        data.state = map.value(QString("State")).toInt();
+-        emit BatteryStateChanged(data.state);
+-    }
+-    if (map.contains("Percentage")) {
+-        data.percentage = map.value(QString("Percentage")).toDouble();
+-        data.percentage = ((float)((int)((data.percentage + 0.05) * 10))) / 10;
+-    }
+-    if (map.contains("IsPresent")) {
+-        data.isPresent = (map.value(QString("IsPresent")).toBool());
+-    }
+-}
+-
+-void BatteryInfo::showBatteryInfo()
+-{
+-    qDebug() << "TimeToFull" << m_bat1.timeToFull;
+-    qDebug() << "TimeToEmpty" << m_bat1.timeToEmpty;
+-    qDebug() << "WarningLevel" << m_bat1.warninglevel;
+-    qDebug() << "State" << m_bat1.state;
+-    qDebug() << "Percentage" << m_bat1.percentage;
+-    qDebug() << "IsPresent" << m_bat1.isPresent;
++    batteryState = mUpower->OnBattery();
++    mPercentage = Percentage();
+ }
+ 
+ QString BatteryInfo::IconName()
+ {
+     getBatteryInfo();
+-    double num = m_percentage;
+-    if (true == m_batteryState) {
+-        m_iconMessage = QString("battery-level-%1-symbolic").arg((int)num / 10 * 10);
++    double num = mPercentage;
++    if (true == batteryState) {
++        mIconMessage = QString("battery-level-%1-symbolic").arg((int)num / 10 * 10);
+     } else {
+-        m_iconMessage = QString("battery-level-%1-charging-symbolic").arg((int)num / 10 * 10);
++        mIconMessage = QString("battery-level-%1-charging-symbolic").arg((int)num / 10 * 10);
+     }
+-    return m_iconMessage;
++    return mIconMessage;
+ }
+ 
+-int BatteryInfo::LowBatteryState()
++double BatteryInfo::Percentage()
+ {
+-    if (m_setPercentageLow > m_percentage) {
+-        return Low;
++    double value;
++    QDBusReply<QVariant> reply = iface->call("Get", UPOWER_DIVICES_SERVICE, "Percentage");
++    if (reply.isValid()) {
++        value = reply.value().toDouble();
++        return value;
+     } else {
+-        return None;
++        qDebug() << "Get percentage failed";
++        return -1.0;
+     }
+ }
+ 
+-double BatteryInfo::Percentage()
+-{
+-    return getPropertyValue("Percentage").toDouble();
+-}
+-
+ int BatteryInfo::TimeToFull()
+ {
+-    return getPropertyValue("TimeToFull").toInt();
++    //    QDBusInterface iface(UPOWER_SERVICE,UPOWER_DISPLAY_PATH,
++    //                          FREEDESKTOP_UPOWER,
++    //                          QDBusConnection::systemBus());
++    QDBusReply<QVariant> reply = iface->call("Get", UPOWER_DIVICES_SERVICE, "TimeToFull");
++    if (reply.isValid()) {
++        return reply.value().toInt();
++    } else {
++        qDebug() << "Get time to full failed";
++        return -1;
++    }
+ }
+ 
+ int BatteryInfo::TimeToEmpty()
+ {
+-    return getPropertyValue("TimeToEmpty").toInt();
++    QDBusInterface iface(UPOWER_SERVICE, UPOWER_DISPLAY_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
++    QDBusReply<QVariant> reply = iface.call("Get", UPOWER_DIVICES_SERVICE, "TimeToEmpty");
++    if (reply.isValid()) {
++        return reply.value().toInt();
++    } else {
++        qDebug() << "Get time to empty failed";
++        return -1;
++    }
+ }
+ 
+ bool BatteryInfo::IsPresent()
+ {
+-    return getPropertyValue("IsPresent").toBool();
+-}
+-
+-int BatteryInfo::getBatteryState()
+-{
+-    return getPropertyValue("State").toInt();
+-}
+-
+-int BatteryInfo::getWarningLevel()
+-{
+-    return getPropertyValue("WarningLevel").toInt();
++    //    QDBusInterface iface(UPOWER_SERVICE,UPOWER_DISPLAY_PATH,
++    //                          FREEDESKTOP_UPOWER,
++    //                          QDBusConnection::systemBus());
++    QDBusReply<QVariant> reply = iface->call("Get", UPOWER_DIVICES_SERVICE, "IsPresent");
++    if (reply.isValid()) {
++        return reply.value().toInt();
++    } else {
++        qDebug() << "Get is present failed";
++        return false;
++    }
+ }
+ 
+-bool BatteryInfo::getBatterySaverState()
++bool BatteryInfo::LowBatteryState()
+ {
+-    return m_batterySaverAutoState;
++    readSettings();
++    getBatteryInfo();
++    if (mSetPercentageLow > mPercentage) {
++        return true;
++    } else {
++        qDebug() << "Get low battery state failed";
++        return false;
++    }
+ }
+ 
+-QVariant BatteryInfo::getPropertyValue(const QString &method)
++int BatteryInfo::getBatteryState()
+ {
+-    QDBusReply<QVariant> reply = m_iface->call("Get", UPOWER_DIVICES_SERVICE, method);
++    QDBusReply<QVariant> reply = iface->call("Get", UPOWER_DIVICES_SERVICE, "State");
+     if (reply.isValid()) {
+-        return reply.value();
++        return reply.value().toInt();
+     } else {
+-        qCritical() << QString("Get %1 failed").arg(method);
+-        return 0;
++        qDebug() << "Get Battery State failed";
++        return -1;
+     }
+ }
+ 
+ void BatteryInfo::dealLowBatteryMessage(const bool &state)
+ {
+-    if (Critical == getWarningLevel() && state) {
+-        if (!m_veryLowBatteryState) {
+-            m_lowBatteryState = true;
+-            m_veryLowBatteryState = true;
+-            emit LowBatteryChanged(Critical);
++    if (state) {
++        if (mSetPercentageLow > mPercentage) {
++            if (!mLowBatteryState) {
++                mLowBatteryState = true;
++                emit LowBatteryChanged(mLowBatteryState);
++            }
++            if (mPercentageAction > mPercentage) {
++                mVeryLowBatteryState = true;
++                emit VeryLowBatteryChanged(mVeryLowBatteryState);
++            }
+         } else {
+-            return;
++            if (mLowBatteryState) {
++                mLowBatteryState = false;
++                emit LowBatteryChanged(mLowBatteryState);
++            }
+         }
+-    } else if (m_setPercentageLow > m_percentage && state) {
+-        if (!m_lowBatteryState) {
+-            m_lowBatteryState = true;
+-            m_veryLowBatteryState = false;
+-            emit LowBatteryChanged(Low);
+-        } else {
+-            return;
++    } else {
++        if (mLowBatteryState) {
++            mLowBatteryState = false;
++            emit LowBatteryChanged(mLowBatteryState);
+         }
+-    } else if (m_lowBatteryState || m_veryLowBatteryState) {
+-        m_lowBatteryState = false;
+-        m_veryLowBatteryState = false;
+-        emit LowBatteryChanged(None);
+     }
+ }
+ 
+@@ -271,32 +184,9 @@ void BatteryInfo::dealBatteryIconMessage(const bool &state, const double &precen
+ {
+     double num = precentage;
+     if (true == state) {
+-        m_iconMessage = QString("battery-level-%1-symbolic").arg((int)num / 10 * 10);
++        mIconMessage = QString("battery-level-%1-symbolic").arg((int)num / 10 * 10);
+     } else {
+-        m_iconMessage = QString("battery-level-%1-charging-symbolic").arg((int)num / 10 * 10);
+-    }
+-    emit BatteryIconChanged(m_iconMessage);
+-}
+-
+-void BatteryInfo::dealBatterySaverAutoMessage(const bool &state, const double &precentage)
+-{
+-    qDebug() << state << precentage << m_batterySaverAutoState << m_batterySaverPercent << m_batterySaverAuto;
+-    if (false == state) {
+-        if (m_batterySaverAutoState) {
+-            m_batterySaverAutoState = false;
+-            emit BatterySaverAutoChanged(m_batterySaverAutoState);
+-        }
+-        return;
+-    }
+-    if (precentage <= m_batterySaverPercent && m_batterySaverAuto) {
+-        if (!m_batterySaverAutoState) {
+-            m_batterySaverAutoState = true;
+-            emit BatterySaverAutoChanged(m_batterySaverAutoState);
+-        }
+-    } else {
+-        if (m_batterySaverAutoState) {
+-            m_batterySaverAutoState = false;
+-            emit BatterySaverAutoChanged(m_batterySaverAutoState);
+-        }
++        mIconMessage = QString("battery-level-%1-charging-symbolic").arg((int)num / 10 * 10);
+     }
++    emit BatteryIconChanged(mIconMessage);
+ }
+diff --git a/ukui-upower/batteryinfo/batteryinfo.h b/ukui-upower/batteryinfo/batteryinfo.h
+index 2d9d3c2..4519b4f 100644
+--- a/ukui-upower/batteryinfo/batteryinfo.h
++++ b/ukui-upower/batteryinfo/batteryinfo.h
+@@ -15,38 +15,15 @@
+  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  */
+ 
++
+ #ifndef BATTERYINFO_H
+ #define BATTERYINFO_H
+ 
+ #include <QObject>
+ #include <QtDBus>
+-#include <QSettings>
+-#include <QPointer>
+-#include <QSharedPointer>
+-#include "../../common/common.h"
++#include <QGSettings>
++#include "../common/common.h"
+ #include "../upowerinfo/upowerinfo.h"
+-
+-struct BatInfo
+-{
+-    int warninglevel;
+-    bool isPresent;
+-    double percentage;
+-    int state;
+-    qlonglong timeToEmpty;
+-    qlonglong timeToFull;
+-};
+-
+-
+-enum warningLevel
+-{
+-    UnKnow = 0,
+-    None,
+-    Discharging,
+-    Low,
+-    Critical,
+-    Action,
+-};
+-
+ class BatteryInfo : public QObject
+ {
+     Q_OBJECT
+@@ -85,66 +62,47 @@ public:
+ 
+     int getBatteryState();
+ 
+-    int getWarningLevel();
+-
+     bool IsPresent();
+ 
+-    int LowBatteryState();
+-
+-    bool getBatterySaverState();
++    bool LowBatteryState();
+ 
+ private:
++    QDBusInterface *iface;
+ 
+-    QPointer<UPowerInfo> m_upower;
+-
+-    QPointer<QSettings> m_settings;
+-
+-    QPointer<QFileSystemWatcher> m_fileWatcher;
++    QGSettings *mPowerManagementGsettings;
+ 
+-    QSharedPointer<QDBusInterface> m_iface;
++    UPowerInfo *mUpower;
+ 
+-    bool m_batteryState;
++    bool batteryState;
+     /**
+      * @brief mPercentage
+      * 当前电量百分比
+      */
+-    double m_percentage;
++    double mPercentage;
+ 
+     /**
+      * @brief mSetPercentageLow
+      * 用户设置的低电量百分比
+      */
+-    int m_setPercentageLow;
++    int mSetPercentageLow;
+ 
+     /**
+      * @brief mPercentageAction
+      * 用户设置的极低电量百分比
+      */
+-    int m_percentageAction;
++    int mPercentageAction;
+ 
+     /**
+      * @brief mLowBatteryState
+      * 低电量状态
+      */
+-    bool m_lowBatteryState;
++    bool mLowBatteryState;
+ 
+-    bool m_veryLowBatteryState;
++    bool mVeryLowBatteryState;
+ 
+-    bool m_batterySaverAuto;
++    QString mIconMessage;
+ 
+-    bool m_batterySaverAutoState = false;
+-
+-    int m_batterySaverPercent;
+-
+-    QString m_iconMessage;
+-
+-    BatInfo m_bat1;
+-
+-    void initBatteryInfo(BatInfo &data);
+-
+-    void initConnect(const QString &batPath);
+-
+-    void initLowBatteryState();
++    void initBatteryInfo();
+ 
+     void readSettings();
+ 
+@@ -152,28 +110,14 @@ private:
+ 
+     void dealLowBatteryMessage(const bool &state);
+ 
+-    void dealBatteryIconMessage(const bool &state, const double &precentage);
+-
+-    void dealBatterySaverAutoMessage(const bool &state, const double &precentage);
+-
+-    void msgAnalysis(QDBusMessage);
+-
+-    void putBatteryInfo(QMap<QString, QVariant> &map, BatInfo &data);
+-
+-    void showBatteryInfo();
+-
+-    QVariant getPropertyValue(const QString &method);
+-
++    void dealBatteryIconMessage(const bool &state,const double &precentage);
+ private slots:
+-    void dealMessage(QDBusMessage);
+-
+-    void dealSleepChanged(bool);
++    void dealMessage(void);
+ 
+ signals:
+-    void LowBatteryChanged(int);
+-    void BatteryStateChanged(int);
++    void LowBatteryChanged(bool);
++    void VeryLowBatteryChanged(bool);
+     void BatteryIconChanged(QString);
+-    void BatterySaverAutoChanged(bool);
+ };
+ 
+ #endif // BATTERYINFO_H
+diff --git a/ukui-upower/common/common.h b/ukui-upower/common/common.h
+index a26df56..3bb54f9 100644
+--- a/ukui-upower/common/common.h
++++ b/ukui-upower/common/common.h
+@@ -25,7 +25,5 @@
+ #define UPOWER_SERVICE                      "org.freedesktop.UPower"
+ #define UPOWER_DISPLAY_PATH                 "/org/freedesktop/UPower/devices/DisplayDevice"
+ #define UPOWER_DIVICES_SERVICE              "org.freedesktop.UPower.Device"
+-#define POWER_MANAGER_CONF_PATH             "/etc/power/power-manager.conf"
+-
+ 
+ #endif // COMMON_H
+diff --git a/ukui-upower/dbus.cpp b/ukui-upower/dbus.cpp
+index c833a3f..dad86ac 100644
+--- a/ukui-upower/dbus.cpp
++++ b/ukui-upower/dbus.cpp
+@@ -18,26 +18,123 @@
+ 
+ #include "dbus.h"
+ 
+-DBus::DBus(QObject *parent) : QObject(parent), QDBusContext(){}
++#define FREEDESKTOP_UPOWER                  "org.freedesktop.DBus.Properties"
++#define UPOWER_PATH                         "/org/freedesktop/UPower"
++#define UPOWER_SERVICE                      "org.freedesktop.UPower"
++#define UPOWER_DISPLAY_PATH                 "/org/freedesktop/UPower/devices/DisplayDevice"
+ 
+-DBus::~DBus() {}
+ 
+-void DBus::showServiceMsg()
++DBus::DBus(QObject *parent) : QObject(parent)
+ {
+-    QDBusConnection con = connection();
+-    QDBusMessage msg = message();
+-    int str = con.interface()->servicePid(msg.service()).value();
+-    qDebug() << "Sender Name" << con.interface()->serviceOwner(msg.service()).value();
+-    qDebug() << "Sender Uid" << con.interface()->serviceUid(msg.service()).value();
+-    qDebug() << "Sender Pid " << str;
+-    qDebug() << executeLinuxCmd(QString::number(str));
++    upowerinfo = new UPowerInfo;
++    upowerinfo->initUpowerInfo();
++    batteryinfo = new BatteryInfo;
++    connect(upowerinfo,&UPowerInfo::acChanged,this,&DBus::dealPowerState);
++    connect(upowerinfo,&UPowerInfo::lidChanged,this,&DBus::dealLidState);
++    connect(batteryinfo,&BatteryInfo::LowBatteryChanged,this,&DBus::dealLowBattery);
++    connect(batteryinfo,&BatteryInfo::VeryLowBatteryChanged,this,&DBus::dealVeryLowBattery);
++    connect(batteryinfo,&BatteryInfo::BatteryIconChanged,this,&DBus::dealBatteryIcon);
+ }
+ 
+-QString DBus::executeLinuxCmd(QString strCmd)
++DBus::~DBus()
+ {
+-    QProcess process;
+-    process.start("bash", QStringList() << "-c" << QString("ps -p %1 -o comm=").arg(strCmd));
+-    process.waitForFinished();
+-    QString strResult = process.readAllStandardOutput() + process.readAllStandardError();
+-    return strResult;
++    delete upowerinfo;
++    delete batteryinfo;
++}
++
++QString DBus::UPowerVersion()
++{
++    return "3.1";
++}
++
++QString DBus::CanHibernate()
++{
++    return upowerinfo->CanHibernate();
++}
++
++QString DBus::MachineType()
++{
++    return upowerinfo->MachineType();
++}
++
++bool DBus::OnBattery()
++{
++    return upowerinfo->OnBattery();
++}
++
++QString DBus::DaemonVersion()
++{
++    return upowerinfo->DaemonVersion();
++}
++
++
++
++//*****************************************
++
++/******************************************/
++
++
++QString DBus::IconName()
++{
++    return batteryinfo->IconName();
++}
++
++double DBus::Percentage()
++{
++    return batteryinfo->Percentage();
++}
++
++int DBus::TimeToFull()
++{
++    return batteryinfo->TimeToFull();
++}
++
++int DBus::TimeToEmpty()
++{
++    return batteryinfo->TimeToEmpty();
++}
++
++bool DBus::IsPresent()
++{
++    return batteryinfo->IsPresent();
++}
++
++int DBus::BatteryState()
++{
++    return batteryinfo->getBatteryState();
++}
++
++bool DBus::LowBattery()
++{
++    return batteryinfo->LowBatteryState();
++}
++
++bool DBus::CanAdjustBacklight()
++{
++    return upowerinfo->CanAdjustBacklight();
++}
++
++void DBus::dealPowerState(bool state)
++{
++    emit PowerState(state);
++}
++
++void DBus::dealLidState(bool state)
++{
++    emit LidState(state);
++}
++
++void DBus::dealLowBattery(bool state)
++{
++    emit LowBatteryState(state);
++}
++
++void DBus::dealVeryLowBattery(bool state)
++{
++    emit VeryLowBatteryState(state);
++}
++
++void DBus::dealBatteryIcon(QString msg)
++{
++    emit BatteryIcon(msg);
+ }
+diff --git a/ukui-upower/dbus.h b/ukui-upower/dbus.h
+index 77e8848..082510d 100644
+--- a/ukui-upower/dbus.h
++++ b/ukui-upower/dbus.h
+@@ -18,22 +18,153 @@
+ 
+ #ifndef DBUS_H
+ #define DBUS_H
++#include "upowerinfo/upowerinfo.h"
++#include "batteryinfo/batteryinfo.h"
+ 
+ #include <QObject>
+ #include <QtDBus>
+-#include <QDBusContext>
+ 
+-#include <../common/common.h>
+-class DBus : public QObject, protected QDBusContext
++class DBus : public QObject
+ {
+     Q_OBJECT
++    Q_CLASSINFO("D-Bus Interface","org.ukui.upower")
+ public:
+-    explicit DBus(QObject *parent = nullptr);
++    explicit DBus(QObject *parent = 0);
++
+     ~DBus();
+-protected:
+-    void showServiceMsg();
++
++public slots:
++    /**
++     * @brief UPowerVersion
++     * ukui-upower版本
++     * @return
++     */
++    QString UPowerVersion(void);
++
++    /**
++     * @brief CanHibernate
++     * @return
++     * 是否可以休眠的接口
++     * 或可直接调用login1 的
++     * 重新封装的意义在于可以针对部分机型做特殊处理
++     * 并且可以
++     */
++    QString CanHibernate(void);
++
++    /**
++     * @brief MachineType
++     * @return
++     * 机器类型判断
++     */
++    QString MachineType();
++
++    /**
++     * @brief OnBattery
++     * AC状态还是DC状态
++     * @return
++     */
++    bool OnBattery();
++
++    /**
++     * @brief DaemonVersion
++     * 判断upower版本
++     * @return
++     */
++    QString DaemonVersion();
++
++    /**
++     * @brief IconName
++     * @return
++     * 图标名称
++     */
++    QString IconName();
++
++    /**
++     * @brief Percentage
++     * @return
++     * 电量百分比
++     */
++    double Percentage();
++
++    /**
++     * @brief TimeToFull
++     * @return
++     * 充电过程中，还有多久充满电
++     */
++    int TimeToFull();
++
++    /**
++     * @brief TimeToEmpty
++     * @return
++     * 放电过程 还有多久耗尽
++     */
++    int TimeToEmpty();
++
++    /**
++     * @brief IsPresent
++     * 电池是否存在
++     * @return
++     */
++    bool IsPresent();
++
++    /**
++     * @brief State
++     * @return
++     */
++    int BatteryState();
++
++    /**
++     * @brief LowBattery
++     * 低电量
++     * @return
++     */
++    bool LowBattery();
++
++    /**
++     * @brief CanAdjustBacklight
++     * 能否调节背光
++     * @return
++     */
++    bool CanAdjustBacklight();
++
++signals:
++    /**
++     * @brief lowBatteryState
++     * @return
++     * 低电量状态信号
++     */
++    void LowBatteryState(bool);
++
++    /**
++     * @brief VeryLowBatteryState
++     */
++    void VeryLowBatteryState(bool);
++
++    /**
++     * @brief PowerState
++     */
++    void PowerState(bool);
++
++    /**
++     * @brief LidState
++     */
++    void LidState(bool);
++
++    void BatteryIcon(QString);
++
+ private:
+-    QString executeLinuxCmd(QString strCmd);
++    UPowerInfo *upowerinfo;
++    BatteryInfo *batteryinfo;
++
++    void dealPowerState(bool);
++
++    void dealLidState(bool);
++
++    void dealLowBattery(bool);
++
++    void dealVeryLowBattery(bool);
++
++    void dealBatteryIcon(QString);
+ };
+ 
+ #endif // DBUS_H
+diff --git a/ukui-upower/main.cpp b/ukui-upower/main.cpp
+index bf30f12..5427d7b 100644
+--- a/ukui-upower/main.cpp
++++ b/ukui-upower/main.cpp
+@@ -1,49 +1,37 @@
+ /*
+- * Copyright 2021 KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+- */
++   * Copyright 2021 KylinSoft Co., Ltd.
++   *
++   * This program is free software: you can redistribute it and/or modify
++   * it under the terms of the GNU General Public License as published by
++   * the Free Software Foundation, either version 3 of the License, or
++   * (at your option) any later version.
++   *
++   * This program is distributed in the hope that it will be useful,
++   * but WITHOUT ANY WARRANTY; without even the implied warranty of
++   * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++   * GNU General Public License for more details.
++   *
++   * You should have received a copy of the GNU General Public License
++   * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++   */
+ 
+ #include <QApplication>
++
++#include "dbus.h"
++#include "dbus-ukuipower.h"
+ #include <QDebug>
+ #include <QDBusConnection>
+-#include <ukui-log4qt.h>
+-#include "upowerdbus.h"
+-#include "batterydbus.h"
+-#include "powerdbus.h"
++
+ 
+ int main(int argc, char *argv[])
+ {
+-    initUkuiLog4qt("ukui-upower");
+-
+     QApplication a(argc, argv);
+-    UpowerDBus *dbus = new UpowerDBus;
+-    BatteryDBus *batDbus = new BatteryDBus;
+-    PowerDbus *powerDbus = new PowerDbus;
++    DBus *dbus = new DBus;
++    new UpowerAdaptor(dbus);
+     QDBusConnection con = QDBusConnection::sessionBus();
+-    if (!con.registerService("org.ukui.upower")) {
+-        qWarning() << "QDbus register service failed reason:" << con.lastError();
+-        exit(0);
+-    }
+-
+-    if (!con.registerObject("/upower", dbus, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)
+-        || !con.registerObject(
+-            "/upower/BatteryInfo", batDbus, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)
+-        || !con.registerObject(
+-            "/upower/PowerManager", powerDbus, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)) {
+-        qWarning() << "QDbus register object failed reason:" << con.lastError();
+-        exit(1);
++    if (!con.registerService("org.ukui.upower")
++        || !con.registerObject("/", dbus, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)) {
++        qDebug() << "DBus create fail";
+     }
+     return a.exec();
+ }
+diff --git a/ukui-upower/resources/org.ukui.power-manager.gschema.xml b/ukui-upower/resources/org.ukui.power-manager.gschema.xml
+index 371b756..5c85ea5 100644
+--- a/ukui-upower/resources/org.ukui.power-manager.gschema.xml
++++ b/ukui-upower/resources/org.ukui.power-manager.gschema.xml
+@@ -118,7 +118,7 @@
+       <description>The DPMS method used to blank the screen when on battery power.</description>
+     </key>
+     <key name="brightness-ac" type="d">
+-      <default>-1.0</default>
++      <default>100.0</default>
+       <summary>LCD brightness when on AC</summary>
+       <description>The brightness of the display when on AC power. Possible values are between 0.0 and 100.0.</description>
+     </key>
+@@ -359,7 +359,7 @@
+       <summary>power policy current</summary>
+     </key>
+     <key name="power-policy-battery" type="i">
+-      <default>0</default>
++      <default>3</default>
+       <summary>power policy current</summary>
+     </key>
+     <key name="on-battery-auto-save" type="i">
+@@ -371,7 +371,7 @@
+       <summary>power policy current</summary>
+     </key>
+     <key name="dispaly-left-time-of-charge-and-discharge" type="i">
+-      <default>1</default>
++      <default>0</default>
+       <summary>power policy current</summary>
+     </key>
+     <key name="power-policy-current" type="i">
+@@ -383,9 +383,5 @@
+       <summary>When to show the notification icon</summary>
+       <description>Display options for the notification icon.</description>
+     </key>
+-    <key name="init-power-manager" type="b">
+-      <default>false</default>
+-      <summary>init power manager config</summary>
+-    </key>
+   </schema>
+ </schemalist>
+diff --git a/ukui-upower/resources/power-manager.conf b/ukui-upower/resources/power-manager.conf
+index f5ea8bf..0412344 100644
+--- a/ukui-upower/resources/power-manager.conf
++++ b/ukui-upower/resources/power-manager.conf
+@@ -1,27 +1,7 @@
+-[config]
+-sleepDisplayAc=600
+-sleepDisplayBattery=600
+-sleepComputerAc=900
+-sleepComputerBattery=900
+-brightness=-1
+-buttonLidAc=suspend
+-buttonLidBattery=suspend
+-powerPolicyAc=0
+-powerPolicyBattery=0
+-powerPolicyBackup=3
+-lowBatteryAutoSave=0
+-lowBattery=20
+-criticalBattery=5
+-actionCriticalBattery=hibernate
+-batterySaver=0
+-batterySaverAuto=true
+-batterySaverPercent=20
+-batterySaverBrightness=true
+-initPowerManager=false
+-
+ [product]
+-
++GW-001M1A-FTF=1
+ 
+ [GW-001M1A-FTF]
+-
++powerPolicyBattery=0
++powerPolicyAc=0
+ 
+diff --git a/ukui-upower/ukui-upower.pro b/ukui-upower/ukui-upower.pro
+index a60d2d0..9fe4c74 100644
+--- a/ukui-upower/ukui-upower.pro
++++ b/ukui-upower/ukui-upower.pro
+@@ -14,28 +14,17 @@ TEMPLATE = app
+ CONFIG += c++11 link_pkgconfig
+ PKGCONFIG += gsettings-qt
+ 
+-LIBS += -lukui-log4qt
+-
+ SOURCES += main.cpp\
+-    batterydbus.cpp \
+     batteryinfo/batteryinfo.cpp \
+-    dbus.cpp \
+-    powerdbus.cpp \
+-    powermanager/powermanager.cpp \
+-    upowerdbus.cpp \
+     upowerinfo/upowerinfo.cpp \
+-
++    dbus.cpp \
++    dbus-ukuipower.cpp
+ 
+ HEADERS  += batteryinfo/batteryinfo.h \
+-    batterydbus.h \
+-#    common/common.h \
++    common/common.h \
+     dbus.h \
+-    powerdbus.h \
+-    powermanager/powermanager.h \
+-    upowerdbus.h \
+-    upowerinfo/upowerinfo.h \
+-    ../common/common.h \
+-
++    dbus-ukuipower.h \
++    upowerinfo/upowerinfo.h
+ 
+ 
+ # Default rules for deployment.
+@@ -45,14 +34,21 @@ else: unix:!android: target.path = /usr/bin
+ 
+ desktop.files += resources/ukui-upower.desktop
+ desktop.path = /etc/xdg/autostart/
++INSTALLS += desktop
++
+ 
+ xorg.files += resources/10-monitor.conf
+ xorg.path = /usr/share/X11/xorg.conf.d/
++INSTALLS += xorg
+ 
+ conf.files += resources/org.ukui.power-manager.gschema.xml
+ conf.path=/usr/share/glib-2.0/schemas/
++INSTALLS += conf
+ 
+ cf.files += resources/power-manager.conf
+-cf.path = /etc/power
++cf.path = /etc/ukui/power
++INSTALLS += cf
+ 
+-INSTALLS += desktop xorg conf cf
++rules.files += resources/99-upower-wake-up-usb-device.rules
++rules.path = /usr/lib/udev/rules.d/
++INSTALLS += rules
+diff --git a/ukui-upower/upowerdbus.cpp b/ukui-upower/upowerdbus.cpp
+index 54bc26d..feee2b4 100644
+--- a/ukui-upower/upowerdbus.cpp
++++ b/ukui-upower/upowerdbus.cpp
+@@ -42,7 +42,7 @@ QString UpowerDBus::CanHibernate()
+     return upowerinfo->CanHibernate();
+ }
+ 
+-int UpowerDBus::MachineType()
++QString UpowerDBus::MachineType()
+ {
+     showServiceMsg();
+     return upowerinfo->MachineType();
+@@ -54,12 +54,6 @@ bool UpowerDBus::OnBattery()
+     return upowerinfo->OnBattery();
+ }
+ 
+-bool UpowerDBus::LidIsClosed()
+-{
+-    showServiceMsg();
+-    return upowerinfo->LidIsClosed();
+-}
+-
+ QString UpowerDBus::DaemonVersion()
+ {
+     showServiceMsg();
+diff --git a/ukui-upower/upowerdbus.h b/ukui-upower/upowerdbus.h
+index cca8251..a5d5689 100644
+--- a/ukui-upower/upowerdbus.h
++++ b/ukui-upower/upowerdbus.h
+@@ -53,7 +53,7 @@ public slots:
+      * @return
+      * 机器类型判断
+      */
+-    int MachineType();
++    QString MachineType();
+ 
+     /**
+      * @brief OnBattery
+@@ -62,13 +62,6 @@ public slots:
+      */
+     bool OnBattery();
+ 
+-    /**
+-     * @brief LidIsClosed
+-     * 当前合盖状态
+-     * @return
+-     */
+-    bool LidIsClosed();
+-
+     /**
+      * @brief DaemonVersion
+      * 判断upower版本
+diff --git a/ukui-upower/upowerinfo/upowerinfo.cpp b/ukui-upower/upowerinfo/upowerinfo.cpp
+index ede77cf..4b987d3 100644
+--- a/ukui-upower/upowerinfo/upowerinfo.cpp
++++ b/ukui-upower/upowerinfo/upowerinfo.cpp
+@@ -50,6 +50,8 @@ QString UPowerInfo::CanHibernate()
+     if (!interface.isValid()) {
+         qCritical() << QDBusConnection::sessionBus().lastError().message();
+     }
++    /*调用远程的 CanHibernate 方法，判断是否可以执行休眠的操作,返回值为yes为允许执行休眠，no为无法执行休眠
++     * na为交换分区不足*/
+     QDBusReply<QString> reply = interface.call("CanHibernate");
+     if (reply.isValid()) {
+         return reply.value();
+@@ -58,18 +60,18 @@ QString UPowerInfo::CanHibernate()
+     }
+ }
+ 
+-int UPowerInfo::MachineType()
++QString UPowerInfo::MachineType()
+ {
+     QDBusReply<QVariant> reply = iface->call("Get", UPOWER_SERVICE, "LidIsPresent");
+     if (reply.isValid()) {
+         if (true == reply.value().toBool()) {
+-            return Laptop;
++            return "book";
+         } else {
+-            return DesktopPc;
++            return "pc";
+         }
+     } else {
+         qDebug() << "Get lid is present failed";
+-        return -1;
++        return "Get lid is present failed";
+     }
+ }
+ 
+@@ -139,7 +141,6 @@ QString UPowerInfo::getBatteryPath()
+         for (QDBusObjectPath op : reply.value()) {
+             if (op.path().contains("battery_")) {
+                 batteryPath = op.path();
+-                qDebug() << "battery path is :" << batteryPath;
+                 break;
+             }
+         }
+diff --git a/ukui-upower/upowerinfo/upowerinfo.h b/ukui-upower/upowerinfo/upowerinfo.h
+index 76cd728..918a6b2 100644
+--- a/ukui-upower/upowerinfo/upowerinfo.h
++++ b/ukui-upower/upowerinfo/upowerinfo.h
+@@ -60,7 +60,7 @@ public:
+      * @return
+      * 机器类型判断
+      */
+-    int MachineType();
++    QString MachineType();
+ 
+     bool CanAdjustBacklight();
+ 
+@@ -87,12 +87,6 @@ private:
+ 
+     bool mLidIsClosed;
+ 
+-    enum Machine
+-    {
+-        DesktopPc = 0,
+-        Laptop,
+-    };
+-
+ signals:
+     /**
+      * @brief acChanged
