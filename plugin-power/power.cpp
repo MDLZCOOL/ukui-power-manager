@@ -131,6 +131,7 @@ void Power::InitUI(QWidget *widget)
 
     mSleepPwdBtn = new KSwitchButton(mSleepPwdFrame);
     mSleepPwdBtn->setObjectName("sleepwaken");
+    mSleepPwdBtn->setChecked(screensettings->get(SLEEP_ACTIVATION_ENABLED).toBool());
 
     mSleepPwdLayout->addWidget(mSleepPwdLabel);
     mSleepPwdLayout->addStretch();
@@ -152,6 +153,7 @@ void Power::InitUI(QWidget *widget)
 
     mWakenPwdBtn = new KSwitchButton(mWakenPwdFrame);
     mWakenPwdBtn->setObjectName("lockwaken");
+    mWakenPwdBtn->setChecked(screensettings->get(CLOSE_ACTIVATION_ENABLED).toBool());
 
     mWakenPwdLayout->addWidget(mWakenPwdLabel);
     mWakenPwdLayout->addStretch();
@@ -514,6 +516,10 @@ void Power::setupComponent()
     if (isExitHibernate) {
         mPowerKeyComboBox->insertItem(3, buttonStringList.at(3), "hibernate");
     }
+    if (settings->get("buttonPower").toString() == "interactive") mPowerKeyComboBox->setCurrentIndex(0);
+    if (settings->get("buttonPower").toString() == "suspend") mPowerKeyComboBox->setCurrentIndex(1);
+    if (settings->get("buttonPower").toString() == "shutdown") mPowerKeyComboBox->setCurrentIndex(2);
+    if (settings->get("buttonPower").toString() == "hibernate") mPowerKeyComboBox->setCurrentIndex(3);
 
     //关闭显示器
     closeStringList << tr("5min") << tr("10min") << tr("15min") << tr("30min") << tr("1h") << tr("2h") << tr("never");

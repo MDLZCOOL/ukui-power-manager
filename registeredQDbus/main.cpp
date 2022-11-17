@@ -21,15 +21,16 @@
 
 #include <QDebug>
 #include <QStandardPaths>
+#include <ukui-log4qt.h>
 #include "sysdbusregister.h"
 
 int main(int argc, char *argv[])
 {
-
+    initUkuiLog4qt("ukui-power-manager-service");
     QCoreApplication app(argc, argv);
     app.setOrganizationName("Kylin Team");
-    app.setApplicationName("ukui-powermanagement-service");
-
+    app.setApplicationName("ukui-power-management-service");
+    qCritical() << "ukui-powermanagement-service";
     QDBusConnection systemBus = QDBusConnection::systemBus();
     if (!systemBus.registerService("org.ukui.powermanagement")) {
         qCritical() << "QDbus register service failed reason:" << systemBus.lastError();
@@ -37,7 +38,10 @@ int main(int argc, char *argv[])
     }
 
     if (!systemBus.registerObject(
-            "/", new SysdbusRegister(), QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)) {
+            "/",
+            new SysdbusRegister(),
+            QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals
+                | QDBusConnection::ExportAllProperties)) {
         qCritical() << "QDbus register object failed reason:" << systemBus.lastError();
         exit(2);
     }

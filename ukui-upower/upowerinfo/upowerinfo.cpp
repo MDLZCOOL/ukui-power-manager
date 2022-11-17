@@ -50,8 +50,6 @@ QString UPowerInfo::CanHibernate()
     if (!interface.isValid()) {
         qCritical() << QDBusConnection::sessionBus().lastError().message();
     }
-    /*调用远程的 CanHibernate 方法，判断是否可以执行休眠的操作,返回值为yes为允许执行休眠，no为无法执行休眠
-     * na为交换分区不足*/
     QDBusReply<QString> reply = interface.call("CanHibernate");
     if (reply.isValid()) {
         return reply.value();
@@ -60,18 +58,18 @@ QString UPowerInfo::CanHibernate()
     }
 }
 
-QString UPowerInfo::MachineType()
+int UPowerInfo::MachineType()
 {
     QDBusReply<QVariant> reply = iface->call("Get", UPOWER_SERVICE, "LidIsPresent");
     if (reply.isValid()) {
         if (true == reply.value().toBool()) {
-            return "book";
+            return Laptop;
         } else {
-            return "pc";
+            return DesktopPc;
         }
     } else {
         qDebug() << "Get lid is present failed";
-        return "Get lid is present failed";
+        return -1;
     }
 }
 
@@ -141,6 +139,7 @@ QString UPowerInfo::getBatteryPath()
         for (QDBusObjectPath op : reply.value()) {
             if (op.path().contains("battery_")) {
                 batteryPath = op.path();
+                qDebug() << "battery path is :" << batteryPath;
                 break;
             }
         }

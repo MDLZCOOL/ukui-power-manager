@@ -26,7 +26,7 @@
     <message>
         <location filename="../power.cpp" line="410"/>
         <source>Open AutoSaving Mode</source>
-        <translation>时自动开启节电模式</translation>
+        <translation>时自动开启节电计划</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="428"/>

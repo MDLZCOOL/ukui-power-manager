@@ -4,6 +4,8 @@ CONFIG += ordered
 
 SUBDIRS = \
     registeredQDbus \
-    PowerManagementDaemon  \
+#    PowerManagementDaemon  \
     ukui-power-manager-tray \
     ukui-upower \
+    ukui-power-manager \
+    plugin-power \

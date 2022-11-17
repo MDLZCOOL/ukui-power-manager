@@ -42,7 +42,7 @@ QString UpowerDBus::CanHibernate()
     return upowerinfo->CanHibernate();
 }
 
-QString UpowerDBus::MachineType()
+int UpowerDBus::MachineType()
 {
     showServiceMsg();
     return upowerinfo->MachineType();
@@ -52,6 +52,12 @@ bool UpowerDBus::OnBattery()
 {
     showServiceMsg();
     return upowerinfo->OnBattery();
+}
+
+bool UpowerDBus::LidIsClosed()
+{
+    showServiceMsg();
+    return upowerinfo->LidIsClosed();
 }
 
 QString UpowerDBus::DaemonVersion()

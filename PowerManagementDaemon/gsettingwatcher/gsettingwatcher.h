@@ -42,7 +42,6 @@ private:
         Performance = 0,
         Balance,
         EnergySaving,
-        Unknow,
     };
     /*
      * ===============================================

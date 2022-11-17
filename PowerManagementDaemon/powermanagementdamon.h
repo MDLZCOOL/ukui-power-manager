@@ -19,8 +19,6 @@
 #ifndef POWERMANAGEMENTDAMON_H
 #define POWERMANAGEMENTDAMON_H
 
-#include <QSettings>
-#include <QFile>
 #include "idle/idlenesswatcher.h"
 #include "lidwatcher/lidwatcher.h"
 #include "acwatcher/acwatcher.h"
@@ -37,7 +35,7 @@ public:
     PowerManagementDamon();
     ~PowerManagementDamon();
 
-private:    
+private:
     IdlenessWatchcer *idlenesswatcher;
     LidWatcher *lidwatcher;
     EventWatcher *eventwatcher;
@@ -45,18 +43,5 @@ private:
     GsettingWatcher *gsettingwatcher;
     LowPowerWatcher *lowpowerwatcher;
     PowerMsgNotificat *powermsgnotificat;
-
-    void initConfig();
-    void initGsettings();
-    QString getProduct();
-    int getManufacturer();
-    bool isNeedConfig();
-
-    enum vendor
-    {
-        Unknown = 0,
-        Greatwall,
-    };
-
 };
 #endif // POWERMANAGEMENTDAMON_H

@@ -163,11 +163,11 @@ bool GsettingWatcher::lowBatteryState()
 
 void GsettingWatcher::reduceBrightness()
 {
-    if (0.0 < mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
+    if (10.0 < mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
         mMaxBrightness = controlPowerManagement(GET_MAX_BRIGHTNESS);
         mUserBrightness = mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble() - 10;
-        if (0 > mUserBrightness) {
-            mUserBrightness = 0;
+        if (10 > mUserBrightness) {
+            mUserBrightness = 10;
         }
         mBrightness = mUserBrightness * 0.01 * mMaxBrightness;
         mPowerManagementGsettings->set(BRIGHTNESS_AC, mUserBrightness);

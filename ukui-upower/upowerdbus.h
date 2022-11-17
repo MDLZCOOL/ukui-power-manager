@@ -53,7 +53,7 @@ public slots:
      * @return
      * 机器类型判断
      */
-    QString MachineType();
+    int MachineType();
 
     /**
      * @brief OnBattery
@@ -61,6 +61,13 @@ public slots:
      * @return
      */
     bool OnBattery();
+
+    /**
+     * @brief LidIsClosed
+     * 当前合盖状态
+     * @return
+     */
+    bool LidIsClosed();
 
     /**
      * @brief DaemonVersion

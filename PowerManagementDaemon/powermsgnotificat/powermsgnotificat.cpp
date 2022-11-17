@@ -24,19 +24,61 @@ PowerMsgNotificat::~PowerMsgNotificat() {}
 
 void PowerMsgNotificat::initPowerMsgNotificat()
 {
-    QDBusConnection::systemBus().connect(
-        QString(),
+    QDBusConnection::sessionBus().connect(
+        QString(""),
         QString("/"),
-        QString("org.ukui.powermanagement.interface"),
-        QString("CanControl"),
+        QString("org.ukui.upower"),
+        QString("PowerState"),
         this,
-        SLOT(msgNotification(QString)));
+        SLOT(msgNotification(bool)));
+    QDBusConnection::systemBus().connect(
+        UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, "PropertiesChanged", this, SLOT(dealBatteryStateMssage(void)));
+    m_batteryState = getBateeryState();
+    m_isFullNotification = false;
 }
 
-void PowerMsgNotificat::msgNotification(QString msg)
+void PowerMsgNotificat::msgNotification(bool isPowerState)
 {
-    QString mType = tr("error message");
-    notifySend(mType, msg);
+    qDebug() << "PowerMsgNotificat::msgNotification" << isPowerState;
+    QString mType,msg;
+    if (!isPowerState) {
+        mType = tr("charge notification");
+        msg = tr("battery is charging");
+        notifySend(mType, msg);
+    } else {
+        mType = tr("discharged notification");
+        msg = tr("battery is discharging");
+        notifySend(mType, msg);
+    }
+
+}
+
+void PowerMsgNotificat::dealBatteryStateMssage(void)
+{
+    qDebug() << "PowerMsgNotificat::dealBatteryStateMssage";
+    m_batteryState = getBateeryState();
+    qDebug() << "m_batState" << m_batteryState;
+    if (4 == m_batteryState && !m_isFullNotification){
+        QString mType = tr("full charge notification");
+        QString msg = tr("battery is full");
+        notifySend(mType, msg);
+        m_isFullNotification = true;
+    } else {
+        m_isFullNotification = false;
+    }
+}
+
+int PowerMsgNotificat::getBateeryState()
+{
+    int state = -1;
+    QDBusInterface iface("org.ukui.upower","/","org.ukui.upower",QDBusConnection::sessionBus());
+    QDBusReply<int> reply = iface.call("BatteryState");
+    if (reply.isValid()) {
+        state = reply.value();
+    } else {
+        qDebug() << "State error!";
+    }
+    return state;
 }
 
 void PowerMsgNotificat::notifySend(const QString &type, const QString &arg)
@@ -53,5 +95,6 @@ void PowerMsgNotificat::notifySend(const QString &type, const QString &arg)
          << type //显示的是什么类型的信息//系统升级
          << arg  //显示的具体信息
          << argg << pear_map << (int)-1;
-    iface.callWithArgumentList(QDBus::AutoDetect, "Notify", args);
+    QDBusReply<uint> reply = iface.callWithArgumentList(QDBus::AutoDetect, "Notify", args);
+    qDebug() << "msg code is ：" << reply.value();
 }

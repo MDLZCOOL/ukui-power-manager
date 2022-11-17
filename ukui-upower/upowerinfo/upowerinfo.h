@@ -60,7 +60,7 @@ public:
      * @return
      * 机器类型判断
      */
-    QString MachineType();
+    int MachineType();
 
     bool CanAdjustBacklight();
 
@@ -86,6 +86,12 @@ private:
     bool mOnBattery;
 
     bool mLidIsClosed;
+
+    enum Machine
+    {
+        DesktopPc = 0,
+        Laptop,
+    };
 
 signals:
     /**
