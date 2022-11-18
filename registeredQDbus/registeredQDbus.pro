@@ -8,6 +8,8 @@ TEMPLATE = app
 CONFIG += console c++11 link_pkgconfig
 CONFIG -= app_bundle
 
+LIBS += -lukui-log4qt
+
 DESTDIR = .
 INCLUDEPATH += .
 DEFINES += MODULE_NAME=\\\"pm\\\"
@@ -24,10 +26,12 @@ INSTALLS += \
     inst2 \
 
 HEADERS += \
+    powerconfig.h \
     sysdbusregister.h \
-
+    ../common/common.h \
 
 SOURCES += \
     main.cpp \
+    powerconfig.cpp \
     sysdbusregister.cpp \
 

@@ -51,6 +51,7 @@ private:
     QGSettings * settings;
     QMenu *menu;
     QDBusInterface *iface;
+    QDBusInterface *batIface;
 //    bool m_isPowerWindowInit = false;
 private Q_SLOTS:
     void set_preference_func();

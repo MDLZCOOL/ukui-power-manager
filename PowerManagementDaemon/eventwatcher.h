@@ -36,6 +36,12 @@ public:
     void initEventWatcher();
 
     /**
+     * @brief initBrightness
+     * 初始化亮度
+     */
+    void initBrightness();
+
+    /**
      * @brief dealBrightnessMsg
      * 处理亮度信息
      */

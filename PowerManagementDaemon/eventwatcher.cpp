@@ -15,7 +15,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #include "eventwatcher.h"
 
 EventWatcher::EventWatcher()
@@ -31,7 +30,11 @@ EventWatcher::~EventWatcher()
 
 void EventWatcher::initEventWatcher()
 {
-    getUserBrightness();
+    if (-1.0 == mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
+        initBrightness();
+    } else {
+        getUserBrightness();
+    }
     setBrightness();
     connect(mPowerManagementGsettings, &QGSettings::changed, this, [=](const QString &key) {
         if (key == BRIGHTNESS_AC) {
@@ -41,17 +44,32 @@ void EventWatcher::initEventWatcher()
     });
 }
 
+void EventWatcher::initBrightness()
+{
+    double brightnessAc;
+    mUserBrightness = controlPowerManagement(GET_BRIGHTNESS);
+    qDebug() << "the current brightness value of the machine is :" << mUserBrightness;
+    brightnessAc = mUserBrightness * 100 / mMaxBrightness;
+    mPowerManagementGsettings->set(BRIGHTNESS_AC, brightnessAc);
+    qDebug() << "init user brightness ac is :" << brightnessAc;
+}
+
 void EventWatcher::getUserBrightness()
 {
     mMaxBrightness = controlPowerManagement(GET_MAX_BRIGHTNESS);
     qDebug() << "max brightness is :" << mMaxBrightness;
-    if (10.0 > mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
-        mUserBrightness = 10.0;
+    double maxBrightness = mMaxBrightness * 0.01;
+    double userBrightness = mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble();
+    if (10.0 > userBrightness) {
+        mUserBrightness = 10.0 * maxBrightness;
     } else {
-        mUserBrightness = mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble() * 0.01 * mMaxBrightness;
+        if (100 < userBrightness) {
+            mUserBrightness = 100.0 * maxBrightness;
+        } else {
+            mUserBrightness = userBrightness * maxBrightness;
+        }
     }
-
-    qDebug() << "user brightness is :" << mUserBrightness;
+    qDebug() << "user brightness is :" << userBrightness  << "%," << mUserBrightness;
 }
 
 void EventWatcher::setBrightness()
@@ -63,7 +81,7 @@ void EventWatcher::turnOffDisplay()
 {
     if (mPowerManagementGsettings->get(LOCK_BLANK_SCREEN).toBool()) {
         lock();
-        qDebug()<<"lock success";
+        qDebug() << "lock success";
     }
     //调用关闭显示器的接口
     if ("wayland" == qgetenv("XDG_SESSION_TYPE")) {

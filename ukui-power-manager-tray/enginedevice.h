@@ -83,15 +83,11 @@ public:
     QString previous_summary;
 
     DEVICE *composite_device;
-    GpmIconPolicy icon_policy;
-    bool power_device_recalculate_icon();
     void power_device_recalculate_state();
-    QString power_device_get_icon_exact(UpDeviceKind device_kind, UpDeviceLevel warning, bool use_state);
     bool engine_recalculate_summary();
     void getProperty(QString path, DEV &dev);
     QString engine_get_summary();
     QStringList engine_get_state ();
-    QString engine_kind_to_string(UpDeviceKind type_enum);
     QString engine_kind_to_localised_text(UpDeviceKind kind, uint number);
     void power_device_get_devices();
 
@@ -99,13 +95,7 @@ public:
 
     QString boolToString(bool ret);
     QString engine_get_device_summary(DEVICE *dv);
-    QString engine_get_device_icon_index(qreal percentage);
-//    QString power_device_get_icon();
-    QString engine_get_device_icon(DEVICE *device);
     void putAttributes(QMap<QString, QVariant> &map, DEV &btrDetailData);
-//    QString engine_get_timestring(int time_secs);
-    QString engine_get_dev_icon(DEV dev);
-    UpDeviceLevel engine_get_warning(DEV dev);
 };
 
 #endif // ENGINEDEVICE_H

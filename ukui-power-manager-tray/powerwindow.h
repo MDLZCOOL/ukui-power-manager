@@ -114,7 +114,6 @@ protected:
     void paintEvent(QPaintEvent *e);
 private :
     QDBusInterface   *m_pServiceInterface;                            // 获取任务栏的高度
-    QDBusInterface   *m_iface;
     QGSettings       *m_pPanelSetting = nullptr;
     int              m_nScreenWidth;                                  // 屏幕分辨率的宽
     int              m_nScreenHeight;                                 // 屏幕分辨率的高
@@ -123,7 +122,7 @@ private :
     int              m_sysFontSize;
     int              m_batteryState;
     double transparency;
-    QGSettings *transparency_gsettings;
+    QGSettings *transparency_gsettings = nullptr;
     QDBusInterface *m_notifyInterface;
     QGSettings *m_PowerManagerGsettings;
     enum powerPolicy

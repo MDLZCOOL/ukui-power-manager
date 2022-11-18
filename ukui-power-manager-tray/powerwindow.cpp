@@ -46,9 +46,7 @@
 
 powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
 {
-    qDebug()<<"power window init";
-    m_iface = new QDBusInterface("org.ukui.upower", "/", "org.ukui.upower", QDBusConnection::sessionBus());
-    qDebug()<<" notification  init  start";
+    qDebug() << " notification  init  start";
     QTimer::singleShot(1000, this, [=] {
         m_notifyInterface = new QDBusInterface(
             "org.freedesktop.Notifications",
@@ -56,26 +54,25 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
             "org.freedesktop.Notifications",
             QDBusConnection::sessionBus());
     });
-        qDebug()<<" notification  init  end";
+    qDebug() << " notification  init  end";
 
-//    QDBusConnection::sessionBus().connect(
-//        QString(), "/", "org.ukui.upower", "LowBatteryState", this, SLOT(lowBatteryNotify()));
-//    QDBusConnection::sessionBus().connect(
-//        QString(), "/", "org.ukui.upower", "VeryLowBatteryState", this, SLOT(criticalBatteryNotify()));
-        qDebug()<<"upower init";
-    QDBusConnection::sessionBus().connect(
-        QString(), "/", "org.ukui.upower", "PowerState", this, SLOT(chargeNotify(bool)));
+    //    QDBusConnection::sessionBus().connect(
+    //        QString(), "/", "org.ukui.upower", "LowBatteryState", this, SLOT(lowBatteryNotify()));
+    //    QDBusConnection::sessionBus().connect(
+    //        QString(), "/", "org.ukui.upower", "VeryLowBatteryState", this, SLOT(criticalBatteryNotify()));
+    //        qDebug()<<"upower init";
+    //    QDBusConnection::sessionBus().connect(
+    //        QString(), "/", "org.ukui.upower", "PowerState", this, SLOT(chargeNotify(bool)));
 
-    qDebug()<<"energy divice init start";
+    qDebug() << "energy divice init start";
     ed = EngineDevice::getInstance();
-    qDebug()<<"energy divice init end";
-
-    connect(ed, SIGNAL(engine_signal_fullycharge(DEV)), this, SLOT(full_charge_notify(DEV)));
+    qDebug() << "energy divice init end";
+    //    connect(ed, SIGNAL(engine_signal_fullycharge(DEV)), this, SLOT(full_charge_notify(DEV)));
 
     setWindowProperty(); //设置窗口属性
     initUI();            //初始化UI
     initgsetting();
-//    set_window_position(); //设置出现在屏幕的位置以及大小
+    //    set_window_position(); //设置出现在屏幕的位置以及大小
     watchTranspartency();
 
     //监听屏幕改变的信号
@@ -90,16 +87,14 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
 
 powerwindow::~powerwindow()
 {
-    delete m_pmainlayout;
-    delete m_firstlayout;
-    delete lastlayout;
-    delete m_firstwidget;
-    delete iconButton;
-    delete percentageLabel;
-    delete powerStateLabel;
-    delete powerTimeToEmpty;
-    delete settingLabel;
-    delete transparency_gsettings;
+    if (nullptr != transparency_gsettings) {
+        delete transparency_gsettings;
+        transparency_gsettings = nullptr;
+    }
+    if (nullptr != percentageLabel) {
+        delete percentageLabel;
+        percentageLabel = nullptr;
+    }
 }
 
 void powerwindow::setWindowProperty()
@@ -123,27 +118,26 @@ void powerwindow::initUI()
     hints.decorations = MWM_DECOR_BORDER;
     XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
 
-    m_pmainlayout = new QVBoxLayout();
+    m_pmainlayout = new QVBoxLayout(this);
     m_firstlayout = new QHBoxLayout(this);
-    m_firstlayout->setContentsMargins(0, 0, 0, 0);
-    m_toplayout = new QHBoxLayout();
-    lastlayout = new QHBoxLayout();
-    m_statelayout = new QHBoxLayout();
+    m_toplayout = new QHBoxLayout(this);
+    lastlayout = new QHBoxLayout(this);
+    m_statelayout = new QHBoxLayout(this);
 
-    m_firstwidget = new QWidget();
-    m_topwidget = new QWidget();
-    lastWidget = new QWidget();
-    m_statewidget = new QWidget();
+    m_firstwidget = new QWidget(this);
+    m_topwidget = new QWidget(this);
+    lastWidget = new QWidget(this);
+    m_statewidget = new QWidget(this);
 
-    iconButton = new BatteryIcon();
+    iconButton = new BatteryIcon(this);
 
     percentageLabel = new PercentageLabel();
 
-    powerStateLabel = new QLabel();
+    powerStateLabel = new QLabel(this);
     powerStateLabel->setText(tr("Charging"));
     powerStateLabel->setVisible(false);
 
-    powerTimeToEmpty = new QLabel();
+    powerTimeToEmpty = new QLabel(this);
     powerTimeToEmpty->setVisible(true);
 
     m_segmentationLine_1 = new Divider(this);
@@ -153,67 +147,82 @@ void powerwindow::initUI()
     connect(m_StateSlider, &StateSlider::valueChanged, this, &powerwindow::sliderValueChanged);
 
     m_enduranceIconButtun = new QToolButton(this);
-    m_enduranceIconButtun->setIconSize(QSize(16,16));
+    m_enduranceIconButtun->setIconSize(QSize(16, 16));
     m_enduranceIconButtun->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    m_enduranceIconButtun->setProperty("useIconHighlightEffect", 0x10);
+    m_enduranceIconButtun->setProperty("useIconHighlightEffect", 0x2);
     m_enduranceIconButtun->setStyle(new CustomStyle);
     QIcon icon1 = QIcon::fromTheme("ukui-eco-symbolic");
     m_enduranceIconButtun->setIcon(icon1);
+
     m_enduranceIconButtun->setText(tr("Endurance"));
 
     m_performanceIconButtun = new QToolButton(this);
     m_performanceIconButtun->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-    m_performanceIconButtun->setProperty("useIconHighlightEffect", 0x10);
+    m_performanceIconButtun->setProperty("useIconHighlightEffect", 0x2);
     m_performanceIconButtun->setStyle(new CustomStyle);
     QIcon icon2 = QIcon::fromTheme("ukui-performance-symbolic");
     m_performanceIconButtun->setIcon(icon2);
-    m_performanceIconButtun->setText(tr("performance"));
+    m_performanceIconButtun->setText(tr("Performance"));
 
     get_power_list();
 
-    this->setFixedSize(420, 258 + deviceNum * 48);
+    this->setFixedSize(420, 259 + deviceNum * 48);
 
     //电源设置按钮
-    settingLabel = new KyLable();
+    settingLabel = new KyLable(this);
     settingLabel->setText(tr("PowerSettings"));
 
     toplabel = new QLabel(this);
     toplabel->setText(tr("PowerMode"));
     //    toplabel->setObjectName("");
+    m_toplayout->setContentsMargins(24, 0, 24, 0);
+    m_toplayout->setSpacing(0);
     m_toplayout->addWidget(toplabel);
     m_toplayout->addItem(new QSpacerItem(10, 2));
     m_topwidget->setLayout(m_toplayout);
 
     //第一行布局
+    m_firstlayout->setContentsMargins(18, 0, 24, 0);
+    m_firstlayout->setSpacing(0);
     m_firstlayout->addWidget(iconButton, 0, Qt::AlignLeft | Qt::AlignCenter);
-    //m_firstlayout->addStretch();
+    // m_firstlayout->addStretch();
     m_firstlayout->addWidget(percentageLabel, 0, Qt::AlignLeft | Qt::AlignCenter);
-    m_firstlayout->addStretch();
-    m_firstlayout->addItem(new QSpacerItem(100, 5, QSizePolicy::Expanding, QSizePolicy::Minimum));
+     m_firstlayout->addStretch();
+//    m_firstlayout->addItem(new QSpacerItem(180, 5, QSizePolicy::Expanding, QSizePolicy::Minimum));
     m_firstlayout->addWidget(powerTimeToEmpty, 0, Qt::AlignRight | Qt::AlignCenter);
     m_firstlayout->addWidget(powerStateLabel, 0, Qt::AlignRight | Qt::AlignCenter);
-    m_firstlayout->addStretch();
+//    m_firstlayout->addStretch();
 
     m_firstwidget->setLayout(m_firstlayout);
 
     //滑动条下方标识布局
-    m_statelayout->setContentsMargins(0, 0, 0, 0);
+    m_statelayout->setContentsMargins(18, 0, 8, 0);
+    m_statelayout->setSpacing(0);
     m_statelayout->addWidget(m_enduranceIconButtun, 0, Qt::AlignLeft | Qt::AlignCenter);
-    m_statelayout->addItem(new QSpacerItem(300, 2, QSizePolicy::Expanding, QSizePolicy::Minimum));
+//    m_statelayout->addItem(new QSpacerItem(280, 2, QSizePolicy::Expanding, QSizePolicy::Minimum));
+    m_statelayout->addStretch();
     m_statelayout->addWidget(m_performanceIconButtun, 0, Qt::AlignRight);
     m_statewidget->setLayout(m_statelayout);
 
     //电源设置按钮布局
+    lastlayout->setContentsMargins(24, 0, 24, 0);
+    lastlayout->setSpacing(0);
     lastlayout->addWidget(settingLabel);
-    lastlayout->addItem(new QSpacerItem(300, 2));
+//    lastlayout->addItem(new QSpacerItem(300, 2));
+    lastlayout->addStretch();
     lastWidget->setLayout(lastlayout);
-    lastWidget->setCursor(Qt::PointingHandCursor);
+    settingLabel->setCursor(Qt::PointingHandCursor);
 
     //总体布局
+    m_pmainlayout->setContentsMargins(0, 0, 0, 0);
+    m_pmainlayout->setSpacing(0);
     m_pmainlayout->addWidget(m_topwidget);
     m_pmainlayout->addWidget(m_segmentationLine_1);
+    m_pmainlayout->addSpacing(14);
     m_pmainlayout->addWidget(m_firstwidget);
-    m_pmainlayout->addWidget(m_StateSlider, 0 ,Qt::AlignCenter);
+    m_pmainlayout->addSpacing(0);
+    m_pmainlayout->addWidget(m_StateSlider, 0, Qt::AlignCenter);
+    m_pmainlayout->addSpacing(0);
     m_pmainlayout->addWidget(m_statewidget);
     m_pmainlayout->addWidget(m_segmentationLine_2);
     m_pmainlayout->addWidget(lastWidget);
@@ -239,7 +248,7 @@ void powerwindow::initgsetting()
     qDebug() << "gsettings  init";
     connect(m_PowerManagerGsettings, &QGSettings::changed, this, [=](const QString &key) {
         if (key == POWER_POLICY_AC || key == POWER_POLICY_BATTERY) {
-            qDebug() << "m_PowerManagerGsettings changed !!!!!!!!!!!!!!";
+            qDebug() << "m_PowerManagerGsettings changed !";
             setSliderValue();
         }
     });
@@ -310,50 +319,35 @@ void powerwindow::onBatteryChanged(QStringList args)
 
 void powerwindow::chargeNotify(bool state)
 {
-    qDebug() << "powerwindow::chargeNotify";
-    if (!state) {
-        QList<QVariant> args;
-        args << tr("Power Manager") << ((unsigned int)0) << "ukui-power-manager" << tr("charge notification")
-             << tr("battery is charging") << QStringList() << QVariantMap() << (int)-1;
-        m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
-    } else {
-        QList<QVariant> args;
-        args << tr("Power Manager") << ((unsigned int)0) << "ukui-power-manager" << tr("discharged notification")
-             << tr("battery is discharging") << QStringList() << QVariantMap() << (int)-1;
-        m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
-    }
+    //    qDebug() << "powerwindow::chargeNotify";
+    //    if (!state) {
+    //        QList<QVariant> args;
+    //        args << tr("Power Manager") << ((unsigned int)0) << "ukui-power-manager" << tr("charge notification")
+    //             << tr("battery is charging") << QStringList() << QVariantMap() << (int)-1;
+    //        m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
+    //    } else {
+    //        QList<QVariant> args;
+    //        args << tr("Power Manager") << ((unsigned int)0) << "ukui-power-manager" << tr("discharged notification")
+    //             << tr("battery is discharging") << QStringList() << QVariantMap() << (int)-1;
+    //        m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
+    //    }
 }
 
 void powerwindow::full_charge_notify(DEV dev)
 {
-    qDebug() << "powerwindow::full_charge_notify";
-    QList<QVariant> args;
-    args << tr("Power Manager")
-         << ((unsigned int)0)
-         //    <<QString("battery-level-100-symbolic")
-         << "ukui-power-manager" << tr("fullly charged notification") << tr("battery is fullly charged")
-         << QStringList() << QVariantMap() << (int)-1;
-    m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
+    //    qDebug() << "powerwindow::full_charge_notify";
+    //    QList<QVariant> args;
+    //    args << tr("Power Manager")
+    //         << ((unsigned int)0)
+    //         //    <<QString("battery-level-100-symbolic")
+    //         << "ukui-power-manager" << tr("fullly charged notification") << tr("battery is fullly charged")
+    //         << QStringList() << QVariantMap() << (int)-1;
+    //    m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
 }
 
-void powerwindow::lowBatteryNotify()
-{
-//    qDebug() << "powerwindow::lowBatteryNotify";
-//    QList<QVariant> args;
-//    args << tr("Power Manager") << ((unsigned int)0) << "ukui-power-manager" << tr("low battery notification")
-//         << tr("battery is low, please plug in power") << QStringList() << QVariantMap() << (int)-1;
-//    m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
-}
+void powerwindow::lowBatteryNotify() {}
 
-void powerwindow::criticalBatteryNotify()
-{
-//    qDebug() << "powerwindow::criticalBatteryNotify";
-//    QList<QVariant> args;
-//    args << tr("Power Manager") << ((unsigned int)0) << ed->power_device_get_icon()
-//         << tr("critical battery notification") << tr("battery is critical low,please plug in!") << QStringList()
-//         << QVariantMap() << (int)-1;
-//    m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
-}
+void powerwindow::criticalBatteryNotify() {}
 
 void powerwindow::set_window_position()
 {

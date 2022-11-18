@@ -24,9 +24,15 @@ LidWatcher::~LidWatcher() {}
 void LidWatcher::initLidWatcher()
 {
     inhibitSystemdLogin();
+    QDBusConnection::systemBus().connect("org.freedesktop.login1",
+                                         "/org/freedesktop/login1",
+                                         "org.freedesktop.login1.Manager",
+                                         "PrepareForSleep",
+                                         this,
+                                         SLOT(dealWakeUpSignal(bool)));
     QDBusConnection::systemBus().connect(
         UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, "PropertiesChanged", this, SLOT(dealLidWatcherMssage(void)));
-    displayState = true;
+    m_displayState = true;
 }
 
 void LidWatcher::inhibitSystemdLogin()
@@ -43,8 +49,8 @@ void LidWatcher::inhibitSystemdLogin()
         QStringLiteral("LidWatcher is in da house!"),
         QStringLiteral("block"));
     if (reply.isValid()) {
-        logindLock = reply.value();
-        qDebug() << "Inhibit got:" << logindLock.fileDescriptor();
+        m_logindLock = reply.value();
+        qDebug() << "Inhibit got:" << m_logindLock.fileDescriptor();
     } else {
         qDebug() << "Error from inhibit:" << reply.error();
     }
@@ -56,18 +62,18 @@ void LidWatcher::dealLidWatcherMssage(void)
     QDBusInterface iface(UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
     QDBusReply<QVariant> reply = iface.call("Get", "org.freedesktop.UPower", "LidIsClosed");
     if (reply.isValid()) {
-        qDebug() << "lid state:" << reply.value();
+        m_lidState = reply.value().toBool();
+        qDebug() << "lid state:" << m_lidState;
         if (getBatteryState()) {
             contrl = mPowerManagementGsettings->get(BUTTON_LID_BATTERY).toString();
         } else {
             contrl = mPowerManagementGsettings->get(BUTTON_LID_AC).toString();
         }
         qDebug() << "lid close contrl：" << contrl;
-        bool value = reply.value().toBool();
-        if (true == value) {
+        if (m_lidState) {
             if ("blank" == contrl) {
                 turnOffDisplay();
-                displayState = false;
+                m_displayState = false;
             } else if ("suspend" == contrl) {
                 suspend();
             } else if ("shutdown" == contrl) {
@@ -76,9 +82,9 @@ void LidWatcher::dealLidWatcherMssage(void)
                 hibernate();
             }
         } else {
-            if ("blank" == contrl && false == displayState) {
+            if ("blank" == contrl && false == m_displayState) {
                 turnOnDisplay();
-                displayState = true;
+                m_displayState = true;
             }
         }
     } else {
@@ -88,12 +94,25 @@ void LidWatcher::dealLidWatcherMssage(void)
 
 bool LidWatcher::getBatteryState()
 {
-
     QDBusInterface iface(UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
     QDBusReply<QVariant> reply = iface.call("Get", "org.freedesktop.UPower", "OnBattery");
     if (reply.isValid()) {
         return reply.value().toBool();
     } else {
         qDebug() << "The battery status obtained by closing the cover is abnormal!";
+    }
+}
+
+void LidWatcher::dealWakeUpSignal(bool isSleepState)
+{
+    if (isSleepState) {
+        qDebug() << "The computer is going to sleep ";
+    } else {
+        if (m_lidState) {
+            qWarning() << "Sleep is awakened unexpectedly!";
+            suspend();
+        } else {
+            qDebug() << "The computer wakes up ";
+        }
     }
 }

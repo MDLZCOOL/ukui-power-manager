@@ -35,9 +35,13 @@ public:
 
 private:
     void notifySend(const QString &type, const QString &arg);
+    int getBateeryState();
 
+    int m_batteryState;
+    bool m_isFullNotification;
 public slots:
-    void msgNotification(QString);
+    void msgNotification(bool);
+    void dealBatteryStateMssage(void);
 };
 
 #endif // POWERMSGNOTIFICAT_H
