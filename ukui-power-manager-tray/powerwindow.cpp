@@ -370,42 +370,21 @@ void powerwindow::set_window_position()
     //    qDebug() << reply.value().at(2).toInt();
     switch (reply.value().at(4).toInt()) {
         case 1:
-            this->setGeometry(
-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                reply.value().at(1).toInt() + MARGIN,
-                this->width(),
-                this->height());
         rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
                      position_list.at(1).toInt() + MARGIN,
                      this->width(), this->height());
             break;
         case 2:
-            this->setGeometry(
-                reply.value().at(0).toInt() + MARGIN,
-                // position_list.at(1).toInt()+reply.value().at(3).toInt()-this->height()-MARGIN,
-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                this->width(),
-                this->height());
         rect = QRect(position_list.at(0).toInt() + MARGIN,
                      position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
                      this->width(), this->height());
             break;
         case 3:
-            this->setGeometry(
-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                this->width(),
-                this->height());
         rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
                      position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
                      this->width(), this->height());
             break;
         default:
-            this->setGeometry(
-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                this->width(),
-                this->height());
         rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
                      position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
                      this->width(), this->height());
