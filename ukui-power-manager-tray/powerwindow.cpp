@@ -24,6 +24,9 @@
 #include <QTimer>
 #include <KWindowEffects>
 
+#include "ukuistylehelper/ukuistylehelper.h"
+#include "windowmanager/windowmanager.h"
+
 #define PANEL_DBUS_SERVICE "com.ukui.panel.desktop"
 #define PANEL_DBUS_PATH "/"
 #define PANEL_DBUS_INTERFACE "com.ukui.panel.desktop"
@@ -43,6 +46,8 @@
 
 #define POWER_POLICY_AC "powerPolicyAc"
 #define POWER_POLICY_BATTERY "powerPolicyBattery"
+
+
 
 powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
 {
@@ -74,14 +79,14 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
     initgsetting();
     //    set_window_position(); //设置出现在屏幕的位置以及大小
     watchTranspartency();
-
+#if 0
     //监听屏幕改变的信号
     connect(QApplication::desktop(), &QDesktopWidget::resized, this, [=]() {
         QTimer::singleShot(1000, this, [=]() { set_window_position(); });
     });
     connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, [=]() { set_window_position(); });
     connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() { set_window_position(); });
-
+#endif
     installEventFilter(this);
 }
 
@@ -104,7 +109,7 @@ void powerwindow::setWindowProperty()
     setAttribute(Qt::WA_TranslucentBackground); //设置窗口背景透明
     setProperty("useSystemStyleBlur", true);    //设置毛玻璃效果
     setProperty("useStyleWindowManager", false);
-    this->setFixedSize(360, 300);
+//    this->setFixedSize(360, 300);
 }
 
 void powerwindow::initUI()
@@ -351,40 +356,41 @@ void powerwindow::criticalBatteryNotify() {}
 
 void powerwindow::set_window_position()
 {
+    this->setWindowFlag(Qt::FramelessWindowHint);
+    kdk::UkuiStyleHelper::self()->removeHeader(this);
+    if (this->isVisible()) {
+            this->show();
+        } else {
+            this->hide();
+        }
+    QRect rect;
     QDBusInterface iface("org.ukui.panel", "/panel/position", "org.ukui.panel", QDBusConnection::sessionBus());
     QDBusReply<QVariantList> reply = iface.call("GetPrimaryScreenGeometry");
+    QVariantList position_list = reply.value();
     //    qDebug() << reply.value().at(2).toInt();
     switch (reply.value().at(4).toInt()) {
         case 1:
-            this->setGeometry(
-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                reply.value().at(1).toInt() + MARGIN,
-                this->width(),
-                this->height());
+        rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
+                     position_list.at(1).toInt() + MARGIN,
+                     this->width(), this->height());
             break;
         case 2:
-            this->setGeometry(
-                reply.value().at(0).toInt() + MARGIN,
-                // position_list.at(1).toInt()+reply.value().at(3).toInt()-this->height()-MARGIN,
-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                this->width(),
-                this->height());
+        rect = QRect(position_list.at(0).toInt() + MARGIN,
+                     position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+                     this->width(), this->height());
             break;
         case 3:
-            this->setGeometry(
-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                this->width(),
-                this->height());
+        rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
+                     position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+                     this->width(), this->height());
             break;
         default:
-            this->setGeometry(
-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                this->width(),
-                this->height());
+        rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
+                     position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+                     this->width(), this->height());
             break;
     }
+    kdk::WindowManager::setGeometry(this->windowHandle(), rect);
 }
 
 void powerwindow::watchTranspartency()
