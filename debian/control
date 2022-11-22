@@ -20,7 +20,8 @@ Build-Depends: debhelper-compat (= 12),
                libqt5x11extras5-dev,
                libkysdk-sysinfo-dev,
                libukcc-dev,
-	       libkysdk-qtwidgets-dev
+	       libkysdk-qtwidgets-dev,
+               libkysdk-waylandhelper-dev(>= 1.2.0kylin2)
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
 Homepage: http://www.ukui.org/
