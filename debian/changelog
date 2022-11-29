@@ -1,3 +1,9 @@
+ukui-power-manager (3.1.1.3-ok15) yangtze; urgency=medium
+
+  * 解决控制面板编译失败问题
+
+ -- Kevin Duan <duankaiwen@kylinos.cn>  Tue, 29 Nov 2022 18:52:05 +0800
+
 ukui-power-manager (3.1.1.3-ok14) yangtze; urgency=medium
 
   * 解决控制面板编译失败问题
