@@ -180,7 +180,7 @@ void Power::InitUI(QWidget *widget)
     mPowerKeyLayout->addWidget(mPowerKeyLabel);
     mPowerKeyLayout->addWidget(mPowerKeyComboBox);
 
-    PowerLayout->addWidget(mPowerKeyFrame);
+    //PowerLayout->addWidget(mPowerKeyFrame);
 
     line_3 = setLine(Powerwidget);
     PowerLayout->addWidget(line_3);
