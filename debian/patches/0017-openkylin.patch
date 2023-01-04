@@ -1,0 +1,22 @@
+From: hepuyao <hepuyao@kylinos.cn>
+Date: Wed, 4 Jan 2023 17:31:28 +0800
+Subject: =?utf-8?b?b3Blbmt5bGlu6aG555uu5peg6ZyA5oyJ5LiL55S15rqQ6ZSu5ZON5bqU?=
+ =?utf-8?b?5Yqf6IO9?=
+
+---
+ plugin-power/power.cpp | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/plugin-power/power.cpp b/plugin-power/power.cpp
+index 78aa843..2dbb824 100644
+--- a/plugin-power/power.cpp
++++ b/plugin-power/power.cpp
+@@ -180,7 +180,7 @@ void Power::InitUI(QWidget *widget)
+     mPowerKeyLayout->addWidget(mPowerKeyLabel);
+     mPowerKeyLayout->addWidget(mPowerKeyComboBox);
+ 
+-    PowerLayout->addWidget(mPowerKeyFrame);
++    //PowerLayout->addWidget(mPowerKeyFrame);
+ 
+     line_3 = setLine(Powerwidget);
+     PowerLayout->addWidget(line_3);
