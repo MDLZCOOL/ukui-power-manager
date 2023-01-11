@@ -172,10 +172,12 @@ void Power::InitUI(QWidget *widget)
 
     mPowerKeyLabel = new QLabel(mPowerKeyFrame);
     mPowerKeyLabel->setFixedSize(550, 60);
+    mPowerKeyLabel->hide();
 
     mPowerKeyComboBox = new QComboBox(mPowerKeyFrame);
     mPowerKeyComboBox->setObjectName("powerkey");
     mPowerKeyComboBox->setMinimumWidth(200);
+    mPowerKeyComboBox->hide();
 
     mPowerKeyLayout->addWidget(mPowerKeyLabel);
     mPowerKeyLayout->addWidget(mPowerKeyComboBox);
