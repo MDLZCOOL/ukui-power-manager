@@ -1,0 +1,25 @@
+From: buxiaoqing <buxiaoqing@kylinos.cn>
+Date: Wed, 11 Jan 2023 10:19:06 +0800
+Subject: update changelog
+
+---
+ plugin-power/power.cpp | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/plugin-power/power.cpp b/plugin-power/power.cpp
+index 2dbb824..f73c2e5 100644
+--- a/plugin-power/power.cpp
++++ b/plugin-power/power.cpp
+@@ -172,10 +172,12 @@ void Power::InitUI(QWidget *widget)
+ 
+     mPowerKeyLabel = new QLabel(mPowerKeyFrame);
+     mPowerKeyLabel->setFixedSize(550, 60);
++    mPowerKeyLabel->hide();
+ 
+     mPowerKeyComboBox = new QComboBox(mPowerKeyFrame);
+     mPowerKeyComboBox->setObjectName("powerkey");
+     mPowerKeyComboBox->setMinimumWidth(200);
++    mPowerKeyComboBox->hide();
+ 
+     mPowerKeyLayout->addWidget(mPowerKeyLabel);
+     mPowerKeyLayout->addWidget(mPowerKeyComboBox);
