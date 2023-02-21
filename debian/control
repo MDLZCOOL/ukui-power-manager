@@ -4,7 +4,7 @@ Priority: optional
 Maintainer: kylin Team <team+kylin@tracker.debian.org>
 Uploaders: hepuyao <hepuyao@kylinos.cn>,
            lizhuoan <lizhuoan@kylinos.cn>,
-Build-Depends: debhelper-compat (= 12),
+Build-Depends: debhelper-compat (= 13),
                qtbase5-dev,
 	       qttools5-dev-tools,
                libukui-log4qt-dev,
@@ -18,10 +18,6 @@ Build-Depends: debhelper-compat (= 12),
                libgsettings-qt-dev,
                libkf5windowsystem-dev,
                libqt5x11extras5-dev,
-               libkysdk-sysinfo-dev,
-               libukcc-dev,
-	       libkysdk-qtwidgets-dev,
-               libkysdk-waylandhelper-dev(>= 1.2.0kylin2)
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
 Homepage: http://www.ukui.org/

@@ -56,7 +56,7 @@ DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
 LIBS += -lukui-log4qt
 
 CONFIG += c++11 no_keywords link_pkgconfig
-PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets kysdk-waylandhelper
+PKGCONFIG +=  gsettings-qt x11
 
 SOURCES += \
     batteryicon.cpp \
@@ -68,7 +68,6 @@ device.cpp \
     powertray.cpp \
     powerwindow.cpp \
     kylable.cpp \
-    stateslider.cpp \
     xatom-helper.cpp \
     customstyle.cpp
 
@@ -83,7 +82,6 @@ device.h  \
     powertray.h \
     powerwindow.h \
     kylable.h \
-    stateslider.h \
     xatom-helper.h \
     customstyle.h
 

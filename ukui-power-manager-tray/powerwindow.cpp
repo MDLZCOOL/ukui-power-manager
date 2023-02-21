@@ -24,8 +24,8 @@
 #include <QTimer>
 #include <KWindowEffects>
 
-#include "ukuistylehelper/ukuistylehelper.h"
-#include "windowmanager/windowmanager.h"
+//#include "ukuistylehelper/ukuistylehelper.h"
+//#include "windowmanager/windowmanager.h"
 
 #define PANEL_DBUS_SERVICE "com.ukui.panel.desktop"
 #define PANEL_DBUS_PATH "/"
@@ -148,8 +148,8 @@ void powerwindow::initUI()
     m_segmentationLine_1 = new Divider(this);
     m_segmentationLine_2 = new Divider(this);
 
-    m_StateSlider = new StateSlider(this);
-    connect(m_StateSlider, &StateSlider::valueChanged, this, &powerwindow::sliderValueChanged);
+    //m_StateSlider = new StateSlider(this);
+    //connect(m_StateSlider, &StateSlider::valueChanged, this, &powerwindow::sliderValueChanged);
 
     m_enduranceIconButtun = new QToolButton(this);
     m_enduranceIconButtun->setIconSize(QSize(16, 16));
@@ -226,7 +226,7 @@ void powerwindow::initUI()
     m_pmainlayout->addSpacing(14);
     m_pmainlayout->addWidget(m_firstwidget);
     m_pmainlayout->addSpacing(0);
-    m_pmainlayout->addWidget(m_StateSlider, 0, Qt::AlignCenter);
+    //m_pmainlayout->addWidget(m_StateSlider, 0, Qt::AlignCenter);
     m_pmainlayout->addSpacing(0);
     m_pmainlayout->addWidget(m_statewidget);
     m_pmainlayout->addWidget(m_segmentationLine_2);
@@ -357,40 +357,41 @@ void powerwindow::criticalBatteryNotify() {}
 void powerwindow::set_window_position()
 {
     this->setWindowFlag(Qt::FramelessWindowHint);
-    kdk::UkuiStyleHelper::self()->removeHeader(this);
-    if (this->isVisible()) {
-            this->show();
-        } else {
-            this->hide();
-        }
+    /*kdk::UkuiStyleHelper::self()->removeHeader(this);
+    *if (this->isVisible()) {
+    *        this->show();
+    *    } else {
+    *        this->hide();
+        }*/
     QRect rect;
     QDBusInterface iface("org.ukui.panel", "/panel/position", "org.ukui.panel", QDBusConnection::sessionBus());
     QDBusReply<QVariantList> reply = iface.call("GetPrimaryScreenGeometry");
     QVariantList position_list = reply.value();
     //    qDebug() << reply.value().at(2).toInt();
-    switch (reply.value().at(4).toInt()) {
-        case 1:
-        rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
-                     position_list.at(1).toInt() + MARGIN,
-                     this->width(), this->height());
-            break;
-        case 2:
-        rect = QRect(position_list.at(0).toInt() + MARGIN,
-                     position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                     this->width(), this->height());
-            break;
-        case 3:
-        rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
-                     position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                     this->width(), this->height());
-            break;
-        default:
-        rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
-                     position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                     this->width(), this->height());
-            break;
-    }
-    kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+    /*switch (reply.value().at(4).toInt()) {
+    *    case 1:
+    *    rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
+    *                 position_list.at(1).toInt() + MARGIN,
+    *                 this->width(), this->height());
+    *        break;
+    *    case 2:
+    *    rect = QRect(position_list.at(0).toInt() + MARGIN,
+    *                 position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+    *                 this->width(), this->height());
+    *        break;
+    *    case 3:
+    *    rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
+    *                 position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+    *                 this->width(), this->height());
+    *        break;
+    *    default:
+    *    rect = QRect(position_list.at(0).toInt() + position_list.at(2).toInt() - this->width() - MARGIN,
+    *                 position_list.at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+    *                 this->width(), this->height());
+    *        break;
+    *}
+    *kdk::WindowManager::setGeometry(this->windowHandle(), rect);
+    */
 }
 
 void powerwindow::watchTranspartency()
@@ -419,15 +420,15 @@ void powerwindow::sliderValueChanged(int value)
         switch (value) {
             case 0:
                 m_PowerManagerGsettings->set(POWER_POLICY_AC, EnergySaving);
-                m_StateSlider->setToolTip(tr("Better endurance"));
+                //m_StateSlider->setToolTip(tr("Better endurance"));
                 break;
             case 1:
                 m_PowerManagerGsettings->set(POWER_POLICY_AC, Balance);
-                m_StateSlider->setToolTip(tr("Better performance"));
+                //m_StateSlider->setToolTip(tr("Better performance"));
                 break;
             case 2:
                 m_PowerManagerGsettings->set(POWER_POLICY_AC, Performance);
-                m_StateSlider->setToolTip(tr("Best performance"));
+                //m_StateSlider->setToolTip(tr("Best performance"));
                 break;
             default:
                 break;
@@ -436,15 +437,15 @@ void powerwindow::sliderValueChanged(int value)
         switch (value) {
             case 0:
                 m_PowerManagerGsettings->set(POWER_POLICY_BATTERY, EnergySaving);
-                m_StateSlider->setToolTip(tr("Better endurance"));
+                //m_StateSlider->setToolTip(tr("Better endurance"));
                 break;
             case 1:
                 m_PowerManagerGsettings->set(POWER_POLICY_BATTERY, Balance);
-                m_StateSlider->setToolTip(tr("Better performance"));
+                //m_StateSlider->setToolTip(tr("Better performance"));
                 break;
             case 2:
                 m_PowerManagerGsettings->set(POWER_POLICY_BATTERY, Performance);
-                m_StateSlider->setToolTip(tr("Best performance"));
+                //m_StateSlider->setToolTip(tr("Best performance"));
                 break;
             default:
                 break;
@@ -461,22 +462,22 @@ void powerwindow::setSliderValue()
         policy = m_PowerManagerGsettings->get(POWER_POLICY_BATTERY).toInt();
     }
     qDebug() << "powerwindow::setSliderValue   m_batteryState ; policy is :" << m_batteryState << policy;
-    switch (policy) {
-        case Performance:
-            m_StateSlider->setValue(2);
-            m_StateSlider->setToolTip(tr("Best performance"));
-            break;
-        case Balance:
-            m_StateSlider->setValue(1);
-            m_StateSlider->setToolTip(tr("Better performance"));
-            break;
-        case EnergySaving:
-            m_StateSlider->setValue(0);
-            m_StateSlider->setToolTip(tr("Better endurance"));
-            break;
-        default:
-            break;
-    }
+    /*switch (policy) {
+    *    case Performance:
+    *        m_StateSlider->setValue(2);
+    *        m_StateSlider->setToolTip(tr("Best performance"));
+    *        break;
+    *    case Balance:
+    *        m_StateSlider->setValue(1);
+    *        m_StateSlider->setToolTip(tr("Better performance"));
+    *        break;
+    *    case EnergySaving:
+    *        m_StateSlider->setValue(0);
+    *        m_StateSlider->setToolTip(tr("Better endurance"));
+    *        break;
+    *    default:
+    *        break;
+    }*/
 }
 
 void powerwindow::paintEvent(QPaintEvent *e)

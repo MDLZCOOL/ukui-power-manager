@@ -8,4 +8,4 @@ SUBDIRS = \
     ukui-power-manager-tray \
     ukui-upower \
     ukui-power-manager \
-    plugin-power \
+#    plugin-power \

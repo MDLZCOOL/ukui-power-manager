@@ -22,7 +22,7 @@
 #include "percentagelabel.h"
 #include "divider.h"
 #include "batteryicon.h"
-#include "stateslider.h"
+//#include "stateslider.h"
 
 #include <QWidget>
 #include <QStyleOption>
@@ -102,7 +102,7 @@ public:
     Divider *m_segmentationLine_1;
     Divider *m_segmentationLine_2;
 
-    StateSlider *m_StateSlider;
+    //StateSlider *m_StateSlider;
 
     EngineDevice* ed;
     QListWidget *listWidget;
