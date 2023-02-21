@@ -18,7 +18,7 @@ Build-Depends: debhelper-compat (= 13),
                libgsettings-qt-dev,
                libkf5windowsystem-dev,
                libqt5x11extras5-dev,
-Standards-Version: 4.5.0
+Standards-Version: 4.6.1.0
 Rules-Requires-Root: no
 Homepage: http://www.ukui.org/
 Vcs-Git: https://github.com/ukui/ukui-power-manager.git
@@ -44,4 +44,3 @@ Description: power management tool for the UKUI desktop
  events, display brightness, CPU, graphics card and hard disk drive
  power saving, and can trigger suspend-to-RAM, hibernate or shutdown
  events, all integrated to other components of the UKUI desktop.
-

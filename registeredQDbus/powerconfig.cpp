@@ -115,7 +115,7 @@ int PowerConfig::vendorTypeMatch(const QString &type)
         qDebug() << "Greatwall";
         return Greatwall;
     } else {
-        qDebug() << "unknow";
+        qDebug() << "unknown";
         return UnKnown;
     }
 }

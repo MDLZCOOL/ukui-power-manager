@@ -338,7 +338,7 @@ QString SysdbusRegister::SetPcieAspmMode(int strategy)
             }
             break;
         default:
-            str = "unknow";
+            str = "unknown";
             break;
     }
     return str;
