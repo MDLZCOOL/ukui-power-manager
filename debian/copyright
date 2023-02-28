@@ -10,22 +10,16 @@ Files: PowerManagementDaemon/*
 Copyright: 2020, 2021, KylinSoft Co., Ltd.
 License: GPL-3+
 
-Files: PowerManagementDaemon/error.h
-  PowerManagementDaemon/powermanagercenter.cpp
-  PowerManagementDaemon/powermanagercenter.h
-Copyright: 2021, KylinSoft Co., Ltd.
-License: GPL-3+
-
 Files: common/*
 Copyright: 2020, 2021, KylinSoft Co., Ltd.
 License: GPL-3+
 
-Files: plugin-power/powermacrodata.h
-Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
-License: GPL-2+
+Files: plugin-power/*
+Copyright: Copyright (C) 2023, KylinSoft Co., Ltd.
+License: GPL-3+
 
 Files: registeredQDbus/*
-Copyright: 2020, 2021, KylinSoft Co., Ltd.
+Copyright: 2020, 2021, 2023 KylinSoft Co., Ltd.
 License: GPL-3+
 
 Files: registeredQDbus/powerconfig.cpp
@@ -34,7 +28,7 @@ Copyright: 2021, KylinSoft Co., Ltd.
 License: GPL-3+
 
 Files: ukui-power-manager-tray/*
-Copyright: 2020, 2021, KylinSoft Co., Ltd.
+Copyright: 2020, 2021, 2023  KylinSoft Co., Ltd.
 License: GPL-3+
 
 Files: ukui-power-manager-tray/batteryicon.cpp
@@ -56,7 +50,7 @@ Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
 Files: ukui-power-manager/*
-Copyright: 2020, 2021, KylinSoft Co., Ltd.
+Copyright: 2020, 2021, 2023  KylinSoft Co., Ltd.
 License: GPL-3+
 
 Files: ukui-power-manager/src/compatibleinterface.cpp
