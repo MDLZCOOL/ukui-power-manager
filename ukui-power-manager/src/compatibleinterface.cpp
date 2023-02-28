@@ -2,20 +2,29 @@
 #include <QtDebug>
 
 #define BRIGHTNESS           "brightnessAc"
+#define GET_BRIGHTNESS       "GetBrightness"
+#define BRIGHTNESS_VALUE     "brightness"
 CompatibleInterface::CompatibleInterface(QObject *parent) : QObject(parent)
 {
-
-
     const QByteArray brightSettings(BRIGHTNESS_SCHEMA);
     brightnesssettings = new QGSettings(brightSettings, QByteArray(), this);
+
+    interface = new QDBusInterface("org.ukui.powermanagement",
+                         "/",
+                         "org.ukui.powermanagement.interface",
+                         QDBusConnection::systemBus());
+
     connect(brightnesssettings, &QGSettings::changed, [=](QString key) {
         if (BRIGHTNESS == key) {
-            QDBusInterface iface("org.ukui.upower",
-                                 "/upower/PowerManager",
-                                 "org.ukui.powerManager",
-                                 QDBusConnection::sessionBus());
-            iface.call("SetBrightness",brightnesssettings->get(BRIGHTNESS).toInt());
-            qDebug()<<""<<brightnesssettings->get(BRIGHTNESS).toInt();
+            brightnes=brightnesssettings->get(BRIGHTNESS).toInt();
+            interface->call("RegulateBrightness",brightnes);
+            qDebug()<<"brightness"<<brightnes;
         }
-        });
+    });
+}
+
+CompatibleInterface::~CompatibleInterface()
+{
+    delete iface;
+    delete interface;
 }

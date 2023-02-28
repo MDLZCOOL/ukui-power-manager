@@ -102,7 +102,6 @@ void PowerManagerCenter::initPowerData(const int &type)
 {
     if (Laptop == type) {
         m_onBattery = getOnBatteryState();
-        m_brightness->setBrightness(m_config->getSysData().sysBrightness);
         qDebug() << "init on battery:" << m_onBattery;
         if (m_onBattery) {
             m_control->dealControlAction(POWER_POLICY_BATTERY, m_config->getSysData().sysPowerPolicyBat);
@@ -171,9 +170,7 @@ void PowerManagerCenter::dealSysDateChanged(const QString &type)
 {
     qDebug() << "change key :" << type;
     if (Laptop == m_config->machineType()) {
-        if (BRIGHTNESS == type) {
-            m_brightness->setBrightness(m_config->getSysData().sysBrightness);
-        } else if (POWER_POLICY_BATTERY == type && m_onBattery) {
+        if (POWER_POLICY_BATTERY == type && m_onBattery) {
             m_control->dealControlAction(POWER_POLICY_BATTERY, m_config->getSysData().sysPowerPolicyBat);
         } else if (BATTERY_SAVER) {
             m_batterySaving->dealBatterySaver(m_config->getSysData().sysBatterySaver);
