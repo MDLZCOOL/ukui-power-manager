@@ -3,44 +3,26 @@ Upstream-Name: ukui-about
 Source: https://gitlab2.kylin.com/kylin-desktop/ukui-power-manager.git
 
 Files: *
+Copyright: 2020, 2021, 2023, KylinSoft Co., Ltd.
+License: GPL-3+
+
+Files: data/*
 Copyright: 2021, KylinSoft Co., Ltd.
 License: GPL-3+
 
-Files: PowerManagementDaemon/*
-Copyright: 2020, 2021, KylinSoft Co., Ltd.
-License: GPL-3+
-
-Files: common/*
-Copyright: 2020, 2021, KylinSoft Co., Ltd.
-License: GPL-3+
-
-Files: plugin-power/*
-Copyright: Copyright (C) 2023, KylinSoft Co., Ltd.
-License: GPL-3+
-
-Files: registeredQDbus/*
-Copyright: 2020, 2021, 2023 KylinSoft Co., Ltd.
-License: GPL-3+
-
-Files: registeredQDbus/powerconfig.cpp
-  registeredQDbus/powerconfig.h
+Files: debian/*
 Copyright: 2021, KylinSoft Co., Ltd.
 License: GPL-3+
 
-Files: ukui-power-manager-tray/*
-Copyright: 2020, 2021, 2023  KylinSoft Co., Ltd.
+Files: doc/*
+Copyright: 2021, KylinSoft Co., Ltd.
 License: GPL-3+
 
-Files: ukui-power-manager-tray/batteryicon.cpp
-  ukui-power-manager-tray/batteryicon.h
-  ukui-power-manager-tray/divider.cpp
-  ukui-power-manager-tray/divider.h
-  ukui-power-manager-tray/kylable.cpp
-  ukui-power-manager-tray/kylable.h
-  ukui-power-manager-tray/percentagelabel.cpp
-  ukui-power-manager-tray/percentagelabel.h
-  ukui-power-manager-tray/stateslider.cpp
-  ukui-power-manager-tray/stateslider.h
+Files: man/*
+Copyright: 2021, KylinSoft Co., Ltd.
+License: GPL-3+
+
+Files: readme.md
 Copyright: 2021, KylinSoft Co., Ltd.
 License: GPL-3+
 
@@ -49,14 +31,7 @@ Files: ukui-power-manager-tray/customstyle.cpp
 Copyright: 2019, Tianjin KYLIN Information Technology Co., Ltd.
 License: LGPL-2.1+
 
-Files: ukui-power-manager/*
-Copyright: 2020, 2021, 2023  KylinSoft Co., Ltd.
-License: GPL-3+
-
-Files: ukui-power-manager/src/compatibleinterface.cpp
-  ukui-power-manager/src/compatibleinterface.h
-  ukui-power-manager/src/dialog.cpp
-  ukui-power-manager/src/dialog.h
+Files: ukui-upower/*
 Copyright: 2021, KylinSoft Co., Ltd.
 License: GPL-3+
 
@@ -69,15 +44,15 @@ Files: ukui-upower/batterydbus.cpp
   ukui-upower/powerdbus.h
   ukui-upower/upowerdbus.cpp
   ukui-upower/upowerdbus.h
-Copyright: 2020, 2021, KylinSoft Co., Ltd.
+Copyright: 2020, 2021, 2023, KylinSoft Co., Ltd.
 License: GPL-3+
 
 Files: ukui-upower/batteryinfo/*
-Copyright: 2020, 2021, KylinSoft Co., Ltd.
+Copyright: 2020, 2021, 2023, KylinSoft Co., Ltd.
 License: GPL-3+
 
 Files: ukui-upower/common/*
-Copyright: 2020, 2021, KylinSoft Co., Ltd.
+Copyright: 2020, 2021, 2023, KylinSoft Co., Ltd.
 License: GPL-3+
 
 Files: ukui-upower/dbus-ukuipower.cpp
@@ -86,23 +61,12 @@ Copyright: 2020, The Qt Company Ltd.
 License: GPL-3+
 
 Files: ukui-upower/powermanager/*
-Copyright: 2020, 2021, KylinSoft Co., Ltd.
+Copyright: 2020, 2021, 2023, KylinSoft Co., Ltd.
 License: GPL-3+
 
 Files: ukui-upower/upowerinfo/*
-Copyright: 2020, 2021, KylinSoft Co., Ltd.
+Copyright: 2020, 2021, 2023, KylinSoft Co., Ltd.
 License: GPL-3+
-
-License: GPL-2+
- This software is Copyright (c) 2023 by foo.
- This is free software, licensed under:
- The GNU General Public License, Version 2, June 1991
- This program is free software; you can redistribute it and/or modify
- it under the terms of the GNU General Public License as published by
- the Free Software Foundation; version 2 dated June, 1991, or (at
- your option) any later version.
- On Debian systems, the complete text of version 2 of the GNU General
- Public License can be found in '/usr/share/common-licenses/GPL-2'.
 
 License: GPL-3+
  This program is free software: you can redistribute it and/or modify
