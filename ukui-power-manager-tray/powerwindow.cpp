@@ -47,7 +47,7 @@
 #define POWER_POLICY_AC "powerPolicyAc"
 #define POWER_POLICY_BATTERY "powerPolicyBattery"
 
-
+static const char *g_policyNameList[3] = {"Better endurance", "Better performance", "Best performance"};
 
 powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
 {
@@ -77,6 +77,7 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
     setWindowProperty(); //设置窗口属性
     initUI();            //初始化UI
     initgsetting();
+    initPowerConfig();
     //    set_window_position(); //设置出现在屏幕的位置以及大小
     watchTranspartency();
 #if 0
@@ -139,7 +140,6 @@ void powerwindow::initUI()
     percentageLabel = new PercentageLabel();
 
     powerStateLabel = new QLabel(this);
-    powerStateLabel->setText(tr("Charging"));
     powerStateLabel->setVisible(false);
 
     powerTimeToEmpty = new QLabel(this);
@@ -234,6 +234,59 @@ void powerwindow::initUI()
     this->setLayout(m_pmainlayout);
 }
 
+void powerwindow::initPowerConfig()
+{
+    m_powerManagerInterface = new QDBusInterface("org.ukui.powermanagement", "/",
+                "org.ukui.powermanagement.interface", QDBusConnection::systemBus(), this);
+
+    m_powerConfig = new QSettings(POWER_MANAGER_CONF_PATH, QSettings::NativeFormat, this);
+    m_powerPolicyAC = 0;
+    m_powerPolicyBAT = 0;
+    getPowerConfig();
+
+    m_watcherPowerConfig = new QFileSystemWatcher(this);
+    m_watcherPowerConfig->addPath(POWER_MANAGER_CONF_PATH);
+    connect(m_watcherPowerConfig, &QFileSystemWatcher::fileChanged, this, &powerwindow::powerConfigChangedHandle);
+}
+
+void powerwindow::powerConfigChangedHandle(const QString &path)
+{
+    m_watcherPowerConfig->addPath(path);
+    getPowerConfig();
+}
+
+void powerwindow::getPowerConfig()
+{
+    m_powerConfig->sync();
+    m_powerConfig->beginGroup(POWER_MANAGER_CONF_PREFIX);
+    m_powerPolicyAC = m_powerConfig->value(POWER_POLICY_AC).toInt();
+    m_powerPolicyBAT = m_powerConfig->value(POWER_POLICY_BATTERY).toInt();
+    m_powerConfig->endGroup();
+}
+
+void powerwindow::sliderValueChanged(int value)
+{
+    qDebug() << "slider value" << value << m_batteryState;
+
+    m_StateSlider->setToolTip(tr(g_policyNameList[value]));
+    if (1 == m_batteryState || 4 == m_batteryState || 5 == m_batteryState) {
+        setConfigValue(POWER_POLICY_AC, value);
+    } else {
+        setConfigValue(POWER_POLICY_BATTERY, value);
+    }
+}
+
+void powerwindow::setSliderValue()
+{
+    if (1 == m_batteryState || 4 == m_batteryState || 5 == m_batteryState) {
+        m_StateSlider->setValue(m_powerPolicyAC);
+        m_StateSlider->setToolTip(tr(g_policyNameList[m_powerPolicyAC]));
+    } else {
+        m_StateSlider->setValue(m_powerPolicyBAT);
+        m_StateSlider->setToolTip(tr(g_policyNameList[m_powerPolicyBAT]));
+    }
+}
+
 void powerwindow::initgsetting()
 {
     const QByteArray styleId(ORG_UKUI_STYLE);
@@ -247,22 +300,14 @@ void powerwindow::initgsetting()
         });
         m_sysFontSize = styleSettings->get(SYSTEM_FONT_SIZE).toInt();
     }
-
-    const QByteArray powerId(POWER_MANAGER_SETTINGS);
-    m_PowerManagerGsettings = new QGSettings(powerId);
-    qDebug() << "gsettings  init";
-    connect(m_PowerManagerGsettings, &QGSettings::changed, this, [=](const QString &key) {
-        if (key == POWER_POLICY_AC || key == POWER_POLICY_BATTERY) {
-            qDebug() << "m_PowerManagerGsettings changed !";
-            setSliderValue();
-        }
-    });
 }
 
 void powerwindow::get_power_list()
 {
     int size;
     size = ed->devices.size();
+    int batteryState;
+
     for (int i = 0; i < size; i++) {
         DEVICE *dv;
         dv = ed->devices.at(i);
@@ -274,7 +319,16 @@ void powerwindow::get_power_list()
 
         if (dv->m_dev.kind == UP_DEVICE_KIND_BATTERY) {
             percentageLabel->setText(QString("%1%").arg(dv->m_dev.Percentage));
-
+            batteryState = dv->m_dev.State;
+            if (UP_DEVICE_STATE_CHARGING == batteryState) {
+                powerStateLabel->setText(tr("Charging"));
+            } else if (UP_DEVICE_STATE_DISCHARGING == batteryState) {
+                powerStateLabel->setText(tr("Discharging"));
+            } else if (UP_DEVICE_STATE_FULLY_CHARGED == batteryState) {
+                powerStateLabel->setText(tr("fully charged"));
+            } else {
+                ;
+            }
             powerStateLabel->setVisible(true);
             powerTimeToEmpty->setVisible(false);
         }
@@ -320,34 +374,6 @@ void powerwindow::onBatteryChanged(QStringList args)
     batteryChange(m_batteryState);
     setSliderValue();
     percentageLabel->setText(QString("%1%").arg(battery));
-}
-
-void powerwindow::chargeNotify(bool state)
-{
-    //    qDebug() << "powerwindow::chargeNotify";
-    //    if (!state) {
-    //        QList<QVariant> args;
-    //        args << tr("Power Manager") << ((unsigned int)0) << "ukui-power-manager" << tr("charge notification")
-    //             << tr("battery is charging") << QStringList() << QVariantMap() << (int)-1;
-    //        m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
-    //    } else {
-    //        QList<QVariant> args;
-    //        args << tr("Power Manager") << ((unsigned int)0) << "ukui-power-manager" << tr("discharged notification")
-    //             << tr("battery is discharging") << QStringList() << QVariantMap() << (int)-1;
-    //        m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
-    //    }
-}
-
-void powerwindow::full_charge_notify(DEV dev)
-{
-    //    qDebug() << "powerwindow::full_charge_notify";
-    //    QList<QVariant> args;
-    //    args << tr("Power Manager")
-    //         << ((unsigned int)0)
-    //         //    <<QString("battery-level-100-symbolic")
-    //         << "ukui-power-manager" << tr("fullly charged notification") << tr("battery is fullly charged")
-    //         << QStringList() << QVariantMap() << (int)-1;
-    //    m_notifyInterface->callWithArgumentList(QDBus::AutoDetect, "Notify", args);
 }
 
 void powerwindow::lowBatteryNotify() {}
@@ -412,73 +438,6 @@ void powerwindow::watchTranspartency()
     }
 }
 
-void powerwindow::sliderValueChanged(int value)
-{
-    qDebug() << "slider value" << value << m_batteryState;
-    if (1 == m_batteryState || 4 == m_batteryState || 5 == m_batteryState) {
-        switch (value) {
-            case 0:
-                m_PowerManagerGsettings->set(POWER_POLICY_AC, EnergySaving);
-                m_StateSlider->setToolTip(tr("Better endurance"));
-                break;
-            case 1:
-                m_PowerManagerGsettings->set(POWER_POLICY_AC, Balance);
-                m_StateSlider->setToolTip(tr("Better performance"));
-                break;
-            case 2:
-                m_PowerManagerGsettings->set(POWER_POLICY_AC, Performance);
-                m_StateSlider->setToolTip(tr("Best performance"));
-                break;
-            default:
-                break;
-        }
-    } else {
-        switch (value) {
-            case 0:
-                m_PowerManagerGsettings->set(POWER_POLICY_BATTERY, EnergySaving);
-                m_StateSlider->setToolTip(tr("Better endurance"));
-                break;
-            case 1:
-                m_PowerManagerGsettings->set(POWER_POLICY_BATTERY, Balance);
-                m_StateSlider->setToolTip(tr("Better performance"));
-                break;
-            case 2:
-                m_PowerManagerGsettings->set(POWER_POLICY_BATTERY, Performance);
-                m_StateSlider->setToolTip(tr("Best performance"));
-                break;
-            default:
-                break;
-        }
-    }
-}
-
-void powerwindow::setSliderValue()
-{
-    int policy = -1;
-    if (1 == m_batteryState || 4 == m_batteryState || 5 == m_batteryState) {
-        policy = m_PowerManagerGsettings->get(POWER_POLICY_AC).toInt();
-    } else {
-        policy = m_PowerManagerGsettings->get(POWER_POLICY_BATTERY).toInt();
-    }
-    qDebug() << "powerwindow::setSliderValue   m_batteryState ; policy is :" << m_batteryState << policy;
-    switch (policy) {
-        case Performance:
-            m_StateSlider->setValue(2);
-            m_StateSlider->setToolTip(tr("Best performance"));
-            break;
-        case Balance:
-            m_StateSlider->setValue(1);
-            m_StateSlider->setToolTip(tr("Better performance"));
-            break;
-        case EnergySaving:
-            m_StateSlider->setValue(0);
-            m_StateSlider->setToolTip(tr("Better endurance"));
-            break;
-        default:
-            break;
-    }
-}
-
 void powerwindow::paintEvent(QPaintEvent *e)
 {
     QStyleOption opt;
@@ -506,4 +465,13 @@ bool powerwindow::eventFilter(QObject *watched, QEvent *event)
     } else {
         return false;
     }
+}
+
+void powerwindow::setConfigValue(const QString key, const QVariant value)
+{
+    QDBusVariant v1;
+    QVariant v2;
+    v1.setVariant(value);
+    v2.setValue(v1);
+    m_powerManagerInterface->call("SetPowerConfig", key, v2);
 }

@@ -4,44 +4,31 @@
 <context>
     <name>Dialog</name>
     <message>
-        <location filename="../src/dialog.cpp" line="32"/>
         <source>ukui-power-manager</source>
-        <translation>电源管理</translation>
+        <translation type="vanished">电源管理</translation>
     </message>
     <message>
-        <source>The current battery level is very low. Please connect to the power supply as soon as possible to prevent the loss of files! The system will 1% automatically in 60 seconds......</source>
-        <translation type="vanished">当前电池电量极低，请尽快接入电源，防止文件丢失！系统将在60秒后自动 1%......</translation>
-    </message>
-    <message>
-        <location filename="../src/dialog.cpp" line="57"/>
+        <location filename="../src/dialog.cpp" line="44"/>
         <source>I know</source>
-        <translation>知道了</translation>
+        <translation>确定</translation>
     </message>
     <message>
-        <source>The current battery level is very low. Please connect to the power supply as soon as possible to prevent the loss of files! The system will 1% automatically in 2% seconds......</source>
-        <translation type="vanished">当前电池电量极低，请尽快接入电源，防止文件丢失！系统将在 2% 秒后自动 1%  ......</translation>
+        <location filename="../src/dialog.cpp" line="35"/>
+        <source>The system will %1 in 60 seconds as the battery is about to run out.</source>
+        <translation>电池电量即将耗尽，系统将在60秒后%1。</translation>
     </message>
     <message>
-        <source>The current battery level is very low. Please connect to the power supply as soon as possible to prevent the loss of files! The system will %1 automatically in 2% seconds......</source>
-        <translation type="vanished">当前电池电量极低，请尽快接入电源，防止文件丢失！系统将在2%秒后自动1% ......</translation>
+        <location filename="../src/dialog.cpp" line="79"/>
+        <source>The system will %1 in %2 seconds as the battery is about to run out.</source>
+        <translation>电池电量即将耗尽，系统将在%2秒后%1。</translation>
     </message>
     <message>
-        <location filename="../src/dialog.cpp" line="46"/>
-        <source>The current battery level is very low. Please connect to the power supply as soon as possible to prevent the loss of files! The system will %1 automatically in 60 seconds......</source>
-        <translation>当前电池电量极低，请尽快接入电源，防止文件丢失！系统将在60秒后自动%1......</translation>
-    </message>
-    <message>
-        <location filename="../src/dialog.cpp" line="94"/>
-        <source>The current battery level is very low. Please connect to the power supply as soon as possible to prevent the loss of files! The system will %1 automatically in %2 seconds......</source>
-        <translation>当前电池电量极低，请尽快接入电源，防止文件丢失！系统将在 %2 秒后自动%1  ......</translation>
-    </message>
-    <message>
-        <location filename="../src/dialog.cpp" line="112"/>
+        <location filename="../src/dialog.cpp" line="96"/>
         <source>shutdown</source>
         <translation>关机</translation>
     </message>
     <message>
-        <location filename="../src/dialog.cpp" line="114"/>
+        <location filename="../src/dialog.cpp" line="98"/>
         <source>hibernate</source>
         <translation>休眠</translation>
     </message>

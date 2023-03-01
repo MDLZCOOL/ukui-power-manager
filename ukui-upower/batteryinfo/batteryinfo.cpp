@@ -30,6 +30,7 @@ BatteryInfo::BatteryInfo(QObject *parent)
     QString batteryPath = m_upower->getBatteryPath();
     m_iface = QSharedPointer<QDBusInterface>(
         new QDBusInterface(UPOWER_SERVICE, batteryPath, FREEDESKTOP_UPOWER, QDBusConnection::systemBus()));
+    m_percentage = Percentage();
     initBatteryInfo(m_bat1);
     showBatteryInfo();
     initConnect(batteryPath);

@@ -59,6 +59,8 @@
 #define KYLIN_BATTERY_CHARGING100_PATH1          ":/charging/battery1/1.svg"
 #define KYLIN_BATTERY_00_PATH1                  ":/charging/battery1/1.svg"
 
+#define POWER_MANAGER_CONF_PATH  "/etc/power/power-manager.conf"
+#define POWER_MANAGER_CONF_PREFIX "config"
 
 class powerwindow : public QWidget
 {
@@ -109,6 +111,7 @@ public:
     QMap<DEVICE*,QListWidgetItem*> device_item_map;
     KyLable *settingLabel;
     void get_power_list();
+    void setSliderValue();
 
 protected:
     void paintEvent(QPaintEvent *e);
@@ -124,7 +127,15 @@ private :
     double transparency;
     QGSettings *transparency_gsettings = nullptr;
     QDBusInterface *m_notifyInterface;
-    QGSettings *m_PowerManagerGsettings;
+//    QGSettings *m_PowerManagerGsettings;
+
+    QPointer<QDBusInterface> m_powerManagerInterface;
+    QPointer<QSettings> m_powerConfig;
+    QPointer<QFileSystemWatcher> m_watcherPowerConfig;
+    int m_powerPolicyAC;
+    int m_powerPolicyBAT;
+
+
     enum powerPolicy
     {
         Performance = 0,
@@ -135,17 +146,19 @@ private :
 
     bool eventFilter(QObject *watched, QEvent *event);
     void watchTranspartency();
-    void setSliderValue();
+    void initPowerConfig();
+    void getPowerConfig();
+    void setConfigValue(const QString key, const QVariant value);
+
 private Q_SLOTS:
 
     void batteryChange(int dev);
     void onBatteryChanged(QStringList args);
 
-    void chargeNotify(bool state);
     void criticalBatteryNotify();
     void lowBatteryNotify();
-    void full_charge_notify(DEV dev);
     void sliderValueChanged(int);
+    void powerConfigChangedHandle(const QString &path);
 
 };
 
