@@ -382,7 +382,7 @@ void powerwindow::criticalBatteryNotify() {}
 
 void powerwindow::set_window_position()
 {
-    this->setWindowFlag(Qt::FramelessWindowHint);
+//    this->setWindowFlag(Qt::FramelessWindowHint);
     kdk::UkuiStyleHelper::self()->removeHeader(this);
     if (this->isVisible()) {
             this->show();
