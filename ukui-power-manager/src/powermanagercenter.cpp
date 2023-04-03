@@ -205,7 +205,7 @@ void PowerManagerCenter::dealPowerStateChanged(bool state)
 void PowerManagerCenter::dealBatteryStateChanged(int state)
 {
     qDebug() << "battery state:" << state;
-    m_notification->batteryStateMsgNotify(state);
+//    m_notification->batteryStateMsgNotify(state);
 }
 
 void PowerManagerCenter::dealLowBatteryChanged(const int &state)

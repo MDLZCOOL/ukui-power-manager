@@ -1,8 +1,26 @@
+ukui-power-manager (3.1.1.3-ok24) yangtze; urgency=medium
+
+  * close-cd #I64KQX 【次要】【电源管理】点击任务栏电源图标，弹窗位置出错
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Mon, 03 Apr 2023 16:19:04 +0800
+
+ukui-power-manager (3.1.1.3-ok23) yangtze; urgency=medium
+
+  * close-cd #I5VKDS 【电源管理】【任务栏】电源管理窗口左上、右上两个角不是圆角 
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Mon, 03 Apr 2023 14:11:18 +0800
+
+ukui-power-manager (3.1.1.3-ok22) yangtze; urgency=medium
+
+  * close-cd #I5XLZB 【UKUI需求 需求14099】【电源管理】插拔电源有通知，预期为无通知 
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Mon, 03 Apr 2023 14:06:09 +0800
+
 ukui-power-manager (3.1.1.3-ok21) yangtze; urgency=medium
 
   * close-cd #I64FWN【主要】【电源管理】未连接电源，登录提示系统进入低电量状态，实际电量90%
 
- -- 韩鸿亮 <hanhongliang@hanhongliang.kylinos.cn>  Wed, 01 Mar 2023 15:28:05 +0800
+ -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 01 Mar 2023 15:28:05 +0800
 
 ukui-power-manager (3.1.1.3-ok20) yangtze; urgency=medium
 
