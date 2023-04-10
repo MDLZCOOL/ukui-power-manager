@@ -26,6 +26,7 @@ private:
 
     QString m_veryLowBatControl;
     QString m_showText;
+    QString m_warningText;
     void uiInit();
 protected slots:
     void confirmBtnClicked();
@@ -34,6 +35,8 @@ protected slots:
 
 protected:
     void paintEvent(QPaintEvent *);
+    bool eventFilter(QObject *watched, QEvent *event);
+
 
 public:
     void timerInit(QString str);
