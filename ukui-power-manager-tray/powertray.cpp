@@ -126,6 +126,7 @@ void PowerTray::onActivatedIcon(QSystemTrayIcon::ActivationReason reason)
             powerWindow->hide();
             return;
         }
+        powerWindow->setSliderValue();
         powerWindow->set_window_position();
         KWindowSystem::setState(powerWindow->winId(), NET::SkipTaskbar | NET::SkipPager);
         powerWindow->show();
