@@ -133,9 +133,9 @@ private:
     int version;
     enum policy
     {
-        Performance = 0,
+        EnergySaving = 0,
         Balance,
-        EnergySaving,
+        Performance,
 
     };
 
