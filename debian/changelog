@@ -1,3 +1,9 @@
+ukui-power-manager (4.0.0.0-ok1.1) yangtze; urgency=medium
+
+  * close-cd #I79LPB 电源计划，节能模式 性能模式 ，前台和后台对应异常
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Fri, 02 Jun 2023 11:50:58 +0800
+
 ukui-power-manager (4.0.0.0-ok1.0) yangtze; urgency=medium
 
   * ukui-power-manager版本号升级到4.0.0.0版本
