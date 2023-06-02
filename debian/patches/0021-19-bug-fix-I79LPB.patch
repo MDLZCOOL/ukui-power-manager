@@ -1,0 +1,573 @@
+From: =?utf-8?b?5rGf5bed5pyX5pyI?= <seolaeo@foxmail.com>
+Date: Fri, 2 Jun 2023 06:02:58 +0000
+Subject: =?utf-8?b?ITE5IGJ1ZyBmaXggOiNJNzlMUEIg55S15rqQ6K6h5YiS77yM6IqC6IO9?=
+ =?utf-8?b?5qih5byPIOaAp+iDveaooeW8jyDvvIzliY3lj7DlkozlkI7lj7Dlr7nlupTlvII=?=
+ =?utf-8?b?5bi4IE1lcmdlIHB1bGwgcmVxdWVzdCAhMTkgZnJvbSBoeXRlci9vcGVua3lsaW4v?=
+ =?utf-8?b?eWFuZ3R6ZQ==?=
+
+---
+ PowerManagementDaemon/error.h                  | 17 +++++++++++++++++
+ PowerManagementDaemon/powermanagercenter.cpp   | 17 +++++++++++++++++
+ PowerManagementDaemon/powermanagercenter.h     | 17 +++++++++++++++++
+ plugin-power/power.cpp                         | 17 +++++++++++++++++
+ plugin-power/power.h                           | 17 +++++++++++++++++
+ registeredQDbus/powerconfig.cpp                | 17 +++++++++++++++++
+ registeredQDbus/powerconfig.h                  | 17 +++++++++++++++++
+ registeredQDbus/sysdbusregister.h              |  4 ++--
+ ukui-power-manager-tray/batteryicon.cpp        | 17 +++++++++++++++++
+ ukui-power-manager-tray/batteryicon.h          | 17 +++++++++++++++++
+ ukui-power-manager-tray/divider.cpp            | 17 +++++++++++++++++
+ ukui-power-manager-tray/divider.h              | 17 +++++++++++++++++
+ ukui-power-manager-tray/kylable.cpp            | 17 +++++++++++++++++
+ ukui-power-manager-tray/kylable.h              | 17 +++++++++++++++++
+ ukui-power-manager-tray/percentagelabel.cpp    | 17 +++++++++++++++++
+ ukui-power-manager-tray/percentagelabel.h      | 17 +++++++++++++++++
+ ukui-power-manager-tray/stateslider.cpp        | 17 +++++++++++++++++
+ ukui-power-manager-tray/stateslider.h          | 17 +++++++++++++++++
+ ukui-power-manager/src/compatibleinterface.cpp | 17 +++++++++++++++++
+ ukui-power-manager/src/compatibleinterface.h   | 17 +++++++++++++++++
+ ukui-power-manager/src/dialog.cpp              | 17 +++++++++++++++++
+ ukui-power-manager/src/dialog.h                | 17 +++++++++++++++++
+ 22 files changed, 359 insertions(+), 2 deletions(-)
+
+diff --git a/PowerManagementDaemon/error.h b/PowerManagementDaemon/error.h
+index 86822a2..5075a0c 100644
+--- a/PowerManagementDaemon/error.h
++++ b/PowerManagementDaemon/error.h
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #ifndef ERROR_H
+ #define ERROR_H
+ 
+diff --git a/PowerManagementDaemon/powermanagercenter.cpp b/PowerManagementDaemon/powermanagercenter.cpp
+index 23238f6..387552f 100644
+--- a/PowerManagementDaemon/powermanagercenter.cpp
++++ b/PowerManagementDaemon/powermanagercenter.cpp
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #include "powermanagercenter.h"
+ 
+ powermanagercenter::powermanagercenter()
+diff --git a/PowerManagementDaemon/powermanagercenter.h b/PowerManagementDaemon/powermanagercenter.h
+index 569c5ce..0639ffe 100644
+--- a/PowerManagementDaemon/powermanagercenter.h
++++ b/PowerManagementDaemon/powermanagercenter.h
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #ifndef POWERMANAGERCENTER_H
+ #define POWERMANAGERCENTER_H
+ 
+diff --git a/plugin-power/power.cpp b/plugin-power/power.cpp
+index 6e6ad09..1b9be0a 100644
+--- a/plugin-power/power.cpp
++++ b/plugin-power/power.cpp
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #include "power.h"
+ #include "powermacrodata.h"
+ 
+diff --git a/plugin-power/power.h b/plugin-power/power.h
+index af0ac8f..3be4194 100644
+--- a/plugin-power/power.h
++++ b/plugin-power/power.h
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #ifndef UKCCPLUGIN_H
+ #define UKCCPLUGIN_H
+ 
+diff --git a/registeredQDbus/powerconfig.cpp b/registeredQDbus/powerconfig.cpp
+index 9535271..875f4e2 100644
+--- a/registeredQDbus/powerconfig.cpp
++++ b/registeredQDbus/powerconfig.cpp
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #include "powerconfig.h"
+ 
+ PowerConfig::PowerConfig(QObject *parent) : QObject(parent)
+diff --git a/registeredQDbus/powerconfig.h b/registeredQDbus/powerconfig.h
+index 086f1f3..9bd8a32 100644
+--- a/registeredQDbus/powerconfig.h
++++ b/registeredQDbus/powerconfig.h
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #ifndef POWERCONFIG_H
+ #define POWERCONFIG_H
+ 
+diff --git a/registeredQDbus/sysdbusregister.h b/registeredQDbus/sysdbusregister.h
+index 14fb59b..06966dd 100644
+--- a/registeredQDbus/sysdbusregister.h
++++ b/registeredQDbus/sysdbusregister.h
+@@ -133,9 +133,9 @@ private:
+     int version;
+     enum policy
+     {
+-        Performance = 0,
++        EnergySaving = 0,
+         Balance,
+-        EnergySaving,
++        Performance,
+ 
+     };
+ 
+diff --git a/ukui-power-manager-tray/batteryicon.cpp b/ukui-power-manager-tray/batteryicon.cpp
+index 3d983eb..76d9b55 100644
+--- a/ukui-power-manager-tray/batteryicon.cpp
++++ b/ukui-power-manager-tray/batteryicon.cpp
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #include "batteryicon.h"
+ 
+ #include <QIcon>
+diff --git a/ukui-power-manager-tray/batteryicon.h b/ukui-power-manager-tray/batteryicon.h
+index 1fac345..f6db672 100644
+--- a/ukui-power-manager-tray/batteryicon.h
++++ b/ukui-power-manager-tray/batteryicon.h
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #ifndef BATTERYICON_H
+ #define BATTERYICON_H
+ 
+diff --git a/ukui-power-manager-tray/divider.cpp b/ukui-power-manager-tray/divider.cpp
+index 75a7054..90ab36e 100644
+--- a/ukui-power-manager-tray/divider.cpp
++++ b/ukui-power-manager-tray/divider.cpp
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #include "divider.h"
+ #include <QPainter>
+ #include <QApplication>
+diff --git a/ukui-power-manager-tray/divider.h b/ukui-power-manager-tray/divider.h
+index 1be75fd..5e95fb7 100644
+--- a/ukui-power-manager-tray/divider.h
++++ b/ukui-power-manager-tray/divider.h
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #ifndef DIVIDER_H
+ #define DIVIDER_H
+ #include <QFrame>
+diff --git a/ukui-power-manager-tray/kylable.cpp b/ukui-power-manager-tray/kylable.cpp
+index 92639ce..7d82d3e 100644
+--- a/ukui-power-manager-tray/kylable.cpp
++++ b/ukui-power-manager-tray/kylable.cpp
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #include "kylable.h"
+ #include <QEvent>
+ #include <QProcess>
+diff --git a/ukui-power-manager-tray/kylable.h b/ukui-power-manager-tray/kylable.h
+index f4b3a20..0418eef 100644
+--- a/ukui-power-manager-tray/kylable.h
++++ b/ukui-power-manager-tray/kylable.h
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #ifndef KYLABLE_H
+ #define KYLABLE_H
+ 
+diff --git a/ukui-power-manager-tray/percentagelabel.cpp b/ukui-power-manager-tray/percentagelabel.cpp
+index 5197131..f7eb865 100644
+--- a/ukui-power-manager-tray/percentagelabel.cpp
++++ b/ukui-power-manager-tray/percentagelabel.cpp
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #include "percentagelabel.h"
+ 
+ #include <QFont>
+diff --git a/ukui-power-manager-tray/percentagelabel.h b/ukui-power-manager-tray/percentagelabel.h
+index f0c75dd..8ed33e7 100644
+--- a/ukui-power-manager-tray/percentagelabel.h
++++ b/ukui-power-manager-tray/percentagelabel.h
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #ifndef PERCENTAGELABEL_H
+ #define PERCENTAGELABEL_H
+ 
+diff --git a/ukui-power-manager-tray/stateslider.cpp b/ukui-power-manager-tray/stateslider.cpp
+index 974350d..ae32901 100644
+--- a/ukui-power-manager-tray/stateslider.cpp
++++ b/ukui-power-manager-tray/stateslider.cpp
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #include "stateslider.h"
+ 
+ //滑动条组件
+diff --git a/ukui-power-manager-tray/stateslider.h b/ukui-power-manager-tray/stateslider.h
+index f69a81c..7b94c39 100644
+--- a/ukui-power-manager-tray/stateslider.h
++++ b/ukui-power-manager-tray/stateslider.h
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #ifndef STATESLIDER_H
+ #define STATESLIDER_H
+ #include <QSlider>
+diff --git a/ukui-power-manager/src/compatibleinterface.cpp b/ukui-power-manager/src/compatibleinterface.cpp
+index fa447e5..1377faa 100644
+--- a/ukui-power-manager/src/compatibleinterface.cpp
++++ b/ukui-power-manager/src/compatibleinterface.cpp
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #include "compatibleinterface.h"
+ #include <QtDebug>
+ 
+diff --git a/ukui-power-manager/src/compatibleinterface.h b/ukui-power-manager/src/compatibleinterface.h
+index 05f7a70..62d2685 100644
+--- a/ukui-power-manager/src/compatibleinterface.h
++++ b/ukui-power-manager/src/compatibleinterface.h
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #ifndef COMPATIBLEINTERFACE_H
+ #define COMPATIBLEINTERFACE_H
+ 
+diff --git a/ukui-power-manager/src/dialog.cpp b/ukui-power-manager/src/dialog.cpp
+index 4876f73..ff090d4 100644
+--- a/ukui-power-manager/src/dialog.cpp
++++ b/ukui-power-manager/src/dialog.cpp
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #include "dialog.h"
+ #include <QDebug>
+ #include <KWindowSystem>
+diff --git a/ukui-power-manager/src/dialog.h b/ukui-power-manager/src/dialog.h
+index caf7985..84c6459 100644
+--- a/ukui-power-manager/src/dialog.h
++++ b/ukui-power-manager/src/dialog.h
+@@ -1,3 +1,20 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
+ #ifndef DIALOG_H
+ #define DIALOG_H
+ 
