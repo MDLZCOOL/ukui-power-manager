@@ -32,10 +32,12 @@ public:
     explicit CompatibleInterface(QObject *parent = nullptr);
     ~CompatibleInterface();
 
+    void reduceBrightness();
+    void restoreBrightness();
 private:
     QGSettings *brightnesssettings;
 
-    int brightnes;
+    int m_brightnes;
     QDBusInterface *iface;
     QDBusInterface *interface;
 
