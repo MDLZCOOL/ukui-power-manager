@@ -21,10 +21,10 @@ isEmpty(PREFIX) {
     PREFIX = /usr
 }
 
-qm_files.files = translations/*
+qm_files.files = translations/*.qm
 qm_files.path = /usr/share/ukui-power-manager/power-plugin/translations
 
-ts_files.files = translations/*
+ts_files.files = translations/*.ts
 ts_files.path = /usr/share/ukui-power-manager/power-plugin/translations
 
 CONFIG(release, debug|release) {
