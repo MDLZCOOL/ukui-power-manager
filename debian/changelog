@@ -1,3 +1,16 @@
+ukui-power-manager (4.0.0.0-ok1.3) yangtze; urgency=medium
+
+  * 解决编译问题
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 21 Jun 2023 09:25:44 +0800
+
+ukui-power-manager (4.0.0.0-ok1.2) yangtze; urgency=medium
+
+  * close-cd #I726MV 【主要】【电源管理】睡眠前十秒，没有降低屏幕亮度
+  * close-cd #I726LY 【主要】【电源管理】关闭显示器前十秒，没有降低屏幕亮度
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 20 Jun 2023 17:12:46 +0800
+
 ukui-power-manager (4.0.0.0-ok1.1) yangtze; urgency=medium
 
   * close-cd #I79LPB 电源计划，节能模式 性能模式 ，前台和后台对应异常
