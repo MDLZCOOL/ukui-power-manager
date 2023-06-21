@@ -144,13 +144,13 @@ void PowerManagerCenter::dealIdleEvent(const QString &type)
     } else if (SLEEP_DISPLAY == type) {
         m_control->dealControlAction(TURN_OFF_DISPLAY, true);
     } else if (REDUCE_BRIGHTNESS == type) {
-        m_brightness->reduceBrightness();
+        m_compatibleInterface->reduceBrightness();
         m_isIdleBrightness = true;
     } else if (ENTER_IDLE_STATE == type) {
         setIdleTime(machineType);
     } else if (EXIT_IDLE_STATE == type) {
         if (Laptop == machineType && m_isIdleBrightness) {
-            m_brightness->restoreBrightness();
+            m_compatibleInterface->restoreBrightness();
             m_isIdleBrightness = false;
         }
     }

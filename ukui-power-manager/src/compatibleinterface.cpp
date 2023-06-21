@@ -31,11 +31,12 @@ CompatibleInterface::CompatibleInterface(QObject *parent) : QObject(parent)
                          "org.ukui.powermanagement.interface",
                          QDBusConnection::systemBus());
 
+    m_brightnes = brightnesssettings->get(BRIGHTNESS).toInt();
     connect(brightnesssettings, &QGSettings::changed, [=](QString key) {
         if (BRIGHTNESS == key) {
-            brightnes=brightnesssettings->get(BRIGHTNESS).toInt();
-            interface->call("RegulateBrightness",brightnes);
-            qDebug()<<"brightness"<<brightnes;
+            m_brightnes = brightnesssettings->get(BRIGHTNESS).toInt();
+            interface->call("RegulateBrightness", m_brightnes);
+            qDebug() << "brightness"<< m_brightnes;
         }
     });
 }
@@ -44,4 +45,17 @@ CompatibleInterface::~CompatibleInterface()
 {
     delete iface;
     delete interface;
+}
+
+void CompatibleInterface::reduceBrightness()
+{
+    int brightness = m_brightnes * 0.7;
+    interface->call("RegulateBrightness", brightness);
+    qDebug() << "reduce brightness";
+}
+
+void CompatibleInterface::restoreBrightness()
+{
+    interface->call("RegulateBrightness", m_brightnes);
+    qDebug() << "restore brightness";
 }
