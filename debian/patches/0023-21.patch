@@ -1,0 +1,26 @@
+From: hyter <18600038503@163.com>
+Date: Wed, 21 Jun 2023 06:11:52 +0000
+Subject: =?utf-8?b?ITIxIOino+WGs+e8luivkemXrumimCBNZXJnZSBwdWxsIHJlcXVlc3Qg?=
+ =?utf-8?b?ITIxIGZyb20gaHl0ZXIvb3Blbmt5bGluL3lhbmd0emU=?=
+
+---
+ plugin-power/plugin-power.pro | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/plugin-power/plugin-power.pro b/plugin-power/plugin-power.pro
+index f7e660a..3975ed5 100644
+--- a/plugin-power/plugin-power.pro
++++ b/plugin-power/plugin-power.pro
+@@ -21,10 +21,10 @@ isEmpty(PREFIX) {
+     PREFIX = /usr
+ }
+ 
+-qm_files.files = translations/*
++qm_files.files = translations/*.qm
+ qm_files.path = /usr/share/ukui-power-manager/power-plugin/translations
+ 
+-ts_files.files = translations/*
++ts_files.files = translations/*.ts
+ ts_files.path = /usr/share/ukui-power-manager/power-plugin/translations
+ 
+ CONFIG(release, debug|release) {
