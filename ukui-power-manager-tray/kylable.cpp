@@ -118,22 +118,7 @@ void KyLable::mouseReleaseEvent(QMouseEvent *event)
 {
     setHoverColor();
     this->update();
-    onShowControlCenter();
+    QProcess::startDetached(QString("ukui-control-center -m Power"));
     return QLabel::mouseReleaseEvent(event);
 }
 
-void KyLable::onShowControlCenter()
-{
-    QProcess process;
-    process.start(
-        "bash",
-        QStringList() << "-c"
-                      << "dpkg -l | grep ukui-control-center");
-    process.waitForFinished();
-    QString strResult = process.readAllStandardOutput() + process.readAllStandardError();
-    if (-1 != strResult.indexOf("3.0")) {
-        QProcess::startDetached(QString("ukui-control-center -p"));
-    } else {
-        QProcess::startDetached(QString("ukui-control-center -m Power"));
-    }
-}

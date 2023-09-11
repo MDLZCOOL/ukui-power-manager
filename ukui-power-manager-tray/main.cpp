@@ -52,7 +52,7 @@ int main(int argc, char *argv[])
         exit(0);
     }
     QApplication app(argc, argv);
-    initUkuiLog4qt("ukui-power-manager-tray");
+//    initUkuiLog4qt("ukui-power-manager-tray");
     QTranslator translator;
     if (translator.load(QLocale(), "ukui-power-manager-tray", "_", QM_FILES_INSTALL_PATH)) {
         app.installTranslator(&translator);
@@ -61,12 +61,6 @@ int main(int argc, char *argv[])
     }
 
     PowerTray p;
-    if ("book" == p.getMachineType()) {
-        p.initPowerTray();
-    } else {
-        qDebug() << "No tray required";
-        exit(0);
-        p.initPowerTray();
-    }
+
     return app.exec();
 }

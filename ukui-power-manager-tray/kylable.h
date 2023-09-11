@@ -43,7 +43,6 @@ private:
     void setPressColor();
     void setHoverColor();
     void setNormalColor();
-    void onShowControlCenter();
 
 private Q_SLOTS:
     void onPaletteChanged();

@@ -1,8 +1,10 @@
 [Desktop Entry]
 Name=Power Manager
 Name[zh_CN]=电源管理器
+Name[bo_CN]=གློག་ཁུངས་དོ་དམ་ཆས་
 Comment=Power management daemon
 Comment[zh_CN]=电源管理守护程序
+Comment[bo_CN]=གློག་ཁུངས་དོ་དམ་ཆས་
 Icon=ukui-power-manager
 Exec=ukui-powermanagement
 Terminal=false

@@ -15,11 +15,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
-#include "powermanagementdamon.h"
-
 #include <QApplication>
 #include <ukui-log4qt.h>
+
+#include "upm_daemon.h"
+#include "upmpreprocessor.h"
 
 int main(int argc, char *argv[])
 {
@@ -31,7 +31,11 @@ int main(int argc, char *argv[])
     } else {
         qDebug() << "load ukui-power-manager-tray qm file error";
     }
-    PowerManagementDamon w;
-    //    w.show();
+
+    UpmPreprocessor upp;
+    upp.start();
+
+    UpmDaemon upmDaemon;
+
     return a.exec();
 }
