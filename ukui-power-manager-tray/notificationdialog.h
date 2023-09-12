@@ -25,6 +25,7 @@
 #include <QTimer>
 #include <QStyleOption>
 #include <QPainter>
+#include <QPainterPath>
 
 class NotificationDialog : public QDialog
 {

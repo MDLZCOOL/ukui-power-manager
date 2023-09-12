@@ -13,13 +13,13 @@
     <name>UpmLowPower</name>
     <message>
         <location filename="../upm_lowpower.cpp" line="121"/>
-        <location filename="../upm_lowpower.cpp" line="223"/>
+        <location filename="../upm_lowpower.cpp" line="222"/>
         <source>Low battery notification</source>
         <translation>低电量消息通知</translation>
     </message>
     <message>
         <location filename="../upm_lowpower.cpp" line="122"/>
-        <location filename="../upm_lowpower.cpp" line="224"/>
+        <location filename="../upm_lowpower.cpp" line="223"/>
         <source>The system enters a low battery state</source>
         <translation>系统进入低电量状态</translation>
     </message>

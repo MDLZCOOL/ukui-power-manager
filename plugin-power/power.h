@@ -171,6 +171,7 @@ private:
     QFrame *setLine(QFrame *frame);
 
     bool buriedSettings(QString, QString, QString, QString);
+    void initSearchText();
 
 private slots:
     void setVisibleBySecurity();

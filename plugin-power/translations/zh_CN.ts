@@ -5,8 +5,10 @@
     <name>Power</name>
     <message>
         <location filename="../power.cpp" line="30"/>
+        <location filename="../power.cpp" line="1098"/>
         <source>Power</source>
         <translation>电源</translation>
+        <extra-contents_path>/Power/Power</extra-contents_path>
     </message>
     <message>
         <source>The system will sleep before turning off the display</source>
@@ -116,18 +118,24 @@
     </message>
     <message>
         <location filename="../power.cpp" line="237"/>
+        <location filename="../power.cpp" line="1100"/>
         <source>General</source>
         <translation>通用</translation>
+        <extra-contents_path>/Power/General</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="251"/>
+        <location filename="../power.cpp" line="1102"/>
         <source>Select power plan</source>
         <translation>电源计划</translation>
+        <extra-contents_path>/Power/Select power plan</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="260"/>
+        <location filename="../power.cpp" line="1104"/>
         <source>Battery saving plan</source>
         <translation>电池节电计划</translation>
+        <extra-contents_path>/Power/Battery saving plan</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="657"/>

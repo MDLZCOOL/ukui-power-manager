@@ -1091,3 +1091,15 @@ bool Power::buriedSettings(QString pluginName, QString settingsName, QString act
 
     return true;
 }
+
+void Power::initSearchText()
+{
+    //~ contents_path /Power/Power
+    tr("Power");
+    //~ contents_path /Power/General
+    tr("General");
+    //~ contents_path /Power/Select power plan
+    tr("Select power plan");
+    //~ contents_path /Power/Battery saving plan
+    tr("Battery saving plan");
+}
