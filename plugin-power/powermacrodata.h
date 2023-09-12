@@ -20,64 +20,46 @@
 #ifndef POWERMACRODATA_H
 #define POWERMACRODATA_H
 
-#define ENERGYSAVINGMODE  "energysavingmode"
-#define IDLE_DIM_AC "idle-dim-ac"
-#define IDLE_DIM_BA "idle-dim-battery"
-
-#define POWERMANAGER_SCHEMA     "org.ukui.power-manager"
-#define ICONPOLICY              "icon-policy"
-#define BUTTON_SUSPEND_KEY      "button-suspend"
-#define BUTTON_POWER_KEY        "button-power"
-#define HIBERNATE_KEY           "after-idle-action"
-#define PER_ACTION_KEY          "percentage-action"
-
-#define UKUI_UPOWER_SERVICE                 "org.ukui.upower"
-#define UKUI_UPOWER_PATH                    "/upower/PowerManager"
-#define UKUI_UPOWER_INTERFACE               "org.ukui.powerManager"
-#define POWER_MANAGEMENT_SERVICE            "org.ukui.powermanagement"
-#define POWER_MANAGEMENT_PATH               "/"
-#define POWER_MANAGEMENT_INTERFACE_NAME     "org.ukui.powermanagement.interface"
-
-#define INIT_POWER_MANAGER       "initPowerManager"              //电源管理初始化状态
-#define SLEEP_DISPLAY            "sleepDisplay"
-#define SLEEP_DISPLAY_AC_KEY     "sleepDisplayAc"
-#define SLEEP_DISPLAY_BAT_KEY    "sleepDisplayBattery"        //空闲关闭显示器
-#define SLEEP_COMPUTER           "sleepComputer"
-#define SLEEP_COMPUTER_AC        "sleepComputerAc"
-#define SLEEP_COMPUTER_BATTERY   "sleepComputerBattery"          //空闲随睡
-#define LOCK_BLANK_SCREEN        "lockBlankScreen"
-#define BRIGHTNESS               "brightness"                    //亮度值
-#define BUTTON_LID_AC            "buttonLidAc"                   //盒盖事件触发操作
-#define BUTTON_LID_BATTERY       "buttonLidBattery"
-#define POWER_POLICY_AC          "powerPolicyAc"                 //电源策略(0:性能 1:平衡 2:节能)
-#define POWER_POLICY_BATTERY     "powerPolicyBattery"            //电池策略
-#define POWER_POLICY_BACKUP      "powerPolicyBackup"             //电池策略备份
-#define ON_BATTERY_AUTO_SAVE     "onBatteryAutoSave"             //电池自动开启节能模式
-#define LOW_BATTERY_ATUO_SAVE    "lowBatteryAutoSave"            //低电量时自动开启节能模式
-#define LOW_BATTERY              "lowBattery"                    //低电量百分百通知
-#define CRITICAL_BATTERY         "criticalBattery"               //极低电量
-#define ACTION_CRITICAL_BATTERY  "actionCriticalBattery"         //极低电量时执行
-#define BATTERY_SAVER            "batterySaver"                  //节电模式
-#define BATTERY_SAVER_AUTO       "batterySaverAuto"              //自动开启节电模式
-#define BATTERY_SAVER_BRIGHTNESS "batterySaverBrightness"        //节电模式亮度调节功能
-#define BATTERY_SAVER_PERCENT    "batterySaverPercent"           //自动开启节电模式百分比
-
-#define SCREENSAVER_SCHEMA       "org.ukui.screensaver"
-#define SLEEP_ACTIVATION_ENABLED "sleep-activation-enabled"
-#define CLOSE_ACTIVATION_ENABLED "close-activation-enabled"
-#define SCREENLOCK_LOCK_KEY      "lock-enabled"
-#define SCREENLOCK_ACTIVE_KEY    "idle-activation-enabled"
-
-#define SESSION_SCHEMA          "org.ukui.session"
-#define IDLE_DELAY_KEY          "idle-delay"
+#define MACHINE_TYPE_ONLY_TABLET        2
+#define MACHINE_TYPE_PC_AND_TABLET      3
 
 #define FIXES 60
 
-#define PERSONALSIE_SCHEMA     "org.ukui.control-center.personalise"
-#define PERSONALSIE_POWER_KEY  "custompower"
-#define ISWHICHCHECKED         "ischecked"
-#define POWER_MODE             "power-mode"
+#define STYLE_FONT_SCHEMA     "org.ukui.style"
 
-#define STYLE_FONT_SCHEMA  "org.ukui.style"
-#define POWER_SCHEMA  "org.ukui.power-manager"
+#define PROC_MANAGER            "org.ukui.process-manager"
+#define RESOURCE_LIMIT_ENABLE   "resourceLimitEnable"
+
+#define SCREENSAVER_SCHEMA         "org.ukui.screensaver"
+#define SLEEP_ACTIVATION_ENABLED   "sleepActivationEnabled"
+#define CLOSE_ACTIVATION_ENABLED   "closeActivationEnabled"
+
+#define POWER_MANAGER_SETTINGS   "org.ukui.power-manager"
+//按电源键时执行
+#define GSETTINGS_KEY_BUTTON_POWER             "buttonPower"
+//空闲关闭显示器
+#define GSETTINGS_KEY_SLEEP_DISPLAY_AC         "sleepDisplayAc"
+#define GSETTINGS_KEY_SLEEP_DISPLAY_BATTERY    "sleepDisplayBattery"
+//空闲睡眠
+#define GSETTINGS_KEY_SLEEP_COMPUTER_AC        "sleepComputerAc"
+#define GSETTINGS_KEY_SLEEP_COMPUTER_BATTERY   "sleepComputerBattery"
+//盒盖事件触发操作
+#define GSETTINGS_KEY_BUTTON_LID_AC            "buttonLidAc"
+#define GSETTINGS_KEY_BUTTON_LID_BATTERY       "buttonLidBattery"
+//电源策略(0:节能 1:平衡 2:性能)
+#define GSETTINGS_KEY_POWER_POLICY_AC          "powerPolicyAc"
+#define GSETTINGS_KEY_POWER_POLICY_BATTERY     "powerPolicyBattery"
+//开启节能模式
+#define GSETTINGS_KEY_BATTERY_SAVE_SWITCH      "batterySaveSwitch"
+//低电量时自动开启节能模式
+#define GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE    "lowBatteryAutoSave"
+//节能模式降低亮度
+#define GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS    "batterySaveReduceBrightness"
+//低电量百分百通知
+#define GSETTINGS_KEY_PERCENTAGE_LOW           "percentageLow"
+//极低电量
+#define GSETTINGS_KEY_PERCENTAGE_ACTION        "percentageAction"
+//极低电量时执行
+#define GSETTINGS_KEY_ACTION_CRITICAL_BATTERY  "actionCriticalBattery"
+
 #endif // POWERMACRODATA_H

@@ -15,33 +15,38 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  *
  */
-#ifndef UKCCPLUGIN_H
-#define UKCCPLUGIN_H
+#ifndef POWER_H
+#define POWER_H
 
 #include <QObject>
 #include <QtPlugin>
 #include <QStyledItemDelegate>
 #include <QGSettings>
-#include <QWidget>
-#include <QTranslator>
-#include <QIcon>
-#include <QLocale>
-#include <QApplication>
 #include <QDBusInterface>
+#include <QDBusReply>
+#include <QRadioButton>
+#include <QButtonGroup>
+#include <QApplication>
 
 #include <ukcc/interface/interface.h>
 #include <ukcc/widgets/titlelabel.h>
 #include <ukcc/widgets/comboxframe.h>
 #include <ukcc/widgets/fixlabel.h>
+#include <kysdk/kysdk-system/libkysysinfo.h>
+#include <kysdk/kysdk-base/libkydiagnostics.h>
 #include "kswitchbutton.h"
 
 using namespace kdk;
 
-struct dataType
+namespace Ui {
+class Power;
+}
+
+enum policy
 {
-    const QString Str = "";
-    const int Int = -101;
-    const bool Bool = true;
+    power_policy_performance = 0,
+    power_policy_balance,
+    power_policy_powersave,
 };
 
 class Power : public QObject, CommonInterface
@@ -51,7 +56,6 @@ class Power : public QObject, CommonInterface
     Q_INTERFACES(CommonInterface)
 
 public:
-
     explicit Power();
     ~Power();
 
@@ -64,138 +68,115 @@ public:
     QIcon icon() const              Q_DECL_OVERRIDE;
     QString translationPath() const Q_DECL_OVERRIDE;
 
-public:
-    void InitUI(QWidget *widget);
-    void retranslateUi();
-    void resetui();
-    void initSearchText();      // 搜索翻译
-    /**
-     * @brief batterySavingWidget
-     * 电池节电计划界面
-     */
-    void batterySavingWidget();
-    /**
-     * @brief powerPlan
-     * 电源计划
-     */
-    void powerPlan();
-    void setupComponent();
-    void setupConnect();
-    void isLidPresent();
-    void isHibernateSupply();
-    bool isExitBattery();
-    bool QLabelSetText(QLabel *label, QString string);
-    void clearAutoItem(QVBoxLayout *mLyt);
+private:
+    QString m_pluginName;
+    int m_pluginType;
+    bool m_firstLoad;
+
+    QGSettings *m_powerManagerSettings = nullptr;
+    QGSettings *m_styleSettings = nullptr;
+    QGSettings *m_screenSettings = nullptr;
+    QGSettings *m_procManagerSettings = nullptr;
+
+    bool m_isWayland = false;
+    bool m_isTablet = false;
+    bool m_canSuspend = false;
+    bool m_canHibernate = false;
+    bool m_hasBattery = false;
+    bool m_hasLid = false;
+    bool m_batteryOnline = false;
+
+    QWidget *m_pluginWidget;
+
+#define defineMainWidgetFrame(frameName)   \
+    TitleLabel *m_##frameName##TitleLabel; \
+    QFrame *m_##frameName##Frame;          \
+    QVBoxLayout *m_##frameName##Layout;    \
+    void frameName##SettingsFrame(QWidget *)
+
+#define defineButtonWidgetFrame(frameName) \
+    QFrame *m_##frameName##Frame;          \
+    QLabel *m_##frameName##Label;          \
+    KSwitchButton *m_##frameName##Btn;     \
+    QFrame *m_##frameName##Line
+
+#define defineComboBoxWidgetFrame(frameName)    \
+    QFrame *m_##frameName##Frame;               \
+    QLabel *m_##frameName##Label;               \
+    QComboBox *m_##frameName##ComboBox;         \
+    QFrame *m_##frameName##Line;                \
+    QStringList m_##frameName##Options
+
+    defineMainWidgetFrame(generalPower);
+    defineButtonWidgetFrame(wakeUpComputerNeedPwd);
+    defineButtonWidgetFrame(wakeUpDisplayNeedPwd);
+    defineComboBoxWidgetFrame(powerKeyAction);
+    defineComboBoxWidgetFrame(idleTurnOffDisplay);
+    defineComboBoxWidgetFrame(idleSuspend);
+    defineComboBoxWidgetFrame(closeLidAction);
+
+    // DRS dynamic resource scheduling
+    QFrame *m_generalPowerDRSFrame;
+    QHBoxLayout *m_DRSHBoxLayout;
+    QLabel *m_generalPowerDRSLabel;
+    FixLabel *m_DRSDetialLabel;
+    KSwitchButton *m_generalPowerDRSBtn;
+    void generalPowerDRSSettingsFrame(QWidget *widget);
+
+    QSpacerItem *m_spacerItem;
+
+    defineMainWidgetFrame(powerPlan);
+    defineComboBoxWidgetFrame(acPolicy);
+    defineComboBoxWidgetFrame(batteryPolicy);
+
+    defineMainWidgetFrame(batterySavePlan);
+    defineButtonWidgetFrame(batterySaveSwitch);
+    defineButtonWidgetFrame(lowPowerAutoBatterySaveSwitch);
+    defineButtonWidgetFrame(reduceBrightnessSwitch);
+    defineComboBoxWidgetFrame(lowPowerNotification);
+
+    defineComboBoxWidgetFrame(criticalPercentageAction);
+    QLabel *m_criticalPercentageLable;
+    QComboBox *m_criticalPercentageComboBox;
+    QStringList m_criticalPercentageOptions;
+    void criticalPercentageActionFrame();
+
+    defineButtonWidgetFrame(showBatteryTime);
+
+    void checkMachineType();
+    void initLogin1DBus();
+    void initUpowerDBus();
+    void initPluginWidget(QWidget *widget);
+    void setupLableText();
+    void setupComboBoxText();
+    void initWidgetValue();
+    void connectWidgetSignals();
+
+    void initMainFrame(
+            QWidget *widget,
+            QFrame **mainFrame,
+            QVBoxLayout **vBoxLayout);
+    void addButtonSubFrame(
+            QFrame *fatherFrame, QFrame **subFrame,
+            QVBoxLayout *vBoxLayout, QFrame **lineBetween,
+            QLabel **subFrameLabel, KSwitchButton **button,
+            const QString &buttonName);
+    void addComboBoxSubFrame(
+            QFrame *fatherFrame, QFrame **subFrame,
+            QVBoxLayout *vBoxLayout, QFrame **lineBetween,
+            QLabel **subFrameLabel, QComboBox **comboBox,
+            const QString &comboBoxName);
     void setFrame_Noframe(QFrame *frame);
-
-
+    bool QLabelSetText(QLabel *label, QString string);
     QFrame *setLine(QFrame *frame);
 
-public slots:
-    void initCustomPlanStatus(QStringList list);
+    bool buriedSettings(QString, QString, QString, QString);
+    void initSearchText();
 
-private:
-    QGSettings *screensettings;
-    QGSettings *stylesettings;
-    QGSettings *sessionsettings;
-    QGSettings *settings;
-
-    bool mFirstLoad;
-    QDBusInterface *m_iface;
-    QDBusInterface *m_sysIface;
-
-    QString pluginName;
-    int pluginType;
-    QWidget *widget;
-    TitleLabel *CustomTitleLabel;
-    TitleLabel *PowerPlanTitleLabel;
-    TitleLabel *BatteryPlanTitleLabel;
-    TitleLabel *BatterySavePlanTitleLabel;
-    QLabel *mSleepPwdLabel;
-    QLabel *mWakenPwdLabel;
-    QLabel *mPowerKeyLabel;
-    QLabel *mCloseLabel;
-    QLabel *mSleepLabel;
-    QLabel *mCloseLidLabel;
-    QLabel *mPowerLabel;
-    QLabel *mBatteryLabel;
-    QLabel *mNoticeLabel;
-    QLabel *mDisplayTimeLabel;
-    QLabel *mBatterySaveLevel;
-    QLabel *mAutoBrightnessLevel;
-    QLabel *mLowBatteryAutoSavingLebel;
-
-    QFrame *Powerwidget;
-    QFrame *PowerPlanwidget;
-    QFrame *Batterywidget;
-    QFrame *mSleepPwdFrame;
-    QFrame *mWakenPwdFrame;
-    QFrame *mPowerKeyFrame;
-    QFrame *mCloseFrame;
-    QFrame *mSleepFrame;
-    QFrame *mCloseLidFrame;
-    QFrame *mPowerFrame;
-    QFrame *mBatteryFrame;
-    QFrame *mNoticeLFrame;
-    //开启节电计划
-    QFrame *mOpenBatterySaveFrame;
-    QFrame *mAutoBrightnessFrame;
-
-    QFrame *line_1;
-    QFrame *line_2;
-    QFrame *line_3;
-    QFrame *line_4;
-    QFrame *line_5;
-    QFrame *line_6;
-    QFrame *line_7;
-    QFrame *line_9;
-
-    QSpacerItem *mItem;
-
-    QComboBox *mPowerKeyComboBox;
-    QComboBox *mCloseComboBox;
-    QComboBox *mSleepComboBox;
-    QComboBox *mCloseLidComboBox;
-    QComboBox *mPowerComboBox;
-    QComboBox *mBatteryComboBox;
-    QComboBox *mDarkenComboBox;
-    QComboBox *mNoticeComboBox;
-
-    KSwitchButton *mSleepPwdBtn;
-    KSwitchButton *mWakenPwdBtn;
-    //开启节电模式
-    KSwitchButton *mOpenBatterySavingBtn;
-    KSwitchButton *mAutoBrightnessBtn;
-    KSwitchButton *mLowBatteryAutoSavingBtn;
-
-    QButtonGroup *mPowerBtnGroup;
-
-    QSpacerItem *verticalSpacer;
-    QSpacerItem *verticalSpacer_1;
-    QSpacerItem *verticalSpacer_2;
-
-    QStringList buttonStringList;
-    QStringList sleepStringList;
-    QStringList closeStringList;
-    QStringList closeLidStringList;
-    QStringList PowerplanStringList;
-    QStringList BatteryplanStringList;
-    QStringList DarkenStringList;
-    QStringList LowpowerStringList;
-
-    QStringList mKeys;
-
-    QVBoxLayout *BatteryLayout;
-    QVBoxLayout *PowerLayout;
-
-    bool isExitsLid;
-    bool isExitHibernate;
-    bool hasBat;
-    dataType t1;
-
-    template<typename data>
-    data getPowerConfData(const QString name,data type);
-    void setConfigValue(const QString key, const QVariant value);
+private slots:
+    void setVisibleBySecurity();
+    void dealUPMSettingsChanged(const QString &);
+    void dealUPowerDBusMessage(QDBusMessage msg);
 };
 
-#endif // UKCCPLUGIN_H
+#endif // POWER_H
