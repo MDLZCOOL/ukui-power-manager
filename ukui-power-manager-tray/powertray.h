@@ -14,7 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
 #ifndef POWERTRAY_H
 #define POWERTRAY_H
 
@@ -22,17 +21,11 @@
 #include <QGSettings>
 #include <QSystemTrayIcon>
 #include <QMenu>
-#include <QScrollArea>
-#include <QDBusObjectPath>
-#include <QDBusMessage>
-#include <QDBusConnection>
-#include <QMap>
-#include <QListWidgetItem>
-#include <QWidgetAction>
-#include <QLabel>
 #include <QTimer>
-#include <QTime>
-#include <powerwindow.h>
+
+#include "powerwindow.h"
+#include "powersupplydev.h"
+#include "criticalpercentageaction.h"
 
 class PowerTray : public QObject
 {
@@ -40,24 +33,43 @@ class PowerTray : public QObject
 public:
     explicit PowerTray(QObject *parent = 0);
     ~PowerTray();
+
     void initPowerTray();
-    QString getMachineType();
-    void initUi();
 
 private:
-    powerwindow *powerWindow;
-    QSystemTrayIcon* trayIcon;
-    QList<QDBusObjectPath> deviceNames;
-    QGSettings * settings;
-    QMenu *menu;
-    QDBusInterface *iface;
-    QDBusInterface *batIface;
-//    bool m_isPowerWindowInit = false;
+    void setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, double percentage);
+    void setTrayIconToolTipForBatteryInfoChanged(double percentage);
+    void setTrayIcon(QString strIconName);
+    void initTrayMenuUI();
+    void initPowerWindowUI();
+    void setPowerWindowProperties();
+    void updateBatteryInfo();
+    void acOnlineStateChangedAction();
+
+private:
+    PowerSupplyDev  *m_powerSupplyDev;
+
+    QTimer          *m_acChangeTimer;
+    bool            m_isPowerSupplyChange;
+
+    QGSettings      *m_settings;
+    int             m_showBatteryLeftTime;
+    QMenu           *m_TrayMenu;
+
+    powerwindow     *m_powerWindow;
+    QSystemTrayIcon *m_trayIcon;
+
+    bool            m_acOnlineState;
+    int             m_batteryState;
+    double          m_batteryPercentage;
+    QString         m_trayIconName;
+    CriticalPercentageAction *m_criticalPercentageAction;
+    NotificationDialog *m_dialog;
 private Q_SLOTS:
-    void set_preference_func();
-    void onSumChanged(QString str);
-    void IconChanged(QString str);
     void onActivatedIcon(QSystemTrayIcon::ActivationReason reason);
+
+    void dealAcOnlineStateChanged(int, bool);
+    void dealBatteryInfoChanged(int, QStringList);
 
 };
 

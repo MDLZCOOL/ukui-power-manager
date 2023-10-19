@@ -18,60 +18,68 @@
 #include "sysdbusregister.h"
 
 #include <QDebug>
-#include <QSharedPointer>
-#include <QRegExp>
-#include <stdlib.h>
-#include <QX11Info>
 
-SysdbusRegister::SysdbusRegister() : m_conf(new PowerConfig)
+SysdbusRegister::SysdbusRegister()
 {
-    if (1 == getBacklightFileNum()) {
-        m_modelName = OTHER;
-    } else if (1 > getBacklightFileNum()) {
-        m_CanSetBrightness = false;
-    } else {
-        m_modelName = getCpuInfo();
+    getCpuInfo();
+
+    m_powerConfig = new PowerConfig(this);
+
+    int brightnessPercent = -1;
+    if (false == m_powerConfig->isFirstRun()) {
+        brightnessPercent = m_powerConfig->getPowerConfig(GSETTINGS_KEY_BRIGHTNESS_AC).toInt();
     }
+
+    m_brightnessNode = new BrightnessNode(brightnessPercent, this);
+
+    if (-1 == brightnessPercent) {
+        m_powerConfig->updatePowerConfig(GSETTINGS_KEY_BRIGHTNESS_AC,
+                                         QString::number(m_brightnessNode->getBrightnessPercent()));
+    }
+
     m_susThenHibSet = new QSettings(QString("/etc/systemd/sleep.conf"), QSettings::IniFormat, this);
     m_susThenHibSet->setIniCodec("UTF-8");
-    getCpuFreqMode();
-    if (m_CanSetBrightness) {
-        m_maxBrightness = GetMaxBrightness();
-        m_conf->initBrightness(GetBrightness());
+
+    m_devPowerControl = new DevPowerControl(this);
+}
+
+SysdbusRegister::~SysdbusRegister()
+{
+    delete m_susThenHibSet;
+}
+
+void SysdbusRegister::getCpuInfo()
+{
+    m_cpuCoreNum = executeLinuxCmd("grep -c 'processor' /proc/cpuinfo").toInt();
+
+    QString result = executeLinuxCmd("cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors");
+    if (result.contains("schedutil")) {
+        m_cpuFreqMode[Balance] = "schedutil";
+    } else if (result.contains("ondemand")) {
+        m_cpuFreqMode[Balance] = "ondemand";
     } else {
-        m_maxBrightness = 1;
+        m_cpuFreqMode[Balance] = "powersave";
     }
-}
-
-SysdbusRegister::~SysdbusRegister() {}
-
-void SysdbusRegister::ExitService()
-{
-    qApp->exit(0);
-}
-
-bool SysdbusRegister::CanSetBrightness()
-{
-    return m_CanSetBrightness;
 }
 
 QString SysdbusRegister::executeLinuxCmd(QString strCmd)
 {
+    QProcess process;
     //调用linux终端命令
-    m_process.start("bash", QStringList() << "-c" << strCmd);
-    m_process.waitForFinished();
-    QString strResult = m_process.readAllStandardOutput() + m_process.readAllStandardError();
+    process.start("bash", QStringList() << "-c" << strCmd);
+    process.waitForFinished();
+    QString strResult = process.readAllStandardOutput() + process.readAllStandardError();
     return strResult;
 }
 
 QString SysdbusRegister::canControl(const QString control)
 {
-    QDBusInterface iface(
+    QDBusInterface interface(
         "org.freedesktop.login1",
         "/org/freedesktop/login1",
         "org.freedesktop.login1.Manager",
         QDBusConnection::systemBus());
-    QDBusReply<QString> reply = iface.call(control);
+    QDBusReply<QString> reply = interface.call(control);
     if (reply.isValid()) {
         if ("yes" == reply.value()) {
             return reply;
@@ -89,297 +97,200 @@ QString SysdbusRegister::canControl(const QString control)
 void SysdbusRegister::controlLogin1Connection(QString type)
 {
     bool ctrl = 1;
-    QDBusInterface iface(
+    QDBusInterface interface(
         "org.freedesktop.login1",
         "/org/freedesktop/login1",
         "org.freedesktop.login1.Manager",
         QDBusConnection::systemBus());
-    iface.call(type, ctrl);
+    interface.call(type, ctrl);
 }
 
-qulonglong SysdbusRegister::GetMaxBrightness()
+void SysdbusRegister::blockLidAction()
 {
-    qulonglong maxValue;
-    switch (m_modelName) {
-        case ZHAOXIN:
-            maxValue = executeLinuxCmd("cat /sys/class/backlight/acpi_video0/max_brightness").toInt();
-            break;
-        case Phytium:
-            maxValue = executeLinuxCmd("cat /sys/class/backlight/ec_bl/max_brightness").toInt();
-            break;
-        case Loongson3A5000:
-            maxValue = executeLinuxCmd(
-                           QString("cat /sys/class/backlight/%1/max_brightness").arg(getBacklightFile(Loongson3A5000)))
-                           .toInt();
-            break;
-        case OTHER:
-            maxValue = executeLinuxCmd("cat /sys/class/backlight/*/max_brightness").toInt();
-            break;
-        default:
-            break;
-    }
-    return maxValue;
-}
-
-int SysdbusRegister::GetBrightness()
-{
-    qulonglong value;
-    switch (m_modelName) {
-        case ZHAOXIN:
-            value = executeLinuxCmd("cat /sys/class/backlight/acpi_video0/actual_brightness").toInt();
-            break;
-        case Phytium:
-            value = executeLinuxCmd("cat /sys/class/backlight/ec_bl/actual_brightness").toInt();
-            break;
-        case Loongson3A5000:
-            value = executeLinuxCmd(
-                        QString("cat /sys/class/backlight/%1/actual_brightness").arg(getBacklightFile(Loongson3A5000)))
-                        .toInt();
-            break;
-        case OTHER:
-            value = executeLinuxCmd("cat /sys/class/backlight/*/actual_brightness").toInt();
-            break;
-        default:
-            break;
-    }   
-    return convertbrightness(value);
-}
-
-QString SysdbusRegister::RegulateBrightness(int brightness)
-{
-    QString msg;
-    qulonglong sysBrightness = convertbrightness(brightness);
-    switch (m_modelName) {
-        case ZHAOXIN:
-            msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/acpi_video0/brightness").arg(brightness));
-            break;
-        case Phytium:
-            msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/ec_bl/brightness").arg(sysBrightness));
-            break;
-        case Loongson3A5000:
-            msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/%2/brightness")
-                                      .arg(sysBrightness)
-                                      .arg(getBacklightFile(Loongson3A5000)));
-            break;
-        case OTHER:
-            msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/*/brightness").arg(sysBrightness));
-            break;
-        default:
-            break;
-    }
-    msg = QString("%1 brightness").arg(sysBrightness);
-    return msg;
-}
-
-int SysdbusRegister::convertbrightness(const qulonglong sysBrightness)
-{
-    float brightness = sysBrightness * 100 / m_maxBrightness;
-    return brightness;
-}
-
-qulonglong SysdbusRegister::convertbrightness(const int brightness)
-{
-    qulonglong sysbrightness;
-    if (1 > brightness) {
-        sysbrightness = m_maxBrightness * 0.01;
+    QDBusInterface interface(
+        QStringLiteral("org.freedesktop.login1"),
+        QStringLiteral("/org/freedesktop/login1"),
+        QStringLiteral("org.freedesktop.login1.Manager"),
+        QDBusConnection::systemBus());
+    QDBusReply<QDBusUnixFileDescriptor> reply = interface.call(
+        QStringLiteral("Inhibit"),
+        QStringLiteral("handle-lid-switch"),
+        QStringLiteral("powermanagment"),
+        QStringLiteral("ukui-powermanagement blocked LidSwitch!"),
+        QStringLiteral("block"));
+    if (reply.isValid()) {
+        m_login1Lock = reply.value();
+        m_blockLidAction = true;
+        qDebug() << "Inhibit got:" << m_login1Lock.fileDescriptor();
     } else {
-        if (100 < brightness) {
-            sysbrightness = m_maxBrightness;
-        } else {
-            sysbrightness = brightness * m_maxBrightness * 0.01;
-        }
-    }
-    return sysbrightness;
-}
-
-QString SysdbusRegister::getBacklightFile(int type)
-{
-    if (Loongson3A5000 == type) {
-        QFile loongsonGpuFile("/sys/class/backlight/loongson-gpu");
-        if (loongsonGpuFile.exists()) {
-            return QString("loongson-gpu");
-        } else {
-            return QString("loongson_laptop");
-        }
-    } else {
-        return QString("*");
+        qDebug() << "Error from inhibit:" << reply.error();
     }
 }
 
-int SysdbusRegister::getBacklightFileNum()
+void SysdbusRegister::releaseLidAction()
 {
-    QDir dir("/sys/class/backlight");
-    QStringList filter;
-    QStringList filterAll;
-    filter << ".*";
-    dir.setNameFilters(filter);
-    QList<QFileInfo> fileInfo = dir.entryInfoList(filter);
-    int num = fileInfo.count();
-    fileInfo = dir.entryInfoList(filterAll);
-    int numAll = fileInfo.count();
-    return numAll - num;
+    m_blockLidAction = false;
 }
 
-void SysdbusRegister::TurnOffDisplay()
+void SysdbusRegister::UserLogin(const QString userName)
 {
-    //关闭显示器由后台处理
-}
-
-void SysdbusRegister::CpuFreqencyModulation(const int strategy)
-{
-    if (m_policy == strategy) {
-        return;
+    if (false == m_userMap.contains(userName)) {
+        m_userMap.insert(userName, true);
     }
-    m_policy = strategy;
-    switch (m_policy) {
-    case Performance:
-        setCpuFreqMode("performance");
-        break;
-    case Balance:
-        if (-1 == m_cpuMode.indexOf("schedutil")) {
-            if (-1 == m_cpuMode.indexOf("ondemand")) {
-                setCpuFreqMode("powersave");
-            } else {
-                setCpuFreqMode("ondemand");
+    if (false == m_blockLidAction) {
+        blockLidAction();
+    }
+    UserActive(userName);
+}
+
+void SysdbusRegister::UserLogout(const QString userName)
+{
+    if (true == m_userMap.contains(userName)) {
+        m_userMap.remove(userName);
+        if (0 == m_userMap.size()) {
+            if (true == m_blockLidAction) {
+                releaseLidAction();
             }
-        } else {
-            setCpuFreqMode("schedutil");
         }
-        break;
-    case EnergySaving:
-        setCpuFreqMode("powersave");
-        break;
-    default:
-        break;
     }
 }
 
-void SysdbusRegister::getCpuFreqMode()
+void SysdbusRegister::UserActive(const QString userName)
 {
-    QFile file("/sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors");
-    if (!file.open(QIODevice::ReadOnly)) {
-        qCritical() << "get svaling available governors error:" << file.errorString();
+    QList<QString> keys = m_userMap.keys();
+
+    for (int i = 0; i < keys.size(); ++i) {
+        QString key = keys.at(i);
+        if (key == userName) {
+            m_userMap.insert(key, true);
+        } else {
+            m_userMap.insert(key, false);
+        }
     }
-    m_cpuMode = file.readAll();
-    file.close();
+    emit ActiveUserChanged(userName);
 }
 
-void SysdbusRegister::setCpuFreqMode(const QString mode)
+bool SysdbusRegister::CanSetBrightness()
 {
-    int cpuQuantity = executeLinuxCmd("grep -c 'processor' /proc/cpuinfo").toInt();
-    for (int var = 0; var < cpuQuantity; ++var) {
+    return m_brightnessNode->canSetBrightness();
+}
+
+void SysdbusRegister::SetBrightnessPercent(const int percent)
+{
+    m_brightnessNode->setBrightnessPercent(percent);
+}
+
+int SysdbusRegister::GetBrightnessPercent()
+{
+    return m_brightnessNode->getBrightnessPercent();
+}
+
+int SysdbusRegister::GetMaxBrightness()
+{
+    return m_brightnessNode->getMaxBrightness();
+}
+
+void SysdbusRegister::SetReduceBacklightSwitch(const bool value)
+{
+    m_brightnessNode->setReduceMaxBrightness(value);
+}
+
+void SysdbusRegister::SetPcPolicy(const int policy)
+{
+    SetCpuPolicy(policy);
+    SetGpuPolicy(policy);
+    SetAudioPolicy(policy);
+    SetAspmPolicy(policy);
+
+    if (Performance == policy) {
+        m_devPowerControl->setAllDevicePerformance();
+    } else if (EnergySaving == policy) {
+        m_devPowerControl->setAllDeviceSave();
+    } else {
+        m_devPowerControl->setAllDeviceBalance();
+    }
+}
+void SysdbusRegister::SetCpuPolicy(const int policy)
+{
+    if (policy < Performance || policy > EnergySaving) {
+        return ;
+    }
+
+    for (int var = 0; var < m_cpuCoreNum; ++var) {
         executeLinuxCmd(
-            QString("echo %1 | tee /sys/devices/system/cpu/cpu%2/cpufreq/scaling_governor").arg(mode).arg(var));
+            QString("echo %1 | tee /sys/devices/system/cpu/cpu%2/cpufreq/scaling_governor")
+                    .arg(m_cpuFreqMode[policy]).arg(var));
     }
 }
 
-void SysdbusRegister::GpuFreqencyModulation(int strategy)
+void SysdbusRegister::SetGpuPolicy(const int policy)
 {
+    if (policy < Performance || policy > EnergySaving) {
+        return ;
+    }
+
     QFile radeonFile("/sys/class/drm/card0/device/power_dpm_state");
     QFile amdgpuFile("/sys/class/drm/card0/device/power_dpm_force_performance_level");
+    QStringList radeonPolicy = {"performance", "balanced", "battery"};
+    QStringList amdGpuPolicy = {"high", "auto", "low"};
+    QString cmd;
     if (radeonFile.exists()) {
-        switch (strategy) {
-            case Performance:
-                executeLinuxCmd(QString("echo performance | tee /sys/class/drm/card0/device/power_dpm_state"));
-                break;
-            case Balance:
-                executeLinuxCmd(QString("echo balanced | tee /sys/class/drm/card0/device/power_dpm_state"));
-                break;
-            case EnergySaving:
-                executeLinuxCmd(QString("echo battery | tee /sys/class/drm/card0/device/power_dpm_state"));
-                break;
-            default:
-                break;
-        }
+        cmd = QString("echo %1 | tee /sys/class/drm/card0/device/power_dpm_state").arg(radeonPolicy[policy]);
+        executeLinuxCmd(cmd);
     }
     if (amdgpuFile.exists()) {
-        switch (strategy) {
-            case Performance:
-                executeLinuxCmd(
-                    QString("echo high | tee /sys/class/drm/card0/device/power_dpm_force_performance_level"));
-                break;
-            case Balance:
-                executeLinuxCmd(
-                    QString("echo auto | tee /sys/class/drm/card0/device/power_dpm_force_performance_level"));
-                break;
-            case EnergySaving:
-                executeLinuxCmd(
-                    QString("echo low | tee /sys/class/drm/card0/device/power_dpm_force_performance_level"));
-                break;
-            default:
-                break;
-        }
+        cmd = QString("echo %1 | tee /sys/class/drm/card0/device/power_dpm_force_performance_level").arg(amdGpuPolicy[policy]);
+        executeLinuxCmd(cmd);
     }
 }
 
-void SysdbusRegister::SetAudioMode(int strategy)
+void SysdbusRegister::SetAudioPolicy(const int policy)
 {
-    if (Performance == strategy) {
-        executeLinuxCmd(QString("echo 1 | tee /sys/module/snd_hda_intel/parameters/power_save"));
-    } else {
+    if (Performance == policy) {
         executeLinuxCmd(QString("echo 0 | tee /sys/module/snd_hda_intel/parameters/power_save"));
+    } else {
+        executeLinuxCmd(QString("echo 1 | tee /sys/module/snd_hda_intel/parameters/power_save"));
     }
 }
 
-QString SysdbusRegister::SetPcieAspmMode(int strategy)
+void SysdbusRegister::SetAspmPolicy(const int policy)
 {
-    QString str = "null";
-    switch (getCpuInfo()) {
-        case Phytium:
-            str = "phytium";
-            break;
-        case Loongson3A5000:
-        case ZHAOXIN:
-        case OTHER:
-            if (Performance == strategy) {
-                str = executeLinuxCmd(QString("echo performance | tee /sys/module/pcie_aspm/parameters/policy"));
-            } else {
-                str = executeLinuxCmd(QString("echo powersave | tee /sys/module/pcie_aspm/parameters/policy"));
-            }
-            break;
-        default:
-            str = "unknow";
-            break;
+    if (Performance == policy) {
+        executeLinuxCmd(QString("echo default | tee /sys/module/pcie_aspm/parameters/policy"));
+    } else {
+        executeLinuxCmd(QString("echo powersave | tee /sys/module/pcie_aspm/parameters/policy"));
     }
-    return str;
 }
 
-void SysdbusRegister::SetPowerConfig(const QString key, const QDBusVariant value)
+void SysdbusRegister::LockScreen()
 {
-    m_conf->updateConfData(key, value.variant());
+    //锁屏目前由后台处理
 }
 
-void SysdbusRegister::Hibernate(const bool state)
+void SysdbusRegister::Hibernate()
 {
-    if ("yes" == canControl("CanHibernate") && state) {
+    if ("yes" == canControl("CanHibernate")) {
         controlLogin1Connection("Hibernate");
     }
 }
 
-void SysdbusRegister::Suspend(const bool state)
+void SysdbusRegister::Suspend()
 {
-    if ("yes" == canControl("CanSuspend") && state) {
+    if ("yes" == canControl("CanSuspend")) {
         controlLogin1Connection("Suspend");
     }
 }
 
-void SysdbusRegister::PowerOff(const bool state)
+void SysdbusRegister::PowerOff()
 {
-    if ("yes" == canControl("CanPowerOff") && state) {
+    if ("yes" == canControl("CanPowerOff")) {
         controlLogin1Connection("PowerOff");
     }
 }
 
-void SysdbusRegister::Reboot(const bool state)
+void SysdbusRegister::SuspendThenHibernate()
 {
-    if ("yes" == canControl("CanReboot") && state) {
-        controlLogin1Connection("Reboot");
-    }
-}
-
-void SysdbusRegister::SuspendThenHibernate(const bool state)
-{
-    if ("yes" == canControl("CanSuspendThenHibernate") && state) {
+    if ("yes" == canControl("CanSuspendThenHibernate")) {
         m_susThenHibSet->beginGroup("Sleep");
         m_susThenHibSet->setValue("HibernateDelaySec", 7200);
         m_susThenHibSet->endGroup();
@@ -388,24 +299,16 @@ void SysdbusRegister::SuspendThenHibernate(const bool state)
     }
 }
 
-int SysdbusRegister::getCpuInfo()
+void SysdbusRegister::SetSystemConfig(const QString userName, const QString key, const QString value)
 {
-    QFile file("/proc/cpuinfo");
-    if (!file.open(QIODevice::ReadOnly)) {
-        qDebug() << file.errorString();
-    }
-    m_cpuType = file.readAll();
-    QString type = m_cpuType;
-    file.close();
-    if (-1 != type.indexOf("ZHAOXIN", 0, Qt::CaseInsensitive)) {
-        return ZHAOXIN;
-    } else if (-1 != type.indexOf("D2000", 0, Qt::CaseInsensitive)) {
-        return Phytium;
-    } else if (-1 != type.indexOf("3A5000", 0, Qt::CaseInsensitive)) {
-        return Loongson3A5000;
-    } else if (-1 != type.indexOf("Phytium", 0, Qt::CaseInsensitive)) {
-        return Phytium;
-    } else {
-        return OTHER;
+    m_powerConfig->updatePowerConfig(key, value);
+    if (m_userMap.size() > 1) {
+        emit SystemConfigChanged(userName, key, value);
     }
 }
+
+QString SysdbusRegister::GetSystemConfig(const QString key)
+{
+    return m_powerConfig->getPowerConfig(key);
+}
+

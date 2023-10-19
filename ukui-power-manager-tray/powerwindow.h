@@ -18,53 +18,35 @@
 #ifndef POWERWINDOW_H
 #define POWERWINDOW_H
 
-#include "engine_common.h"
-#include "percentagelabel.h"
-#include "divider.h"
-#include "batteryicon.h"
-#include "stateslider.h"
-
 #include <QWidget>
 #include <QStyleOption>
 #include <QPainter>
 #include <QDebug>
-#include <QDBusInterface>
 #include <QGSettings>
 #include <QGuiApplication>
 #include <QScreen>
-#include <QDBusReply>
 #include <QLabel>
 #include <QVBoxLayout>
-#include "enginedevice.h"
 #include <QListWidgetItem>
 #include <QSlider>
 #include <QMouseEvent>
-#include <QMap>
 #include <QProcess>
 #include <QFont>
 #include <QPushButton>
 #include <QToolButton>
+
 #include "kylable.h"
+#include "kslider.h"
+#include "divider.h"
+#include "customstyle.h"
+#include "powersupplydev.h"
 
-#define KYLIN_BATTERY_CHARGING0_PATH1           ":/charging/battery1/1.svg"
-#define KYLIN_BATTERY_CHARGING10_PATH1           ":/charging/battery1/1.svg"
-#define KYLIN_BATTERY_CHARGING20_PATH1           ":/charging/battery1/1.svg"
-#define KYLIN_BATTERY_CHARGING30_PATH1           ":/charging/battery1/1.svg"
-#define KYLIN_BATTERY_CHARGING40_PATH1           ":/charging/battery1/1.svg"
-#define KYLIN_BATTERY_CHARGING50_PATH1           ":/charging/battery1/1.svg"
-#define KYLIN_BATTERY_CHARGING60_PATH1           ":/charging/battery1/1.svg"
-#define KYLIN_BATTERY_CHARGING70_PATH1           ":/charging/battery1/1.svg"
-#define KYLIN_BATTERY_CHARGING80_PATH1           ":/charging/battery1/1.svg"
-#define KYLIN_BATTERY_CHARGING90_PATH1           ":/charging/battery1/1.svg"
-#define KYLIN_BATTERY_CHARGING100_PATH1          ":/charging/battery1/1.svg"
-#define KYLIN_BATTERY_00_PATH1                  ":/charging/battery1/1.svg"
-
-#define POWER_MANAGER_CONF_PATH  "/etc/power/power-manager.conf"
-#define POWER_MANAGER_CONF_PREFIX "config"
+using namespace kdk;
 
 class powerwindow : public QWidget
 {
     Q_OBJECT
+
 public:
     explicit powerwindow(QWidget *parent = nullptr);
     ~powerwindow();
@@ -76,65 +58,64 @@ public:
         PanelRight
     };
 
-    void set_window_position();
+    void setWindowPosition();
     void setWindowProperty();
     void initUI();
     void initgsetting();
-    QGSettings *settings;
 
     QVBoxLayout  *m_pmainlayout    = nullptr;
     QHBoxLayout  *m_toplayout      = nullptr;
     QHBoxLayout  *m_firstlayout    = nullptr;
-    QHBoxLayout  *lastlayout       = nullptr;
-    QHBoxLayout  *m_statelayout  = nullptr;
+    QHBoxLayout  *m_lastlayout     = nullptr;
+    QHBoxLayout  *m_statelayout    = nullptr;
 
     QWidget      *m_firstwidget;
-    QWidget      *lastWidget;
+    QWidget      *m_lastWidget;
     QWidget      *m_topwidget;
     QWidget      *m_statewidget;
 
-    BatteryIcon *iconButton;
-    PercentageLabel *percentageLabel;
-    QLabel *powerStateLabel;
-    QLabel *powerTimeToEmpty;
-    QLabel *toplabel;
-    QToolButton *m_enduranceIconButtun;
-    QToolButton *m_performanceIconButtun;
+    QPushButton  *m_iconButton;
+    QLabel       *m_percentageLabel;
+    QLabel       *m_powerStateLabel;
+    QLabel       *m_toplabel;
+    QToolButton  *m_enduranceIconButtun;
+    QToolButton  *m_performanceIconButtun;
 
-    Divider *m_segmentationLine_1;
-    Divider *m_segmentationLine_2;
+    Divider      *m_segmentationLine_1;
+    Divider      *m_segmentationLine_2;
 
-    StateSlider *m_StateSlider;
+    KSlider      *m_StateSlider;
+    KyLable      *m_settingLabel;
 
-    EngineDevice* ed;
-    QListWidget *listWidget;
-    QMap<DEVICE*,QListWidgetItem*> device_item_map;
-    KyLable *settingLabel;
-    void get_power_list();
-    void setSliderValue();
+    void setIconName(QString iconName);
+    void setAcOnlineState(bool acOnlineState);
+    void setBatteryState(int iBatteryState);
+    void setBatteryPercentage(int iBatteryPercentage);
+    void setShowPowerLeftTime(int iShowPowerLeftTime);
+    void setBatteryLeftTime(qlonglong timeToFull, qlonglong timeToEmpty);
+    void setPowerStateLabelForAcOnlineChanged();
+    void setPowerStateLabelForBatteryInfoChanged();
+    void setPercentageLabelFontsize();
 
-protected:
-    void paintEvent(QPaintEvent *e);
 private :
-    QDBusInterface   *m_pServiceInterface;                            // 获取任务栏的高度
-    QGSettings       *m_pPanelSetting = nullptr;
-    int              m_nScreenWidth;                                  // 屏幕分辨率的宽
-    int              m_nScreenHeight;                                 // 屏幕分辨率的高
-    int              m_pPeonySite;                                    // 任务栏位置
-    int              deviceNum = 0;
-    int              m_sysFontSize;
-    int              m_batteryState;
-    double transparency;
-    QGSettings *transparency_gsettings = nullptr;
-    QDBusInterface *m_notifyInterface;
-//    QGSettings *m_PowerManagerGsettings;
+    int           m_deviceNum = 0;
+    double        m_sysFontSize;
 
-    QPointer<QDBusInterface> m_powerManagerInterface;
-    QPointer<QSettings> m_powerConfig;
-    QPointer<QFileSystemWatcher> m_watcherPowerConfig;
-    int m_powerPolicyAC;
-    int m_powerPolicyBAT;
+    int           m_batteryState = battery_state_last;
+    bool          m_batteryStateChanged = false;
+    int           m_batteryPercentage;
+    bool          m_acOnlineState = true;
+    bool          m_acOnlineChange;
+    int           m_showBatteryLeftTime;
+    qlonglong     m_timeToFull;
+    qlonglong     m_timeToEmpty;
+    QString       m_iconName;
 
+    double        m_transparency;
+    QGSettings    *m_transparencyGsettings = nullptr;
+    QGSettings    *m_PowerManagerGsettings;
+    QGSettings    *m_styleSettings;
+    QDBusInterface    *m_interface;
 
     enum powerPolicy
     {
@@ -143,23 +124,16 @@ private :
         EnergySaving,
     };
 
-
     bool eventFilter(QObject *watched, QEvent *event);
+    void keyPressEvent(QKeyEvent *event);
     void watchTranspartency();
-    void initPowerConfig();
-    void getPowerConfig();
-    void setConfigValue(const QString key, const QVariant value);
+    void setSliderValue();
 
 private Q_SLOTS:
-
-    void batteryChange(int dev);
-    void onBatteryChanged(QStringList args);
-
-    void criticalBatteryNotify();
-    void lowBatteryNotify();
     void sliderValueChanged(int);
-    void powerConfigChangedHandle(const QString &path);
 
+protected:
+    void paintEvent(QPaintEvent *e);
 };
 
 #endif // POWERWINDOW_H

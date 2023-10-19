@@ -35,5 +35,4 @@ void Divider::paintEvent(QPaintEvent *e)
     p.drawRoundedRect(this->rect(), 6, 6);
     p.restore();
     return QFrame::paintEvent(e);
-
 }

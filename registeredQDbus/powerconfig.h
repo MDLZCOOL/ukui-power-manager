@@ -18,34 +18,61 @@
 #ifndef POWERCONFIG_H
 #define POWERCONFIG_H
 
-#include "../common/common.h"
+#include <QObject>
 #include <QSettings>
 #include <QFile>
 
-#define POWER_MANAGER_CONF_PATH "/etc/power/power-manager.conf"
+#define POWER_MANAGER_CONF_PATH   "/etc/power/power-manager.conf"
+#define CONFIG_GROUP_CONFIG       "config"
+
+#define POWER_MANAGER_FIRST_RUN   "powerManagerFirstRun"
+//电源策略(0:节能 1:平衡 2:性能)
+#define GSETTINGS_KEY_POWER_POLICY_AC          "powerPolicyAc"
+#define GSETTINGS_KEY_POWER_POLICY_BATTERY     "powerPolicyBattery"
+#define GSETTINGS_KEY_POWER_POLICY_BATTERY_BACKUP  "powerPolicyBatteryBackup"
+//空闲关闭显示器
+#define GSETTINGS_KEY_SLEEP_DISPLAY_AC         "sleepDisplayAc"
+#define GSETTINGS_KEY_SLEEP_DISPLAY_BATTERY    "sleepDisplayBattery"
+//空闲睡眠
+#define GSETTINGS_KEY_SLEEP_COMPUTER_AC        "sleepComputerAc"
+#define GSETTINGS_KEY_SLEEP_COMPUTER_BATTERY   "sleepComputerBattery"
+//盒盖事件触发操作
+#define GSETTINGS_KEY_BUTTON_LID_AC            "buttonLidAc"
+#define GSETTINGS_KEY_BUTTON_LID_BATTERY       "buttonLidBattery"
+
+//低电量百分百通知
+#define GSETTINGS_KEY_PERCENTAGE_LOW           "percentageLow"
+//极低电量
+#define GSETTINGS_KEY_PERCENTAGE_ACTION        "percentageAction"
+//极低电量时执行
+#define GSETTINGS_KEY_ACTION_CRITICAL_BATTERY  "actionCriticalBattery"
+
+//低电量时自动开启节能模式
+#define GSETTINGS_KEY_BATTERY_SAVE_SWITCH      "batterySaveSwitch"
+//低电量时自动开启节能模式
+#define GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE    "lowBatteryAutoSave"
+//节能模式降低亮度
+#define GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS    "batterySaveReduceBrightness"
+
+//亮度值
+#define GSETTINGS_KEY_BRIGHTNESS_AC            "brightnessAc"
 
 class PowerConfig : public QObject
 {
     Q_OBJECT
 public:
-    explicit PowerConfig(QObject *parent = Q_NULLPTR);
+    explicit PowerConfig(QObject *parent = nullptr);
     ~PowerConfig();
-    void updateConfData(const QString &key, const QVariant &value);
-    void initBrightness(const int brightness);
-private:
-    void initPowerConfig();
-    void vendorSpecialTreatment();
-    QString getProduct();
-    int getManufacturer();
-    int vendorTypeMatch(const QString &type);
-    bool isNeedConfig();
 
-    QPointer<QSettings> m_settings;
-    enum Vendor
-    {
-        UnKnown = 0,
-        Greatwall,
-    };
+    bool isFirstRun();
+    void updatePowerConfig(const QString &key, const QString &value);
+    QString getPowerConfig(const QString &key);
+
+private:
+    bool m_isFirstRun;
+    QSettings *m_qsettings;
+signals:
+
 };
 
 #endif // POWERCONFIG_H
