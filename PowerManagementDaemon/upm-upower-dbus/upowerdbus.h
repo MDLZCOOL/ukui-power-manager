@@ -21,6 +21,23 @@
 #include <QtDBus>
 #include <QDBusInterface>
 
+enum up_device_type
+{
+    up_device_type_unknown = 0,
+    up_device_type_line_power,
+    up_device_type_battery,
+    up_device_type_ups,
+    up_device_type_monitor,
+    up_device_type_mouse,
+    up_device_type_keyboard,
+    up_device_type_pda,
+    up_device_type_phone,
+    up_device_type_media_player,
+    up_device_type_tablet,
+    up_device_type_computer,
+    up_device_type_max
+};
+
 class UPowerDBus : public QObject
 {
     Q_OBJECT
@@ -29,6 +46,8 @@ public:
     ~UPowerDBus();
 
 private:
+    int getDeviceType(const QString &);
+
     void initDeviceInfo();
 
     void dealLidClosedMessage(bool);
