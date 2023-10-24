@@ -149,7 +149,7 @@ void Power::checkMachineType()
 
     if ("wayland" == qgetenv("XDG_SESSION_TYPE")) {
        m_isWayland = true;
-       qDebug() << "machine is wayland:" << m_isTablet;
+       qDebug() << "machine is wayland:" << m_isWayland;
     }
 }
 
@@ -234,6 +234,7 @@ void Power::initPluginWidget(QWidget *widget)
 
     qDebug() << "init general power main page";
     m_generalPowerTitleLabel = new TitleLabel(widget);
+    //~ contents_path /Power/General
     m_generalPowerTitleLabel->setText(tr("General"));
     verticalLayout->addWidget(m_generalPowerTitleLabel);
     generalPowerSettingsFrame(widget);
@@ -248,6 +249,7 @@ void Power::initPluginWidget(QWidget *widget)
 
     qDebug() << "init power plan main page";
     m_powerPlanTitleLabel = new TitleLabel(widget);
+    //~ contents_path /Power/Select power plan
     m_powerPlanTitleLabel->setText(tr("Select power plan"));
     verticalLayout->addWidget(m_powerPlanTitleLabel);
     powerPlanSettingsFrame(widget);
@@ -257,6 +259,7 @@ void Power::initPluginWidget(QWidget *widget)
 
     qDebug() << "init battery save plan main page";
     m_batterySavePlanTitleLabel = new TitleLabel(widget);
+    //~ contents_path /Power/Battery saving plan
     m_batterySavePlanTitleLabel->setText(tr("Battery saving plan"));
     verticalLayout->addWidget(m_batterySavePlanTitleLabel);
     batterySavePlanSettingsFrame(widget);
@@ -1092,14 +1095,3 @@ bool Power::buriedSettings(QString pluginName, QString settingsName, QString act
     return true;
 }
 
-void Power::initSearchText()
-{
-    //~ contents_path /Power/Power
-    tr("Power");
-    //~ contents_path /Power/General
-    tr("General");
-    //~ contents_path /Power/Select power plan
-    tr("Select power plan");
-    //~ contents_path /Power/Battery saving plan
-    tr("Battery saving plan");
-}

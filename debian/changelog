@@ -1,3 +1,10 @@
+ukui-power-manager (4.0.0.0-ok1.5) yangtze; urgency=medium
+
+  * 代码重构
+  * 通过设备类型判断是否是电源设备
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 24 Oct 2023 14:36:14 +0800
+
 ukui-power-manager (4.0.0.0-ok1.4) yangtze; urgency=medium
 
   * 解决编译问题

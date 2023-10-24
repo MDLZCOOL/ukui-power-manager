@@ -39,14 +39,14 @@ UPowerDBus::UPowerDBus(QObject *parent) : QObject(parent)
     QDBusReply<QList<QDBusObjectPath>> reply = dBusInterface.call("EnumerateDevices");
     if (dBusInterface.isValid()) {
         for (QDBusObjectPath dBusObjectPath : reply.value()) {
-            qDebug() << "dBusObjectPath:" << dBusObjectPath.path();
-            if (dBusObjectPath.path().contains("battery_")) {
-                m_batteryPathList << dBusObjectPath.path();
-                qDebug() << "battery dBusObjectPath:" << dBusObjectPath.path();
-            }
-            if (dBusObjectPath.path().contains("line_power_")){
+            int upDeviceType = getDeviceType(dBusObjectPath.path());
+            qDebug() << "device type:" << upDeviceType;
+            if (up_device_type_line_power == upDeviceType) {
                 m_linePowerPathList << dBusObjectPath.path();
                 qDebug() << "line_power dBusObjectPath:" << dBusObjectPath.path();
+            } else if (up_device_type_battery == upDeviceType) {
+                m_batteryPathList << dBusObjectPath.path();
+                qDebug() << "battery dBusObjectPath:" << dBusObjectPath.path();
             }
         }
     }
@@ -57,6 +57,23 @@ UPowerDBus::UPowerDBus(QObject *parent) : QObject(parent)
 UPowerDBus::~UPowerDBus()
 {
     delete m_DBusInterface;
+}
+
+int UPowerDBus::getDeviceType(const QString &dBusPath)
+{
+    qDebug() << "device dBus object path:" << dBusPath;
+
+    QDBusInterface dBusInterface("org.freedesktop.UPower",
+                                 dBusPath,
+                                 "org.freedesktop.DBus.Properties",
+                                 QDBusConnection::systemBus());
+    QDBusReply<QVariant> reply = dBusInterface.call("Get", "org.freedesktop.UPower.Device", "Type");
+    if (reply.isValid()) {
+        return reply.value().toInt();
+    } else {
+        qDebug() << "Get device type failed";
+        return up_device_type_unknown;
+    }
 }
 
 void UPowerDBus::initDeviceInfo()
