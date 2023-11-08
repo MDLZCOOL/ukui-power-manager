@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok0.0) nile; urgency=medium
+
+  * update to nile
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 08 Nov 2023 14:40:31 +0800
+
 ukui-power-manager (4.0.0.0-ok1.5) yangtze; urgency=medium
 
   * 代码重构
