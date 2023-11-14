@@ -374,6 +374,10 @@
       <default>false</default>
       <summary>power policy current</summary>
     </key>
+    <key name="low-battery-auto-soft-freeze-mode" type="b">
+      <default>false</default>
+      <summary>low power enable soft freeze mode</summary>
+    </key>
     <key name="battery-save-reduce-brightness" type="b">
       <default>false</default>
       <summary>power policy current</summary>

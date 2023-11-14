@@ -37,7 +37,7 @@ Depends: dbus-x11,
          systemd,
          upower,
          ${misc:Depends},
-         ${shlibs:Depends},
+#         ${shlibs:Depends},
 Replaces: ukui-power-manager-common,
           ukui-control-center(<<3.22.1.25-ok2),
 Breaks: ukui-control-center(<<3.22.1.25-ok2)

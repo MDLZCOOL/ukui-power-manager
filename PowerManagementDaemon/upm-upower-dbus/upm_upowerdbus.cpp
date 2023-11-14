@@ -52,6 +52,13 @@ UpmUpowerDBus *UpmUpowerDBus::self()
     return s_upowerDBus;
 }
 
+void UpmUpowerDBus::refreshBatteryInfo()
+{
+    for (int batteryNum = 0; batteryNum < m_batteryDBusVector.size(); ++batteryNum) {
+        m_batteryDBusVector.at(batteryNum)->refreshBatteryInfo();
+    }
+}
+
 void UpmUpowerDBus::dealLidStateChanged(bool value)
 {
     qDebug() << "lid state changed:" << value;

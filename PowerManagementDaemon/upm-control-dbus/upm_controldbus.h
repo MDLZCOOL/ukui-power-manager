@@ -69,6 +69,7 @@ public:
 
     QString getUpmSystemConfig(const QString &key);
     void setUpmSystemConfig(const QString &key, const QString &value);
+    void setUpmBoolConfig(const QString &key, bool value);
     void controlDisplay(const QString &action);
     void turnOffDisplaySignal();
     void delayLockScreen(const QString &action);

@@ -84,7 +84,7 @@ UpmLowPower::UpmLowPower(QObject *parent) : QObject(parent)
         UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, false);
     } else {
         if (true == m_enableBatterySaver) {
-            UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, true);
+            dealBatterySaveSwitchChanged(true);
         }
     }
 }
@@ -96,15 +96,6 @@ int UpmLowPower::getPowerPolicyBattery(const QString &configName)
         return value.toInt();
     } else {
         return power_policy_unknown;
-    }
-}
-
-void UpmLowPower::setUpmSystemConfig(const QString &key, bool value)
-{
-    if (true == value) {
-        UpmControlDBus::self()->setUpmSystemConfig(key, "true");
-    } else {
-        UpmControlDBus::self()->setUpmSystemConfig(key, "false");
     }
 }
 
@@ -144,8 +135,8 @@ void UpmLowPower::dealBatterySaveSwitchChanged(QVariant value)
 {
     int policy = power_policy_unknown;
     m_enableBatterySaver = value.toBool();
-    setUpmSystemConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH,
-                       m_enableBatterySaver);
+    UpmControlDBus::self()->setUpmBoolConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH,
+                                             m_enableBatterySaver);
     if (true == m_enableBatterySaver) {
         policy = getPowerPolicyBattery(GSETTINGS_KEY_POWER_POLICY_BATTERY);
         UpmGsettings::self()->setGsettingsConfig(
@@ -173,8 +164,8 @@ void UpmLowPower::dealBatterySaveSwitchChanged(QVariant value)
 void UpmLowPower::dealLowBatteryAutoSaveChanged(QVariant value)
 {
     m_autoEnableBatterySaver = value.toBool();
-    setUpmSystemConfig(GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE,
-                       m_autoEnableBatterySaver);
+    UpmControlDBus::self()->setUpmBoolConfig(GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE,
+                                             m_autoEnableBatterySaver);
     if (true == m_enableBatterySaver) {
         return ;
     }
@@ -187,8 +178,8 @@ void UpmLowPower::dealLowBatteryAutoSaveChanged(QVariant value)
 void UpmLowPower::dealBatterySaveReduceBrightnessChanged(QVariant value)
 {
     m_enableReduceBrightness = value.toBool();
-    setUpmSystemConfig(GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS,
-                       m_enableReduceBrightness);
+    UpmControlDBus::self()->setUpmBoolConfig(GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS,
+                                             m_enableReduceBrightness);
     if (false == m_enableReduceBrightness) {
         if (true == m_enableBatterySaver) {
             UpmControlDBus::self()->controlPowerManagement(
