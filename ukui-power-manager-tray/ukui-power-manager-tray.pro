@@ -27,7 +27,14 @@ DEFINES += QT_DEPRECATED_WARNINGS
 TRANSLATIONS+=\
     translations/ukui-power-manager-tray_bo_CN.ts \
     translations/ukui-power-manager-tray_zh_CN.ts \
-    translations/ukui-power-manager-tray_tr.ts
+    translations/ukui-power-manager-tray_zh_HK.ts \
+    translations/ukui-power-manager-tray_ug.ts \
+    translations/ukui-power-manager-tray_ky.ts \
+    translations/ukui-power-manager-tray_kk.ts \
+    translations/ukui-power-manager-tray_mn.ts \
+    translations/ukui-power-manager-tray_de.ts \
+    translations/ukui-power-manager-tray_es.ts \
+    translations/ukui-power-manager-tray_fr.ts
 
 QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/tray/translations/
 

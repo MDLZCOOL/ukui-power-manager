@@ -46,7 +46,6 @@ private:
 
     int getPowerPolicyBattery(const QString &configName);
 
-    void setUpmSystemConfig(const QString &key, bool value);
     void batteryPercentageLowAction();
     void batteryPercentageRecoveryAction();
 

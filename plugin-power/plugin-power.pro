@@ -39,4 +39,12 @@ SOURCES += \
 
 TRANSLATIONS += \
     translations/zh_CN.ts \
-    translations/bo_CN.ts
+    translations/bo_CN.ts \
+    translations/zh_HK.ts \
+    translations/ug.ts \
+    translations/ky.ts \
+    translations/kk.ts \
+    translations/mn.ts \
+    translations/de.ts \
+    translations/es.ts \
+    translations/fr.ts

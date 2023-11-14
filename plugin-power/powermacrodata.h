@@ -23,12 +23,18 @@
 #define MACHINE_TYPE_ONLY_TABLET        2
 #define MACHINE_TYPE_PC_AND_TABLET      3
 
+#define POWER_SUPPLY_TYPE_BATTERY       2
+
 #define FIXES 60
 
 #define STYLE_FONT_SCHEMA     "org.ukui.style"
 
-#define PROC_MANAGER            "org.ukui.process-manager"
-#define RESOURCE_LIMIT_ENABLE   "resourceLimitEnable"
+#define PROC_MANAGER             "org.ukui.process-manager"
+#define RESOURCE_LIMIT_ENABLED   "resourceLimitEnabled"
+
+#define SOFT_FREEZE_MODE         "org.ukui.process-manager.soft-freeze-mode"
+#define SOFT_FREEZE_MODE_ENABLED "enabled"
+#define INCREASED_BATTERY_REMAINING_TIME   "increasedBatteryRemainingTime"
 
 #define SCREENSAVER_SCHEMA         "org.ukui.screensaver"
 #define SLEEP_ACTIVATION_ENABLED   "sleepActivationEnabled"
@@ -55,6 +61,8 @@
 #define GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE    "lowBatteryAutoSave"
 //节能模式降低亮度
 #define GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS    "batterySaveReduceBrightness"
+//低电量时自动开启软冻模式
+#define GSETTINGS_KEY_LOW_BATTERY_AUTO_SOFT_FREEZE_MODE    "lowBatteryAutoSoftFreezeMode"
 //低电量百分百通知
 #define GSETTINGS_KEY_PERCENTAGE_LOW           "percentageLow"
 //极低电量

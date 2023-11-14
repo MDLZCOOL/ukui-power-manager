@@ -28,6 +28,7 @@
 #include "upm_powerchanged.h"
 #include "upm_lid.h"
 #include "upm_lowpower.h"
+#include "upm_fractionalfreezing.h"
 
 #include "upm_externalinterface.h"
 
@@ -44,6 +45,7 @@ private:
     UpmPowerChanged *m_powerChanged;
     UpmLid *m_lid;
     UpmLowPower *m_lowPower;
+    UpmFractionalFreezing *m_fractionalFreezing;
 
     int m_powerPolicyAc;
     int m_powerPolicyBattery;
