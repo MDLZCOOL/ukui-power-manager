@@ -1,3 +1,10 @@
+ukui-power-manager (4.10.0.0-ok1.0) nile; urgency=medium
+
+  * 新增需求：分级冻结、软冻模式
+  * 新增语言支持：哈、维、柯、繁、藏、蒙、德、西、法
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 14 Nov 2023 09:26:06 +0800
+
 ukui-power-manager (4.10.0.0-ok0.0) nile; urgency=medium
 
   * update to nile
