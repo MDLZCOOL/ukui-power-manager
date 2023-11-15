@@ -32,6 +32,8 @@ public:
     ~UpmUpowerDBus();
     static UpmUpowerDBus* self();
 
+    void refreshBatteryInfo();
+
 private:
     UPowerDBus *m_upowerDBus;
 

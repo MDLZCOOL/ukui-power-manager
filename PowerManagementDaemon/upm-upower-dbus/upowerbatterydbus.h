@@ -33,6 +33,8 @@ private:
 
     int m_batteryId;
 
+    QString m_batteryDBusPath;
+
     QDBusInterface *m_DBusInterface;
 
     int m_batteryState;
@@ -78,6 +80,7 @@ public:
     int getWarninglevel();
     QString getBatteryVendor();
     QString getBatteryModel();
+    void refreshBatteryInfo();
 };
 
 #endif // UPOWERBATTERYDBUS_H

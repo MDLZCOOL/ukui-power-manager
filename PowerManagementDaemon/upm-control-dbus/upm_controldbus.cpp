@@ -114,6 +114,16 @@ void UpmControlDBus::setUpmSystemConfig(const QString &key, const QString &value
     dBusInterface.call(UPM_DBUS_METHOD_SET_SYS_CONFIG, m_userName, key, value);
 }
 
+void UpmControlDBus::setUpmBoolConfig(const QString &key, bool value)
+{
+    if (true == value) {
+        setUpmSystemConfig(key, "true");
+    } else {
+        setUpmSystemConfig(key, "false");
+    }
+}
+
+
 void UpmControlDBus::controlDisplay(const QString &action)
 {
     if (false == m_userActive) {

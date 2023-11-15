@@ -53,16 +53,14 @@ QWidget * Power::pluginUi()
         const QByteArray powerManagerID(POWER_MANAGER_SETTINGS);
         const QByteArray sessionID(SCREENSAVER_SCHEMA);
         const QByteArray procID(PROC_MANAGER);
-        if (QGSettings::isSchemaInstalled(procID)) {
-            m_procManagerSettings = new QGSettings(procID, QByteArray(), this);
-        }
-
-        if (QGSettings::isSchemaInstalled(powerManagerID)
-        && QGSettings::isSchemaInstalled(styleID)
-        && QGSettings::isSchemaInstalled(sessionID)) {
+        const QByteArray softFreezeModeID(SOFT_FREEZE_MODE);
+        if (QGSettings::isSchemaInstalled(powerManagerID) && QGSettings::isSchemaInstalled(styleID)
+        && QGSettings::isSchemaInstalled(sessionID) && QGSettings::isSchemaInstalled(procID)) {
             m_powerManagerSettings = new QGSettings(powerManagerID, QByteArray(), this);
             m_styleSettings = new QGSettings(styleID, QByteArray(), this);
             m_screenSettings = new QGSettings(sessionID, QByteArray(), this);
+            m_procManagerSettings = new QGSettings(procID, QByteArray(), this);
+            m_softFreezeModeSettings = new QGSettings(softFreezeModeID, QByteArray(), this);
 
             checkMachineType();
             initLogin1DBus();
@@ -90,14 +88,33 @@ QWidget * Power::pluginUi()
                 }
             });
 
-            if (m_procManagerSettings != nullptr &&
-                m_procManagerSettings->keys().contains("resourceLimitEnable")) {
-                connect(m_procManagerSettings, &QGSettings::changed, [=](QString key) {
-                    if (RESOURCE_LIMIT_ENABLE == key) {
-                        m_generalPowerDRSBtn->setChecked(m_procManagerSettings->get(key).toBool());
+            connect(m_procManagerSettings, &QGSettings::changed, [=](QString key) {
+                qDebug() << "m_procManagerSettings key:" << key;
+                if (RESOURCE_LIMIT_ENABLED == key) {
+                    bool resourceLimitEnabled = m_procManagerSettings->get(RESOURCE_LIMIT_ENABLED).toBool();
+                    m_fractionalFreezingBtn->setChecked(resourceLimitEnabled);
+                    if (false == resourceLimitEnabled) {
+                        m_softFreezeModeSettings->set(SOFT_FREEZE_MODE_ENABLED, false);
+                        m_softFreezeModeFrame->hide();
+                    } else {
+                        m_softFreezeModeFrame->show();
                     }
-                });
-            }
+                }
+            });
+
+            connect(m_softFreezeModeSettings, &QGSettings::changed, [=](QString key) {
+                qDebug() << "m_softFreezeModeSettings key:" << key;
+                bool resourceLimitEnabled = m_procManagerSettings->get(RESOURCE_LIMIT_ENABLED).toBool();
+                bool softFreezeModeEnable = m_softFreezeModeSettings->get(SOFT_FREEZE_MODE_ENABLED).toBool();
+                if (SOFT_FREEZE_MODE_ENABLED == key) {
+                    if (true == resourceLimitEnabled) {
+                        m_softFreezeModeBtn->setChecked(softFreezeModeEnable);
+                    } else {
+                        m_softFreezeModeBtn->setChecked(false);
+                    }
+                }
+                setSoftFreezeModeHintText();
+            });
 
             connect(m_styleSettings, &QGSettings::changed, [=](QString key) {
                 if("systemFont" == key || "systemFontSize" == key) {
@@ -191,7 +208,9 @@ void Power::initUpowerDBus()
     QDBusReply<QList<QDBusObjectPath>> reply = dBusInterface.call("EnumerateDevices");
     if (dBusInterface.isValid()) {
         for (QDBusObjectPath dBusObjectPath : reply.value()) {
-            if (dBusObjectPath.path().contains("battery_")) {
+            int upDeviceType = getDeviceType(dBusObjectPath.path());
+            qDebug() << "device type:" << upDeviceType;
+            if (POWER_SUPPLY_TYPE_BATTERY == upDeviceType) {
                 m_hasBattery = true;
                 qDebug() << "battery dBusObjectPath:" << dBusObjectPath.path();
                 break;
@@ -239,10 +258,6 @@ void Power::initPluginWidget(QWidget *widget)
     verticalLayout->addWidget(m_generalPowerTitleLabel);
     generalPowerSettingsFrame(widget);
     verticalLayout->addWidget(m_generalPowerFrame);
-
-    qDebug() << "init dynamic resource scheduling main page";
-    generalPowerDRSSettingsFrame(widget);
-    verticalLayout->addWidget(m_generalPowerDRSFrame);
 
     m_spacerItem = new QSpacerItem(20, 24, QSizePolicy::Fixed);
     verticalLayout->addSpacerItem(m_spacerItem);
@@ -323,42 +338,18 @@ void Power::generalPowerSettingsFrame(QWidget *widget)
         m_closeLidActionFrame->hide();
         m_closeLidActionLine->hide();
     }
-}
 
-void Power::generalPowerDRSSettingsFrame(QWidget *widget)
-{
-    m_generalPowerDRSFrame = new QFrame(widget);
-    m_generalPowerDRSFrame->setMinimumSize(QSize(550, 0));
-    m_generalPowerDRSFrame->setMaximumSize(QSize(16777215, 16777215));
-    m_generalPowerDRSFrame->setFrameShape(QFrame::Box);
+    qDebug() << "init UI: fractional freezing";
+    addButtonWithHintSubFrame(m_generalPowerFrame, &m_fractionalFreezingFrame,
+                              m_generalPowerLayout, &m_fractionalFreezingLine,
+                              &m_fractionalFreezingLabel, &m_fractionalFreezingBtn,
+                              &m_fractionalFreezingHintLabel, "fractionalFreezing");
 
-    m_DRSHBoxLayout = new QHBoxLayout(m_generalPowerDRSFrame);
-    m_DRSHBoxLayout->setContentsMargins(16, 0, 16, 0);
-
-    m_generalPowerDRSLabel = new QLabel(m_generalPowerDRSFrame);
-    m_generalPowerDRSLabel->setAlignment(Qt::AlignBottom);
-    m_generalPowerDRSLabel->setFixedWidth(550);
-
-    m_DRSDetialLabel = new FixLabel(widget);
-    m_DRSDetialLabel->setText(tr("Reduce the occupation of backend running program resources and ensure smooth operation of key and focus applications."));
-    m_DRSDetialLabel->setFixedWidth(550);
-    m_DRSDetialLabel->setAlignment(Qt::AlignTop);
-
-    QVBoxLayout *DRSLabelLayout = new QVBoxLayout(m_generalPowerDRSFrame);
-    DRSLabelLayout->setSpacing(0);
-    DRSLabelLayout->setContentsMargins(0,0,0,0);
-    DRSLabelLayout->addWidget(m_generalPowerDRSLabel);
-    DRSLabelLayout->addWidget(m_DRSDetialLabel);
-
-    m_generalPowerDRSBtn = new KSwitchButton(m_generalPowerDRSFrame);
-
-    m_DRSHBoxLayout->addLayout(DRSLabelLayout);
-    m_DRSHBoxLayout->addStretch();
-    m_DRSHBoxLayout->addWidget(m_generalPowerDRSBtn);
-
-#ifndef UKCC2309
-    m_generalPowerDRSFrame->hide();
-#endif
+    qDebug() << "init UI: soft freeze mode";
+    addButtonWithHintSubFrame(m_generalPowerFrame, &m_softFreezeModeFrame,
+                              m_generalPowerLayout, &m_softFreezeModeLine,
+                              &m_softFreezeModeLabel, &m_softFreezeModeBtn,
+                              &m_softFreezeModeHintLabel, "softFreezeMode");
 }
 
 void Power::powerPlanSettingsFrame(QWidget *widget)
@@ -403,6 +394,12 @@ void Power::batterySavePlanSettingsFrame(QWidget *widget)
                       m_batterySavePlanLayout, &m_reduceBrightnessSwitchLine,
                       &m_reduceBrightnessSwitchLabel, &m_reduceBrightnessSwitchBtn,
                       "reduceBrightnessSwitch");
+
+    qDebug() << "init UI: low power auto soft freeze mode switch";
+    addButtonSubFrame(m_batterySavePlanFrame, &m_lowPowerAutoSoftFreezeModeSwitchFrame,
+                      m_batterySavePlanLayout, &m_lowPowerAutoSoftFreezeModeSwitchLine,
+                      &m_lowPowerAutoSoftFreezeModeSwitchLabel, &m_lowPowerAutoSoftFreezeModeSwitchBtn,
+                      "lowPowerAutoSoftFreezeModeSwitch");
 
     qDebug() << "init UI: low power notification";
     addComboBoxSubFrame(m_batterySavePlanFrame, &m_lowPowerNotificationFrame,
@@ -490,6 +487,44 @@ void Power::addButtonSubFrame(
     SubFrameLayout->addWidget(*subFrameLabel);
     SubFrameLayout->addStretch();
     SubFrameLayout->addWidget(*button);
+
+    vBoxLayout->addWidget(*subFrame);
+    (*lineBetween) = setLine(fatherFrame);
+    vBoxLayout->addWidget(*lineBetween);
+}
+
+void Power::addButtonWithHintSubFrame(
+        QFrame *fatherFrame, QFrame **subFrame,
+        QVBoxLayout *vBoxLayout, QFrame **lineBetween,
+        QLabel **subFrameLabel, KSwitchButton **button,
+        LightLabel **hintLabel, const QString &buttonName)
+{
+    (*subFrame) = new QFrame(fatherFrame);
+    setFrame_Noframe(*subFrame);
+
+    QHBoxLayout *hintFrameLayout = new QHBoxLayout(*subFrame);
+    QVBoxLayout *hintLabelLayout = new QVBoxLayout(*subFrame);
+    hintFrameLayout->setContentsMargins(16, 0, 16, 0);
+
+    (*subFrameLabel) = new QLabel(*subFrame);
+    (*subFrameLabel)->setFixedWidth(550);
+    (*subFrameLabel)->setAlignment(Qt::AlignBottom);
+
+    (*hintLabel) = new LightLabel(*subFrame);
+    (*hintLabel)->setFixedWidth(550);
+    (*hintLabel)->setAlignment(Qt::AlignTop);
+
+    hintLabelLayout->setSpacing(0);
+    hintLabelLayout->setContentsMargins(0, 0, 0, 0);
+    hintLabelLayout->addWidget(*subFrameLabel);
+    hintLabelLayout->addWidget(*hintLabel);
+
+    (*button) = new KSwitchButton(*subFrame);
+    (*button)->setObjectName(buttonName);
+
+    hintFrameLayout->addLayout(hintLabelLayout);
+    hintFrameLayout->addStretch();
+    hintFrameLayout->addWidget(*button);
 
     vBoxLayout->addWidget(*subFrame);
     (*lineBetween) = setLine(fatherFrame);
@@ -592,9 +627,15 @@ void Power::setupLableText()
         m_closeLidActionLabel->setToolTip(tr("Notebook cover"));
     }
 
-    if (QLabelSetText(m_generalPowerDRSLabel, tr("Dynamic resource scheduling"))) {
-        m_generalPowerDRSLabel->setToolTip(tr("Dynamic resource scheduling"));
+    if (QLabelSetText(m_fractionalFreezingLabel, tr("Fractional freezing"))) {
+        m_fractionalFreezingLabel->setToolTip(tr("Fractional freezing"));
     }
+    m_fractionalFreezingHintLabel->setText(tr("It can improve the smoothness of the system, and there may be stuttering after shutdown."));
+
+    if (QLabelSetText(m_softFreezeModeLabel, tr("Soft freeze mode"))) {
+        m_softFreezeModeLabel->setToolTip(tr("Soft freeze mode"));
+    }
+    setSoftFreezeModeHintText();
 
     if (QLabelSetText(m_acPolicyLabel, tr("Using power"))) {
         m_acPolicyLabel->setToolTip(tr("Using power"));
@@ -616,6 +657,10 @@ void Power::setupLableText()
         m_lowPowerAutoBatterySaveSwitchLabel->setToolTip(tr("Auto display brightness level"));
     }
 
+    if (QLabelSetText(m_lowPowerAutoSoftFreezeModeSwitchLabel, tr("Automatically run soft freeze mode when low battery"))) {
+        m_lowPowerAutoSoftFreezeModeSwitchLabel->setToolTip(tr("Automatically run soft freeze mode when low battery"));
+    }
+
     if (QLabelSetText(m_lowPowerNotificationLabel, tr("Low battery notification"))) {
         m_lowPowerNotificationLabel->setToolTip(tr("Low battery notification"));
     }
@@ -625,6 +670,10 @@ void Power::setupLableText()
     }
 
     m_criticalPercentageActionLabel->setText(tr("Run"));
+
+    if (QLabelSetText(m_showBatteryTimeLabel, tr("Display remaining charging time and usage time"))) {
+        m_showBatteryTimeLabel->setToolTip(tr("Display remaining charging time and usage time"));
+    }
 }
 
 void Power::setupComboBoxText()
@@ -729,9 +778,16 @@ void Power::initWidgetValue()
                 m_closeLidActionComboBox->findData(
                     m_powerManagerSettings->get(GSETTINGS_KEY_BUTTON_LID_AC).toString()));
 
-    if (m_procManagerSettings != nullptr &&
-        m_procManagerSettings->keys().contains("resourceLimitEnable")) {
-        m_generalPowerDRSBtn->setChecked(m_procManagerSettings->get(RESOURCE_LIMIT_ENABLE).toBool());
+    bool resourceLimitEnabled = m_procManagerSettings->get(RESOURCE_LIMIT_ENABLED).toBool();
+    m_fractionalFreezingBtn->setChecked(resourceLimitEnabled);
+
+    if (true == resourceLimitEnabled) {
+        m_softFreezeModeBtn->setChecked(
+                    m_softFreezeModeSettings->get(SOFT_FREEZE_MODE_ENABLED).toBool());
+        m_softFreezeModeFrame->show();
+    } else {
+        m_softFreezeModeBtn->setChecked(false);
+        m_softFreezeModeFrame->hide();
     }
 
     int policy = m_powerManagerSettings->get(GSETTINGS_KEY_POWER_POLICY_AC).toInt();
@@ -772,6 +828,9 @@ void Power::initWidgetValue()
 
     m_reduceBrightnessSwitchBtn->setChecked(
                 m_powerManagerSettings->get(GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS).toBool());
+
+    m_lowPowerAutoSoftFreezeModeSwitchBtn->setChecked(
+                m_powerManagerSettings->get(GSETTINGS_KEY_LOW_BATTERY_AUTO_SOFT_FREEZE_MODE).toBool());
 
     m_lowPowerNotificationComboBox->setCurrentIndex(
                 m_powerManagerSettings->get(GSETTINGS_KEY_PERCENTAGE_LOW).toInt() / 10 - 1);
@@ -852,11 +911,14 @@ void Power::connectWidgetSignals()
         m_powerManagerSettings->set(GSETTINGS_KEY_BUTTON_LID_BATTERY, m_closeLidActionComboBox->itemData(index));
     });
 
-    connect(m_generalPowerDRSBtn, &KSwitchButton::clicked, this, [=](bool checked){
-        Power::buriedSettings(name(), "whether to enable dynamic resource scheduling", QString("select"), checked ? "true" : "false");
-        if (m_procManagerSettings != nullptr && m_procManagerSettings->keys().contains("resourceLimitEnable")) {
-            m_procManagerSettings->set(RESOURCE_LIMIT_ENABLE, checked);
-        }
+    connect(m_fractionalFreezingBtn, &KSwitchButton::clicked, this, [=](bool checked){
+        Power::buriedSettings(name(), "whether to enable fractional freezing", QString("select"), checked ? "true" : "false");
+        m_procManagerSettings->set(RESOURCE_LIMIT_ENABLED, checked);
+    });
+
+    connect(m_softFreezeModeBtn, &KSwitchButton::clicked, this, [=](bool checked){
+        Power::buriedSettings(name(), "whether to enable soft freeze mode", QString("select"), checked ? "true" : "false");
+        m_softFreezeModeSettings->set(SOFT_FREEZE_MODE_ENABLED, checked);
     });
 
     connect(m_acPolicyComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
@@ -891,13 +953,18 @@ void Power::connectWidgetSignals()
         m_powerManagerSettings->set(GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE, checked);
     });
 
+    connect(m_lowPowerAutoSoftFreezeModeSwitchBtn, &KSwitchButton::clicked, this, [=](bool checked){
+        Power::buriedSettings(name(), "whether to enable soft freeze mode is autoturned on when the battery is low", QString("select"), checked ? "true" : "false");
+        m_powerManagerSettings->set(GSETTINGS_KEY_LOW_BATTERY_AUTO_SOFT_FREEZE_MODE, checked);
+    });
+
     connect(m_reduceBrightnessSwitchBtn, &KSwitchButton::clicked, this, [=](bool checked){
         Power::buriedSettings(name(), "whether to reduce brightness when battery save mode is enabled", QString("select"), checked ? "true" : "false");
         m_powerManagerSettings->set(GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS, checked);
     });
 
     connect(m_lowPowerNotificationComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
-        Power::buriedSettings(name(), "notify when the power is lower than this value", QString("select"), m_lowPowerNotificationComboBox->currentData().toString());
+        Power::buriedSettings(name(), "notify when the power is lower than thifractional freezings value", QString("select"), m_lowPowerNotificationComboBox->currentData().toString());
         m_powerManagerSettings->set(GSETTINGS_KEY_PERCENTAGE_LOW, (index + 1) * 10);
     });
 
@@ -992,6 +1059,11 @@ void Power::dealUPMSettingsChanged(const QString &key)
         m_lowPowerAutoBatterySaveSwitchBtn->setChecked(
                     m_powerManagerSettings->get(key).toBool());
         m_lowPowerAutoBatterySaveSwitchBtn->blockSignals(false);
+    } else if (GSETTINGS_KEY_LOW_BATTERY_AUTO_SOFT_FREEZE_MODE == key) {
+        m_lowPowerAutoSoftFreezeModeSwitchBtn->blockSignals(true);
+        m_lowPowerAutoSoftFreezeModeSwitchBtn->setChecked(
+                    m_powerManagerSettings->get(key).toBool());
+        m_lowPowerAutoSoftFreezeModeSwitchBtn->blockSignals(false);
     } else if (GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS == key) {
         m_reduceBrightnessSwitchBtn->blockSignals(true);
         m_reduceBrightnessSwitchBtn->setChecked(
@@ -1093,5 +1165,69 @@ bool Power::buriedSettings(QString pluginName, QString settingsName, QString act
     }
 
     return true;
+}
+
+int Power::getDeviceType(const QString &dBusPath)
+{
+    qDebug() << "device dBus object path:" << dBusPath;
+
+    QDBusInterface dBusInterface("org.freedesktop.UPower",
+                                 dBusPath,
+                                 "org.freedesktop.DBus.Properties",
+                                 QDBusConnection::systemBus());
+    QDBusReply<QVariant> reply = dBusInterface.call("Get", "org.freedesktop.UPower.Device", "Type");
+    if (reply.isValid()) {
+        return reply.value().toInt();
+    } else {
+        qDebug() << "Get device type failed";
+        return 0;
+    }
+}
+
+void Power::setSoftFreezeModeHintText()
+{
+    QString softFreezeModeHintText = QString(tr("It can improve battery life, but it will freeze background apps."));
+
+    if (true == m_softFreezeModeSettings->get(SOFT_FREEZE_MODE_ENABLED).toBool()) {
+        m_softFreezeModeHintLabel->setText(softFreezeModeHintText);
+        return ;
+    }
+
+    int increasedBatteryRemainingTime = m_softFreezeModeSettings->get(INCREASED_BATTERY_REMAINING_TIME).toInt();
+    int hour = increasedBatteryRemainingTime / 3600;
+    int minute = (increasedBatteryRemainingTime % 3600) / 60;
+    QString increasedTimeText("");
+    if (0 == hour) {
+        if (0 != minute) {
+            if (1 == minute) {
+                increasedTimeText = QString(tr("When turned on, the battery life is increased by 1 minute"));
+            } else {
+                increasedTimeText = QString(tr("When turned on, the battery life is increased by %1 minutes")).arg(minute);
+            }
+        }
+    } else {
+        if (1 == hour) {
+            if (0 == minute) {
+                increasedTimeText = QString(tr("When turned on, the battery life is increased by 1 hour"));
+            } else if (1 == minute) {
+                increasedTimeText = QString(tr("When turned on, the battery life is increased by 1 hour 1 minute"));
+            } else {
+                increasedTimeText = QString(tr("When turned on, the battery life is increased by 1 hour %1 minutes")).arg(minute);
+            }
+        } else {
+            if (0 == minute) {
+                increasedTimeText = QString(tr("When turned on, the battery life is increased by %1 hours")).arg(hour);
+            } else if (1 == minute) {
+                increasedTimeText = QString(tr("When turned on, the battery life is increased by %1 hours 1 minute")).arg(hour);
+            } else {
+                increasedTimeText = QString(tr("When turned on, the battery life is increased by %1 hours %2 minutes")).arg(hour).arg(minute);
+            }
+        }
+    }
+    if (0 != hour || 0 != minute) {
+        softFreezeModeHintText.append(increasedTimeText);
+    }
+
+    m_softFreezeModeHintLabel->setText(softFreezeModeHintText);
 }
 

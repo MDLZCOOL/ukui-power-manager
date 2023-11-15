@@ -23,7 +23,14 @@ DEFINES += QT_DEPRECATED_WARNINGS
 TRANSLATIONS+=\
     translations/ukui-power-manager-daemon_bo_CN.ts \
     translations/ukui-power-manager-daemon_zh_CN.ts \
-    translations/ukui-power-manager-daemon_tr.ts
+    translations/ukui-power-manager-daemon_zh_HK.ts \
+    translations/ukui-power-manager-daemon_ug.ts \
+    translations/ukui-power-manager-daemon_ky.ts \
+    translations/ukui-power-manager-daemon_kk.ts \
+    translations/ukui-power-manager-daemon_mn.ts \
+    translations/ukui-power-manager-daemon_de.ts \
+    translations/ukui-power-manager-daemon_es.ts \
+    translations/ukui-power-manager-daemon_fr.ts
 
 QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/daemon/translations/
 
@@ -62,6 +69,7 @@ SOURCES += \
     upm_checkconfig.cpp \
     upm_daemon.cpp \
     upm_externalinterface.cpp \
+    upm_fractionalfreezing.cpp \
     upm_lid.cpp \
     upm_lowpower.cpp \
     upm_powerchanged.cpp \
@@ -80,6 +88,7 @@ HEADERS += \
     upm_checkconfig.h \
     upm_daemon.h \
     upm_externalinterface.h \
+    upm_fractionalfreezing.h \
     upm_lid.h \
     upm_lowpower.h \
     upm_powerchanged.h \

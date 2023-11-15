@@ -31,7 +31,7 @@
 #include <ukcc/interface/interface.h>
 #include <ukcc/widgets/titlelabel.h>
 #include <ukcc/widgets/comboxframe.h>
-#include <ukcc/widgets/fixlabel.h>
+#include <ukcc/widgets/lightlabel.h>
 #include <kysdk/kysdk-system/libkysysinfo.h>
 #include <kysdk/kysdk-base/libkydiagnostics.h>
 #include "kswitchbutton.h"
@@ -77,6 +77,7 @@ private:
     QGSettings *m_styleSettings = nullptr;
     QGSettings *m_screenSettings = nullptr;
     QGSettings *m_procManagerSettings = nullptr;
+    QGSettings *m_softFreezeModeSettings = nullptr;
 
     bool m_isWayland = false;
     bool m_isTablet = false;
@@ -115,13 +116,11 @@ private:
     defineComboBoxWidgetFrame(idleSuspend);
     defineComboBoxWidgetFrame(closeLidAction);
 
-    // DRS dynamic resource scheduling
-    QFrame *m_generalPowerDRSFrame;
-    QHBoxLayout *m_DRSHBoxLayout;
-    QLabel *m_generalPowerDRSLabel;
-    FixLabel *m_DRSDetialLabel;
-    KSwitchButton *m_generalPowerDRSBtn;
-    void generalPowerDRSSettingsFrame(QWidget *widget);
+    // Fractional freezing
+    defineButtonWidgetFrame(fractionalFreezing);
+    LightLabel *m_fractionalFreezingHintLabel;
+    defineButtonWidgetFrame(softFreezeMode);
+    LightLabel *m_softFreezeModeHintLabel;
 
     QSpacerItem *m_spacerItem;
 
@@ -133,6 +132,7 @@ private:
     defineButtonWidgetFrame(batterySaveSwitch);
     defineButtonWidgetFrame(lowPowerAutoBatterySaveSwitch);
     defineButtonWidgetFrame(reduceBrightnessSwitch);
+    defineButtonWidgetFrame(lowPowerAutoSoftFreezeModeSwitch);
     defineComboBoxWidgetFrame(lowPowerNotification);
 
     defineComboBoxWidgetFrame(criticalPercentageAction);
@@ -161,6 +161,11 @@ private:
             QVBoxLayout *vBoxLayout, QFrame **lineBetween,
             QLabel **subFrameLabel, KSwitchButton **button,
             const QString &buttonName);
+    void addButtonWithHintSubFrame(
+            QFrame *fatherFrame, QFrame **subFrame,
+            QVBoxLayout *vBoxLayout, QFrame **lineBetween,
+            QLabel **subFrameLabel, KSwitchButton **button,
+            LightLabel **hintLabel, const QString &buttonName);
     void addComboBoxSubFrame(
             QFrame *fatherFrame, QFrame **subFrame,
             QVBoxLayout *vBoxLayout, QFrame **lineBetween,
@@ -171,6 +176,8 @@ private:
     QFrame *setLine(QFrame *frame);
 
     bool buriedSettings(QString, QString, QString, QString);
+    int getDeviceType(const QString &);
+    void setSoftFreezeModeHintText();
 
 private slots:
     void setVisibleBySecurity();

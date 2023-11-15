@@ -41,6 +41,8 @@ UpmDaemon::UpmDaemon(QObject *parent) : QObject(parent)
     connect(m_systemIdle, &UpmSystemIdle::brightnessControlSignal,
             this, &UpmDaemon::dealBrightnessControlSignal);
 
+    m_fractionalFreezing = new UpmFractionalFreezing(this);
+
     if (UpmUpowerDBus::self()->getBatteryNum() > 0) {
         m_powerPolicyBattery = UpmCheckConfig::checkConfig(
                     GSETTINGS_KEY_POWER_POLICY_BATTERY,
@@ -66,6 +68,9 @@ UpmDaemon::UpmDaemon(QObject *parent) : QObject(parent)
         m_lid = new UpmLid(this);
 
         m_lowPower = new UpmLowPower(this);
+
+        connect(m_lowPower, &UpmLowPower::percentageLowSignal,
+                m_fractionalFreezing, &UpmFractionalFreezing::dealBatteryLowState);
     }
 
     connect(UpmControlDBus::self(), &UpmControlDBus::systemConfigChangedSignal,

@@ -23,7 +23,7 @@
 #include <QGSettings>
 #include <QVariant>
 
-//gsettings 配置
+//power gsettings 配置
 #define POWER_MANAGER_SETTINGS   "org.ukui.power-manager"
 
 //电源策略(0:节能 1:平衡 2:性能)
@@ -53,9 +53,20 @@
 #define GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE    "lowBatteryAutoSave"
 //节能模式降低亮度
 #define GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS    "batterySaveReduceBrightness"
+//低电量时自动开启软冻模式
+#define GSETTINGS_KEY_LOW_BATTERY_AUTO_SOFT_FREEZE_MODE    "lowBatteryAutoSoftFreezeMode"
 
 //亮度值
 #define GSETTINGS_KEY_BRIGHTNESS_AC            "brightnessAc"
+
+//process gsettings 配置
+#define PROCESS_MANAGER_SETTINGS   "org.ukui.process-manager"
+#define GSETTINGS_KEY_RESOURCE_LIMIT_ENABLED   "resourceLimitEnabled"
+
+#define SOFT_FREEZE_MODE    "org.ukui.process-manager.soft-freeze-mode"
+#define GSETTINGS_KEY_SOFT_FREEZE_MODE_ENABLED    "enabled"
+
+#define GSETTINGS_KEY_FRACTIONAL_FREEZING_BACKUP  "fractionalFreezingBackup"
 
 class UpmGsettings : public QObject
 {
@@ -67,12 +78,15 @@ public:
 
     typedef void (UpmGsettings::*pSignalFun)(QVariant);
 private:
-    QGSettings *m_gsettingsConfig;
+    QGSettings *m_powerGsettings;
+    QStringList m_allPowerKey;
+    QGSettings *m_processGsettings;
+    QStringList m_allProcessKey;
+    QGSettings *m_softFreezeModeGsettings;
+    QStringList m_allSoftFreezeModeKey;
     QHash<QString, QVariant> m_qHashValue;
     QHash<QString, pSignalFun> m_qHashSignalsFuns;
     QHash<QString, QVariant::Type> m_qHashValueType;
-
-    QStringList m_allGsettingsKey;
 
     void initGsettingsConfig();
     void addConfigMonitor(const QString &configName, pSignalFun signalFun, QVariant::Type type);
@@ -98,11 +112,15 @@ signals:
     void batterySaveSwitchChanged(QVariant);
     void lowBatteryAutoSaveChanged(QVariant);
     void batterySaveReduceBrightnessChanged(QVariant);
+    void lowBatteryAutoSoftFreezeModeChanged(QVariant);
 
     void brightnessAcChanged(QVariant);
 
+    void resourceLimitEnabledChanged(QVariant);
+    void softFreezeModeEnabledChanged(QVariant);
+
 private slots:
-    void dealGsettingsChanged(const QString &key);
+    void dealGsettingsKeyChanged(const QString &key);
 
 public:
     void setGsettingsConfig(const QString &configName, QVariant value);

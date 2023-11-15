@@ -23,19 +23,30 @@ Q_GLOBAL_STATIC(UpmGsettings, s_upmGsettings)
 
 UpmGsettings::UpmGsettings(QObject *parent) : QObject(parent)
 {
-    const QByteArray gsettingsID("org.ukui.power-manager");
-    m_gsettingsConfig = new QGSettings(gsettingsID);
+    const QByteArray powerGsettingsID(POWER_MANAGER_SETTINGS);
+    m_powerGsettings = new QGSettings(powerGsettingsID);
+    m_allPowerKey = m_powerGsettings->keys();
 
-    m_allGsettingsKey = m_gsettingsConfig->keys();
+    const QByteArray processGsettingsID(PROCESS_MANAGER_SETTINGS);
+    m_processGsettings = new QGSettings(processGsettingsID);
+    m_allProcessKey = m_processGsettings->keys();
+
+    const QByteArray softFreezeModeGsettingsID(SOFT_FREEZE_MODE);
+    m_softFreezeModeGsettings = new QGSettings(softFreezeModeGsettingsID);
+    m_allSoftFreezeModeKey = m_softFreezeModeGsettings->keys();
 
     initGsettingsConfig();
 
-    connect(m_gsettingsConfig, &QGSettings::changed, this, &UpmGsettings::dealGsettingsChanged);
+    connect(m_powerGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
+    connect(m_processGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
+    connect(m_softFreezeModeGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
 }
 
 UpmGsettings::~UpmGsettings()
 {
-    delete m_gsettingsConfig;
+    delete m_powerGsettings;
+    delete m_processGsettings;
+    delete m_softFreezeModeGsettings;
 }
 
 UpmGsettings *UpmGsettings::self()
@@ -43,12 +54,18 @@ UpmGsettings *UpmGsettings::self()
     return s_upmGsettings;
 }
 
-void UpmGsettings::dealGsettingsChanged(const QString &key)
+void UpmGsettings::dealGsettingsKeyChanged(const QString &key)
 {
-    qDebug() << "gsetting key:" << key << "changed!";
     if (true == m_qHashValue.contains(key)) {
-        m_qHashValue[key] = m_gsettingsConfig->get(key);
+        if (m_allPowerKey.contains(key)) {
+            m_qHashValue[key] = m_powerGsettings->get(key);
+        } else if (m_allProcessKey.contains(key)) {
+            m_qHashValue[key] = m_processGsettings->get(key);
+        } else if (m_allSoftFreezeModeKey.contains(key)) {
+            m_qHashValue[key] = m_softFreezeModeGsettings->get(key);
+        }
         emit (this->*m_qHashSignalsFuns[key])(m_qHashValue[key]);
+        qDebug() << "key" << key << "changed";
     } else {
         qDebug() << "this key:" << key << "is not monitored!";
     }
@@ -56,10 +73,16 @@ void UpmGsettings::dealGsettingsChanged(const QString &key)
 
 void UpmGsettings::setGsettingsConfig(const QString &configName, QVariant value)
 {
-    qDebug() << "set key:" << configName;
     if (true == m_qHashValue.contains(configName)) {
         m_qHashValue[configName] = value;
-        m_gsettingsConfig->set(configName, value);
+        if (m_allPowerKey.contains(configName)) {
+            m_powerGsettings->set(configName, value);
+        } else if (m_allProcessKey.contains(configName)) {
+            m_processGsettings->set(configName, value);
+        } else if (m_allSoftFreezeModeKey.contains(configName)) {
+            m_softFreezeModeGsettings->set(configName, value);
+        }
+        qDebug() << "set key:" << configName << "value:" << value;
     } else {
         qDebug() << "this key:" << configName << "is not monitored!";
     }
@@ -78,12 +101,23 @@ bool UpmGsettings::getGsettingsConfig(const QString &configName, QVariant &value
 
 void UpmGsettings::addConfigMonitor(const QString &configName, pSignalFun signalFun, QVariant::Type type)
 {
-    qDebug() << "add config" << configName;
-    if (m_allGsettingsKey.contains(configName)) {
-        m_qHashValue[configName] = m_gsettingsConfig->get(configName);
+    if (m_allPowerKey.contains(configName)) {
+        m_qHashValue[configName] = m_powerGsettings->get(configName);
         m_qHashSignalsFuns[configName] = signalFun;
         m_qHashValueType[configName] = type;
-        qDebug() << configName << "to be monitored!";
+        qDebug() << "power gsetting:" << configName << "to be monitored!";
+    } else if (m_allProcessKey.contains(configName)) {
+        m_qHashValue[configName] = m_processGsettings->get(configName);
+        m_qHashSignalsFuns[configName] = signalFun;
+        m_qHashValueType[configName] = type;
+        qDebug() << "process gsetting:" << configName << "to be monitored!";
+    } else if (m_allSoftFreezeModeKey.contains(configName)) {
+        m_qHashValue[configName] = m_softFreezeModeGsettings->get(configName);
+        m_qHashSignalsFuns[configName] = signalFun;
+        m_qHashValueType[configName] = type;
+        qDebug() << "soft freeze mode gsetting:" << configName << "to be monitored!";
+    } else {
+        qDebug() << "without this key:" << configName;
     }
 }
 
@@ -149,8 +183,19 @@ void UpmGsettings::initGsettingsConfig()
     addConfigMonitor(GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS,
                      &UpmGsettings::batterySaveReduceBrightnessChanged,
                      QVariant::Bool);
+    addConfigMonitor(GSETTINGS_KEY_LOW_BATTERY_AUTO_SOFT_FREEZE_MODE,
+                     &UpmGsettings::lowBatteryAutoSoftFreezeModeChanged,
+                     QVariant::Bool);
 
     addConfigMonitor(GSETTINGS_KEY_BRIGHTNESS_AC,
                      &UpmGsettings::brightnessAcChanged,
                      QVariant::Int);
+
+    addConfigMonitor(GSETTINGS_KEY_RESOURCE_LIMIT_ENABLED,
+                     &UpmGsettings::resourceLimitEnabledChanged,
+                     QVariant::Bool);
+
+    addConfigMonitor(GSETTINGS_KEY_SOFT_FREEZE_MODE_ENABLED,
+                     &UpmGsettings::softFreezeModeEnabledChanged,
+                     QVariant::Bool);
 }
