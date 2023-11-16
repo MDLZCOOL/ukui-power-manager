@@ -112,6 +112,8 @@ public Q_SLOTS:
 
     QString getBatteryIconName();
 
+    QString getSoftFreezeModeBatteryIconName();
+
     bool getAcOnlineState();
 };
 

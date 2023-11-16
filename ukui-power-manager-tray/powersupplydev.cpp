@@ -252,6 +252,22 @@ QString PowerSupplyDev::getBatteryIconName()
     return m_batteryIconName;
 }
 
+QString PowerSupplyDev::getSoftFreezeModeBatteryIconName()
+{
+    if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
+        return "battery-level-0-charging-symbolic";
+    }
+
+    double percentage = getBatteryPercentage();
+    if (true == getAcOnlineState()) {
+        m_batteryIconName = QString("battery-level-%1-charging-soft-freeze-symbolic").arg((int)percentage / 10 * 10);
+    } else {
+        m_batteryIconName = QString("battery-level-%1-soft-freeze-symbolic").arg((int)percentage / 10 * 10);
+    }
+
+    return m_batteryIconName;
+}
+
 bool PowerSupplyDev::getAcOnlineState()
 {
     if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
