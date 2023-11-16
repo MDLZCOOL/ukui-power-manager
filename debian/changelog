@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.1) nile; urgency=medium
+
+  * 加入软件模式托盘图标
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Thu, 16 Nov 2023 10:57:53 +0800
+
 ukui-power-manager (4.10.0.0-ok1.0) nile; urgency=medium
 
   * 新增需求：分级冻结、软冻模式
