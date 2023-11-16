@@ -45,6 +45,7 @@ private:
     void setPowerWindowProperties();
     void updateBatteryInfo();
     void acOnlineStateChangedAction();
+    QString getBatteryIconName();
 
 private:
     PowerSupplyDev  *m_powerSupplyDev;
@@ -55,6 +56,9 @@ private:
     QGSettings      *m_settings;
     int             m_showBatteryLeftTime;
     QMenu           *m_TrayMenu;
+
+    QGSettings      *m_softFreezeModeGsettings;
+    bool            m_enableSoftFreezeMode = false;
 
     powerwindow     *m_powerWindow;
     QSystemTrayIcon *m_trayIcon;
@@ -71,6 +75,7 @@ private Q_SLOTS:
     void dealAcOnlineStateChanged(int, bool);
     void dealBatteryInfoChanged(int, QStringList);
 
+    void dealSoftFreezeModeGsettingsChanged(const QString &);
 };
 
 #endif // POWERTRAY_H
