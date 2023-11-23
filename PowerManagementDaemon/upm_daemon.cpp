@@ -136,7 +136,7 @@ void UpmDaemon::registerExternalInterface()
         return;
     }
 
-    if (!connection.registerObject("/PowerManager", m_externalInterface,
+    if (!connection.registerObject("/upower/PowerManager", m_externalInterface,
                                    QDBusConnection::ExportAllSlots |
                                    QDBusConnection::ExportAllSignals)) {
         qWarning() << "QDbus register object failed reason:" << connection.lastError();
