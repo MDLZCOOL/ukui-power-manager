@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.2) nile; urgency=medium
+
+  * fix the external dbus interface
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Thu, 23 Nov 2023 10:49:55 +0800
+
 ukui-power-manager (4.10.0.0-ok1.1) nile; urgency=medium
 
   * 加入软件模式托盘图标
