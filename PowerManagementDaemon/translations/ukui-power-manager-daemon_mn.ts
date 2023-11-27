@@ -21,7 +21,7 @@
         <location filename="../upm_lowpower.cpp" line="113"/>
         <location filename="../upm_lowpower.cpp" line="214"/>
         <source>The system enters a low battery state</source>
-         <translation>ᠰᠢᠰᠲ᠋ᠧᠮ ᠳᠣᠣᠷ᠎ᠠ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ ᠶᠢᠨ ᠪᠠᠶᠢᠳᠠᠯ ᠳᠤ ᠣᠷᠣᠪᠠ᠃</translation>
+        <translation>ᠰᠢᠰᠲ᠋ᠧᠮ ᠳᠣᠣᠷ᠎ᠠ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ ᠶᠢᠨ ᠪᠠᠶᠢᠳᠠᠯ ᠳᠤ ᠣᠷᠣᠪᠠ᠃</translation>
     </message>
 </context>
 </TS>
