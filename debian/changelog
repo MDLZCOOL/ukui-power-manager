@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.4) nile; urgency=medium
+
+  * soft mode -> ice mode
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 29 Nov 2023 14:26:26 +0800
+
 ukui-power-manager (4.10.0.0-ok1.3) nile; urgency=medium
 
   * close-cd: #I7DBH7 #I72MOM 英文系统下控制面板搜索不到电源
