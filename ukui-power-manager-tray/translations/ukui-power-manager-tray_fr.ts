@@ -37,50 +37,50 @@
 <context>
     <name>PowerTray</name>
     <message>
-        <location filename="../powertray.cpp" line="95"/>
+        <location filename="../powertray.cpp" line="104"/>
         <source>SetPower</source>
         <translation>SetPower (Régler la puissance)</translation>
     </message>
     <message>
-        <location filename="../powertray.cpp" line="126"/>
-        <location filename="../powertray.cpp" line="144"/>
-        <location filename="../powertray.cpp" line="154"/>
+        <location filename="../powertray.cpp" line="135"/>
+        <location filename="../powertray.cpp" line="153"/>
+        <location filename="../powertray.cpp" line="163"/>
         <source>fully charged (100%)</source>
         <translation>Complètement chargé (100%)</translation>
     </message>
     <message>
-        <location filename="../powertray.cpp" line="128"/>
-        <location filename="../powertray.cpp" line="156"/>
+        <location filename="../powertray.cpp" line="137"/>
         <location filename="../powertray.cpp" line="165"/>
+        <location filename="../powertray.cpp" line="174"/>
         <source>%1% available (plugged in)</source>
         <translation>%1 % disponible (branché)</translation>
     </message>
     <message>
-        <location filename="../powertray.cpp" line="131"/>
-        <location filename="../powertray.cpp" line="146"/>
-        <location filename="../powertray.cpp" line="178"/>
-        <location filename="../powertray.cpp" line="186"/>
-        <location filename="../powertray.cpp" line="197"/>
+        <location filename="../powertray.cpp" line="140"/>
+        <location filename="../powertray.cpp" line="155"/>
+        <location filename="../powertray.cpp" line="187"/>
+        <location filename="../powertray.cpp" line="195"/>
+        <location filename="../powertray.cpp" line="206"/>
         <source>%1% remaining</source>
         <translation>%1% restant</translation>
     </message>
     <message>
-        <location filename="../powertray.cpp" line="161"/>
+        <location filename="../powertray.cpp" line="170"/>
         <source>%1 min to fully charge (%2%)</source>
         <translation>%1 min pour une charge complète (%2%)</translation>
     </message>
     <message>
-        <location filename="../powertray.cpp" line="167"/>
+        <location filename="../powertray.cpp" line="176"/>
         <source>%1 hr %2 min to fully charge (%3%)</source>
         <translation>%1 h %2 min pour une charge complète (%3%)</translation>
     </message>
     <message>
-        <location filename="../powertray.cpp" line="182"/>
+        <location filename="../powertray.cpp" line="191"/>
         <source>%1 min (%2%) remaining</source>
         <translation>%1 min (%2%) restante</translation>
     </message>
     <message>
-        <location filename="../powertray.cpp" line="188"/>
+        <location filename="../powertray.cpp" line="197"/>
         <source>%1 hr %2 min (%3%) remaining</source>
         <translation>%1 h %2 min (%3%) restante</translation>
     </message>

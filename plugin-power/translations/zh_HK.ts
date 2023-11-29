@@ -82,12 +82,6 @@
         <translation>可提升系統的流暢度，關閉之後可能會出現卡頓的情況。</translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="635"/>
-        <location filename="../power.cpp" line="636"/>
-        <source>Soft freeze mode</source>
-        <translation>軟凍模式</translation>
-    </message>
-    <message>
         <location filename="../power.cpp" line="640"/>
         <location filename="../power.cpp" line="641"/>
         <location filename="../power.cpp" line="645"/>
@@ -118,10 +112,16 @@
         <translation>節電模式下自動降低螢幕亮度</translation>
     </message>
     <message>
+        <location filename="../power.cpp" line="635"/>
+        <location filename="../power.cpp" line="636"/>
+        <source>Ice freeze mode</source>
+        <translation>冰凍模式</translation>
+    </message>
+    <message>
         <location filename="../power.cpp" line="660"/>
         <location filename="../power.cpp" line="661"/>
-        <source>Automatically run soft freeze mode when low battery</source>
-        <translation>低電量時自動開啟軟凍模式</translation>
+        <source>Automatically run ice freeze mode when low battery</source>
+        <translation>低電量時自動開啟冰凍模式</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="664"/>

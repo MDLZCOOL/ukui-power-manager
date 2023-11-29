@@ -82,12 +82,6 @@
         <translation>Puede mejorar la fluidez del sistema y puede haber tartamudeo después del apagado.</translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="635"/>
-        <location filename="../power.cpp" line="636"/>
-        <source>Soft freeze mode</source>
-        <translation>Modo de congelación suave</translation>
-    </message>
-    <message>
         <location filename="../power.cpp" line="640"/>
         <location filename="../power.cpp" line="641"/>
         <location filename="../power.cpp" line="645"/>
@@ -118,10 +112,16 @@
         <translation>Nivel de brillo de la pantalla automática</translation>
     </message>
     <message>
+        <location filename="../power.cpp" line="635"/>
+        <location filename="../power.cpp" line="636"/>
+        <source>Ice freeze mode</source>
+        <translation>Modo de congelación de hielo</translation>
+    </message>
+    <message>
         <location filename="../power.cpp" line="660"/>
         <location filename="../power.cpp" line="661"/>
-        <source>Automatically run soft freeze mode when low battery</source>
-        <translation>Ejecuta automáticamente el modo de congelación suave cuando la batería está baja</translation>
+        <source>Automatically run ice freeze mode when low battery</source>
+        <translation>Ejecute automáticamente el modo de congelación de hielo cuando la batería esté baja</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="664"/>

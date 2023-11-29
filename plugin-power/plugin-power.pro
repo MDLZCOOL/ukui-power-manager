@@ -41,6 +41,7 @@ TRANSLATIONS += \
     translations/zh_CN.ts \
     translations/bo_CN.ts \
     translations/zh_HK.ts \
+    translations/en_US.ts \
     translations/ug.ts \
     translations/ky.ts \
     translations/kk.ts \

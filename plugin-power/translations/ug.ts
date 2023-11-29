@@ -82,12 +82,6 @@
         <translation>سىستېما راۋانلىقىنى يۇقىرى كۆتۈرىدۇ، تاقىغاندىن كېيىنمۇ تىت-تىت بولۇش مۇمكىن.</translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="635"/>
-        <location filename="../power.cpp" line="636"/>
-        <source>Soft freeze mode</source>
-        <translation>يۇمشاق توڭلىتىش ھالىتى</translation>
-    </message>
-    <message>
         <location filename="../power.cpp" line="640"/>
         <location filename="../power.cpp" line="641"/>
         <location filename="../power.cpp" line="645"/>
@@ -118,10 +112,16 @@
         <translation>ئاپتوماتىك كۆرسىتىش يورۇقلۇق دەرىجىسى</translation>
     </message>
     <message>
+        <location filename="../power.cpp" line="635"/>
+        <location filename="../power.cpp" line="636"/>
+        <source>Ice freeze mode</source>
+        <translation>مۇز توڭلىتىش ھالىتى</translation>
+    </message>
+    <message>
         <location filename="../power.cpp" line="660"/>
         <location filename="../power.cpp" line="661"/>
-        <source>Automatically run soft freeze mode when low battery</source>
-        <translation>باتارېيە تۆۋەن بولغاندا يۇمشاق توڭلىتىش ھالىتىنى ئاپتوماتىك ئىجرا قىلىش</translation>
+        <source>Automatically run ice freeze mode when low battery</source>
+        <translation>باتارېيە تۆۋەن بولغاندا مۇز توڭلىتىش ھالىتىنى ئاپتوماتىك ئىجرا قىلىش</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="664"/>

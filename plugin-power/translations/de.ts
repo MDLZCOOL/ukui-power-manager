@@ -82,12 +82,6 @@
         <translation>Es kann die Reibungslosigkeit des Systems verbessern, und nach dem Herunterfahren kann es zu Stottern kommen.</translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="635"/>
-        <location filename="../power.cpp" line="636"/>
-        <source>Soft freeze mode</source>
-        <translation>Soft-Freeze-Modus</translation>
-    </message>
-    <message>
         <location filename="../power.cpp" line="640"/>
         <location filename="../power.cpp" line="641"/>
         <location filename="../power.cpp" line="645"/>
@@ -118,10 +112,16 @@
         <translation>Automatische Helligkeitsstufe des Displays</translation>
     </message>
     <message>
+        <location filename="../power.cpp" line="635"/>
+        <location filename="../power.cpp" line="636"/>
+        <source>Ice freeze mode</source>
+        <translation>Eis-Gefrier-Modus</translation>
+    </message>
+    <message>
         <location filename="../power.cpp" line="660"/>
         <location filename="../power.cpp" line="661"/>
-        <source>Automatically run soft freeze mode when low battery</source>
-        <translation>Automatisches Ausführen des Soft-Freeze-Modus bei schwachem Akkustand</translation>
+        <source>Automatically run ice freeze mode when low battery</source>
+        <translation>Automatisches Ausführen des Eisgefriermodus bei schwacher Batterie</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="664"/>

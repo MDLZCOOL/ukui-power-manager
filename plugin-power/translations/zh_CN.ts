@@ -53,6 +53,12 @@
         <translation>合上盖子时执行</translation>
     </message>
     <message>
+        <location filename="../power.cpp" line="635"/>
+        <location filename="../power.cpp" line="636"/>
+        <source>Ice freeze mode</source>
+        <translation>冰冻模式</translation>
+    </message>
+    <message>
         <location filename="../power.cpp" line="640"/>
         <location filename="../power.cpp" line="641"/>
         <location filename="../power.cpp" line="645"/>
@@ -63,6 +69,12 @@
         <location filename="../power.cpp" line="644"/>
         <source>Using battery</source>
         <translation>使用电池时</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="660"/>
+        <location filename="../power.cpp" line="661"/>
+        <source>Automatically run ice freeze mode when low battery</source>
+        <translation>低电量时自动开启冰冻模式</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="668"/>
@@ -141,12 +153,6 @@
         <translation>可提升系统的流畅度，关闭之后可能会出现卡顿的情况。</translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="635"/>
-        <location filename="../power.cpp" line="636"/>
-        <source>Soft freeze mode</source>
-        <translation>软冻模式</translation>
-    </message>
-    <message>
         <location filename="../power.cpp" line="648"/>
         <location filename="../power.cpp" line="649"/>
         <source>Open battery saving</source>
@@ -157,12 +163,6 @@
         <location filename="../power.cpp" line="657"/>
         <source>Auto display brightness level</source>
         <translation>节电模式下自动降低屏幕亮度</translation>
-    </message>
-    <message>
-        <location filename="../power.cpp" line="660"/>
-        <location filename="../power.cpp" line="661"/>
-        <source>Automatically run soft freeze mode when low battery</source>
-        <translation>低电量时自动开启软冻模式</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="681"/>
