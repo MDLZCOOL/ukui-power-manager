@@ -82,12 +82,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="635"/>
-        <location filename="../power.cpp" line="636"/>
-        <source>Soft freeze mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../power.cpp" line="640"/>
         <location filename="../power.cpp" line="641"/>
         <location filename="../power.cpp" line="645"/>
@@ -118,9 +112,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <location filename="../power.cpp" line="635"/>
+        <location filename="../power.cpp" line="636"/>
+        <source>Ice freeze mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <location filename="../power.cpp" line="660"/>
         <location filename="../power.cpp" line="661"/>
-        <source>Automatically run soft freeze mode when low battery</source>
+        <source>Automatically run ice freeze mode when low battery</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

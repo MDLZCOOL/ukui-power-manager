@@ -9,14 +9,6 @@
         <translation>སྟོབས་ཤུགས།</translation>
     </message>
     <message>
-        <source>The system will sleep before turning off the display</source>
-        <translation type="vanished">མ་ལག་གི་སྒོ་རྒྱག་འཆར་ཆས་གོང་ལ་གཉིད་།</translation>
-    </message>
-    <message>
-        <source>Reduce the occupation of backend running program resources and ensure smooth operation of key and focus applications.</source>
-        <translation type="vanished">རྒྱབ་སྟེགས་འཁོར་རྒྱུག་གོ་རིམ་གྱི་ཐོན་ཁུངས་བཟུང་སྤྱོད་ཉུང་དུ་གཏོང་བ།འགག་རྩའི་བཀོལ་སྤྱོད་དང་མདོ་གནད་བཀོལ་སྤྱོད་བདེ་བླག་ཡོང་བའི་འགན་ལེན་བཅས་བྱེད་དགོས།.</translation>
-    </message>
-    <message>
         <location filename="../power.cpp" line="596"/>
         <source>Require password when sleep/hibernate</source>
         <translation>གཉིད་དང་གཉིད།གཉིད།གཉིད་སད་པའི་རྗེས་ནས་གསང་གྲངས་</translation>
@@ -61,10 +53,6 @@
         <translation>ཟིན་བྲིས་ཀྱི་ཁེབས་རས།</translation>
     </message>
     <message>
-        <source>Dynamic resource scheduling</source>
-        <translation type="vanished">ཐོན་ཁུངས་འགུལ་རྣམ་བཀོད་གཏོང་</translation>
-    </message>
-    <message>
         <location filename="../power.cpp" line="640"/>
         <location filename="../power.cpp" line="641"/>
         <location filename="../power.cpp" line="645"/>
@@ -75,10 +63,6 @@
         <location filename="../power.cpp" line="644"/>
         <source>Using battery</source>
         <translation>གློག་སྨན་བཀོལ་སྤྱོད་བྱེད་པ།</translation>
-    </message>
-    <message>
-        <source>Time to darken</source>
-        <translation type="vanished">མུན་ནག་ཏུ་འགྱུར་བའི་དུས་ཚོད།</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="668"/>
@@ -104,10 +88,6 @@
         <translation>གློག་གཡིས་དམའ་བའི་དུས་སུ་རང་འགུལ་གྱིས་གྲོན་ཆུང་བྱེད་ཐབས་</translation>
     </message>
     <message>
-        <source>Automatically run saving mode when using battery</source>
-        <translation type="vanished">གློག་གཡིས་བཀོལ་སྤྱོད་བྱེད་སྐབས་རང་འགུལ་གྱིས་གྲོན་ཆུང་བྱེད་སྟངས་བཀོལ</translation>
-    </message>
-    <message>
         <location filename="../power.cpp" line="674"/>
         <location filename="../power.cpp" line="675"/>
         <source>Display remaining charging time and usage time</source>
@@ -130,6 +110,18 @@
         <source>Battery saving plan</source>
         <translation>གློག་གཡིས་གྲོན་ཆུང་གི་འཆར་</translation>
         <extra-contents_path>/Power/Battery saving plan</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="635"/>
+        <location filename="../power.cpp" line="636"/>
+        <source>Ice freeze mode</source>
+        <translation>འཁྱགས་རོམ་གྱི་རྣམ་པ།</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="660"/>
+        <location filename="../power.cpp" line="661"/>
+        <source>Automatically run ice freeze mode when low battery</source>
+        <translation>གློག་སྨན་གྱི་གློག་ཚད་མི་འདང་བའི་དུས་སུ་རང་འགུལ་གྱིས་འཁྱགས་རོམ་གྱི་རྣམ་པ་འཁོར་སྐྱོད་བྱེད་པ།</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="709"/>
@@ -161,12 +153,6 @@
         <translation>མ་ལག་གི་བཞུར་རྒྱུན་རང་བཞིན་ཆེ་རུ་གཏོང་ཐུབ་པ་དང་། སྒོ་བརྒྱབ་རྗེས་ཁཱ་ཏོན་འབྱུང་སྲིད།。</translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="635"/>
-        <location filename="../power.cpp" line="636"/>
-        <source>Soft freeze mode</source>
-        <translation>བཀག་སྐྱིལ་བྱེད་སྟངས་འཇམ་པོ།</translation>
-    </message>
-    <message>
         <location filename="../power.cpp" line="648"/>
         <location filename="../power.cpp" line="649"/>
         <source>Open battery saving</source>
@@ -177,12 +163,6 @@
         <location filename="../power.cpp" line="657"/>
         <source>Auto display brightness level</source>
         <translation>རང་འགུལ་གྱིས་མངོན་པའི་གསལ་ཚད་ཀྱི་ཆུ་</translation>
-    </message>
-    <message>
-        <location filename="../power.cpp" line="660"/>
-        <location filename="../power.cpp" line="661"/>
-        <source>Automatically run soft freeze mode when low battery</source>
-        <translation>གློག་སྨན་གྱི་གློག་ཚད་མི་འདང་བའི་དུས་སུ་རང་འགུལ་གྱིས་འཁོར་སྐྱོད་བྱེད་པའི་མ་དཔེ་</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="681"/>

@@ -82,12 +82,6 @@
         <translation>Бул системанын жылмакайлыгын жогорулата алат, жана өчүрүлгөндөн кийин кекечтик болушу мүмкүн.</translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="635"/>
-        <location filename="../power.cpp" line="636"/>
-        <source>Soft freeze mode</source>
-        <translation>Жумшак тоңдуруу режими</translation>
-    </message>
-    <message>
         <location filename="../power.cpp" line="640"/>
         <location filename="../power.cpp" line="641"/>
         <location filename="../power.cpp" line="645"/>
@@ -118,10 +112,16 @@
         <translation>Авто дисплей жарыктык деңгээл</translation>
     </message>
     <message>
+        <location filename="../power.cpp" line="635"/>
+        <location filename="../power.cpp" line="636"/>
+        <source>Ice freeze mode</source>
+        <translation>Муз тоңдуруу режими</translation>
+    </message>
+    <message>
         <location filename="../power.cpp" line="660"/>
         <location filename="../power.cpp" line="661"/>
-        <source>Automatically run soft freeze mode when low battery</source>
-        <translation>Батареясы төмөн болгондо, автоматтык түрдө жумшак тоңдуруу режими иштетилди</translation>
+        <source>Automatically run ice freeze mode when low battery</source>
+        <translation>Батареясы төмөн болгондо музду тоңдуруу режимин автоматтык түрдө иштетүү</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="664"/>

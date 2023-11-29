@@ -632,8 +632,8 @@ void Power::setupLableText()
     }
     m_fractionalFreezingHintLabel->setText(tr("It can improve the smoothness of the system, and there may be stuttering after shutdown."));
 
-    if (QLabelSetText(m_softFreezeModeLabel, tr("Soft freeze mode"))) {
-        m_softFreezeModeLabel->setToolTip(tr("Soft freeze mode"));
+    if (QLabelSetText(m_softFreezeModeLabel, tr("Ice freeze mode"))) {
+        m_softFreezeModeLabel->setToolTip(tr("Ice freeze mode"));
     }
     setSoftFreezeModeHintText();
 
@@ -657,8 +657,8 @@ void Power::setupLableText()
         m_lowPowerAutoBatterySaveSwitchLabel->setToolTip(tr("Auto display brightness level"));
     }
 
-    if (QLabelSetText(m_lowPowerAutoSoftFreezeModeSwitchLabel, tr("Automatically run soft freeze mode when low battery"))) {
-        m_lowPowerAutoSoftFreezeModeSwitchLabel->setToolTip(tr("Automatically run soft freeze mode when low battery"));
+    if (QLabelSetText(m_lowPowerAutoSoftFreezeModeSwitchLabel, tr("Automatically run ice freeze mode when low battery"))) {
+        m_lowPowerAutoSoftFreezeModeSwitchLabel->setToolTip(tr("Automatically run ice freeze mode when low battery"));
     }
 
     if (QLabelSetText(m_lowPowerNotificationLabel, tr("Low battery notification"))) {
@@ -917,7 +917,7 @@ void Power::connectWidgetSignals()
     });
 
     connect(m_softFreezeModeBtn, &KSwitchButton::clicked, this, [=](bool checked){
-        Power::buriedSettings(name(), "whether to enable soft freeze mode", QString("select"), checked ? "true" : "false");
+        Power::buriedSettings(name(), "whether to enable ice freeze mode", QString("select"), checked ? "true" : "false");
         m_softFreezeModeSettings->set(SOFT_FREEZE_MODE_ENABLED, checked);
     });
 
@@ -954,7 +954,7 @@ void Power::connectWidgetSignals()
     });
 
     connect(m_lowPowerAutoSoftFreezeModeSwitchBtn, &KSwitchButton::clicked, this, [=](bool checked){
-        Power::buriedSettings(name(), "whether to enable soft freeze mode is autoturned on when the battery is low", QString("select"), checked ? "true" : "false");
+        Power::buriedSettings(name(), "whether to enable ice freeze mode is autoturned on when the battery is low", QString("select"), checked ? "true" : "false");
         m_powerManagerSettings->set(GSETTINGS_KEY_LOW_BATTERY_AUTO_SOFT_FREEZE_MODE, checked);
     });
 

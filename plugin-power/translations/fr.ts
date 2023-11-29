@@ -82,12 +82,6 @@
         <translation>Cela peut améliorer la fluidité du système, et il peut y avoir un bégaiement après l’arrêt.</translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="635"/>
-        <location filename="../power.cpp" line="636"/>
-        <source>Soft freeze mode</source>
-        <translation>Mode de congélation douce</translation>
-    </message>
-    <message>
         <location filename="../power.cpp" line="640"/>
         <location filename="../power.cpp" line="641"/>
         <location filename="../power.cpp" line="645"/>
@@ -118,10 +112,16 @@
         <translation>Niveau de luminosité de l’affichage automatique</translation>
     </message>
     <message>
+        <location filename="../power.cpp" line="635"/>
+        <location filename="../power.cpp" line="636"/>
+        <source>Ice freeze mode</source>
+        <translation>Mode de congélation de la glace</translation>
+    </message>
+    <message>
         <location filename="../power.cpp" line="660"/>
         <location filename="../power.cpp" line="661"/>
-        <source>Automatically run soft freeze mode when low battery</source>
-        <translation>Exécutez automatiquement le mode de congélation douce lorsque la batterie est faible</translation>
+        <source>Automatically run ice freeze mode when low battery</source>
+        <translation>Exécuter automatiquement le mode de congélation de la glace lorsque la batterie est faible</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="664"/>
