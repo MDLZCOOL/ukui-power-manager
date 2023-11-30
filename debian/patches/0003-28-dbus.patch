@@ -1,0 +1,1567 @@
+From: =?utf-8?b?5rGf5bed5pyX5pyI?= <seolaeo@foxmail.com>
+Date: Thu, 30 Nov 2023 09:53:30 +0000
+Subject: =?utf-8?b?ITI4IOS/ruWkjeWvueWklmRidXPmjqXlj6MgTWVyZ2UgcHVsbCByZXF1?=
+ =?utf-8?b?ZXN0ICEyOCBmcm9tIGh5dGVyL29wZW5reWxpbi9uaWxl?=
+
+---
+ .../translations/ukui-power-manager-daemon_mn.ts   |   2 +-
+ PowerManagementDaemon/upm_daemon.cpp               |   2 +-
+ plugin-power/plugin-power.pro                      |   1 +
+ plugin-power/power.cpp                             |  12 +-
+ plugin-power/translations/bo_CN.ts                 |  44 +--
+ plugin-power/translations/de.ts                    |  16 +-
+ plugin-power/translations/en_US.ts                 | 296 +++++++++++++++++++++
+ plugin-power/translations/es.ts                    |  16 +-
+ plugin-power/translations/fr.ts                    |  16 +-
+ plugin-power/translations/kk.ts                    |  16 +-
+ plugin-power/translations/ky.ts                    |  16 +-
+ plugin-power/translations/mn.ts                    |  16 +-
+ plugin-power/translations/ug.ts                    |  16 +-
+ plugin-power/translations/zh_CN.ts                 |  24 +-
+ plugin-power/translations/zh_HK.ts                 |  16 +-
+ .../translations/ukui-power-manager-tray_bo_CN.ts  |  30 +--
+ .../translations/ukui-power-manager-tray_de.ts     |  30 +--
+ .../translations/ukui-power-manager-tray_es.ts     |  30 +--
+ .../translations/ukui-power-manager-tray_fr.ts     |  30 +--
+ .../translations/ukui-power-manager-tray_kk.ts     |  30 +--
+ .../translations/ukui-power-manager-tray_ky.ts     |  30 +--
+ .../translations/ukui-power-manager-tray_mn.ts     |  30 +--
+ .../translations/ukui-power-manager-tray_ug.ts     |  30 +--
+ .../translations/ukui-power-manager-tray_zh_CN.ts  |  30 +--
+ .../translations/ukui-power-manager-tray_zh_HK.ts  |  30 +--
+ 25 files changed, 543 insertions(+), 266 deletions(-)
+ create mode 100644 plugin-power/translations/en_US.ts
+
+diff --git a/PowerManagementDaemon/translations/ukui-power-manager-daemon_mn.ts b/PowerManagementDaemon/translations/ukui-power-manager-daemon_mn.ts
+index be5107b..02ce899 100644
+--- a/PowerManagementDaemon/translations/ukui-power-manager-daemon_mn.ts
++++ b/PowerManagementDaemon/translations/ukui-power-manager-daemon_mn.ts
+@@ -21,7 +21,7 @@
+         <location filename="../upm_lowpower.cpp" line="113"/>
+         <location filename="../upm_lowpower.cpp" line="214"/>
+         <source>The system enters a low battery state</source>
+-         <translation>ᠰᠢᠰᠲ᠋ᠧᠮ ᠳᠣᠣᠷ᠎ᠠ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ ᠶᠢᠨ ᠪᠠᠶᠢᠳᠠᠯ ᠳᠤ ᠣᠷᠣᠪᠠ᠃</translation>
++        <translation>ᠰᠢᠰᠲ᠋ᠧᠮ ᠳᠣᠣᠷ᠎ᠠ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ ᠶᠢᠨ ᠪᠠᠶᠢᠳᠠᠯ ᠳᠤ ᠣᠷᠣᠪᠠ᠃</translation>
+     </message>
+ </context>
+ </TS>
+diff --git a/PowerManagementDaemon/upm_daemon.cpp b/PowerManagementDaemon/upm_daemon.cpp
+index 15379e3..297286c 100644
+--- a/PowerManagementDaemon/upm_daemon.cpp
++++ b/PowerManagementDaemon/upm_daemon.cpp
+@@ -136,7 +136,7 @@ void UpmDaemon::registerExternalInterface()
+         return;
+     }
+ 
+-    if (!connection.registerObject("/PowerManager", m_externalInterface,
++    if (!connection.registerObject("/upower/PowerManager", m_externalInterface,
+                                    QDBusConnection::ExportAllSlots |
+                                    QDBusConnection::ExportAllSignals)) {
+         qWarning() << "QDbus register object failed reason:" << connection.lastError();
+diff --git a/plugin-power/plugin-power.pro b/plugin-power/plugin-power.pro
+index 04e1f10..1bb3e04 100644
+--- a/plugin-power/plugin-power.pro
++++ b/plugin-power/plugin-power.pro
+@@ -41,6 +41,7 @@ TRANSLATIONS += \
+     translations/zh_CN.ts \
+     translations/bo_CN.ts \
+     translations/zh_HK.ts \
++    translations/en_US.ts \
+     translations/ug.ts \
+     translations/ky.ts \
+     translations/kk.ts \
+diff --git a/plugin-power/power.cpp b/plugin-power/power.cpp
+index ca0588c..2614579 100644
+--- a/plugin-power/power.cpp
++++ b/plugin-power/power.cpp
+@@ -632,8 +632,8 @@ void Power::setupLableText()
+     }
+     m_fractionalFreezingHintLabel->setText(tr("It can improve the smoothness of the system, and there may be stuttering after shutdown."));
+ 
+-    if (QLabelSetText(m_softFreezeModeLabel, tr("Soft freeze mode"))) {
+-        m_softFreezeModeLabel->setToolTip(tr("Soft freeze mode"));
++    if (QLabelSetText(m_softFreezeModeLabel, tr("Ice freeze mode"))) {
++        m_softFreezeModeLabel->setToolTip(tr("Ice freeze mode"));
+     }
+     setSoftFreezeModeHintText();
+ 
+@@ -657,8 +657,8 @@ void Power::setupLableText()
+         m_lowPowerAutoBatterySaveSwitchLabel->setToolTip(tr("Auto display brightness level"));
+     }
+ 
+-    if (QLabelSetText(m_lowPowerAutoSoftFreezeModeSwitchLabel, tr("Automatically run soft freeze mode when low battery"))) {
+-        m_lowPowerAutoSoftFreezeModeSwitchLabel->setToolTip(tr("Automatically run soft freeze mode when low battery"));
++    if (QLabelSetText(m_lowPowerAutoSoftFreezeModeSwitchLabel, tr("Automatically run ice freeze mode when low battery"))) {
++        m_lowPowerAutoSoftFreezeModeSwitchLabel->setToolTip(tr("Automatically run ice freeze mode when low battery"));
+     }
+ 
+     if (QLabelSetText(m_lowPowerNotificationLabel, tr("Low battery notification"))) {
+@@ -917,7 +917,7 @@ void Power::connectWidgetSignals()
+     });
+ 
+     connect(m_softFreezeModeBtn, &KSwitchButton::clicked, this, [=](bool checked){
+-        Power::buriedSettings(name(), "whether to enable soft freeze mode", QString("select"), checked ? "true" : "false");
++        Power::buriedSettings(name(), "whether to enable ice freeze mode", QString("select"), checked ? "true" : "false");
+         m_softFreezeModeSettings->set(SOFT_FREEZE_MODE_ENABLED, checked);
+     });
+ 
+@@ -954,7 +954,7 @@ void Power::connectWidgetSignals()
+     });
+ 
+     connect(m_lowPowerAutoSoftFreezeModeSwitchBtn, &KSwitchButton::clicked, this, [=](bool checked){
+-        Power::buriedSettings(name(), "whether to enable soft freeze mode is autoturned on when the battery is low", QString("select"), checked ? "true" : "false");
++        Power::buriedSettings(name(), "whether to enable ice freeze mode is autoturned on when the battery is low", QString("select"), checked ? "true" : "false");
+         m_powerManagerSettings->set(GSETTINGS_KEY_LOW_BATTERY_AUTO_SOFT_FREEZE_MODE, checked);
+     });
+ 
+diff --git a/plugin-power/translations/bo_CN.ts b/plugin-power/translations/bo_CN.ts
+index d7a2e43..fca8885 100644
+--- a/plugin-power/translations/bo_CN.ts
++++ b/plugin-power/translations/bo_CN.ts
+@@ -8,14 +8,6 @@
+         <source>Power</source>
+         <translation>སྟོབས་ཤུགས།</translation>
+     </message>
+-    <message>
+-        <source>The system will sleep before turning off the display</source>
+-        <translation type="vanished">མ་ལག་གི་སྒོ་རྒྱག་འཆར་ཆས་གོང་ལ་གཉིད་།</translation>
+-    </message>
+-    <message>
+-        <source>Reduce the occupation of backend running program resources and ensure smooth operation of key and focus applications.</source>
+-        <translation type="vanished">རྒྱབ་སྟེགས་འཁོར་རྒྱུག་གོ་རིམ་གྱི་ཐོན་ཁུངས་བཟུང་སྤྱོད་ཉུང་དུ་གཏོང་བ།འགག་རྩའི་བཀོལ་སྤྱོད་དང་མདོ་གནད་བཀོལ་སྤྱོད་བདེ་བླག་ཡོང་བའི་འགན་ལེན་བཅས་བྱེད་དགོས།.</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="596"/>
+         <source>Require password when sleep/hibernate</source>
+@@ -60,10 +52,6 @@
+         <source>Notebook cover</source>
+         <translation>ཟིན་བྲིས་ཀྱི་ཁེབས་རས།</translation>
+     </message>
+-    <message>
+-        <source>Dynamic resource scheduling</source>
+-        <translation type="vanished">ཐོན་ཁུངས་འགུལ་རྣམ་བཀོད་གཏོང་</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="640"/>
+         <location filename="../power.cpp" line="641"/>
+@@ -76,10 +64,6 @@
+         <source>Using battery</source>
+         <translation>གློག་སྨན་བཀོལ་སྤྱོད་བྱེད་པ།</translation>
+     </message>
+-    <message>
+-        <source>Time to darken</source>
+-        <translation type="vanished">མུན་ནག་ཏུ་འགྱུར་བའི་དུས་ཚོད།</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="668"/>
+         <location filename="../power.cpp" line="669"/>
+@@ -103,10 +87,6 @@
+         <source>Automatically run saving mode when low battery</source>
+         <translation>གློག་གཡིས་དམའ་བའི་དུས་སུ་རང་འགུལ་གྱིས་གྲོན་ཆུང་བྱེད་ཐབས་</translation>
+     </message>
+-    <message>
+-        <source>Automatically run saving mode when using battery</source>
+-        <translation type="vanished">གློག་གཡིས་བཀོལ་སྤྱོད་བྱེད་སྐབས་རང་འགུལ་གྱིས་གྲོན་ཆུང་བྱེད་སྟངས་བཀོལ</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="674"/>
+         <location filename="../power.cpp" line="675"/>
+@@ -131,6 +111,18 @@
+         <translation>གློག་གཡིས་གྲོན་ཆུང་གི་འཆར་</translation>
+         <extra-contents_path>/Power/Battery saving plan</extra-contents_path>
+     </message>
++    <message>
++        <location filename="../power.cpp" line="635"/>
++        <location filename="../power.cpp" line="636"/>
++        <source>Ice freeze mode</source>
++        <translation>འཁྱགས་རོམ་གྱི་རྣམ་པ།</translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="660"/>
++        <location filename="../power.cpp" line="661"/>
++        <source>Automatically run ice freeze mode when low battery</source>
++        <translation>གློག་སྨན་གྱི་གློག་ཚད་མི་འདང་བའི་དུས་སུ་རང་འགུལ་གྱིས་འཁྱགས་རོམ་གྱི་རྣམ་པ་འཁོར་སྐྱོད་བྱེད་པ།</translation>
++    </message>
+     <message>
+         <location filename="../power.cpp" line="709"/>
+         <location filename="../power.cpp" line="740"/>
+@@ -160,12 +152,6 @@
+         <source>It can improve the smoothness of the system, and there may be stuttering after shutdown.</source>
+         <translation>མ་ལག་གི་བཞུར་རྒྱུན་རང་བཞིན་ཆེ་རུ་གཏོང་ཐུབ་པ་དང་། སྒོ་བརྒྱབ་རྗེས་ཁཱ་ཏོན་འབྱུང་སྲིད།。</translation>
+     </message>
+-    <message>
+-        <location filename="../power.cpp" line="635"/>
+-        <location filename="../power.cpp" line="636"/>
+-        <source>Soft freeze mode</source>
+-        <translation>བཀག་སྐྱིལ་བྱེད་སྟངས་འཇམ་པོ།</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="648"/>
+         <location filename="../power.cpp" line="649"/>
+@@ -178,12 +164,6 @@
+         <source>Auto display brightness level</source>
+         <translation>རང་འགུལ་གྱིས་མངོན་པའི་གསལ་ཚད་ཀྱི་ཆུ་</translation>
+     </message>
+-    <message>
+-        <location filename="../power.cpp" line="660"/>
+-        <location filename="../power.cpp" line="661"/>
+-        <source>Automatically run soft freeze mode when low battery</source>
+-        <translation>གློག་སྨན་གྱི་གློག་ཚད་མི་འདང་བའི་དུས་སུ་རང་འགུལ་གྱིས་འཁོར་སྐྱོད་བྱེད་པའི་མ་དཔེ་</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="681"/>
+         <location filename="../power.cpp" line="709"/>
+diff --git a/plugin-power/translations/de.ts b/plugin-power/translations/de.ts
+index 2d110e7..10b585a 100644
+--- a/plugin-power/translations/de.ts
++++ b/plugin-power/translations/de.ts
+@@ -81,12 +81,6 @@
+         <source>It can improve the smoothness of the system, and there may be stuttering after shutdown.</source>
+         <translation>Es kann die Reibungslosigkeit des Systems verbessern, und nach dem Herunterfahren kann es zu Stottern kommen.</translation>
+     </message>
+-    <message>
+-        <location filename="../power.cpp" line="635"/>
+-        <location filename="../power.cpp" line="636"/>
+-        <source>Soft freeze mode</source>
+-        <translation>Soft-Freeze-Modus</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="640"/>
+         <location filename="../power.cpp" line="641"/>
+@@ -117,11 +111,17 @@
+         <source>Auto display brightness level</source>
+         <translation>Automatische Helligkeitsstufe des Displays</translation>
+     </message>
++    <message>
++        <location filename="../power.cpp" line="635"/>
++        <location filename="../power.cpp" line="636"/>
++        <source>Ice freeze mode</source>
++        <translation>Eis-Gefrier-Modus</translation>
++    </message>
+     <message>
+         <location filename="../power.cpp" line="660"/>
+         <location filename="../power.cpp" line="661"/>
+-        <source>Automatically run soft freeze mode when low battery</source>
+-        <translation>Automatisches Ausführen des Soft-Freeze-Modus bei schwachem Akkustand</translation>
++        <source>Automatically run ice freeze mode when low battery</source>
++        <translation>Automatisches Ausführen des Eisgefriermodus bei schwacher Batterie</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="664"/>
+diff --git a/plugin-power/translations/en_US.ts b/plugin-power/translations/en_US.ts
+new file mode 100644
+index 0000000..8809d9f
+--- /dev/null
++++ b/plugin-power/translations/en_US.ts
+@@ -0,0 +1,296 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!DOCTYPE TS>
++<TS version="2.1">
++<context>
++    <name>Power</name>
++    <message>
++        <location filename="../power.cpp" line="30"/>
++        <source>Power</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="257"/>
++        <source>General</source>
++        <translation type="unfinished"></translation>
++        <extra-contents_path>/Power/General</extra-contents_path>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="268"/>
++        <source>Select power plan</source>
++        <translation type="unfinished"></translation>
++        <extra-contents_path>/Power/Select power plan</extra-contents_path>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="278"/>
++        <source>Battery saving plan</source>
++        <translation type="unfinished"></translation>
++        <extra-contents_path>/Power/Battery saving plan</extra-contents_path>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="596"/>
++        <source>Require password when sleep/hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="599"/>
++        <source>Require password when hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="602"/>
++        <source>Require password when sleep</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="610"/>
++        <location filename="../power.cpp" line="611"/>
++        <source>Password required when waking up the screen</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="614"/>
++        <source>Press the power button</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="618"/>
++        <location filename="../power.cpp" line="619"/>
++        <source>Time to close display</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="622"/>
++        <location filename="../power.cpp" line="623"/>
++        <source>Time to sleep</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="626"/>
++        <location filename="../power.cpp" line="627"/>
++        <source>Notebook cover</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="630"/>
++        <location filename="../power.cpp" line="631"/>
++        <source>Fractional freezing</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="633"/>
++        <source>It can improve the smoothness of the system, and there may be stuttering after shutdown.</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="640"/>
++        <location filename="../power.cpp" line="641"/>
++        <location filename="../power.cpp" line="645"/>
++        <source>Using power</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="644"/>
++        <source>Using battery</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="648"/>
++        <location filename="../power.cpp" line="649"/>
++        <source>Open battery saving</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="652"/>
++        <location filename="../power.cpp" line="653"/>
++        <source>Automatically run saving mode when low battery</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="656"/>
++        <location filename="../power.cpp" line="657"/>
++        <source>Auto display brightness level</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="635"/>
++        <location filename="../power.cpp" line="636"/>
++        <source>Ice freeze mode</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="660"/>
++        <location filename="../power.cpp" line="661"/>
++        <source>Automatically run ice freeze mode when low battery</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="664"/>
++        <location filename="../power.cpp" line="665"/>
++        <source>Low battery notification</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="668"/>
++        <location filename="../power.cpp" line="669"/>
++        <source>Battery level is lower than</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="672"/>
++        <source>Run</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="674"/>
++        <location filename="../power.cpp" line="675"/>
++        <source>Display remaining charging time and usage time</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="681"/>
++        <source>interactive</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="681"/>
++        <location filename="../power.cpp" line="709"/>
++        <location filename="../power.cpp" line="740"/>
++        <source>shutdown</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="681"/>
++        <location filename="../power.cpp" line="709"/>
++        <location filename="../power.cpp" line="740"/>
++        <source>suspend</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="681"/>
++        <location filename="../power.cpp" line="709"/>
++        <location filename="../power.cpp" line="740"/>
++        <source>hibernate</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="691"/>
++        <source>5min</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="691"/>
++        <location filename="../power.cpp" line="700"/>
++        <source>10min</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="691"/>
++        <location filename="../power.cpp" line="700"/>
++        <source>15min</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="691"/>
++        <location filename="../power.cpp" line="700"/>
++        <source>30min</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="691"/>
++        <location filename="../power.cpp" line="700"/>
++        <source>1h</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="691"/>
++        <location filename="../power.cpp" line="700"/>
++        <source>2h</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="691"/>
++        <location filename="../power.cpp" line="700"/>
++        <source>never</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="700"/>
++        <source>3h</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="709"/>
++        <location filename="../power.cpp" line="740"/>
++        <source>nothing</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="709"/>
++        <source>blank</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="720"/>
++        <location filename="../power.cpp" line="725"/>
++        <source>Balance</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="720"/>
++        <location filename="../power.cpp" line="725"/>
++        <source>Energy Efficiency</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="720"/>
++        <location filename="../power.cpp" line="725"/>
++        <source>Performance</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="1189"/>
++        <source>It can improve battery life, but it will freeze background apps.</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="1203"/>
++        <source>When turned on, the battery life is increased by 1 minute</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="1205"/>
++        <source>When turned on, the battery life is increased by %1 minutes</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="1211"/>
++        <source>When turned on, the battery life is increased by 1 hour</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="1213"/>
++        <source>When turned on, the battery life is increased by 1 hour 1 minute</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="1215"/>
++        <source>When turned on, the battery life is increased by 1 hour %1 minutes</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="1219"/>
++        <source>When turned on, the battery life is increased by %1 hours</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="1221"/>
++        <source>When turned on, the battery life is increased by %1 hours 1 minute</source>
++        <translation type="unfinished"></translation>
++    </message>
++    <message>
++        <location filename="../power.cpp" line="1223"/>
++        <source>When turned on, the battery life is increased by %1 hours %2 minutes</source>
++        <translation type="unfinished"></translation>
++    </message>
++</context>
++</TS>
+diff --git a/plugin-power/translations/es.ts b/plugin-power/translations/es.ts
+index 6b7e44f..14914c3 100644
+--- a/plugin-power/translations/es.ts
++++ b/plugin-power/translations/es.ts
+@@ -81,12 +81,6 @@
+         <source>It can improve the smoothness of the system, and there may be stuttering after shutdown.</source>
+         <translation>Puede mejorar la fluidez del sistema y puede haber tartamudeo después del apagado.</translation>
+     </message>
+-    <message>
+-        <location filename="../power.cpp" line="635"/>
+-        <location filename="../power.cpp" line="636"/>
+-        <source>Soft freeze mode</source>
+-        <translation>Modo de congelación suave</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="640"/>
+         <location filename="../power.cpp" line="641"/>
+@@ -117,11 +111,17 @@
+         <source>Auto display brightness level</source>
+         <translation>Nivel de brillo de la pantalla automática</translation>
+     </message>
++    <message>
++        <location filename="../power.cpp" line="635"/>
++        <location filename="../power.cpp" line="636"/>
++        <source>Ice freeze mode</source>
++        <translation>Modo de congelación de hielo</translation>
++    </message>
+     <message>
+         <location filename="../power.cpp" line="660"/>
+         <location filename="../power.cpp" line="661"/>
+-        <source>Automatically run soft freeze mode when low battery</source>
+-        <translation>Ejecuta automáticamente el modo de congelación suave cuando la batería está baja</translation>
++        <source>Automatically run ice freeze mode when low battery</source>
++        <translation>Ejecute automáticamente el modo de congelación de hielo cuando la batería esté baja</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="664"/>
+diff --git a/plugin-power/translations/fr.ts b/plugin-power/translations/fr.ts
+index 2b55f19..9d33fe7 100644
+--- a/plugin-power/translations/fr.ts
++++ b/plugin-power/translations/fr.ts
+@@ -81,12 +81,6 @@
+         <source>It can improve the smoothness of the system, and there may be stuttering after shutdown.</source>
+         <translation>Cela peut améliorer la fluidité du système, et il peut y avoir un bégaiement après l’arrêt.</translation>
+     </message>
+-    <message>
+-        <location filename="../power.cpp" line="635"/>
+-        <location filename="../power.cpp" line="636"/>
+-        <source>Soft freeze mode</source>
+-        <translation>Mode de congélation douce</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="640"/>
+         <location filename="../power.cpp" line="641"/>
+@@ -117,11 +111,17 @@
+         <source>Auto display brightness level</source>
+         <translation>Niveau de luminosité de l’affichage automatique</translation>
+     </message>
++    <message>
++        <location filename="../power.cpp" line="635"/>
++        <location filename="../power.cpp" line="636"/>
++        <source>Ice freeze mode</source>
++        <translation>Mode de congélation de la glace</translation>
++    </message>
+     <message>
+         <location filename="../power.cpp" line="660"/>
+         <location filename="../power.cpp" line="661"/>
+-        <source>Automatically run soft freeze mode when low battery</source>
+-        <translation>Exécutez automatiquement le mode de congélation douce lorsque la batterie est faible</translation>
++        <source>Automatically run ice freeze mode when low battery</source>
++        <translation>Exécuter automatiquement le mode de congélation de la glace lorsque la batterie est faible</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="664"/>
+diff --git a/plugin-power/translations/kk.ts b/plugin-power/translations/kk.ts
+index 8dc5a82..3664718 100644
+--- a/plugin-power/translations/kk.ts
++++ b/plugin-power/translations/kk.ts
+@@ -81,12 +81,6 @@
+         <source>It can improve the smoothness of the system, and there may be stuttering after shutdown.</source>
+         <translation>Ол жүйенің тегістігін жақсарта алады, сөйтіп тоқтағаннан кейін кекештену болуы мүмкін.</translation>
+     </message>
+-    <message>
+-        <location filename="../power.cpp" line="635"/>
+-        <location filename="../power.cpp" line="636"/>
+-        <source>Soft freeze mode</source>
+-        <translation>Жұмсақ мұздату режимі</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="640"/>
+         <location filename="../power.cpp" line="641"/>
+@@ -117,11 +111,17 @@
+         <source>Auto display brightness level</source>
+         <translation>Авто дисплей жарықтығының деңгейі</translation>
+     </message>
++    <message>
++        <location filename="../power.cpp" line="635"/>
++        <location filename="../power.cpp" line="636"/>
++        <source>Ice freeze mode</source>
++        <translation>Мұз қатып қалу режимі</translation>
++    </message>
+     <message>
+         <location filename="../power.cpp" line="660"/>
+         <location filename="../power.cpp" line="661"/>
+-        <source>Automatically run soft freeze mode when low battery</source>
+-        <translation>Батарея төмен болғанда жұмсақ мұздату режимін автоматты түрде іске қосу</translation>
++        <source>Automatically run ice freeze mode when low battery</source>
++        <translation>Батарея төмен болғанда мұз қатыру режимін автоматты түрде іске қосу</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="664"/>
+diff --git a/plugin-power/translations/ky.ts b/plugin-power/translations/ky.ts
+index 338543c..31159d7 100644
+--- a/plugin-power/translations/ky.ts
++++ b/plugin-power/translations/ky.ts
+@@ -81,12 +81,6 @@
+         <source>It can improve the smoothness of the system, and there may be stuttering after shutdown.</source>
+         <translation>Бул системанын жылмакайлыгын жогорулата алат, жана өчүрүлгөндөн кийин кекечтик болушу мүмкүн.</translation>
+     </message>
+-    <message>
+-        <location filename="../power.cpp" line="635"/>
+-        <location filename="../power.cpp" line="636"/>
+-        <source>Soft freeze mode</source>
+-        <translation>Жумшак тоңдуруу режими</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="640"/>
+         <location filename="../power.cpp" line="641"/>
+@@ -117,11 +111,17 @@
+         <source>Auto display brightness level</source>
+         <translation>Авто дисплей жарыктык деңгээл</translation>
+     </message>
++    <message>
++        <location filename="../power.cpp" line="635"/>
++        <location filename="../power.cpp" line="636"/>
++        <source>Ice freeze mode</source>
++        <translation>Муз тоңдуруу режими</translation>
++    </message>
+     <message>
+         <location filename="../power.cpp" line="660"/>
+         <location filename="../power.cpp" line="661"/>
+-        <source>Automatically run soft freeze mode when low battery</source>
+-        <translation>Батареясы төмөн болгондо, автоматтык түрдө жумшак тоңдуруу режими иштетилди</translation>
++        <source>Automatically run ice freeze mode when low battery</source>
++        <translation>Батареясы төмөн болгондо музду тоңдуруу режимин автоматтык түрдө иштетүү</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="664"/>
+diff --git a/plugin-power/translations/mn.ts b/plugin-power/translations/mn.ts
+index 0b022e1..14ff0d7 100644
+--- a/plugin-power/translations/mn.ts
++++ b/plugin-power/translations/mn.ts
+@@ -81,12 +81,6 @@
+         <source>It can improve the smoothness of the system, and there may be stuttering after shutdown.</source>
+         <translation>ᠰᠢᠰᠲ᠋ᠧᠮ ᠦᠨ ᠤᠷᠤᠰᠤᠮ᠎ᠠ ᠴᠢᠨᠠᠷ ᠢ ᠳᠡᠭᠡᠭᠰᠢᠯᠡᠭᠦᠯᠵᠦ ᠂ ᠪᠠᠶᠢᠭᠤᠯᠤᠯᠭ᠎ᠠ ᠶᠢᠨ ᠳᠠᠷᠠᠭ᠎ᠠ ᠺᠠᠷᠲ᠋ᠣᠨ ᠭᠠᠷᠴᠤ ᠮᠡᠳᠡᠨ᠎ᠡ ᠃</translation>
+     </message>
+-    <message>
+-        <location filename="../power.cpp" line="635"/>
+-        <location filename="../power.cpp" line="636"/>
+-        <source>Soft freeze mode</source>
+-        <translation>ᠵᠥᠭᠡᠯᠡᠨ ᠬᠥᠯᠳᠡᠬᠦ ᠵᠠᠭᠪᠤᠷ ᠃</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="640"/>
+         <location filename="../power.cpp" line="641"/>
+@@ -117,11 +111,17 @@
+         <source>Auto display brightness level</source>
+         <translation>ᠠᠦᠢᠲ᠋ᠣ᠋ ᠢᠯᠡᠷᠡᠭᠦᠯᠦᠯᠲᠡ ᠶᠢᠨ ᠳᠡᠰ ᠢ ᠠᠦᠢᠲ᠋ᠣᠴᠢᠯᠠᠨ ᠢᠯᠡᠷᠡᠭᠦᠯᠵᠡᠢ ᠃</translation>
+     </message>
++    <message>
++        <location filename="../power.cpp" line="635"/>
++        <location filename="../power.cpp" line="636"/>
++        <source>Ice freeze mode</source>
++        <translation>ᠮᠥᠰᠥ ᠬᠥᠯᠳᠡᠬᠦ ᠵᠠᠭᠪᠤᠷ ᠃</translation>
++    </message>
+     <message>
+         <location filename="../power.cpp" line="660"/>
+         <location filename="../power.cpp" line="661"/>
+-        <source>Automatically run soft freeze mode when low battery</source>
+-        <translation>ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠶᠢᠨ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ ᠬᠦᠷᠦᠯᠴᠡᠬᠦ ᠦᠭᠡᠶ ᠦᠶ᠎ᠡ ᠳᠦ ᠠᠦᠢᠲ᠋ᠣ᠋ ᠠᠵᠢᠯᠯᠠᠭᠠᠨ ᠤ ᠵᠥᠭᠡᠯᠡᠨ ᠬᠥᠯᠳᠡᠭᠡᠬᠦ ᠵᠠᠭᠪᠤᠷ ᠃</translation>
++        <source>Automatically run ice freeze mode when low battery</source>
++        <translation>ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠶᠢᠨ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ ᠬᠦᠷᠦᠯᠴᠡᠬᠦ ᠦᠭᠡᠶ ᠦᠶ᠎ᠡ ᠳᠦ ᠠᠦᠢᠲ᠋ᠣ᠋ ᠠᠵᠢᠯᠯᠠᠭᠠᠨ ᠤ ᠬᠥᠯᠳᠡᠬᠦ ᠵᠠᠭᠪᠤᠷ ᠢ ᠠᠦ᠋ᠲ᠋ᠣ᠋ ᠪᠠᠷ ᠠᠵᠢᠯᠯᠠᠳᠠᠭ ᠃</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="664"/>
+diff --git a/plugin-power/translations/ug.ts b/plugin-power/translations/ug.ts
+index c8dfc59..197580f 100644
+--- a/plugin-power/translations/ug.ts
++++ b/plugin-power/translations/ug.ts
+@@ -81,12 +81,6 @@
+         <source>It can improve the smoothness of the system, and there may be stuttering after shutdown.</source>
+         <translation>سىستېما راۋانلىقىنى يۇقىرى كۆتۈرىدۇ، تاقىغاندىن كېيىنمۇ تىت-تىت بولۇش مۇمكىن.</translation>
+     </message>
+-    <message>
+-        <location filename="../power.cpp" line="635"/>
+-        <location filename="../power.cpp" line="636"/>
+-        <source>Soft freeze mode</source>
+-        <translation>يۇمشاق توڭلىتىش ھالىتى</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="640"/>
+         <location filename="../power.cpp" line="641"/>
+@@ -117,11 +111,17 @@
+         <source>Auto display brightness level</source>
+         <translation>ئاپتوماتىك كۆرسىتىش يورۇقلۇق دەرىجىسى</translation>
+     </message>
++    <message>
++        <location filename="../power.cpp" line="635"/>
++        <location filename="../power.cpp" line="636"/>
++        <source>Ice freeze mode</source>
++        <translation>مۇز توڭلىتىش ھالىتى</translation>
++    </message>
+     <message>
+         <location filename="../power.cpp" line="660"/>
+         <location filename="../power.cpp" line="661"/>
+-        <source>Automatically run soft freeze mode when low battery</source>
+-        <translation>باتارېيە تۆۋەن بولغاندا يۇمشاق توڭلىتىش ھالىتىنى ئاپتوماتىك ئىجرا قىلىش</translation>
++        <source>Automatically run ice freeze mode when low battery</source>
++        <translation>باتارېيە تۆۋەن بولغاندا مۇز توڭلىتىش ھالىتىنى ئاپتوماتىك ئىجرا قىلىش</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="664"/>
+diff --git a/plugin-power/translations/zh_CN.ts b/plugin-power/translations/zh_CN.ts
+index 50b11a8..1cd44e0 100644
+--- a/plugin-power/translations/zh_CN.ts
++++ b/plugin-power/translations/zh_CN.ts
+@@ -52,6 +52,12 @@
+         <source>Notebook cover</source>
+         <translation>合上盖子时执行</translation>
+     </message>
++    <message>
++        <location filename="../power.cpp" line="635"/>
++        <location filename="../power.cpp" line="636"/>
++        <source>Ice freeze mode</source>
++        <translation>冰冻模式</translation>
++    </message>
+     <message>
+         <location filename="../power.cpp" line="640"/>
+         <location filename="../power.cpp" line="641"/>
+@@ -64,6 +70,12 @@
+         <source>Using battery</source>
+         <translation>使用电池时</translation>
+     </message>
++    <message>
++        <location filename="../power.cpp" line="660"/>
++        <location filename="../power.cpp" line="661"/>
++        <source>Automatically run ice freeze mode when low battery</source>
++        <translation>低电量时自动开启冰冻模式</translation>
++    </message>
+     <message>
+         <location filename="../power.cpp" line="668"/>
+         <location filename="../power.cpp" line="669"/>
+@@ -140,12 +152,6 @@
+         <source>It can improve the smoothness of the system, and there may be stuttering after shutdown.</source>
+         <translation>可提升系统的流畅度，关闭之后可能会出现卡顿的情况。</translation>
+     </message>
+-    <message>
+-        <location filename="../power.cpp" line="635"/>
+-        <location filename="../power.cpp" line="636"/>
+-        <source>Soft freeze mode</source>
+-        <translation>软冻模式</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="648"/>
+         <location filename="../power.cpp" line="649"/>
+@@ -158,12 +164,6 @@
+         <source>Auto display brightness level</source>
+         <translation>节电模式下自动降低屏幕亮度</translation>
+     </message>
+-    <message>
+-        <location filename="../power.cpp" line="660"/>
+-        <location filename="../power.cpp" line="661"/>
+-        <source>Automatically run soft freeze mode when low battery</source>
+-        <translation>低电量时自动开启软冻模式</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="681"/>
+         <location filename="../power.cpp" line="709"/>
+diff --git a/plugin-power/translations/zh_HK.ts b/plugin-power/translations/zh_HK.ts
+index 6540e9c..07c534d 100644
+--- a/plugin-power/translations/zh_HK.ts
++++ b/plugin-power/translations/zh_HK.ts
+@@ -81,12 +81,6 @@
+         <source>It can improve the smoothness of the system, and there may be stuttering after shutdown.</source>
+         <translation>可提升系統的流暢度，關閉之後可能會出現卡頓的情況。</translation>
+     </message>
+-    <message>
+-        <location filename="../power.cpp" line="635"/>
+-        <location filename="../power.cpp" line="636"/>
+-        <source>Soft freeze mode</source>
+-        <translation>軟凍模式</translation>
+-    </message>
+     <message>
+         <location filename="../power.cpp" line="640"/>
+         <location filename="../power.cpp" line="641"/>
+@@ -117,11 +111,17 @@
+         <source>Auto display brightness level</source>
+         <translation>節電模式下自動降低螢幕亮度</translation>
+     </message>
++    <message>
++        <location filename="../power.cpp" line="635"/>
++        <location filename="../power.cpp" line="636"/>
++        <source>Ice freeze mode</source>
++        <translation>冰凍模式</translation>
++    </message>
+     <message>
+         <location filename="../power.cpp" line="660"/>
+         <location filename="../power.cpp" line="661"/>
+-        <source>Automatically run soft freeze mode when low battery</source>
+-        <translation>低電量時自動開啟軟凍模式</translation>
++        <source>Automatically run ice freeze mode when low battery</source>
++        <translation>低電量時自動開啟冰凍模式</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="664"/>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_bo_CN.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_bo_CN.ts
+index 8106cb9..1619664 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_bo_CN.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_bo_CN.ts
+@@ -37,50 +37,50 @@
+ <context>
+     <name>PowerTray</name>
+     <message>
+-        <location filename="../powertray.cpp" line="95"/>
++        <location filename="../powertray.cpp" line="104"/>
+         <source>SetPower</source>
+         <translation>བཀོད་སྒྲིག།</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="126"/>
+-        <location filename="../powertray.cpp" line="144"/>
+-        <location filename="../powertray.cpp" line="154"/>
++        <location filename="../powertray.cpp" line="135"/>
++        <location filename="../powertray.cpp" line="153"/>
++        <location filename="../powertray.cpp" line="163"/>
+         <source>fully charged (100%)</source>
+         <translation>གློག་གསོག་ཚད་ཚང་མ་（100%）</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="128"/>
+-        <location filename="../powertray.cpp" line="156"/>
++        <location filename="../powertray.cpp" line="137"/>
+         <location filename="../powertray.cpp" line="165"/>
++        <location filename="../powertray.cpp" line="174"/>
+         <source>%1% available (plugged in)</source>
+         <translation>%1% བཀོལ་སྤྱོད་བྱས་ཆོག (ནང་དུ་བཅུག་པ།)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="131"/>
+-        <location filename="../powertray.cpp" line="146"/>
+-        <location filename="../powertray.cpp" line="178"/>
+-        <location filename="../powertray.cpp" line="186"/>
+-        <location filename="../powertray.cpp" line="197"/>
++        <location filename="../powertray.cpp" line="140"/>
++        <location filename="../powertray.cpp" line="155"/>
++        <location filename="../powertray.cpp" line="187"/>
++        <location filename="../powertray.cpp" line="195"/>
++        <location filename="../powertray.cpp" line="206"/>
+         <source>%1% remaining</source>
+         <translation>%1% དེ་བྱིངས་ཚང་མ་ལྷག</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="161"/>
++        <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+         <translation>སྐར་མ་ %1 ཡི་རིང་ལ་གློག་གསོག་དགོས། (%2%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="167"/>
++        <location filename="../powertray.cpp" line="176"/>
+         <source>%1 hr %2 min to fully charge (%3%)</source>
+         <translation>ཆུ་ཚོད་ %1 དང་སྐར་མ་ %2 ཡི་རིང་ལ་གློག་གསོག་དགོས། (%3%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="182"/>
++        <location filename="../powertray.cpp" line="191"/>
+         <source>%1 min (%2%) remaining</source>
+         <translation>དང་སྐར་མ་ %1 ལྷག་ཡོད། (%2%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="188"/>
++        <location filename="../powertray.cpp" line="197"/>
+         <source>%1 hr %2 min (%3%) remaining</source>
+         <translation>སྐར་མ་ %1 དང་སྐར་མ་ %2 ལྷག་ཡོད། (%3%)</translation>
+     </message>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_de.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_de.ts
+index 5955a9c..c875d28 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_de.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_de.ts
+@@ -37,50 +37,50 @@
+ <context>
+     <name>PowerTray</name>
+     <message>
+-        <location filename="../powertray.cpp" line="95"/>
++        <location filename="../powertray.cpp" line="104"/>
+         <source>SetPower</source>
+         <translation>SetPower</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="126"/>
+-        <location filename="../powertray.cpp" line="144"/>
+-        <location filename="../powertray.cpp" line="154"/>
++        <location filename="../powertray.cpp" line="135"/>
++        <location filename="../powertray.cpp" line="153"/>
++        <location filename="../powertray.cpp" line="163"/>
+         <source>fully charged (100%)</source>
+         <translation>Voll aufgeladen (100%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="128"/>
+-        <location filename="../powertray.cpp" line="156"/>
++        <location filename="../powertray.cpp" line="137"/>
+         <location filename="../powertray.cpp" line="165"/>
++        <location filename="../powertray.cpp" line="174"/>
+         <source>%1% available (plugged in)</source>
+         <translation>%1% verfügbar (eingesteckt)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="131"/>
+-        <location filename="../powertray.cpp" line="146"/>
+-        <location filename="../powertray.cpp" line="178"/>
+-        <location filename="../powertray.cpp" line="186"/>
+-        <location filename="../powertray.cpp" line="197"/>
++        <location filename="../powertray.cpp" line="140"/>
++        <location filename="../powertray.cpp" line="155"/>
++        <location filename="../powertray.cpp" line="187"/>
++        <location filename="../powertray.cpp" line="195"/>
++        <location filename="../powertray.cpp" line="206"/>
+         <source>%1% remaining</source>
+         <translation>%1% verbleibend</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="161"/>
++        <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+         <translation>%1 Min. zum vollständigen Aufladen (%2 %)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="167"/>
++        <location filename="../powertray.cpp" line="176"/>
+         <source>%1 hr %2 min to fully charge (%3%)</source>
+         <translation>%1 Std. %2 Min. zum vollständigen Aufladen (%3 %)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="182"/>
++        <location filename="../powertray.cpp" line="191"/>
+         <source>%1 min (%2%) remaining</source>
+         <translation>Verbleibende %1 Min. (%2 %)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="188"/>
++        <location filename="../powertray.cpp" line="197"/>
+         <source>%1 hr %2 min (%3%) remaining</source>
+         <translation>%1 Std. %2 Min. (%3%) verbleibend</translation>
+     </message>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_es.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_es.ts
+index 247c3e3..010cfa2 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_es.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_es.ts
+@@ -37,50 +37,50 @@
+ <context>
+     <name>PowerTray</name>
+     <message>
+-        <location filename="../powertray.cpp" line="95"/>
++        <location filename="../powertray.cpp" line="104"/>
+         <source>SetPower</source>
+         <translation>SetPower (Potencia de conjunto)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="126"/>
+-        <location filename="../powertray.cpp" line="144"/>
+-        <location filename="../powertray.cpp" line="154"/>
++        <location filename="../powertray.cpp" line="135"/>
++        <location filename="../powertray.cpp" line="153"/>
++        <location filename="../powertray.cpp" line="163"/>
+         <source>fully charged (100%)</source>
+         <translation>Completamente cargado (100%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="128"/>
+-        <location filename="../powertray.cpp" line="156"/>
++        <location filename="../powertray.cpp" line="137"/>
+         <location filename="../powertray.cpp" line="165"/>
++        <location filename="../powertray.cpp" line="174"/>
+         <source>%1% available (plugged in)</source>
+         <translation>%1% disponible (enchufado)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="131"/>
+-        <location filename="../powertray.cpp" line="146"/>
+-        <location filename="../powertray.cpp" line="178"/>
+-        <location filename="../powertray.cpp" line="186"/>
+-        <location filename="../powertray.cpp" line="197"/>
++        <location filename="../powertray.cpp" line="140"/>
++        <location filename="../powertray.cpp" line="155"/>
++        <location filename="../powertray.cpp" line="187"/>
++        <location filename="../powertray.cpp" line="195"/>
++        <location filename="../powertray.cpp" line="206"/>
+         <source>%1% remaining</source>
+         <translation>%1% restante</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="161"/>
++        <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+         <translation>%1 min para cargar completamente (%2%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="167"/>
++        <location filename="../powertray.cpp" line="176"/>
+         <source>%1 hr %2 min to fully charge (%3%)</source>
+         <translation>%1 hora %2 min para cargar completamente (%3%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="182"/>
++        <location filename="../powertray.cpp" line="191"/>
+         <source>%1 min (%2%) remaining</source>
+         <translation>%1 min (%2%) restante</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="188"/>
++        <location filename="../powertray.cpp" line="197"/>
+         <source>%1 hr %2 min (%3%) remaining</source>
+         <translation>%1 hr %2 min (%3%) restante</translation>
+     </message>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_fr.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_fr.ts
+index bd44dfe..dc85f89 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_fr.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_fr.ts
+@@ -37,50 +37,50 @@
+ <context>
+     <name>PowerTray</name>
+     <message>
+-        <location filename="../powertray.cpp" line="95"/>
++        <location filename="../powertray.cpp" line="104"/>
+         <source>SetPower</source>
+         <translation>SetPower (Régler la puissance)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="126"/>
+-        <location filename="../powertray.cpp" line="144"/>
+-        <location filename="../powertray.cpp" line="154"/>
++        <location filename="../powertray.cpp" line="135"/>
++        <location filename="../powertray.cpp" line="153"/>
++        <location filename="../powertray.cpp" line="163"/>
+         <source>fully charged (100%)</source>
+         <translation>Complètement chargé (100%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="128"/>
+-        <location filename="../powertray.cpp" line="156"/>
++        <location filename="../powertray.cpp" line="137"/>
+         <location filename="../powertray.cpp" line="165"/>
++        <location filename="../powertray.cpp" line="174"/>
+         <source>%1% available (plugged in)</source>
+         <translation>%1 % disponible (branché)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="131"/>
+-        <location filename="../powertray.cpp" line="146"/>
+-        <location filename="../powertray.cpp" line="178"/>
+-        <location filename="../powertray.cpp" line="186"/>
+-        <location filename="../powertray.cpp" line="197"/>
++        <location filename="../powertray.cpp" line="140"/>
++        <location filename="../powertray.cpp" line="155"/>
++        <location filename="../powertray.cpp" line="187"/>
++        <location filename="../powertray.cpp" line="195"/>
++        <location filename="../powertray.cpp" line="206"/>
+         <source>%1% remaining</source>
+         <translation>%1% restant</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="161"/>
++        <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+         <translation>%1 min pour une charge complète (%2%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="167"/>
++        <location filename="../powertray.cpp" line="176"/>
+         <source>%1 hr %2 min to fully charge (%3%)</source>
+         <translation>%1 h %2 min pour une charge complète (%3%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="182"/>
++        <location filename="../powertray.cpp" line="191"/>
+         <source>%1 min (%2%) remaining</source>
+         <translation>%1 min (%2%) restante</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="188"/>
++        <location filename="../powertray.cpp" line="197"/>
+         <source>%1 hr %2 min (%3%) remaining</source>
+         <translation>%1 h %2 min (%3%) restante</translation>
+     </message>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts
+index 76ee59b..946ad4c 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts
+@@ -37,50 +37,50 @@
+ <context>
+     <name>PowerTray</name>
+     <message>
+-        <location filename="../powertray.cpp" line="95"/>
++        <location filename="../powertray.cpp" line="104"/>
+         <source>SetPower</source>
+         <translation>SetPower</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="126"/>
+-        <location filename="../powertray.cpp" line="144"/>
+-        <location filename="../powertray.cpp" line="154"/>
++        <location filename="../powertray.cpp" line="135"/>
++        <location filename="../powertray.cpp" line="153"/>
++        <location filename="../powertray.cpp" line="163"/>
+         <source>fully charged (100%)</source>
+         <translation>толық зарядталған (100%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="128"/>
+-        <location filename="../powertray.cpp" line="156"/>
++        <location filename="../powertray.cpp" line="137"/>
+         <location filename="../powertray.cpp" line="165"/>
++        <location filename="../powertray.cpp" line="174"/>
+         <source>%1% available (plugged in)</source>
+         <translation>%1% қол жетімді (қосылды)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="131"/>
+-        <location filename="../powertray.cpp" line="146"/>
+-        <location filename="../powertray.cpp" line="178"/>
+-        <location filename="../powertray.cpp" line="186"/>
+-        <location filename="../powertray.cpp" line="197"/>
++        <location filename="../powertray.cpp" line="140"/>
++        <location filename="../powertray.cpp" line="155"/>
++        <location filename="../powertray.cpp" line="187"/>
++        <location filename="../powertray.cpp" line="195"/>
++        <location filename="../powertray.cpp" line="206"/>
+         <source>%1% remaining</source>
+         <translation>%1% қалған</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="161"/>
++        <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+         <translation>%1 мин толық зарядтау үшін (%2%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="167"/>
++        <location filename="../powertray.cpp" line="176"/>
+         <source>%1 hr %2 min to fully charge (%3%)</source>
+         <translation>%1 hr %2 мин толық зарядтау үшін (%3%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="182"/>
++        <location filename="../powertray.cpp" line="191"/>
+         <source>%1 min (%2%) remaining</source>
+         <translation>%1 мин (%2%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="188"/>
++        <location filename="../powertray.cpp" line="197"/>
+         <source>%1 hr %2 min (%3%) remaining</source>
+         <translation>%1 hr %2 мин (%3%)</translation>
+     </message>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts
+index f0650cb..12ae588 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts
+@@ -37,50 +37,50 @@
+ <context>
+     <name>PowerTray</name>
+     <message>
+-        <location filename="../powertray.cpp" line="95"/>
++        <location filename="../powertray.cpp" line="104"/>
+         <source>SetPower</source>
+         <translation>Орнотуу күчү</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="126"/>
+-        <location filename="../powertray.cpp" line="144"/>
+-        <location filename="../powertray.cpp" line="154"/>
++        <location filename="../powertray.cpp" line="135"/>
++        <location filename="../powertray.cpp" line="153"/>
++        <location filename="../powertray.cpp" line="163"/>
+         <source>fully charged (100%)</source>
+         <translation>толук заряддалган (100%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="128"/>
+-        <location filename="../powertray.cpp" line="156"/>
++        <location filename="../powertray.cpp" line="137"/>
+         <location filename="../powertray.cpp" line="165"/>
++        <location filename="../powertray.cpp" line="174"/>
+         <source>%1% available (plugged in)</source>
+         <translation>%1% жеткиликтүү (туташтырылган)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="131"/>
+-        <location filename="../powertray.cpp" line="146"/>
+-        <location filename="../powertray.cpp" line="178"/>
+-        <location filename="../powertray.cpp" line="186"/>
+-        <location filename="../powertray.cpp" line="197"/>
++        <location filename="../powertray.cpp" line="140"/>
++        <location filename="../powertray.cpp" line="155"/>
++        <location filename="../powertray.cpp" line="187"/>
++        <location filename="../powertray.cpp" line="195"/>
++        <location filename="../powertray.cpp" line="206"/>
+         <source>%1% remaining</source>
+         <translation>%1% калган</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="161"/>
++        <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+         <translation>%1 мүн толук заряддалат (%2%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="167"/>
++        <location filename="../powertray.cpp" line="176"/>
+         <source>%1 hr %2 min to fully charge (%3%)</source>
+         <translation>%1 саат %2 мүн толук заряддалат (%3%)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="182"/>
++        <location filename="../powertray.cpp" line="191"/>
+         <source>%1 min (%2%) remaining</source>
+         <translation>%1 мүн (%2%) калган</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="188"/>
++        <location filename="../powertray.cpp" line="197"/>
+         <source>%1 hr %2 min (%3%) remaining</source>
+         <translation>%1 %2 мүн (%3%) калган</translation>
+     </message>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_mn.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_mn.ts
+index 95d51fe..b922fd6 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_mn.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_mn.ts
+@@ -37,50 +37,50 @@
+ <context>
+     <name>PowerTray</name>
+     <message>
+-        <location filename="../powertray.cpp" line="95"/>
++        <location filename="../powertray.cpp" line="104"/>
+         <source>SetPower</source>
+         <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠪᠠ ᠤᠨᠲᠠᠭ᠎ᠠ ᠲᠣᠬᠢᠷᠠᠭᠤᠯᠤᠨ᠎ᠠ ᠃</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="126"/>
+-        <location filename="../powertray.cpp" line="144"/>
+-        <location filename="../powertray.cpp" line="154"/>
++        <location filename="../powertray.cpp" line="135"/>
++        <location filename="../powertray.cpp" line="153"/>
++        <location filename="../powertray.cpp" line="163"/>
+         <source>fully charged (100%)</source>
+         <translation>ᠨᠢᠭᠡᠨᠲᠡ ᠳᠦᠭᠦᠷᠴᠡᠢ ( 100% )</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="128"/>
+-        <location filename="../powertray.cpp" line="156"/>
++        <location filename="../powertray.cpp" line="137"/>
+         <location filename="../powertray.cpp" line="165"/>
++        <location filename="../powertray.cpp" line="174"/>
+         <source>%1% available (plugged in)</source>
+         <translation>%1 ᠶᠢ ᠨᠢᠭᠡᠨᠲᠡ ᠵᠠᠯᠭᠠᠵᠤ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠶᠢ ᠨᠢᠭᠡᠨᠲᠡ ᠵᠠᠯᠭᠠᠵᠤ ᠨᠡᠪᠲᠡᠷᠡᠭᠦᠯᠪᠡ)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="131"/>
+-        <location filename="../powertray.cpp" line="146"/>
+-        <location filename="../powertray.cpp" line="178"/>
+-        <location filename="../powertray.cpp" line="186"/>
+-        <location filename="../powertray.cpp" line="197"/>
++        <location filename="../powertray.cpp" line="140"/>
++        <location filename="../powertray.cpp" line="155"/>
++        <location filename="../powertray.cpp" line="187"/>
++        <location filename="../powertray.cpp" line="195"/>
++        <location filename="../powertray.cpp" line="206"/>
+         <source>%1% remaining</source>
+         <translation>%1 ᠶᠢ ᠬᠡᠷᠡᠭᠯᠡᠵᠦ ᠪᠣᠯᠤᠨ᠎ᠠ᠃</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="161"/>
++        <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+         <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ ᠨᠢ %1 ᠮᠢᠨᠦᠢᠲ᠋ ᠲᠦᠭᠦᠷᠡᠩ ( %2% )</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="167"/>
++        <location filename="../powertray.cpp" line="176"/>
+         <source>%1 hr %2 min to fully charge (%3%)</source>
+         <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ ᠨᠢ %1 ᠴᠠᠭ ᠤᠨ ᠬᠢ ᠡᠴᠡ %2 ᠮᠢᠨᠦᠢᠲ᠋ ᠳᠦᠭᠦᠷᠡᠩ ( %3% )</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="182"/>
++        <location filename="../powertray.cpp" line="191"/>
+         <source>%1 min (%2%) remaining</source>
+         <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ ᠨᠢ %1 ᠮᠢᠨᠦᠢᠲ᠋ ( %2% )</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="188"/>
++        <location filename="../powertray.cpp" line="197"/>
+         <source>%1 hr %2 min (%3%) remaining</source>
+         <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ ᠨᠢ %1 ᠴᠠᠭ ᠤᠨ ᠬᠢ ᠡᠴᠡ %2 ᠮᠢᠨᠦᠢᠲ᠋ ( %3% )</translation>
+     </message>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts
+index b54e055..c925b80 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts
+@@ -37,50 +37,50 @@
+ <context>
+     <name>PowerTray</name>
+     <message>
+-        <location filename="../powertray.cpp" line="95"/>
++        <location filename="../powertray.cpp" line="104"/>
+         <source>SetPower</source>
+         <translation>SetPower</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="126"/>
+-        <location filename="../powertray.cpp" line="144"/>
+-        <location filename="../powertray.cpp" line="154"/>
++        <location filename="../powertray.cpp" line="135"/>
++        <location filename="../powertray.cpp" line="153"/>
++        <location filename="../powertray.cpp" line="163"/>
+         <source>fully charged (100%)</source>
+         <translation>تولۇق زەرەتلەنگەن (٪100)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="128"/>
+-        <location filename="../powertray.cpp" line="156"/>
++        <location filename="../powertray.cpp" line="137"/>
+         <location filename="../powertray.cpp" line="165"/>
++        <location filename="../powertray.cpp" line="174"/>
+         <source>%1% available (plugged in)</source>
+         <translation>%1 ئىشلەتكىلى بولىدىغان (قىستۇرۇلغان)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="131"/>
+-        <location filename="../powertray.cpp" line="146"/>
+-        <location filename="../powertray.cpp" line="178"/>
+-        <location filename="../powertray.cpp" line="186"/>
+-        <location filename="../powertray.cpp" line="197"/>
++        <location filename="../powertray.cpp" line="140"/>
++        <location filename="../powertray.cpp" line="155"/>
++        <location filename="../powertray.cpp" line="187"/>
++        <location filename="../powertray.cpp" line="195"/>
++        <location filename="../powertray.cpp" line="206"/>
+         <source>%1% remaining</source>
+         <translation>%1 قېلىپ قالدى</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="161"/>
++        <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+         <translation>٪1 تىن تولۇق توك قاچىلاش (٪2)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="167"/>
++        <location filename="../powertray.cpp" line="176"/>
+         <source>%1 hr %2 min to fully charge (%3%)</source>
+         <translation>٪1 hr ٪2 مىنۇت تولۇق زەرەتلىمەكچى (٪3)</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="182"/>
++        <location filename="../powertray.cpp" line="191"/>
+         <source>%1 min (%2%) remaining</source>
+         <translation>٪1 مىن (٪2) قالدى</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="188"/>
++        <location filename="../powertray.cpp" line="197"/>
+         <source>%1 hr %2 min (%3%) remaining</source>
+         <translation>٪1 hr ٪2 min (٪3٪) قېلىپ قالدى</translation>
+     </message>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_CN.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_CN.ts
+index 548665e..c6e54af 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_CN.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_CN.ts
+@@ -37,50 +37,50 @@
+ <context>
+     <name>PowerTray</name>
+     <message>
+-        <location filename="../powertray.cpp" line="95"/>
++        <location filename="../powertray.cpp" line="104"/>
+         <source>SetPower</source>
+         <translation>设置电源和睡眠</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="126"/>
+-        <location filename="../powertray.cpp" line="144"/>
+-        <location filename="../powertray.cpp" line="154"/>
++        <location filename="../powertray.cpp" line="135"/>
++        <location filename="../powertray.cpp" line="153"/>
++        <location filename="../powertray.cpp" line="163"/>
+         <source>fully charged (100%)</source>
+         <translation>已充满 （100%）</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="128"/>
+-        <location filename="../powertray.cpp" line="156"/>
++        <location filename="../powertray.cpp" line="137"/>
+         <location filename="../powertray.cpp" line="165"/>
++        <location filename="../powertray.cpp" line="174"/>
+         <source>%1% available (plugged in)</source>
+         <translation>%1% 可用 （已接通电源）</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="131"/>
+-        <location filename="../powertray.cpp" line="146"/>
+-        <location filename="../powertray.cpp" line="178"/>
+-        <location filename="../powertray.cpp" line="186"/>
+-        <location filename="../powertray.cpp" line="197"/>
++        <location filename="../powertray.cpp" line="140"/>
++        <location filename="../powertray.cpp" line="155"/>
++        <location filename="../powertray.cpp" line="187"/>
++        <location filename="../powertray.cpp" line="195"/>
++        <location filename="../powertray.cpp" line="206"/>
+         <source>%1% remaining</source>
+         <translation>%1% 可用</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="161"/>
++        <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+         <translation>剩余 %1 分钟充满 （%2%）</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="167"/>
++        <location filename="../powertray.cpp" line="176"/>
+         <source>%1 hr %2 min to fully charge (%3%)</source>
+         <translation>剩余 %1 小时 %2 分钟充满 （%3%）</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="182"/>
++        <location filename="../powertray.cpp" line="191"/>
+         <source>%1 min (%2%) remaining</source>
+         <translation>剩余 %1 分钟 （%2%）</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="188"/>
++        <location filename="../powertray.cpp" line="197"/>
+         <source>%1 hr %2 min (%3%) remaining</source>
+         <translation>剩余 %1 小时 %2 分钟 （%3%）</translation>
+     </message>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_HK.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_HK.ts
+index 35c01b5..587272a 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_HK.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_zh_HK.ts
+@@ -37,50 +37,50 @@
+ <context>
+     <name>PowerTray</name>
+     <message>
+-        <location filename="../powertray.cpp" line="95"/>
++        <location filename="../powertray.cpp" line="104"/>
+         <source>SetPower</source>
+         <translation>設置電源和睡眠</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="126"/>
+-        <location filename="../powertray.cpp" line="144"/>
+-        <location filename="../powertray.cpp" line="154"/>
++        <location filename="../powertray.cpp" line="135"/>
++        <location filename="../powertray.cpp" line="153"/>
++        <location filename="../powertray.cpp" line="163"/>
+         <source>fully charged (100%)</source>
+         <translation>已充滿 （100%）</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="128"/>
+-        <location filename="../powertray.cpp" line="156"/>
++        <location filename="../powertray.cpp" line="137"/>
+         <location filename="../powertray.cpp" line="165"/>
++        <location filename="../powertray.cpp" line="174"/>
+         <source>%1% available (plugged in)</source>
+         <translation>%1% 可用 （已接通電源）</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="131"/>
+-        <location filename="../powertray.cpp" line="146"/>
+-        <location filename="../powertray.cpp" line="178"/>
+-        <location filename="../powertray.cpp" line="186"/>
+-        <location filename="../powertray.cpp" line="197"/>
++        <location filename="../powertray.cpp" line="140"/>
++        <location filename="../powertray.cpp" line="155"/>
++        <location filename="../powertray.cpp" line="187"/>
++        <location filename="../powertray.cpp" line="195"/>
++        <location filename="../powertray.cpp" line="206"/>
+         <source>%1% remaining</source>
+         <translation>%1% 可用</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="161"/>
++        <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+         <translation>剩餘 %1 分鐘充滿 （%2%）</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="167"/>
++        <location filename="../powertray.cpp" line="176"/>
+         <source>%1 hr %2 min to fully charge (%3%)</source>
+         <translation>剩餘 %1 小時 %2 分鐘充滿 （%3%）</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="182"/>
++        <location filename="../powertray.cpp" line="191"/>
+         <source>%1 min (%2%) remaining</source>
+         <translation>剩餘 %1 分鐘 （%2%）</translation>
+     </message>
+     <message>
+-        <location filename="../powertray.cpp" line="188"/>
++        <location filename="../powertray.cpp" line="197"/>
+         <source>%1 hr %2 min (%3%) remaining</source>
+         <translation>剩餘 %1 小時 %2 分鐘 （%3%）</translation>
+     </message>
