@@ -39,4 +39,5 @@ SOURCES += \
 
 TRANSLATIONS += \
     translations/zh_CN.ts \
-    translations/bo_CN.ts
+    translations/bo_CN.ts \
+    translations/en_US.ts
