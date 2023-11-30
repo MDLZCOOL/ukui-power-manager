@@ -1,3 +1,10 @@
+ukui-power-manager (4.0.0.0-ok1.6) yangtze; urgency=medium
+
+  * fix the external dbus interface
+  * close-cd: #I7DBH7 #I72MOM 英文系统下控制面板搜索不到电源
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Thu, 30 Nov 2023 09:48:44 +0800
+
 ukui-power-manager (4.0.0.0-ok1.5) yangtze; urgency=medium
 
   * 代码重构
