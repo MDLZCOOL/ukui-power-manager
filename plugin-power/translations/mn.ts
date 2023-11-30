@@ -82,12 +82,6 @@
         <translation>ᠰᠢᠰᠲ᠋ᠧᠮ ᠦᠨ ᠤᠷᠤᠰᠤᠮ᠎ᠠ ᠴᠢᠨᠠᠷ ᠢ ᠳᠡᠭᠡᠭᠰᠢᠯᠡᠭᠦᠯᠵᠦ ᠂ ᠪᠠᠶᠢᠭᠤᠯᠤᠯᠭ᠎ᠠ ᠶᠢᠨ ᠳᠠᠷᠠᠭ᠎ᠠ ᠺᠠᠷᠲ᠋ᠣᠨ ᠭᠠᠷᠴᠤ ᠮᠡᠳᠡᠨ᠎ᠡ ᠃</translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="635"/>
-        <location filename="../power.cpp" line="636"/>
-        <source>Soft freeze mode</source>
-        <translation>ᠵᠥᠭᠡᠯᠡᠨ ᠬᠥᠯᠳᠡᠬᠦ ᠵᠠᠭᠪᠤᠷ ᠃</translation>
-    </message>
-    <message>
         <location filename="../power.cpp" line="640"/>
         <location filename="../power.cpp" line="641"/>
         <location filename="../power.cpp" line="645"/>
@@ -118,10 +112,16 @@
         <translation>ᠠᠦᠢᠲ᠋ᠣ᠋ ᠢᠯᠡᠷᠡᠭᠦᠯᠦᠯᠲᠡ ᠶᠢᠨ ᠳᠡᠰ ᠢ ᠠᠦᠢᠲ᠋ᠣᠴᠢᠯᠠᠨ ᠢᠯᠡᠷᠡᠭᠦᠯᠵᠡᠢ ᠃</translation>
     </message>
     <message>
+        <location filename="../power.cpp" line="635"/>
+        <location filename="../power.cpp" line="636"/>
+        <source>Ice freeze mode</source>
+        <translation>ᠮᠥᠰᠥ ᠬᠥᠯᠳᠡᠬᠦ ᠵᠠᠭᠪᠤᠷ ᠃</translation>
+    </message>
+    <message>
         <location filename="../power.cpp" line="660"/>
         <location filename="../power.cpp" line="661"/>
-        <source>Automatically run soft freeze mode when low battery</source>
-        <translation>ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠶᠢᠨ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ ᠬᠦᠷᠦᠯᠴᠡᠬᠦ ᠦᠭᠡᠶ ᠦᠶ᠎ᠡ ᠳᠦ ᠠᠦᠢᠲ᠋ᠣ᠋ ᠠᠵᠢᠯᠯᠠᠭᠠᠨ ᠤ ᠵᠥᠭᠡᠯᠡᠨ ᠬᠥᠯᠳᠡᠭᠡᠬᠦ ᠵᠠᠭᠪᠤᠷ ᠃</translation>
+        <source>Automatically run ice freeze mode when low battery</source>
+        <translation>ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠶᠢᠨ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ ᠬᠦᠷᠦᠯᠴᠡᠬᠦ ᠦᠭᠡᠶ ᠦᠶ᠎ᠡ ᠳᠦ ᠠᠦᠢᠲ᠋ᠣ᠋ ᠠᠵᠢᠯᠯᠠᠭᠠᠨ ᠤ ᠬᠥᠯᠳᠡᠬᠦ ᠵᠠᠭᠪᠤᠷ ᠢ ᠠᠦ᠋ᠲ᠋ᠣ᠋ ᠪᠠᠷ ᠠᠵᠢᠯᠯᠠᠳᠠᠭ ᠃</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="664"/>
