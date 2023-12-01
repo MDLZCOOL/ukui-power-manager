@@ -111,7 +111,7 @@ void UpmLowPower::dealPercentageLowChanged(QVariant value)
             m_notificationId = UpmCommonDBus::self()->sendNotification(
                         tr("Low battery notification"),
                         tr("The system enters a low battery state"), true);
-//            UpmCommonDBus::self()->playSystemSound(BATTERY_LOW);
+            UpmCommonDBus::self()->playSystemSound(BATTERY_LOW);
             if (true == m_autoEnableBatterySaver) {
                 UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, true);
             }
@@ -212,7 +212,7 @@ void UpmLowPower::batteryPercentageLowAction()
             m_batteryLowState = true;
             m_notificationId = UpmCommonDBus::self()->sendNotification(tr("Low battery notification"),
                                              tr("The system enters a low battery state"), true);
-//            UpmCommonDBus::self()->playSystemSound(BATTERY_LOW);
+            UpmCommonDBus::self()->playSystemSound(BATTERY_LOW);
             if (true == m_autoEnableBatterySaver) {
                 UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, true);
             }
