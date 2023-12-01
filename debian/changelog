@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.5) nile; urgency=medium
+
+  * test
+
+ -- sundagao <sundagao@kylinos.cn>  Fri, 01 Dec 2023 10:00:47 +0800
+
 ukui-power-manager (4.10.0.0-ok1.4) nile; urgency=medium
 
   * soft mode -> ice mode
