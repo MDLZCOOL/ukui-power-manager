@@ -21,6 +21,11 @@
 #include <QDebug>
 #include <QTranslator>
 
+void test()
+{
+    // test func
+}
+
 Power::Power() : m_firstLoad(true)
 {
     QTranslator *translator = new QTranslator(this);
