@@ -28,7 +28,7 @@ void UpmPowerChanged::dealAcOnlineStateChanged(int acIndex, bool acOnline)
     qDebug() << "ac index:" << acIndex << "ac online state :" << acOnline;
     if (true == UpmUpowerDBus::self()->getAcOnlineState()) {
         setPowerModePolicy();
-//        UpmCommonDBus::self()->playSystemSound(POWER_PLUG);
+        UpmCommonDBus::self()->playSystemSound(POWER_PLUG);
     } else {
         setBatteryModePolicy();
     }

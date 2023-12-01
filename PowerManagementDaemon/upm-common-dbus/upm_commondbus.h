@@ -22,8 +22,8 @@
 #include <QtDBus>
 #include <QDBusInterface>
 
-//#include <ksoundeffects.h>
-//using namespace kdk;
+#include <ksoundeffects.h>
+using namespace kdk;
 
 #define SYSTEM_BUSY_SIGNAL_VALUE      0
 #define SYSTEM_IDEL_SIGNAL_VALUE      3
@@ -39,7 +39,7 @@ public:
                              const QString &arg,
                              bool permanent);
     void closeNotification(quint32 notificationId);
-//    void playSystemSound(SoundType type);
+    void playSystemSound(SoundType type);
 
 private slots:
     void dealPrepareForSleep(bool);

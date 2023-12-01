@@ -110,9 +110,7 @@ void UpmCommonDBus::closeNotification(quint32 notificationId)
     dbusInterface.call("CloseNotification", notificationId);
 }
 
-/*
 void UpmCommonDBus::playSystemSound(SoundType type)
 {
     KSoundEffects::playSound(type);
 }
-*/
