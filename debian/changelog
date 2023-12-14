@@ -1,3 +1,9 @@
+ukui-power-manager (4.0.0.0-ok1.7) yangtze; urgency=medium
+
+  * No idle module is loaded on the cloud platform or VM
+
+ -- hanhongliang <hanhongliang@kyilnos.cn>  Thu, 14 Dec 2023 17:23:06 +0800
+
 ukui-power-manager (4.0.0.0-ok1.6) yangtze; urgency=medium
 
   * fix the external dbus interface
