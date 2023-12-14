@@ -36,10 +36,12 @@ UpmDaemon::UpmDaemon(QObject *parent) : QObject(parent)
 
     m_brightness = new UpmBrightness(this);
 
-    m_systemIdle = new UpmSystemIdle(this);
+    if (true == UpmCommonDBus::self()->isCloudPlatform()) {
+        m_systemIdle = new UpmSystemIdle(this);
 
-    connect(m_systemIdle, &UpmSystemIdle::brightnessControlSignal,
-            this, &UpmDaemon::dealBrightnessControlSignal);
+        connect(m_systemIdle, &UpmSystemIdle::brightnessControlSignal,
+                this, &UpmDaemon::dealBrightnessControlSignal);
+    }
 
     if (UpmUpowerDBus::self()->getBatteryNum() > 0) {
         m_powerPolicyBattery = UpmCheckConfig::checkConfig(
