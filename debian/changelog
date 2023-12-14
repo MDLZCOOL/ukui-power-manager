@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.6) nile; urgency=medium
+
+  * No idle module is loaded on the cloud platform or VM
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Thu, 14 Dec 2023 17:10:20 +0800
+
 ukui-power-manager (4.10.0.0-ok1.5) nile; urgency=medium
 
   * update system sound:low-power and ac-connect
