@@ -22,6 +22,8 @@
 #include <QtDBus>
 #include <QDBusInterface>
 
+#include <kysdk/kysdk-system/libkysysinfo.h>
+
 #include <ksoundeffects.h>
 using namespace kdk;
 
@@ -40,6 +42,12 @@ public:
                              bool permanent);
     void closeNotification(quint32 notificationId);
     void playSystemSound(SoundType type);
+    bool isCloudPlatform();
+
+private:
+    bool m_isCloudPlatform = false;
+
+    void initPlatformType();
 
 private slots:
     void dealPrepareForSleep(bool);
