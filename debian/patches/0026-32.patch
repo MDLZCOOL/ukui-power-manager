@@ -1,0 +1,109 @@
+From: =?utf-8?b?5rGf5bed5pyX5pyI?= <seolaeo@foxmail.com>
+Date: Thu, 14 Dec 2023 09:54:16 +0000
+Subject: =?utf-8?b?ITMyIOS6keW5s+WPsOaIluiZmuaLn+acuuS4jeWKoOi9veepuumXsg==?=
+ =?utf-8?b?5qih5Z2XIE1lcmdlIHB1bGwgcmVxdWVzdCAhMzIgZnJvbSBoeXRlci9vcGVua3ls?=
+ =?utf-8?b?aW4veWFuZ3R6ZQ==?=
+
+---
+ PowerManagementDaemon/PowerManagementDaemon.pro       |  2 +-
+ .../upm-common-dbus/upm_commondbus.cpp                | 19 +++++++++++++++++++
+ .../upm-common-dbus/upm_commondbus.h                  |  8 ++++++++
+ PowerManagementDaemon/upm_daemon.cpp                  |  8 +++++---
+ 4 files changed, 33 insertions(+), 4 deletions(-)
+
+diff --git a/PowerManagementDaemon/PowerManagementDaemon.pro b/PowerManagementDaemon/PowerManagementDaemon.pro
+index ca36462..0701089 100644
+--- a/PowerManagementDaemon/PowerManagementDaemon.pro
++++ b/PowerManagementDaemon/PowerManagementDaemon.pro
+@@ -6,7 +6,7 @@ TARGET = ukui-powermanagement
+ CONFIG += c++11 link_pkgconfig
+ 
+ PKGCONFIG += gsettings-qt
+-#PKGCONFIG += kysdk-soundeffects
++PKGCONFIG += kysdk-sysinfo
+ 
+ LIBS += -lukui-log4qt
+ 
+diff --git a/PowerManagementDaemon/upm-common-dbus/upm_commondbus.cpp b/PowerManagementDaemon/upm-common-dbus/upm_commondbus.cpp
+index 866eb56..0519748 100644
+--- a/PowerManagementDaemon/upm-common-dbus/upm_commondbus.cpp
++++ b/PowerManagementDaemon/upm-common-dbus/upm_commondbus.cpp
+@@ -44,6 +44,7 @@ UpmCommonDBus::UpmCommonDBus(QObject *parent) : QObject(parent)
+                                           "Active",
+                                           this,
+                                           SLOT(dealUserActiveSignal(bool)));
++    initPlatformType();
+ }
+ 
+ UpmCommonDBus::~UpmCommonDBus() {}
+@@ -110,6 +111,24 @@ void UpmCommonDBus::closeNotification(quint32 notificationId)
+     dbusInterface.call("CloseNotification", notificationId);
+ }
+ 
++void UpmCommonDBus::initPlatformType()
++{
++    QString cloudPlatForm = QString(QLatin1String(kdk_system_get_hostCloudPlatform()));
++    QString hostType = QString(QLatin1String(kdk_system_get_hostVirtType()));
++
++    qDebug() << "cloud platform name:" << cloudPlatForm
++             << "host type:" << hostType;
++    if ((cloudPlatForm == "huawei" || cloudPlatForm == "ctyun" || hostType != "none")) {
++        m_isCloudPlatform = true;
++        qDebug() << "is cloud platform";
++    }
++}
++
++bool UpmCommonDBus::isCloudPlatform()
++{
++    return m_isCloudPlatform;
++}
++
+ /*
+ void UpmCommonDBus::playSystemSound(SoundType type)
+ {
+diff --git a/PowerManagementDaemon/upm-common-dbus/upm_commondbus.h b/PowerManagementDaemon/upm-common-dbus/upm_commondbus.h
+index b767e70..825c065 100644
+--- a/PowerManagementDaemon/upm-common-dbus/upm_commondbus.h
++++ b/PowerManagementDaemon/upm-common-dbus/upm_commondbus.h
+@@ -22,6 +22,8 @@
+ #include <QtDBus>
+ #include <QDBusInterface>
+ 
++#include <kysdk/kysdk-system/libkysysinfo.h>
++
+ //#include <ksoundeffects.h>
+ //using namespace kdk;
+ 
+@@ -40,6 +42,12 @@ public:
+                              bool permanent);
+     void closeNotification(quint32 notificationId);
+ //    void playSystemSound(SoundType type);
++    bool isCloudPlatform();
++
++private:
++    bool m_isCloudPlatform = false;
++
++    void initPlatformType();
+ 
+ private slots:
+     void dealPrepareForSleep(bool);
+diff --git a/PowerManagementDaemon/upm_daemon.cpp b/PowerManagementDaemon/upm_daemon.cpp
+index 44d6eb9..8198f21 100644
+--- a/PowerManagementDaemon/upm_daemon.cpp
++++ b/PowerManagementDaemon/upm_daemon.cpp
+@@ -36,10 +36,12 @@ UpmDaemon::UpmDaemon(QObject *parent) : QObject(parent)
+ 
+     m_brightness = new UpmBrightness(this);
+ 
+-    m_systemIdle = new UpmSystemIdle(this);
++    if (true == UpmCommonDBus::self()->isCloudPlatform()) {
++        m_systemIdle = new UpmSystemIdle(this);
+ 
+-    connect(m_systemIdle, &UpmSystemIdle::brightnessControlSignal,
+-            this, &UpmDaemon::dealBrightnessControlSignal);
++        connect(m_systemIdle, &UpmSystemIdle::brightnessControlSignal,
++                this, &UpmDaemon::dealBrightnessControlSignal);
++    }
+ 
+     if (UpmUpowerDBus::self()->getBatteryNum() > 0) {
+         m_powerPolicyBattery = UpmCheckConfig::checkConfig(
