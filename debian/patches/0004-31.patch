@@ -1,0 +1,99 @@
+From: =?utf-8?b?5rGf5bed5pyX5pyI?= <seolaeo@foxmail.com>
+Date: Thu, 14 Dec 2023 06:12:18 +0000
+Subject: =?utf-8?b?ITMxIOWQiOWFpeaWsOeahOezu+e7n+WjsOmfsyBNZXJnZSBwdWxsIHJl?=
+ =?utf-8?b?cXVlc3QgITMxIGZyb20gaHl0ZXIvb3Blbmt5bGluL25pbGU=?=
+
+---
+ PowerManagementDaemon/PowerManagementDaemon.pro          | 2 +-
+ PowerManagementDaemon/upm-common-dbus/upm_commondbus.cpp | 2 --
+ PowerManagementDaemon/upm-common-dbus/upm_commondbus.h   | 6 +++---
+ PowerManagementDaemon/upm_lowpower.cpp                   | 4 ++--
+ PowerManagementDaemon/upm_powerchanged.cpp               | 2 +-
+ 5 files changed, 7 insertions(+), 9 deletions(-)
+
+diff --git a/PowerManagementDaemon/PowerManagementDaemon.pro b/PowerManagementDaemon/PowerManagementDaemon.pro
+index 7c8e164..f84f7fb 100644
+--- a/PowerManagementDaemon/PowerManagementDaemon.pro
++++ b/PowerManagementDaemon/PowerManagementDaemon.pro
+@@ -6,7 +6,7 @@ TARGET = ukui-powermanagement
+ CONFIG += c++11 link_pkgconfig
+ 
+ PKGCONFIG += gsettings-qt
+-#PKGCONFIG += kysdk-soundeffects
++PKGCONFIG += kysdk-soundeffects
+ 
+ LIBS += -lukui-log4qt
+ 
+diff --git a/PowerManagementDaemon/upm-common-dbus/upm_commondbus.cpp b/PowerManagementDaemon/upm-common-dbus/upm_commondbus.cpp
+index 866eb56..47bf84b 100644
+--- a/PowerManagementDaemon/upm-common-dbus/upm_commondbus.cpp
++++ b/PowerManagementDaemon/upm-common-dbus/upm_commondbus.cpp
+@@ -110,9 +110,7 @@ void UpmCommonDBus::closeNotification(quint32 notificationId)
+     dbusInterface.call("CloseNotification", notificationId);
+ }
+ 
+-/*
+ void UpmCommonDBus::playSystemSound(SoundType type)
+ {
+     KSoundEffects::playSound(type);
+ }
+-*/
+diff --git a/PowerManagementDaemon/upm-common-dbus/upm_commondbus.h b/PowerManagementDaemon/upm-common-dbus/upm_commondbus.h
+index b767e70..ac04333 100644
+--- a/PowerManagementDaemon/upm-common-dbus/upm_commondbus.h
++++ b/PowerManagementDaemon/upm-common-dbus/upm_commondbus.h
+@@ -22,8 +22,8 @@
+ #include <QtDBus>
+ #include <QDBusInterface>
+ 
+-//#include <ksoundeffects.h>
+-//using namespace kdk;
++#include <ksoundeffects.h>
++using namespace kdk;
+ 
+ #define SYSTEM_BUSY_SIGNAL_VALUE      0
+ #define SYSTEM_IDEL_SIGNAL_VALUE      3
+@@ -39,7 +39,7 @@ public:
+                              const QString &arg,
+                              bool permanent);
+     void closeNotification(quint32 notificationId);
+-//    void playSystemSound(SoundType type);
++    void playSystemSound(SoundType type);
+ 
+ private slots:
+     void dealPrepareForSleep(bool);
+diff --git a/PowerManagementDaemon/upm_lowpower.cpp b/PowerManagementDaemon/upm_lowpower.cpp
+index 81dd7ab..96a9843 100644
+--- a/PowerManagementDaemon/upm_lowpower.cpp
++++ b/PowerManagementDaemon/upm_lowpower.cpp
+@@ -111,7 +111,7 @@ void UpmLowPower::dealPercentageLowChanged(QVariant value)
+             m_notificationId = UpmCommonDBus::self()->sendNotification(
+                         tr("Low battery notification"),
+                         tr("The system enters a low battery state"), true);
+-//            UpmCommonDBus::self()->playSystemSound(BATTERY_LOW);
++            UpmCommonDBus::self()->playSystemSound(BATTERY_LOW);
+             if (true == m_autoEnableBatterySaver) {
+                 UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, true);
+             }
+@@ -212,7 +212,7 @@ void UpmLowPower::batteryPercentageLowAction()
+             m_batteryLowState = true;
+             m_notificationId = UpmCommonDBus::self()->sendNotification(tr("Low battery notification"),
+                                              tr("The system enters a low battery state"), true);
+-//            UpmCommonDBus::self()->playSystemSound(BATTERY_LOW);
++            UpmCommonDBus::self()->playSystemSound(BATTERY_LOW);
+             if (true == m_autoEnableBatterySaver) {
+                 UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, true);
+             }
+diff --git a/PowerManagementDaemon/upm_powerchanged.cpp b/PowerManagementDaemon/upm_powerchanged.cpp
+index 0200577..4b2b9e8 100644
+--- a/PowerManagementDaemon/upm_powerchanged.cpp
++++ b/PowerManagementDaemon/upm_powerchanged.cpp
+@@ -28,7 +28,7 @@ void UpmPowerChanged::dealAcOnlineStateChanged(int acIndex, bool acOnline)
+     qDebug() << "ac index:" << acIndex << "ac online state :" << acOnline;
+     if (true == UpmUpowerDBus::self()->getAcOnlineState()) {
+         setPowerModePolicy();
+-//        UpmCommonDBus::self()->playSystemSound(POWER_PLUG);
++        UpmCommonDBus::self()->playSystemSound(POWER_PLUG);
+     } else {
+         setBatteryModePolicy();
+     }
