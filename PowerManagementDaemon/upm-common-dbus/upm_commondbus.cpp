@@ -44,6 +44,7 @@ UpmCommonDBus::UpmCommonDBus(QObject *parent) : QObject(parent)
                                           "Active",
                                           this,
                                           SLOT(dealUserActiveSignal(bool)));
+    initPlatformType();
 }
 
 UpmCommonDBus::~UpmCommonDBus() {}
@@ -108,6 +109,24 @@ void UpmCommonDBus::closeNotification(quint32 notificationId)
                                  "org.freedesktop.Notifications",
                                  QDBusConnection::sessionBus());
     dbusInterface.call("CloseNotification", notificationId);
+}
+
+void UpmCommonDBus::initPlatformType()
+{
+    QString cloudPlatForm = QString(QLatin1String(kdk_system_get_hostCloudPlatform()));
+    QString hostType = QString(QLatin1String(kdk_system_get_hostVirtType()));
+
+    qDebug() << "cloud platform name:" << cloudPlatForm
+             << "host type:" << hostType;
+    if ((cloudPlatForm == "huawei" || cloudPlatForm == "ctyun" || hostType != "none")) {
+        m_isCloudPlatform = true;
+        qDebug() << "is cloud platform";
+    }
+}
+
+bool UpmCommonDBus::isCloudPlatform()
+{
+    return m_isCloudPlatform;
 }
 
 void UpmCommonDBus::playSystemSound(SoundType type)
