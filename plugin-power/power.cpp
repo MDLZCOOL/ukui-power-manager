@@ -55,7 +55,8 @@ QWidget * Power::pluginUi()
         const QByteArray procID(PROC_MANAGER);
         const QByteArray softFreezeModeID(SOFT_FREEZE_MODE);
         if (QGSettings::isSchemaInstalled(powerManagerID) && QGSettings::isSchemaInstalled(styleID)
-        && QGSettings::isSchemaInstalled(sessionID) && QGSettings::isSchemaInstalled(procID)) {
+        && QGSettings::isSchemaInstalled(sessionID) && QGSettings::isSchemaInstalled(procID)
+        && QGSettings::isSchemaInstalled(softFreezeModeID)) {
             m_powerManagerSettings = new QGSettings(powerManagerID, QByteArray(), this);
             m_styleSettings = new QGSettings(styleID, QByteArray(), this);
             m_screenSettings = new QGSettings(sessionID, QByteArray(), this);
@@ -157,12 +158,29 @@ bool Power::isEnable() const
 
 void Power::checkMachineType()
 {
-    quint32 productFeature = kdk_system_get_productFeatures();
-    if (MACHINE_TYPE_ONLY_TABLET == productFeature ||
-        MACHINE_TYPE_PC_AND_TABLET == productFeature) {
-        m_isTablet = true;
-        qDebug() << "machine is tablet:" << m_isTablet;
+    char *systemName = kdk_system_get_systemName();
+    if (NULL != systemName) {
+        if (0 == strcasecmp(systemName, "openKylin")) {
+            quint32 productFeature = kdk_system_get_productFeatures();
+            if (MACHINE_TYPE_ONLY_TABLET == productFeature ||
+                MACHINE_TYPE_PC_AND_TABLET == productFeature) {
+                m_isTablet = true;
+                qDebug() << "openkylin machine is tablet";
+            }
+        } else {
+            char *tabletType = kdk_system_get_systemCategory();
+            if (NULL != tabletType) {
+                if (0 == strcasecmp(tabletType, "Tablet")) {
+                    m_isTablet = true;
+                    qDebug() << "machine is tablet";
+                } else if (0 == strcasecmp(tabletType, "MaxTablet")) {
+                    m_isMaxTablet = true;
+                    qDebug() << "machine is max tablet";
+                }
+            }
+        }
     }
+
 
     if ("wayland" == qgetenv("XDG_SESSION_TYPE")) {
        m_isWayland = true;
