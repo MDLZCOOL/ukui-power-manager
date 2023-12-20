@@ -1,0 +1,409 @@
+From: =?utf-8?b?5rGf5bed5pyX5pyI?= <seolaeo@foxmail.com>
+Date: Wed, 20 Dec 2023 06:47:34 +0000
+Subject: =?utf-8?b?ITM1IOaJmOebmOeoi+W6j+mAgumFjSB3YXlsYW5kIE1lcmdlIHB1bGwg?=
+ =?utf-8?b?cmVxdWVzdCAhMzUgZnJvbSBoeXRlci9vcGVua3lsaW4vbmlsZQ==?=
+
+---
+ plugin-power/power.cpp                             |  30 ++++--
+ plugin-power/power.h                               |   1 +
+ ukui-power-manager-tray/powertray.cpp              |   6 +-
+ ukui-power-manager-tray/powerwindow.cpp            | 113 +++++++++++++--------
+ ukui-power-manager-tray/powerwindow.h              |  80 ++++++++-------
+ .../ukui-power-manager-tray.pro                    |   2 +-
+ 6 files changed, 144 insertions(+), 88 deletions(-)
+
+diff --git a/plugin-power/power.cpp b/plugin-power/power.cpp
+index 2614579..7a5c3a1 100644
+--- a/plugin-power/power.cpp
++++ b/plugin-power/power.cpp
+@@ -55,7 +55,8 @@ QWidget * Power::pluginUi()
+         const QByteArray procID(PROC_MANAGER);
+         const QByteArray softFreezeModeID(SOFT_FREEZE_MODE);
+         if (QGSettings::isSchemaInstalled(powerManagerID) && QGSettings::isSchemaInstalled(styleID)
+-        && QGSettings::isSchemaInstalled(sessionID) && QGSettings::isSchemaInstalled(procID)) {
++        && QGSettings::isSchemaInstalled(sessionID) && QGSettings::isSchemaInstalled(procID)
++        && QGSettings::isSchemaInstalled(softFreezeModeID)) {
+             m_powerManagerSettings = new QGSettings(powerManagerID, QByteArray(), this);
+             m_styleSettings = new QGSettings(styleID, QByteArray(), this);
+             m_screenSettings = new QGSettings(sessionID, QByteArray(), this);
+@@ -157,13 +158,30 @@ bool Power::isEnable() const
+ 
+ void Power::checkMachineType()
+ {
+-    quint32 productFeature = kdk_system_get_productFeatures();
+-    if (MACHINE_TYPE_ONLY_TABLET == productFeature ||
+-        MACHINE_TYPE_PC_AND_TABLET == productFeature) {
+-        m_isTablet = true;
+-        qDebug() << "machine is tablet:" << m_isTablet;
++    char *systemName = kdk_system_get_systemName();
++    if (NULL != systemName) {
++        if (0 == strcasecmp(systemName, "openKylin")) {
++            quint32 productFeature = kdk_system_get_productFeatures();
++            if (MACHINE_TYPE_ONLY_TABLET == productFeature ||
++                MACHINE_TYPE_PC_AND_TABLET == productFeature) {
++                m_isTablet = true;
++                qDebug() << "openkylin machine is tablet";
++            }
++        } else {
++            char *tabletType = kdk_system_get_systemCategory();
++            if (NULL != tabletType) {
++                if (0 == strcasecmp(tabletType, "Tablet")) {
++                    m_isTablet = true;
++                    qDebug() << "machine is tablet";
++                } else if (0 == strcasecmp(tabletType, "MaxTablet")) {
++                    m_isMaxTablet = true;
++                    qDebug() << "machine is max tablet";
++                }
++            }
++        }
+     }
+ 
++
+     if ("wayland" == qgetenv("XDG_SESSION_TYPE")) {
+        m_isWayland = true;
+        qDebug() << "machine is wayland:" << m_isWayland;
+diff --git a/plugin-power/power.h b/plugin-power/power.h
+index e5c0511..9e20671 100644
+--- a/plugin-power/power.h
++++ b/plugin-power/power.h
+@@ -81,6 +81,7 @@ private:
+ 
+     bool m_isWayland = false;
+     bool m_isTablet = false;
++    bool m_isMaxTablet = false;
+     bool m_canSuspend = false;
+     bool m_canHibernate = false;
+     bool m_hasBattery = false;
+diff --git a/ukui-power-manager-tray/powertray.cpp b/ukui-power-manager-tray/powertray.cpp
+index 6edd48e..2a66e09 100644
+--- a/ukui-power-manager-tray/powertray.cpp
++++ b/ukui-power-manager-tray/powertray.cpp
+@@ -19,7 +19,6 @@
+ 
+ #include "powertray.h"
+ #include "powerwindow.h"
+-#include "kwindowsystem.h"
+ 
+ #define UPM_SETTINGS_SCHEMA		           "org.ukui.power-manager"
+ #define UPM_SETTINGS_DISPLAY_LEFT_TIME     "dispaly-left-time-of-charge-and-discharge"
+@@ -227,10 +226,7 @@ void PowerTray::onActivatedIcon(QSystemTrayIcon::ActivationReason reason)
+             m_powerWindow->hide();
+             return;
+         }
+-        m_powerWindow->setWindowPosition();
+-        KWindowSystem::setState(m_powerWindow->winId(),
+-                                NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
+-        m_powerWindow->show();
++        m_powerWindow->showPowerWindow();
+     }
+ }
+ 
+diff --git a/ukui-power-manager-tray/powerwindow.cpp b/ukui-power-manager-tray/powerwindow.cpp
+index 9e85857..35202b9 100644
+--- a/ukui-power-manager-tray/powerwindow.cpp
++++ b/ukui-power-manager-tray/powerwindow.cpp
+@@ -22,6 +22,8 @@
+ #include <QApplication>
+ #include <QTimer>
+ #include <KWindowEffects>
++#include <ukuistylehelper/ukuistylehelper.h>
++#include <windowmanager/windowmanager.h>
+ 
+ #define ORG_UKUI_STYLE "org.ukui.style"
+ #define POWER_MANAGER_SETTINGS "org.ukui.power-manager"
+@@ -39,6 +41,7 @@
+ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
+ {
+     qDebug() << " power window init start";
++    initPlatformType();
+     setWindowProperty(); //设置窗口属性
+     initgsetting();
+     initUI();            //初始化UI
+@@ -46,12 +49,25 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
+ 
+     watchTranspartency();
+ 
++    if (true == m_isWayland) {
++        kdk::UkuiStyleHelper::self()->removeHeader(this);
++        kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
++        kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
++        resetWindowPosition();
++    }
++
+     //监听屏幕改变的信号
+     connect(QApplication::desktop(), &QDesktopWidget::resized, this, [=]() {
+-        QTimer::singleShot(1000, this, [=]() { setWindowPosition(); });
++        QTimer::singleShot(1000, this, [=]() {
++            resetWindowPosition();
++        });
++    });
++    connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, [=]() {
++        resetWindowPosition();
++    });
++    connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() {
++        resetWindowPosition();
+     });
+-    connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, [=]() { setWindowPosition(); });
+-    connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() { setWindowPosition(); });
+ 
+     installEventFilter(this);
+ }
+@@ -72,13 +88,15 @@ void powerwindow::setWindowProperty()
+     setProperty("useSystemStyleBlur", true);    //设置毛玻璃效果
+     setProperty("useStyleWindowManager", false);
+ 
+-    KWindowEffects::enableBlurBehind(this->winId(), true);
+-    // 添加窗管协议
+-    MotifWmHints hints;
+-    hints.flags = MWM_HINTS_FUNCTIONS | MWM_HINTS_DECORATIONS;
+-    hints.functions = MWM_FUNC_ALL;
+-    hints.decorations = MWM_DECOR_BORDER;
+-    XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
++    if (false == m_isWayland) {
++        KWindowEffects::enableBlurBehind(this->winId(), true);
++        // 添加窗管协议
++        MotifWmHints hints;
++        hints.flags = MWM_HINTS_FUNCTIONS | MWM_HINTS_DECORATIONS;
++        hints.functions = MWM_FUNC_ALL;
++        hints.decorations = MWM_DECOR_BORDER;
++        XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
++    }
+ }
+ 
+ void powerwindow::initUI()
+@@ -227,6 +245,14 @@ void powerwindow::initgsetting()
+     });
+ }
+ 
++void powerwindow::initPlatformType()
++{
++    if ("wayland" == qgetenv("XDG_SESSION_TYPE")) {
++       m_isWayland = true;
++    }
++    qDebug() << "Platform is wayland:" << m_isWayland;
++}
++
+ void powerwindow::setIconName(QString iconName)
+ {
+     m_iconName = iconName;
+@@ -393,46 +419,53 @@ void powerwindow::setPercentageLabelFontsize()
+     m_percentageLabel->setFont(font);
+ }
+ 
+-void powerwindow::setWindowPosition()
++void powerwindow::showPowerWindow()
+ {
+-    QDBusInterface panelDBus(
+-                "org.ukui.panel",
+-                "/panel/position",
+-                "org.ukui.panel",
+-                QDBusConnection::sessionBus());
+ 
++    if (false == m_isWayland) {
++        resetWindowPosition();
++        KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
++        this->show();
++    } else {
++        this->show();
++        kdk::UkuiStyleHelper::self()->removeHeader(this);
++        kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
++        kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
++        resetWindowPosition();
++    }
++}
++
++void powerwindow::resetWindowPosition()
++{
++    QDBusInterface panelDBus("org.ukui.panel", "/panel/position", "org.ukui.panel", QDBusConnection::sessionBus());
+     QDBusReply<QVariantList> reply = panelDBus.call("GetPrimaryScreenGeometry");
+     switch (reply.value().at(4).toInt()) {
+-        case 1:
+-            this->setGeometry(
+-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
+-                reply.value().at(1).toInt() + MARGIN,
+-                this->width(),
+-                this->height());
++        case PanelUp:
++            m_windowPositionRect = QRect(reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
++                         reply.value().at(1).toInt() + MARGIN,
++                         this->width(), this->height());
+             break;
+-        case 2:
+-            this->setGeometry(
+-                reply.value().at(0).toInt() + MARGIN,
+-                // position_list.at(1).toInt()+reply.value().at(3).toInt()-this->height()-MARGIN,
+-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+-                this->width(),
+-                this->height());
++        case PanelLeft:
++            m_windowPositionRect = QRect(reply.value().at(0).toInt() + MARGIN,
++                         reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
++                         this->width(), this->height());
+             break;
+-        case 3:
+-            this->setGeometry(
+-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
+-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+-                this->width(),
+-                this->height());
++        case PanelRight:
++            m_windowPositionRect = QRect(reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
++                         reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
++                         this->width(), this->height());
+             break;
+         default:
+-            this->setGeometry(
+-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
+-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+-                this->width(),
+-                this->height());
++            m_windowPositionRect = QRect(reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
++                         reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
++                         this->width(), this->height());
+             break;
+     }
++    if (false == m_isWayland) {
++        this->setGeometry(m_windowPositionRect);
++    } else {
++        kdk::WindowManager::setGeometry(this->windowHandle(), m_windowPositionRect);
++    }
+ }
+ 
+ void powerwindow::watchTranspartency()
+diff --git a/ukui-power-manager-tray/powerwindow.h b/ukui-power-manager-tray/powerwindow.h
+index a462dee..36dec79 100644
+--- a/ukui-power-manager-tray/powerwindow.h
++++ b/ukui-power-manager-tray/powerwindow.h
+@@ -38,6 +38,7 @@
+ #include "kylable.h"
+ #include "kslider.h"
+ #include "divider.h"
++#include "kwindowsystem.h"
+ #include "customstyle.h"
+ #include "powersupplydev.h"
+ 
+@@ -50,42 +51,6 @@ class powerwindow : public QWidget
+ public:
+     explicit powerwindow(QWidget *parent = nullptr);
+     ~powerwindow();
+-    enum PanelStatePosition
+-    {
+-        PanelDown = 0,
+-        PanelUp,
+-        PanelLeft,
+-        PanelRight
+-    };
+-
+-    void setWindowPosition();
+-    void setWindowProperty();
+-    void initUI();
+-    void initgsetting();
+-
+-    QVBoxLayout  *m_pmainlayout    = nullptr;
+-    QHBoxLayout  *m_toplayout      = nullptr;
+-    QHBoxLayout  *m_firstlayout    = nullptr;
+-    QHBoxLayout  *m_lastlayout     = nullptr;
+-    QHBoxLayout  *m_statelayout    = nullptr;
+-
+-    QWidget      *m_firstwidget;
+-    QWidget      *m_lastWidget;
+-    QWidget      *m_topwidget;
+-    QWidget      *m_statewidget;
+-
+-    QPushButton  *m_iconButton;
+-    QLabel       *m_percentageLabel;
+-    QLabel       *m_powerStateLabel;
+-    QLabel       *m_toplabel;
+-    QToolButton  *m_enduranceIconButtun;
+-    QToolButton  *m_performanceIconButtun;
+-
+-    Divider      *m_segmentationLine_1;
+-    Divider      *m_segmentationLine_2;
+-
+-    KSlider      *m_StateSlider;
+-    KyLable      *m_settingLabel;
+ 
+     void setIconName(QString iconName);
+     void setAcOnlineState(bool acOnlineState);
+@@ -96,11 +61,14 @@ public:
+     void setPowerStateLabelForAcOnlineChanged();
+     void setPowerStateLabelForBatteryInfoChanged();
+     void setPercentageLabelFontsize();
++    void showPowerWindow();
+ 
+ private :
+     int           m_deviceNum = 0;
+     double        m_sysFontSize;
+ 
++    bool          m_isWayland = false;
++
+     int           m_batteryState = battery_state_last;
+     bool          m_batteryStateChanged = false;
+     int           m_batteryPercentage;
+@@ -117,6 +85,40 @@ private :
+     QGSettings    *m_styleSettings;
+     QDBusInterface    *m_interface;
+ 
++    QVBoxLayout  *m_pmainlayout    = nullptr;
++    QHBoxLayout  *m_toplayout      = nullptr;
++    QHBoxLayout  *m_firstlayout    = nullptr;
++    QHBoxLayout  *m_lastlayout     = nullptr;
++    QHBoxLayout  *m_statelayout    = nullptr;
++
++    QWidget      *m_firstwidget;
++    QWidget      *m_lastWidget;
++    QWidget      *m_topwidget;
++    QWidget      *m_statewidget;
++
++    QPushButton  *m_iconButton;
++    QLabel       *m_percentageLabel;
++    QLabel       *m_powerStateLabel;
++    QLabel       *m_toplabel;
++    QToolButton  *m_enduranceIconButtun;
++    QToolButton  *m_performanceIconButtun;
++
++    Divider      *m_segmentationLine_1;
++    Divider      *m_segmentationLine_2;
++
++    KSlider      *m_StateSlider;
++    KyLable      *m_settingLabel;
++
++    QRect        m_windowPositionRect;
++
++    enum PanelStatePosition
++    {
++        PanelDown = 0,
++        PanelUp,
++        PanelLeft,
++        PanelRight
++    };
++
+     enum powerPolicy
+     {
+         Performance = 0,
+@@ -124,6 +126,12 @@ private :
+         EnergySaving,
+     };
+ 
++    void initUI();
++    void initgsetting();
++    void initPlatformType();
++    void resetWindowPosition();
++    void setWindowProperty();
++
+     bool eventFilter(QObject *watched, QEvent *event);
+     void keyPressEvent(QKeyEvent *event);
+     void watchTranspartency();
+diff --git a/ukui-power-manager-tray/ukui-power-manager-tray.pro b/ukui-power-manager-tray/ukui-power-manager-tray.pro
+index 9073224..50c6c8b 100644
+--- a/ukui-power-manager-tray/ukui-power-manager-tray.pro
++++ b/ukui-power-manager-tray/ukui-power-manager-tray.pro
+@@ -63,7 +63,7 @@ DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
+ LIBS += -lukui-log4qt
+ 
+ CONFIG += c++11 no_keywords link_pkgconfig
+-PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets
++PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets kysdk-waylandhelper
+ 
+ SOURCES += \
+     criticalpercentageaction.cpp \
