@@ -81,6 +81,7 @@ private:
 
     bool m_isWayland = false;
     bool m_isTablet = false;
+    bool m_isMaxTablet = false;
     bool m_canSuspend = false;
     bool m_canHibernate = false;
     bool m_hasBattery = false;
