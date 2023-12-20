@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.9) nile; urgency=medium
+
+  * Errors in judging the cloud platform
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 20 Dec 2023 15:25:17 +0800
+
 ukui-power-manager (4.10.0.0-ok1.8) nile; urgency=medium
 
   * Distinguish device type:tablet or max tablet
