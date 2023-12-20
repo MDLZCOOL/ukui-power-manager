@@ -19,7 +19,6 @@
 
 #include "powertray.h"
 #include "powerwindow.h"
-#include "kwindowsystem.h"
 
 #define UPM_SETTINGS_SCHEMA		           "org.ukui.power-manager"
 #define UPM_SETTINGS_DISPLAY_LEFT_TIME     "dispaly-left-time-of-charge-and-discharge"
@@ -227,10 +226,7 @@ void PowerTray::onActivatedIcon(QSystemTrayIcon::ActivationReason reason)
             m_powerWindow->hide();
             return;
         }
-        m_powerWindow->setWindowPosition();
-        KWindowSystem::setState(m_powerWindow->winId(),
-                                NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
-        m_powerWindow->show();
+        m_powerWindow->showPowerWindow();
     }
 }
 

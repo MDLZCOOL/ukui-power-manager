@@ -38,6 +38,7 @@
 #include "kylable.h"
 #include "kslider.h"
 #include "divider.h"
+#include "kwindowsystem.h"
 #include "customstyle.h"
 #include "powersupplydev.h"
 
@@ -50,18 +51,39 @@ class powerwindow : public QWidget
 public:
     explicit powerwindow(QWidget *parent = nullptr);
     ~powerwindow();
-    enum PanelStatePosition
-    {
-        PanelDown = 0,
-        PanelUp,
-        PanelLeft,
-        PanelRight
-    };
 
-    void setWindowPosition();
-    void setWindowProperty();
-    void initUI();
-    void initgsetting();
+    void setIconName(QString iconName);
+    void setAcOnlineState(bool acOnlineState);
+    void setBatteryState(int iBatteryState);
+    void setBatteryPercentage(int iBatteryPercentage);
+    void setShowPowerLeftTime(int iShowPowerLeftTime);
+    void setBatteryLeftTime(qlonglong timeToFull, qlonglong timeToEmpty);
+    void setPowerStateLabelForAcOnlineChanged();
+    void setPowerStateLabelForBatteryInfoChanged();
+    void setPercentageLabelFontsize();
+    void showPowerWindow();
+
+private :
+    int           m_deviceNum = 0;
+    double        m_sysFontSize;
+
+    bool          m_isWayland = false;
+
+    int           m_batteryState = battery_state_last;
+    bool          m_batteryStateChanged = false;
+    int           m_batteryPercentage;
+    bool          m_acOnlineState = true;
+    bool          m_acOnlineChange;
+    int           m_showBatteryLeftTime;
+    qlonglong     m_timeToFull;
+    qlonglong     m_timeToEmpty;
+    QString       m_iconName;
+
+    double        m_transparency;
+    QGSettings    *m_transparencyGsettings = nullptr;
+    QGSettings    *m_PowerManagerGsettings;
+    QGSettings    *m_styleSettings;
+    QDBusInterface    *m_interface;
 
     QVBoxLayout  *m_pmainlayout    = nullptr;
     QHBoxLayout  *m_toplayout      = nullptr;
@@ -87,35 +109,15 @@ public:
     KSlider      *m_StateSlider;
     KyLable      *m_settingLabel;
 
-    void setIconName(QString iconName);
-    void setAcOnlineState(bool acOnlineState);
-    void setBatteryState(int iBatteryState);
-    void setBatteryPercentage(int iBatteryPercentage);
-    void setShowPowerLeftTime(int iShowPowerLeftTime);
-    void setBatteryLeftTime(qlonglong timeToFull, qlonglong timeToEmpty);
-    void setPowerStateLabelForAcOnlineChanged();
-    void setPowerStateLabelForBatteryInfoChanged();
-    void setPercentageLabelFontsize();
+    QRect        m_windowPositionRect;
 
-private :
-    int           m_deviceNum = 0;
-    double        m_sysFontSize;
-
-    int           m_batteryState = battery_state_last;
-    bool          m_batteryStateChanged = false;
-    int           m_batteryPercentage;
-    bool          m_acOnlineState = true;
-    bool          m_acOnlineChange;
-    int           m_showBatteryLeftTime;
-    qlonglong     m_timeToFull;
-    qlonglong     m_timeToEmpty;
-    QString       m_iconName;
-
-    double        m_transparency;
-    QGSettings    *m_transparencyGsettings = nullptr;
-    QGSettings    *m_PowerManagerGsettings;
-    QGSettings    *m_styleSettings;
-    QDBusInterface    *m_interface;
+    enum PanelStatePosition
+    {
+        PanelDown = 0,
+        PanelUp,
+        PanelLeft,
+        PanelRight
+    };
 
     enum powerPolicy
     {
@@ -123,6 +125,12 @@ private :
         Balance,
         EnergySaving,
     };
+
+    void initUI();
+    void initgsetting();
+    void initPlatformType();
+    void resetWindowPosition();
+    void setWindowProperty();
 
     bool eventFilter(QObject *watched, QEvent *event);
     void keyPressEvent(QKeyEvent *event);
