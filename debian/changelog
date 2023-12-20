@@ -1,3 +1,10 @@
+ukui-power-manager (4.10.0.0-ok1.8) nile; urgency=medium
+
+  * Distinguish device type:tablet or max tablet
+  * bug fix: wayland UI bug
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 20 Dec 2023 14:28:03 +0800
+
 ukui-power-manager (4.10.0.0-ok1.7) nile; urgency=medium
 
   * 运行依赖问题
