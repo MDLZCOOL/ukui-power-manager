@@ -1,3 +1,9 @@
+ukui-power-manager (4.0.0.0-ok1.8) yangtze; urgency=medium
+
+  * Errors in judging the cloud platform
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Fri, 12 Jan 2024 17:16:23 +0800
+
 ukui-power-manager (4.0.0.0-ok1.7) yangtze; urgency=medium
 
   * No idle module is loaded on the cloud platform or VM
