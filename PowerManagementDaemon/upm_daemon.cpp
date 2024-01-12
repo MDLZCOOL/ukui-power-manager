@@ -36,7 +36,7 @@ UpmDaemon::UpmDaemon(QObject *parent) : QObject(parent)
 
     m_brightness = new UpmBrightness(this);
 
-    if (true == UpmCommonDBus::self()->isCloudPlatform()) {
+    if (false == UpmCommonDBus::self()->isCloudPlatform()) {
         m_systemIdle = new UpmSystemIdle(this);
 
         connect(m_systemIdle, &UpmSystemIdle::brightnessControlSignal,
