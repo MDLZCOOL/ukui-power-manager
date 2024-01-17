@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.10) nile; urgency=medium
+
+  * code optimization:UpmGsettings module
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 17 Jan 2024 11:50:57 +0800
+
 ukui-power-manager (4.10.0.0-ok1.9) nile; urgency=medium
 
   * Errors in judging the cloud platform
