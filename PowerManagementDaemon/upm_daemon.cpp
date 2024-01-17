@@ -91,7 +91,12 @@ void UpmDaemon::dealSystemConfigChanged(const QString userName, const QString ke
         return ;
     }
 
-    QVariant::Type type = UpmGsettings::self()->getValueType(key);
+    QVariant currentValue;
+    if (false == UpmGsettings::self()->getGsettingsConfig(key, currentValue)) {
+        qInfo() << "without this system config";
+        return ;
+    }
+    QVariant::Type type = currentValue.type();
     switch (type) {
     case QVariant::Int:
         UpmGsettings::self()->setGsettingsConfig(key, value.toInt());
@@ -107,6 +112,7 @@ void UpmDaemon::dealSystemConfigChanged(const QString userName, const QString ke
         UpmGsettings::self()->setGsettingsConfig(key, value);
         break;
     default:
+        qInfo() << "config type error";
         break;
     }
 }
@@ -161,7 +167,7 @@ void UpmDaemon::dealPowerPolicyAcChanged(QVariant value)
         qDebug() << "power policy on ac:" << g_policyList[policy];
         break;
     default:
-        qDebug() << "ac policy index error:" << policy;
+        qInfo() << "ac policy index error:" << policy;
         break;
     }
 }
@@ -188,7 +194,7 @@ void UpmDaemon::dealPowerPolicyBatteryChanged(QVariant value)
         }
         break;
     default:
-        qDebug() << "battery policy index error:" << policy;
+        qInfo() << "battery policy index error:" << policy;
         break;
     }
 }
@@ -206,7 +212,7 @@ void UpmDaemon::dealPowerPolicyBatteryBackupChanged(QVariant value)
         qDebug() << "backup power policy on battery:" << g_policyList[policy];
         break;
     default:
-        qDebug() << "backup battery policy index error:" << policy;
+        qInfo() << "backup battery policy index error:" << policy;
         break;
     }
 }
