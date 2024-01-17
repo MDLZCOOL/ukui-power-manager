@@ -41,7 +41,7 @@ void UpmBrightness::dealBrightnessAcChanged(QVariant value)
         UpmControlDBus::self()->setUpmSystemConfig(
                     GSETTINGS_KEY_BRIGHTNESS_AC, QString::number(percentage));
     } else {
-        qDebug() << "brightness percentage error:" << percentage;
+        qInfo() << "brightness percentage error:" << percentage;
     }
 }
 

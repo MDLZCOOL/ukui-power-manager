@@ -314,6 +314,10 @@ void Power::generalPowerSettingsFrame(QWidget *widget)
                       m_generalPowerLayout, &m_wakeUpComputerNeedPwdLine,
                       &m_wakeUpComputerNeedPwdLabel, &m_wakeUpComputerNeedPwdBtn,
                       "sleepwaken");
+    if (false == m_canSuspend && false == m_canHibernate) {
+        m_wakeUpComputerNeedPwdFrame->hide();
+        m_wakeUpComputerNeedPwdLine->hide();
+    }
 
     qDebug() << "init UI: wake up display need pwd";
     addButtonSubFrame(m_generalPowerFrame, &m_wakeUpDisplayNeedPwdFrame,

@@ -1,3 +1,27 @@
+ukui-power-manager (4.10.0.0-ok1.13) nile; urgency=medium
+
+  * close-cd #I8W85G 维吾尔语下，点击右下角电源管理图标，弹窗部分显示为英文
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 17 Jan 2024 11:28:19 +0800
+
+ukui-power-manager (4.10.0.0-ok1.12) nile; urgency=medium
+
+  * Open the tray program log
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 17 Jan 2024 10:36:46 +0800
+
+ukui-power-manager (4.10.0.0-ok1.11) nile; urgency=medium
+
+  * close-cd #I8OA64 电源界面有一个空白选项
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 17 Jan 2024 10:33:41 +0800
+
+ukui-power-manager (4.10.0.0-ok1.10) nile; urgency=medium
+
+  * code optimization:UpmGsettings module
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 17 Jan 2024 11:50:57 +0800
+
 ukui-power-manager (4.10.0.0-ok1.9) nile; urgency=medium
 
   * Errors in judging the cloud platform
