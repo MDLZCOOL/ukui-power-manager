@@ -1,3 +1,10 @@
+ukui-power-manager (4.0.0.0-ok1.9) yangtze; urgency=medium
+
+  * close-cd #I8OA64 电源界面有一个空白选项
+  * 优化电池 dbus 获取方式
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 17 Jan 2024 14:17:39 +0800
+
 ukui-power-manager (4.0.0.0-ok1.8) yangtze; urgency=medium
 
   * Errors in judging the cloud platform
