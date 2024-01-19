@@ -25,9 +25,9 @@ DEFINES += QT_DEPRECATED_WARNINGS
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 TRANSLATIONS+=\
-    translations/ukui-power-manager-tray_bo.ts \
+    translations/ukui-power-manager-tray_bo_CN.ts \
     translations/ukui-power-manager-tray_zh_CN.ts \
-    translations/ukui-power-manager-tray_tr.ts \
+    translations/ukui-power-manager-tray_tr.ts
 
 QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/tray/translations/
 
@@ -53,35 +53,40 @@ INSTALLS += qm_files
 # So we can access it from main.cpp
 DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
 
-LIBS += -lukui-log4qt
+#LIBS += -lukui-log4qt
 
 CONFIG += c++11 no_keywords link_pkgconfig
 PKGCONFIG +=  gsettings-qt x11
 
 SOURCES += \
-    batteryicon.cpp \
-device.cpp \
+    criticalpercentageaction.cpp \
     divider.cpp \
-    enginedevice.cpp \
+    fullscreenmask.cpp \
     main.cpp \
-    percentagelabel.cpp \
+    notificationdialog.cpp \
+    powersupplydev.cpp \
     powertray.cpp \
     powerwindow.cpp \
     kylable.cpp \
+    upower-dbus/upowerbatterydbus.cpp \
+    upower-dbus/upowerdbus.cpp \
+    upower-dbus/upowerlinepowerdbus.cpp \
     xatom-helper.cpp \
     customstyle.cpp
 
 
 HEADERS += \
-    batteryicon.h \
-device.h  \
+    criticalpercentageaction.h \
     divider.h \
-    engine_common.h \
-    enginedevice.h \
-    percentagelabel.h \
+    fullscreenmask.h \
+    notificationdialog.h \
+    powersupplydev.h \
     powertray.h \
     powerwindow.h \
     kylable.h \
+    upower-dbus/upowerbatterydbus.h \
+    upower-dbus/upowerdbus.h \
+    upower-dbus/upowerlinepowerdbus.h \
     xatom-helper.h \
     customstyle.h
 

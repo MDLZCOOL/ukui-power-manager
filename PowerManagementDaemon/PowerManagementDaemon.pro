@@ -1,4 +1,4 @@
-QT       += core gui dbus
+QT       += core gui dbus network
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 TARGET = ukui-powermanagement
@@ -6,8 +6,9 @@ TARGET = ukui-powermanagement
 CONFIG += c++11 link_pkgconfig
 
 PKGCONFIG += gsettings-qt
+#PKGCONFIG += kysdk-sysinfo
 
-LIBS += -lukui-log4qt
+#LIBS += -lukui-log4qt
 
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings
@@ -20,7 +21,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 TRANSLATIONS+=\
-    translations/ukui-power-manager-daemon_bo.ts \
+    translations/ukui-power-manager-daemon_bo_CN.ts \
     translations/ukui-power-manager-daemon_zh_CN.ts \
     translations/ukui-power-manager-daemon_tr.ts
 
@@ -46,28 +47,44 @@ qm_files.CONFIG = no_check_exist
 INSTALLS += qm_files
 
 DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
+include($$PWD/../common/common.pri)
 
 SOURCES += \
-    acwatcher/acwatcher.cpp \
-    eventwatcher.cpp \
-    gsettingwatcher/gsettingwatcher.cpp \
-    lowpowerwatcher/lowpowerwatcher.cpp \
     main.cpp \
-    powermanagementdamon.cpp \
-    idle/idlenesswatcher.cpp \
-    lidwatcher/lidwatcher.cpp \
-    powermsgnotificat/powermsgnotificat.cpp \
+    upm-common-dbus/upm_commondbus.cpp \
+    upm-control-dbus/upm_controldbus.cpp \
+    upm-gsettings/upm_gsettings.cpp \
+    upm-upower-dbus/upm_upowerdbus.cpp \
+    upm-upower-dbus/upowerbatterydbus.cpp \
+    upm-upower-dbus/upowerdbus.cpp \
+    upm-upower-dbus/upowerlinepowerdbus.cpp \
+    upm_brightness.cpp \
+    upm_checkconfig.cpp \
+    upm_daemon.cpp \
+    upm_externalinterface.cpp \
+    upm_lid.cpp \
+    upm_lowpower.cpp \
+    upm_powerchanged.cpp \
+    upm_systemidle.cpp
 
 HEADERS += \
-    acwatcher/acwatcher.h \
-    eventwatcher.h \
-    gsettingwatcher/gsettingwatcher.h \
-    lowpowerwatcher/lowpowerwatcher.h \
-    powermanagementdamon.h \
-    idle/idlenesswatcher.h \
-    lidwatcher/lidwatcher.h \
     common.h \
-    powermsgnotificat/powermsgnotificat.h \
+    upm-common-dbus/upm_commondbus.h \
+    upm-control-dbus/upm_controldbus.h \
+    upm-gsettings/upm_gsettings.h \
+    upm-upower-dbus/upm_upowerdbus.h \
+    upm-upower-dbus/upowerbatterydbus.h \
+    upm-upower-dbus/upowerdbus.h \
+    upm-upower-dbus/upowerlinepowerdbus.h \
+    upm_brightness.h \
+    upm_checkconfig.h \
+    upm_daemon.h \
+    upm_externalinterface.h \
+    upm_lid.h \
+    upm_lowpower.h \
+    upm_powerchanged.h \
+    upm_systemidle.h
+
 
 # Default rules for deployment.
 qnx: target.path = /tmp/usr/bin
@@ -75,7 +92,14 @@ else: unix:!android: target.path = /usr/bin
 !isEmpty(target.path): INSTALLS += target
 
 desktop.files += resources/ukui-powermanagement-daemon.desktop
-
 desktop.path = /etc/xdg/autostart/
-
 INSTALLS += desktop
+
+conf.files += resources/org.ukui.power-manager.gschema.xml
+conf.path=/usr/share/glib-2.0/schemas/
+INSTALLS += conf
+
+upmConf.files += resources/upm-global.conf
+upmConf.path = /etc/ukui/ukui-power-manager
+
+INSTALLS += upmConf
