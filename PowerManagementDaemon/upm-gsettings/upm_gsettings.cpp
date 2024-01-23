@@ -67,7 +67,7 @@ void UpmGsettings::dealGsettingsKeyChanged(const QString &key)
         emit (this->*m_qHashSignalsFuns[key])(m_qHashValue[key]);
         qDebug() << "key" << key << "changed";
     } else {
-        qDebug() << "this key:" << key << "is not monitored!";
+        qInfo() << "this key:" << key << "is not monitored!";
     }
 }
 
@@ -84,7 +84,7 @@ void UpmGsettings::setGsettingsConfig(const QString &configName, QVariant value)
         }
         qDebug() << "set key:" << configName << "value:" << value;
     } else {
-        qDebug() << "this key:" << configName << "is not monitored!";
+        qInfo() << "this key:" << configName << "is not monitored!";
     }
 }
 
@@ -95,107 +95,77 @@ bool UpmGsettings::getGsettingsConfig(const QString &configName, QVariant &value
         value = m_qHashValue[configName];
         return true;
     }
-    qDebug() << "this key:" << configName << "is not monitored!";
+    qInfo() << "this key:" << configName << "is not monitored!";
     return false;
 }
 
-void UpmGsettings::addConfigMonitor(const QString &configName, pSignalFun signalFun, QVariant::Type type)
+void UpmGsettings::addConfigMonitor(const QString &configName, pSignalFun signalFun)
 {
     if (m_allPowerKey.contains(configName)) {
         m_qHashValue[configName] = m_powerGsettings->get(configName);
         m_qHashSignalsFuns[configName] = signalFun;
-        m_qHashValueType[configName] = type;
         qDebug() << "power gsetting:" << configName << "to be monitored!";
     } else if (m_allProcessKey.contains(configName)) {
         m_qHashValue[configName] = m_processGsettings->get(configName);
         m_qHashSignalsFuns[configName] = signalFun;
-        m_qHashValueType[configName] = type;
         qDebug() << "process gsetting:" << configName << "to be monitored!";
     } else if (m_allSoftFreezeModeKey.contains(configName)) {
         m_qHashValue[configName] = m_softFreezeModeGsettings->get(configName);
         m_qHashSignalsFuns[configName] = signalFun;
-        m_qHashValueType[configName] = type;
         qDebug() << "soft freeze mode gsetting:" << configName << "to be monitored!";
     } else {
-        qDebug() << "without this key:" << configName;
+        qInfo() << "without this key:" << configName;
     }
-}
-
-QVariant::Type UpmGsettings::getValueType(const QString &configName)
-{
-    if (m_qHashValueType.contains(configName)) {
-        return m_qHashValueType[configName];
-    }
-    return QVariant::Invalid;
 }
 
 void UpmGsettings::initGsettingsConfig()
 {
     addConfigMonitor(GSETTINGS_KEY_POWER_POLICY_AC,
-                     &UpmGsettings::powerPolicyAcChanged,
-                     QVariant::Int);
+                     &UpmGsettings::powerPolicyAcChanged);
     addConfigMonitor(GSETTINGS_KEY_POWER_POLICY_BATTERY,
-                     &UpmGsettings::powerPolicyBatteryChanged,
-                     QVariant::Int);
+                     &UpmGsettings::powerPolicyBatteryChanged);
     addConfigMonitor(GSETTINGS_KEY_POWER_POLICY_BATTERY_BACKUP,
-                     &UpmGsettings::powerPolicyBatteryBackupChanged,
-                     QVariant::Int);
+                     &UpmGsettings::powerPolicyBatteryBackupChanged);
 
     addConfigMonitor(GSETTINGS_KEY_SLEEP_DISPLAY_AC,
-                     &UpmGsettings::sleepDisplayAcChanged,
-                     QVariant::Int);
+                     &UpmGsettings::sleepDisplayAcChanged);
     addConfigMonitor(GSETTINGS_KEY_SLEEP_DISPLAY_BATTERY,
-                     &UpmGsettings::sleepDisplayBatteryChanged,
-                     QVariant::Int);
+                     &UpmGsettings::sleepDisplayBatteryChanged);
 
     addConfigMonitor(GSETTINGS_KEY_SLEEP_COMPUTER_AC,
-                     &UpmGsettings::sleepComputerAcChanged,
-                     QVariant::Int);
+                     &UpmGsettings::sleepComputerAcChanged);
     addConfigMonitor(GSETTINGS_KEY_SLEEP_COMPUTER_BATTERY,
-                     &UpmGsettings::sleepComputerBatteryChanged,
-                     QVariant::Int);
+                     &UpmGsettings::sleepComputerBatteryChanged);
 
     addConfigMonitor(GSETTINGS_KEY_BUTTON_LID_AC,
-                     &UpmGsettings::buttonLidAcChanged,
-                     QVariant::String);
+                     &UpmGsettings::buttonLidAcChanged);
     addConfigMonitor(GSETTINGS_KEY_BUTTON_LID_BATTERY,
-                     &UpmGsettings::buttonLidBatteryChanged,
-                     QVariant::String);
+                     &UpmGsettings::buttonLidBatteryChanged);
 
     addConfigMonitor(GSETTINGS_KEY_PERCENTAGE_LOW,
-                     &UpmGsettings::percentageLowChanged,
-                     QVariant::Int);
+                     &UpmGsettings::percentageLowChanged);
     //极低电量百分比
     addConfigMonitor(GSETTINGS_KEY_PERCENTAGE_ACTION,
-                     &UpmGsettings::percentageActionChanged,
-                     QVariant::Int);
+                     &UpmGsettings::percentageActionChanged);
     //极低电量操作
     addConfigMonitor(GSETTINGS_KEY_ACTION_CRITICAL_BATTERY,
-                     &UpmGsettings::actionCriticalBatteryChanged,
-                     QVariant::String);
+                     &UpmGsettings::actionCriticalBatteryChanged);
 
     addConfigMonitor(GSETTINGS_KEY_BATTERY_SAVE_SWITCH,
-                     &UpmGsettings::batterySaveSwitchChanged,
-                     QVariant::Bool);
+                     &UpmGsettings::batterySaveSwitchChanged);
     addConfigMonitor(GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE,
-                     &UpmGsettings::lowBatteryAutoSaveChanged,
-                     QVariant::Bool);
+                     &UpmGsettings::lowBatteryAutoSaveChanged);
     addConfigMonitor(GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS,
-                     &UpmGsettings::batterySaveReduceBrightnessChanged,
-                     QVariant::Bool);
+                     &UpmGsettings::batterySaveReduceBrightnessChanged);
     addConfigMonitor(GSETTINGS_KEY_LOW_BATTERY_AUTO_SOFT_FREEZE_MODE,
-                     &UpmGsettings::lowBatteryAutoSoftFreezeModeChanged,
-                     QVariant::Bool);
+                     &UpmGsettings::lowBatteryAutoSoftFreezeModeChanged);
 
     addConfigMonitor(GSETTINGS_KEY_BRIGHTNESS_AC,
-                     &UpmGsettings::brightnessAcChanged,
-                     QVariant::Int);
+                     &UpmGsettings::brightnessAcChanged);
 
     addConfigMonitor(GSETTINGS_KEY_RESOURCE_LIMIT_ENABLED,
-                     &UpmGsettings::resourceLimitEnabledChanged,
-                     QVariant::Bool);
+                     &UpmGsettings::resourceLimitEnabledChanged);
 
     addConfigMonitor(GSETTINGS_KEY_SOFT_FREEZE_MODE_ENABLED,
-                     &UpmGsettings::softFreezeModeEnabledChanged,
-                     QVariant::Bool);
+                     &UpmGsettings::softFreezeModeEnabledChanged);
 }
