@@ -214,14 +214,16 @@ void PowerTray::setTrayIcon(QString strIconName)
 void PowerTray::onActivatedIcon(QSystemTrayIcon::ActivationReason reason)
 {
     if (reason == 3) {
-        if (m_powerWindow->isVisible()) {
+        bool isVisible = m_powerWindow->isVisible();
+        if (true == isVisible) {
+            qDebug() << "m_powerWindow isVisible:" << isVisible;
             m_powerWindow->hide();
-            return;
+        } else {
+            qDebug() << "m_powerWindow isVisible:" << isVisible;
+            m_powerWindow->showPowerWindow();
         }
-        m_powerWindow->setWindowPosition();
-        KWindowSystem::setState(m_powerWindow->winId(),
-                                NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
-        m_powerWindow->show();
+    } else {
+        qDebug() << "on Activated Icon reason:" << reason;
     }
 }
 

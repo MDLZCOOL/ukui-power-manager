@@ -22,6 +22,8 @@
 #include <QApplication>
 #include <QTimer>
 #include <KWindowEffects>
+#include <ukuistylehelper/ukuistylehelper.h>
+#include <windowmanager/windowmanager.h>
 
 #define ORG_UKUI_STYLE "org.ukui.style"
 #define POWER_MANAGER_SETTINGS "org.ukui.power-manager"
@@ -39,6 +41,7 @@
 powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
 {
     qDebug() << " power window init start";
+    initPlatformType();
     setWindowProperty(); //设置窗口属性
     initgsetting();
     initUI();            //初始化UI
@@ -46,12 +49,25 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
 
     watchTranspartency();
 
+    if (true == m_isWayland) {
+        kdk::UkuiStyleHelper::self()->removeHeader(this);
+        kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
+        kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
+        resetWindowPosition();
+    }
+
     //监听屏幕改变的信号
     connect(QApplication::desktop(), &QDesktopWidget::resized, this, [=]() {
-        QTimer::singleShot(1000, this, [=]() { setWindowPosition(); });
+        QTimer::singleShot(1000, this, [=]() {
+            resetWindowPosition();
+        });
     });
-    connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, [=]() { setWindowPosition(); });
-    connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() { setWindowPosition(); });
+    connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, [=]() {
+        resetWindowPosition();
+    });
+    connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() {
+        resetWindowPosition();
+    });
 
     installEventFilter(this);
 }
@@ -72,13 +88,15 @@ void powerwindow::setWindowProperty()
     setProperty("useSystemStyleBlur", true);    //设置毛玻璃效果
     setProperty("useStyleWindowManager", false);
 
-    KWindowEffects::enableBlurBehind(this->winId(), true);
-    // 添加窗管协议
-    MotifWmHints hints;
-    hints.flags = MWM_HINTS_FUNCTIONS | MWM_HINTS_DECORATIONS;
-    hints.functions = MWM_FUNC_ALL;
-    hints.decorations = MWM_DECOR_BORDER;
-    XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
+    if (false == m_isWayland) {
+        KWindowEffects::enableBlurBehind(this->winId(), true);
+        // 添加窗管协议
+        MotifWmHints hints;
+        hints.flags = MWM_HINTS_FUNCTIONS | MWM_HINTS_DECORATIONS;
+        hints.functions = MWM_FUNC_ALL;
+        hints.decorations = MWM_DECOR_BORDER;
+        XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
+    }
 }
 
 void powerwindow::initUI()
@@ -225,6 +243,14 @@ void powerwindow::initgsetting()
             setSliderValue();
         }
     });
+}
+
+void powerwindow::initPlatformType()
+{
+    if ("wayland" == qgetenv("XDG_SESSION_TYPE")) {
+       m_isWayland = true;
+    }
+    qDebug() << "Platform is wayland:" << m_isWayland;
 }
 
 void powerwindow::setIconName(QString iconName)
@@ -393,45 +419,51 @@ void powerwindow::setPercentageLabelFontsize()
     m_percentageLabel->setFont(font);
 }
 
-void powerwindow::setWindowPosition()
+void powerwindow::showPowerWindow()
 {
-    QDBusInterface panelDBus(
-                "org.ukui.panel",
-                "/panel/position",
-                "org.ukui.panel",
-                QDBusConnection::sessionBus());
+    if (false == m_isWayland) {
+        resetWindowPosition();
+        KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
+        this->show();
+    } else {
+        this->show();
+        kdk::UkuiStyleHelper::self()->removeHeader(this);
+        kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
+        kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
+        resetWindowPosition();
+    }
+}
 
+void powerwindow::resetWindowPosition()
+{
+    QDBusInterface panelDBus("org.ukui.panel", "/panel/position", "org.ukui.panel", QDBusConnection::sessionBus());
     QDBusReply<QVariantList> reply = panelDBus.call("GetPrimaryScreenGeometry");
     switch (reply.value().at(4).toInt()) {
-        case 1:
-            this->setGeometry(
-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                reply.value().at(1).toInt() + MARGIN,
-                this->width(),
-                this->height());
+        case PanelUp:
+            m_windowPositionRect = QRect(reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
+                         reply.value().at(1).toInt() + MARGIN,
+                         this->width(), this->height());
             break;
-        case 2:
-            this->setGeometry(
-                reply.value().at(0).toInt() + MARGIN,
-                // position_list.at(1).toInt()+reply.value().at(3).toInt()-this->height()-MARGIN,
-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                this->width(),
-                this->height());
+        case PanelLeft:
+            m_windowPositionRect = QRect(reply.value().at(0).toInt() + MARGIN,
+                         reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+                         this->width(), this->height());
             break;
-        case 3:
-            this->setGeometry(
-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                this->width(),
-                this->height());
+        case PanelRight:
+            m_windowPositionRect = QRect(reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
+                         reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+                         this->width(), this->height());
             break;
         default:
-            this->setGeometry(
-                reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                this->width(),
-                this->height());
+            m_windowPositionRect = QRect(reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
+                         reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+                         this->width(), this->height());
             break;
+    }
+    if (false == m_isWayland) {
+        this->setGeometry(m_windowPositionRect);
+    } else {
+        kdk::WindowManager::setGeometry(this->windowHandle(), m_windowPositionRect);
     }
 }
 

@@ -171,6 +171,7 @@ private:
     QFrame *setLine(QFrame *frame);
 
     bool buriedSettings(QString, QString, QString, QString);
+    int getDeviceType(const QString &);
 
 private slots:
     void setVisibleBySecurity();

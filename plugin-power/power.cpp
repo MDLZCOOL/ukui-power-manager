@@ -191,7 +191,9 @@ void Power::initUpowerDBus()
     QDBusReply<QList<QDBusObjectPath>> reply = dBusInterface.call("EnumerateDevices");
     if (dBusInterface.isValid()) {
         for (QDBusObjectPath dBusObjectPath : reply.value()) {
-            if (dBusObjectPath.path().contains("battery_")) {
+            int upDeviceType = getDeviceType(dBusObjectPath.path());
+            qDebug() << "device type:" << upDeviceType;
+            if (POWER_SUPPLY_TYPE_BATTERY == upDeviceType) {
                 m_hasBattery = true;
                 qDebug() << "battery dBusObjectPath:" << dBusObjectPath.path();
                 break;
@@ -281,6 +283,10 @@ void Power::generalPowerSettingsFrame(QWidget *widget)
                       m_generalPowerLayout, &m_wakeUpComputerNeedPwdLine,
                       &m_wakeUpComputerNeedPwdLabel, &m_wakeUpComputerNeedPwdBtn,
                       "sleepwaken");
+    if (false == m_canSuspend && false == m_canHibernate) {
+        m_wakeUpComputerNeedPwdFrame->hide();
+        m_wakeUpComputerNeedPwdLine->hide();
+    }
 
     qDebug() << "init UI: wake up display need pwd";
     addButtonSubFrame(m_generalPowerFrame, &m_wakeUpDisplayNeedPwdFrame,
@@ -1093,5 +1099,22 @@ bool Power::buriedSettings(QString pluginName, QString settingsName, QString act
     }
 
     return true;
+}
+
+int Power::getDeviceType(const QString &dBusPath)
+{
+    qDebug() << "device dBus object path:" << dBusPath;
+
+    QDBusInterface dBusInterface("org.freedesktop.UPower",
+                                 dBusPath,
+                                 "org.freedesktop.DBus.Properties",
+                                 QDBusConnection::systemBus());
+    QDBusReply<QVariant> reply = dBusInterface.call("Get", "org.freedesktop.UPower.Device", "Type");
+    if (reply.isValid()) {
+        return reply.value().toInt();
+    } else {
+        qDebug() << "Get device type failed";
+        return 0;
+    }
 }
 
