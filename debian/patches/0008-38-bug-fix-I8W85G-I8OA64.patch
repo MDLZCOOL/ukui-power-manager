@@ -1,0 +1,568 @@
+From: =?utf-8?b?5rGf5bed5pyX5pyI?= <seolaeo@foxmail.com>
+Date: Tue, 23 Jan 2024 05:40:49 +0000
+Subject: !38 bug fix: #I8W85G #I8OA64 Merge pull request !38 from
+ hyter/openkylin/nile
+
+---
+ .../resources/ukui-powermanagement-daemon.desktop  | 16 +++++
+ .../upm-gsettings/upm_gsettings.cpp                | 78 +++++++---------------
+ .../upm-gsettings/upm_gsettings.h                  |  4 +-
+ PowerManagementDaemon/upm_brightness.cpp           |  2 +-
+ PowerManagementDaemon/upm_daemon.cpp               | 14 ++--
+ plugin-power/power.cpp                             |  4 ++
+ ukui-power-manager-tray/main.cpp                   |  2 +-
+ ukui-power-manager-tray/powertray.cpp              | 11 ++-
+ .../translations/ukui-power-manager-tray_ug.ts     | 74 ++++++++++----------
+ 9 files changed, 99 insertions(+), 106 deletions(-)
+
+diff --git a/PowerManagementDaemon/resources/ukui-powermanagement-daemon.desktop b/PowerManagementDaemon/resources/ukui-powermanagement-daemon.desktop
+index bdc4763..f38fb4e 100644
+--- a/PowerManagementDaemon/resources/ukui-powermanagement-daemon.desktop
++++ b/PowerManagementDaemon/resources/ukui-powermanagement-daemon.desktop
+@@ -2,9 +2,25 @@
+ Name=Power Manager
+ Name[zh_CN]=电源管理器
+ Name[bo_CN]=གློག་ཁུངས་དོ་དམ་ཆས་
++Name[zh_HK]=電源管理器
++Name[ug]=توك مەنبەسىنى باشقۇرغۇچ
++Name[mn]=ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠶᠢᠨ ᠬᠠᠮᠢᠶᠠᠷᠤᠯᠲᠠ ᠶᠢᠨ ᠪᠠᠭᠠᠵᠢ᠃
++Name[ky]=Бийлик менеджери
++Name[kk]=қуатты басқару
++Name[fr]=Gestionnaire de puissance
++Name[es]=La gestión de la energía
++Name[de]=Ein energiemanager
+ Comment=Power management daemon
+ Comment[zh_CN]=电源管理守护程序
+ Comment[bo_CN]=གློག་ཁུངས་དོ་དམ་ཆས་
++Comment[zh_HK]=電源管理守護程序
++Comment[ug]=توك مەنبەسىنى باشقۇرۇش قوغداش تەرتىپى
++Comment[mn]=ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠶᠢᠨ ᠬᠠᠮᠢᠶᠠᠷᠴᠤ ᠬᠠᠮᠠᠭᠠᠯᠠᠬᠤ ᠳᠡᠰ ᠳᠠᠷᠠᠭᠠᠯᠠᠯ᠃
++Comment[ky]=Электр энергиясын башкаруу дамону
++Comment[kk]=Қуатты басқару дэмоны
++Comment[fr]=Démon de gestion de l’énergie
++Comment[es]=Daemon de gestión de energía
++Comment[de]=Ein dienstprogramm für powermanagement und sicherheitsdienst
+ Icon=ukui-power-manager
+ Exec=ukui-powermanagement
+ Terminal=false
+diff --git a/PowerManagementDaemon/upm-gsettings/upm_gsettings.cpp b/PowerManagementDaemon/upm-gsettings/upm_gsettings.cpp
+index 2ebff28..a1d4018 100644
+--- a/PowerManagementDaemon/upm-gsettings/upm_gsettings.cpp
++++ b/PowerManagementDaemon/upm-gsettings/upm_gsettings.cpp
+@@ -67,7 +67,7 @@ void UpmGsettings::dealGsettingsKeyChanged(const QString &key)
+         emit (this->*m_qHashSignalsFuns[key])(m_qHashValue[key]);
+         qDebug() << "key" << key << "changed";
+     } else {
+-        qDebug() << "this key:" << key << "is not monitored!";
++        qInfo() << "this key:" << key << "is not monitored!";
+     }
+ }
+ 
+@@ -84,7 +84,7 @@ void UpmGsettings::setGsettingsConfig(const QString &configName, QVariant value)
+         }
+         qDebug() << "set key:" << configName << "value:" << value;
+     } else {
+-        qDebug() << "this key:" << configName << "is not monitored!";
++        qInfo() << "this key:" << configName << "is not monitored!";
+     }
+ }
+ 
+@@ -95,107 +95,77 @@ bool UpmGsettings::getGsettingsConfig(const QString &configName, QVariant &value
+         value = m_qHashValue[configName];
+         return true;
+     }
+-    qDebug() << "this key:" << configName << "is not monitored!";
++    qInfo() << "this key:" << configName << "is not monitored!";
+     return false;
+ }
+ 
+-void UpmGsettings::addConfigMonitor(const QString &configName, pSignalFun signalFun, QVariant::Type type)
++void UpmGsettings::addConfigMonitor(const QString &configName, pSignalFun signalFun)
+ {
+     if (m_allPowerKey.contains(configName)) {
+         m_qHashValue[configName] = m_powerGsettings->get(configName);
+         m_qHashSignalsFuns[configName] = signalFun;
+-        m_qHashValueType[configName] = type;
+         qDebug() << "power gsetting:" << configName << "to be monitored!";
+     } else if (m_allProcessKey.contains(configName)) {
+         m_qHashValue[configName] = m_processGsettings->get(configName);
+         m_qHashSignalsFuns[configName] = signalFun;
+-        m_qHashValueType[configName] = type;
+         qDebug() << "process gsetting:" << configName << "to be monitored!";
+     } else if (m_allSoftFreezeModeKey.contains(configName)) {
+         m_qHashValue[configName] = m_softFreezeModeGsettings->get(configName);
+         m_qHashSignalsFuns[configName] = signalFun;
+-        m_qHashValueType[configName] = type;
+         qDebug() << "soft freeze mode gsetting:" << configName << "to be monitored!";
+     } else {
+-        qDebug() << "without this key:" << configName;
++        qInfo() << "without this key:" << configName;
+     }
+ }
+ 
+-QVariant::Type UpmGsettings::getValueType(const QString &configName)
+-{
+-    if (m_qHashValueType.contains(configName)) {
+-        return m_qHashValueType[configName];
+-    }
+-    return QVariant::Invalid;
+-}
+-
+ void UpmGsettings::initGsettingsConfig()
+ {
+     addConfigMonitor(GSETTINGS_KEY_POWER_POLICY_AC,
+-                     &UpmGsettings::powerPolicyAcChanged,
+-                     QVariant::Int);
++                     &UpmGsettings::powerPolicyAcChanged);
+     addConfigMonitor(GSETTINGS_KEY_POWER_POLICY_BATTERY,
+-                     &UpmGsettings::powerPolicyBatteryChanged,
+-                     QVariant::Int);
++                     &UpmGsettings::powerPolicyBatteryChanged);
+     addConfigMonitor(GSETTINGS_KEY_POWER_POLICY_BATTERY_BACKUP,
+-                     &UpmGsettings::powerPolicyBatteryBackupChanged,
+-                     QVariant::Int);
++                     &UpmGsettings::powerPolicyBatteryBackupChanged);
+ 
+     addConfigMonitor(GSETTINGS_KEY_SLEEP_DISPLAY_AC,
+-                     &UpmGsettings::sleepDisplayAcChanged,
+-                     QVariant::Int);
++                     &UpmGsettings::sleepDisplayAcChanged);
+     addConfigMonitor(GSETTINGS_KEY_SLEEP_DISPLAY_BATTERY,
+-                     &UpmGsettings::sleepDisplayBatteryChanged,
+-                     QVariant::Int);
++                     &UpmGsettings::sleepDisplayBatteryChanged);
+ 
+     addConfigMonitor(GSETTINGS_KEY_SLEEP_COMPUTER_AC,
+-                     &UpmGsettings::sleepComputerAcChanged,
+-                     QVariant::Int);
++                     &UpmGsettings::sleepComputerAcChanged);
+     addConfigMonitor(GSETTINGS_KEY_SLEEP_COMPUTER_BATTERY,
+-                     &UpmGsettings::sleepComputerBatteryChanged,
+-                     QVariant::Int);
++                     &UpmGsettings::sleepComputerBatteryChanged);
+ 
+     addConfigMonitor(GSETTINGS_KEY_BUTTON_LID_AC,
+-                     &UpmGsettings::buttonLidAcChanged,
+-                     QVariant::String);
++                     &UpmGsettings::buttonLidAcChanged);
+     addConfigMonitor(GSETTINGS_KEY_BUTTON_LID_BATTERY,
+-                     &UpmGsettings::buttonLidBatteryChanged,
+-                     QVariant::String);
++                     &UpmGsettings::buttonLidBatteryChanged);
+ 
+     addConfigMonitor(GSETTINGS_KEY_PERCENTAGE_LOW,
+-                     &UpmGsettings::percentageLowChanged,
+-                     QVariant::Int);
++                     &UpmGsettings::percentageLowChanged);
+     //极低电量百分比
+     addConfigMonitor(GSETTINGS_KEY_PERCENTAGE_ACTION,
+-                     &UpmGsettings::percentageActionChanged,
+-                     QVariant::Int);
++                     &UpmGsettings::percentageActionChanged);
+     //极低电量操作
+     addConfigMonitor(GSETTINGS_KEY_ACTION_CRITICAL_BATTERY,
+-                     &UpmGsettings::actionCriticalBatteryChanged,
+-                     QVariant::String);
++                     &UpmGsettings::actionCriticalBatteryChanged);
+ 
+     addConfigMonitor(GSETTINGS_KEY_BATTERY_SAVE_SWITCH,
+-                     &UpmGsettings::batterySaveSwitchChanged,
+-                     QVariant::Bool);
++                     &UpmGsettings::batterySaveSwitchChanged);
+     addConfigMonitor(GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE,
+-                     &UpmGsettings::lowBatteryAutoSaveChanged,
+-                     QVariant::Bool);
++                     &UpmGsettings::lowBatteryAutoSaveChanged);
+     addConfigMonitor(GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS,
+-                     &UpmGsettings::batterySaveReduceBrightnessChanged,
+-                     QVariant::Bool);
++                     &UpmGsettings::batterySaveReduceBrightnessChanged);
+     addConfigMonitor(GSETTINGS_KEY_LOW_BATTERY_AUTO_SOFT_FREEZE_MODE,
+-                     &UpmGsettings::lowBatteryAutoSoftFreezeModeChanged,
+-                     QVariant::Bool);
++                     &UpmGsettings::lowBatteryAutoSoftFreezeModeChanged);
+ 
+     addConfigMonitor(GSETTINGS_KEY_BRIGHTNESS_AC,
+-                     &UpmGsettings::brightnessAcChanged,
+-                     QVariant::Int);
++                     &UpmGsettings::brightnessAcChanged);
+ 
+     addConfigMonitor(GSETTINGS_KEY_RESOURCE_LIMIT_ENABLED,
+-                     &UpmGsettings::resourceLimitEnabledChanged,
+-                     QVariant::Bool);
++                     &UpmGsettings::resourceLimitEnabledChanged);
+ 
+     addConfigMonitor(GSETTINGS_KEY_SOFT_FREEZE_MODE_ENABLED,
+-                     &UpmGsettings::softFreezeModeEnabledChanged,
+-                     QVariant::Bool);
++                     &UpmGsettings::softFreezeModeEnabledChanged);
+ }
+diff --git a/PowerManagementDaemon/upm-gsettings/upm_gsettings.h b/PowerManagementDaemon/upm-gsettings/upm_gsettings.h
+index 282eb6c..a514a9a 100644
+--- a/PowerManagementDaemon/upm-gsettings/upm_gsettings.h
++++ b/PowerManagementDaemon/upm-gsettings/upm_gsettings.h
+@@ -86,10 +86,9 @@ private:
+     QStringList m_allSoftFreezeModeKey;
+     QHash<QString, QVariant> m_qHashValue;
+     QHash<QString, pSignalFun> m_qHashSignalsFuns;
+-    QHash<QString, QVariant::Type> m_qHashValueType;
+ 
+     void initGsettingsConfig();
+-    void addConfigMonitor(const QString &configName, pSignalFun signalFun, QVariant::Type type);
++    void addConfigMonitor(const QString &configName, pSignalFun signalFun);
+ 
+ signals:
+     void powerPolicyAcChanged(QVariant);
+@@ -125,7 +124,6 @@ private slots:
+ public:
+     void setGsettingsConfig(const QString &configName, QVariant value);
+     bool getGsettingsConfig(const QString &configName, QVariant &value);
+-    QVariant::Type getValueType(const QString &configName);
+ };
+ 
+ #endif // UPM_GSETTINGS_H
+diff --git a/PowerManagementDaemon/upm_brightness.cpp b/PowerManagementDaemon/upm_brightness.cpp
+index ff71a0c..690fe64 100644
+--- a/PowerManagementDaemon/upm_brightness.cpp
++++ b/PowerManagementDaemon/upm_brightness.cpp
+@@ -41,7 +41,7 @@ void UpmBrightness::dealBrightnessAcChanged(QVariant value)
+         UpmControlDBus::self()->setUpmSystemConfig(
+                     GSETTINGS_KEY_BRIGHTNESS_AC, QString::number(percentage));
+     } else {
+-        qDebug() << "brightness percentage error:" << percentage;
++        qInfo() << "brightness percentage error:" << percentage;
+     }
+ }
+ 
+diff --git a/PowerManagementDaemon/upm_daemon.cpp b/PowerManagementDaemon/upm_daemon.cpp
+index ca9f5f2..8c2dbbd 100644
+--- a/PowerManagementDaemon/upm_daemon.cpp
++++ b/PowerManagementDaemon/upm_daemon.cpp
+@@ -91,7 +91,12 @@ void UpmDaemon::dealSystemConfigChanged(const QString userName, const QString ke
+         return ;
+     }
+ 
+-    QVariant::Type type = UpmGsettings::self()->getValueType(key);
++    QVariant currentValue;
++    if (false == UpmGsettings::self()->getGsettingsConfig(key, currentValue)) {
++        qInfo() << "without this system config";
++        return ;
++    }
++    QVariant::Type type = currentValue.type();
+     switch (type) {
+     case QVariant::Int:
+         UpmGsettings::self()->setGsettingsConfig(key, value.toInt());
+@@ -107,6 +112,7 @@ void UpmDaemon::dealSystemConfigChanged(const QString userName, const QString ke
+         UpmGsettings::self()->setGsettingsConfig(key, value);
+         break;
+     default:
++        qInfo() << "config type error";
+         break;
+     }
+ }
+@@ -161,7 +167,7 @@ void UpmDaemon::dealPowerPolicyAcChanged(QVariant value)
+         qDebug() << "power policy on ac:" << g_policyList[policy];
+         break;
+     default:
+-        qDebug() << "ac policy index error:" << policy;
++        qInfo() << "ac policy index error:" << policy;
+         break;
+     }
+ }
+@@ -188,7 +194,7 @@ void UpmDaemon::dealPowerPolicyBatteryChanged(QVariant value)
+         }
+         break;
+     default:
+-        qDebug() << "battery policy index error:" << policy;
++        qInfo() << "battery policy index error:" << policy;
+         break;
+     }
+ }
+@@ -206,7 +212,7 @@ void UpmDaemon::dealPowerPolicyBatteryBackupChanged(QVariant value)
+         qDebug() << "backup power policy on battery:" << g_policyList[policy];
+         break;
+     default:
+-        qDebug() << "backup battery policy index error:" << policy;
++        qInfo() << "backup battery policy index error:" << policy;
+         break;
+     }
+ }
+diff --git a/plugin-power/power.cpp b/plugin-power/power.cpp
+index 7a5c3a1..bf5f506 100644
+--- a/plugin-power/power.cpp
++++ b/plugin-power/power.cpp
+@@ -314,6 +314,10 @@ void Power::generalPowerSettingsFrame(QWidget *widget)
+                       m_generalPowerLayout, &m_wakeUpComputerNeedPwdLine,
+                       &m_wakeUpComputerNeedPwdLabel, &m_wakeUpComputerNeedPwdBtn,
+                       "sleepwaken");
++    if (false == m_canSuspend && false == m_canHibernate) {
++        m_wakeUpComputerNeedPwdFrame->hide();
++        m_wakeUpComputerNeedPwdLine->hide();
++    }
+ 
+     qDebug() << "init UI: wake up display need pwd";
+     addButtonSubFrame(m_generalPowerFrame, &m_wakeUpDisplayNeedPwdFrame,
+diff --git a/ukui-power-manager-tray/main.cpp b/ukui-power-manager-tray/main.cpp
+index 80e1f9b..df386cc 100644
+--- a/ukui-power-manager-tray/main.cpp
++++ b/ukui-power-manager-tray/main.cpp
+@@ -52,7 +52,7 @@ int main(int argc, char *argv[])
+         exit(0);
+     }
+     QApplication app(argc, argv);
+-//    initUkuiLog4qt("ukui-power-manager-tray");
++    initUkuiLog4qt("ukui-power-manager-tray");
+     QTranslator translator;
+     if (translator.load(QLocale(), "ukui-power-manager-tray", "_", QM_FILES_INSTALL_PATH)) {
+         app.installTranslator(&translator);
+diff --git a/ukui-power-manager-tray/powertray.cpp b/ukui-power-manager-tray/powertray.cpp
+index 2a66e09..eef1ff6 100644
+--- a/ukui-power-manager-tray/powertray.cpp
++++ b/ukui-power-manager-tray/powertray.cpp
+@@ -222,11 +222,16 @@ void PowerTray::setTrayIcon(QString strIconName)
+ void PowerTray::onActivatedIcon(QSystemTrayIcon::ActivationReason reason)
+ {
+     if (reason == 3) {
+-        if (m_powerWindow->isVisible()) {
++        bool isVisible = m_powerWindow->isVisible();
++        if (true == isVisible) {
++            qDebug() << "m_powerWindow isVisible:" << isVisible;
+             m_powerWindow->hide();
+-            return;
++        } else {
++            qDebug() << "m_powerWindow isVisible:" << isVisible;
++            m_powerWindow->showPowerWindow();
+         }
+-        m_powerWindow->showPowerWindow();
++    } else {
++        qDebug() << "on Activated Icon reason:" << reason;
+     }
+ }
+ 
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts
+index c925b80..a72c0c0 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts
+@@ -6,7 +6,7 @@
+     <message>
+         <location filename="../notificationdialog.cpp" line="58"/>
+         <source>The system will %1 in 60 seconds as the battery is about to run out.</source>
+-        <translation>سىستېما باتارىيە تۈگىگەندە 60 سېكۇنت ئىچىدە (٪1) چىقىدۇ.</translation>
++        <translation>سىستېما باتارىيە تۈگىگەندە 60 سېكۇنت ئىچىدە (1%) چىقىدۇ.</translation>
+     </message>
+     <message>
+         <location filename="../notificationdialog.cpp" line="69"/>
+@@ -16,7 +16,7 @@
+     <message>
+         <location filename="../notificationdialog.cpp" line="107"/>
+         <source>The system will %1 in %2 seconds as the battery is about to run out.</source>
+-        <translation>باتارىيە تۈگىگەندە سېستىما ٪1 نى ٪2 سېكۇنتتا ئىجرا قىلىدۇ.</translation>
++        <translation>باتارىيە تۈگىگەندە سېستىما 1% نى 2% سېكۇنتتا ئىجرا قىلىدۇ.</translation>
+     </message>
+     <message>
+         <location filename="../notificationdialog.cpp" line="129"/>
+@@ -26,7 +26,7 @@
+     <message>
+         <location filename="../notificationdialog.cpp" line="131"/>
+         <source>hibernate</source>
+-        <translation>hibernate</translation>
++        <translation>ئۇيقۇ </translation>
+     </message>
+     <message>
+         <location filename="../notificationdialog.cpp" line="133"/>
+@@ -39,21 +39,21 @@
+     <message>
+         <location filename="../powertray.cpp" line="104"/>
+         <source>SetPower</source>
+-        <translation>SetPower</translation>
++        <translation>توك مەنبەسى ۋە ئۇيقۇ تەسىس قىلىش </translation>
+     </message>
+     <message>
+         <location filename="../powertray.cpp" line="135"/>
+         <location filename="../powertray.cpp" line="153"/>
+         <location filename="../powertray.cpp" line="163"/>
+         <source>fully charged (100%)</source>
+-        <translation>تولۇق زەرەتلەنگەن (٪100)</translation>
++        <translation>تولۇق زەرەتلەنگەن (%100)</translation>
+     </message>
+     <message>
+         <location filename="../powertray.cpp" line="137"/>
+         <location filename="../powertray.cpp" line="165"/>
+         <location filename="../powertray.cpp" line="174"/>
+         <source>%1% available (plugged in)</source>
+-        <translation>%1 ئىشلەتكىلى بولىدىغان (قىستۇرۇلغان)</translation>
++        <translation>%1% ئىشلەتكىلى بولىدىغان (قىستۇرۇلغان)</translation>
+     </message>
+     <message>
+         <location filename="../powertray.cpp" line="140"/>
+@@ -62,27 +62,27 @@
+         <location filename="../powertray.cpp" line="195"/>
+         <location filename="../powertray.cpp" line="206"/>
+         <source>%1% remaining</source>
+-        <translation>%1 قېلىپ قالدى</translation>
++        <translation>%1% قېلىپ قالدى</translation>
+     </message>
+     <message>
+         <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+-        <translation>٪1 تىن تولۇق توك قاچىلاش (٪2)</translation>
++        <translation>%1 تىن تولۇق توك قاچىلاش (%2%)</translation>
+     </message>
+     <message>
+         <location filename="../powertray.cpp" line="176"/>
+         <source>%1 hr %2 min to fully charge (%3%)</source>
+-        <translation>٪1 hr ٪2 مىنۇت تولۇق زەرەتلىمەكچى (٪3)</translation>
++        <translation>قالغان 1% سائەت 2% مىنۇت توشۇپ كەتتى (%3%)</translation>
+     </message>
+     <message>
+         <location filename="../powertray.cpp" line="191"/>
+         <source>%1 min (%2%) remaining</source>
+-        <translation>٪1 مىن (٪2) قالدى</translation>
++        <translation>قالغان %1% مىنۇت (%2%)</translation>
+     </message>
+     <message>
+         <location filename="../powertray.cpp" line="197"/>
+         <source>%1 hr %2 min (%3%) remaining</source>
+-        <translation>٪1 hr ٪2 min (٪3٪) قېلىپ قالدى</translation>
++        <translation>قالغان 1% سائەت 2% مىنۇت (%3%)</translation>
+     </message>
+ </context>
+ <context>
+@@ -100,7 +100,7 @@
+     <message>
+         <location filename="../powerwindow.cpp" line="146"/>
+         <source>PowerSettings</source>
+-        <translation>PowerSettings</translation>
++        <translation>توك مەنبەسىنى تەسىس قىلىش </translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="149"/>
+@@ -111,7 +111,7 @@
+     <message>
+         <location filename="../powerwindow.cpp" line="245"/>
+         <source>BatteryMode</source>
+-        <translation>BatteryMode</translation>
++        <translation>توك مەنبەسى ئەندىزىسى </translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="282"/>
+@@ -138,98 +138,92 @@
+         <location filename="../powerwindow.cpp" line="317"/>
+         <source>%1 minutes 
+ until fully charged</source>
+-        <translation>٪1 مىنۇت 
+-تولۇق ھەق ئالغۇچە</translation>
++        <translation>%1مىنۇتتىن كېيىن
++        باتارىيە تولۇپ كېتىدۇ </translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="323"/>
+         <source>%1 hour %2 minute 
+ until fully charged</source>
+-        <translation>٪1 سائەت ٪2 مىنۇت 
+-تولۇق ھەق ئالغۇچە</translation>
++        <translation>%1سائەت 2%مىنۇتتىن كېيىن
++        باتارىيە تولۇپ كېتىدۇ </translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="326"/>
+         <source>%1 hour 
+ until fully charged</source>
+-        <translation>٪1 سائەت 
+-تولۇق ھەق ئالغۇچە</translation>
++        <translation>%1 سائەتتىن كېيىن
++        باتارىيە تولۇپ كېتىدۇ </translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="328"/>
+         <source>%1 hour %2 minutes 
+ until fully charged</source>
+-        <translation></translation>
++        <translation>%1سائەت 2%مىنۇتتىن كېيىن
++        باتارىيە تولۇپ كېتىدۇ </translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="333"/>
+         <source>%1 hours %2 minute 
+ until fully charged</source>
+-        <translation>٪1 سائەت ٪2 مىنۇت 
+-تولۇق ھەق ئالغۇچە</translation>
++        <translation>%1سائەت 2%مىنۇتتىن كېيىن
++        باتارىيە تولۇپ كېتىدۇ </translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="336"/>
+         <source>%1 hours 
+ until fully charged</source>
+-        <translation>٪1 سائەت 
+-تولۇق ھەق ئالغۇچە</translation>
++        <translation>%1 سائەتتىن كېيىن
++        باتارىيە تولۇپ كېتىدۇ </translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="338"/>
+         <source>%1 hours %2 minutes 
+ until fully charged</source>
+-        <translation>٪1 سائەت ٪2 مىنۇت 
+-تولۇق ھەق ئالغۇچە</translation>
++        <translation>%1سائەت 2%مىنۇتتىن كېيىن
++        باتارىيە تولۇپ كېتىدۇ</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="353"/>
+         <source>%1 minutes 
+ remaining</source>
+-        <translation>٪1 مىنۇت 
+-قالغان</translation>
++        <translation>ئېشىپ قالغان 1%مىنۇتقالغان</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="359"/>
+         <source>%1 hour %2 minute 
+ remaining</source>
+-        <translation>٪1 سائەت ٪2 مىنۇت 
+-قالغان</translation>
++        <translation>ئېشىپ قالغان 1%سائەت 2%مىنۇت</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="362"/>
+         <source>%1 hour 
+ remaining</source>
+-        <translation>٪1 سائەت 
+-قالغان</translation>
++        <translation>ئېشىپ قالغان 1%سائەت</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="365"/>
+         <source>%1 hour %2 minutes 
+ remaining</source>
+-        <translation>٪1 سائەت ٪2 مىنۇت 
+-قالغان</translation>
++        <translation>ئېشىپ قالغان 1%سائەت 2%مىنۇت</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="370"/>
+         <source>%1 hours %2 minute 
+ remaining</source>
+-        <translation>٪1 سائەت ٪2 مىنۇت 
+-قالغان</translation>
++        <translation>ئېشىپ قالغان 1%سائەت 2%مىنۇت</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="373"/>
+         <source>%1 hours 
+ remaining</source>
+-        <translation>٪1 سائەت 
+-قالغان</translation>
++        <translation>ئېشىپ قالغان 1%سائەت</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="376"/>
+         <source>%1 hours %2 minutes 
+ remaining</source>
+-        <translation>٪1 سائەت ٪2 مىنۇت 
+-قالغان</translation>
++        <translation>ئېشىپ قالغان 1%سائەت 2%مىنۇت</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="463"/>
