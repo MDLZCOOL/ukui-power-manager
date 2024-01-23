@@ -52,7 +52,7 @@ int main(int argc, char *argv[])
         exit(0);
     }
     QApplication app(argc, argv);
-//    initUkuiLog4qt("ukui-power-manager-tray");
+    initUkuiLog4qt("ukui-power-manager-tray");
     QTranslator translator;
     if (translator.load(QLocale(), "ukui-power-manager-tray", "_", QM_FILES_INSTALL_PATH)) {
         app.installTranslator(&translator);
