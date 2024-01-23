@@ -1,3 +1,9 @@
+ukui-power-manager (4.0.0.0-ok1.10) yangtze; urgency=medium
+
+  * bug fix: wayland UI bug
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 23 Jan 2024 09:16:12 +0800
+
 ukui-power-manager (4.0.0.0-ok1.9) yangtze; urgency=medium
 
   * close-cd #I8OA64 电源界面有一个空白选项
