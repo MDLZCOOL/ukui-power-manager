@@ -23,6 +23,8 @@
 #define MACHINE_TYPE_ONLY_TABLET        2
 #define MACHINE_TYPE_PC_AND_TABLET      3
 
+#define POWER_SUPPLY_TYPE_BATTERY       2
+
 #define FIXES 60
 
 #define STYLE_FONT_SCHEMA     "org.ukui.style"
