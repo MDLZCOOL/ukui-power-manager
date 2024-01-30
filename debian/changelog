@@ -1,3 +1,9 @@
+ukui-power-manager (4.0.0.0-ok1.11) yangtze; urgency=medium
+
+  * close-cd #I8Y0BS “此时间段后关闭显示器” 功能异常
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 30 Jan 2024 10:22:24 +0800
+
 ukui-power-manager (4.0.0.0-ok1.10) yangtze; urgency=medium
 
   * bug fix: wayland UI bug
