@@ -103,3 +103,7 @@ upmConf.files += resources/upm-global.conf
 upmConf.path = /etc/ukui/ukui-power-manager
 
 INSTALLS += upmConf
+
+xorg.files += resources/10-monitor.conf
+xorg.path = /usr/share/X11/xorg.conf.d/
+INSTALLS += xorg
