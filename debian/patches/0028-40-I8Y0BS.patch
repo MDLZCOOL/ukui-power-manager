@@ -1,0 +1,37 @@
+From: =?utf-8?b?5rGf5bed5pyX5pyI?= <seolaeo@foxmail.com>
+Date: Tue, 30 Jan 2024 03:01:45 +0000
+Subject: =?utf-8?b?ITQwICNJOFkwQlMg4oCc5q2k5pe26Ze05q615ZCO5YWz6Zet5pi+56S6?=
+ =?utf-8?b?5Zmo4oCdIOWKn+iDveW8guW4uCBNZXJnZSBwdWxsIHJlcXVlc3QgITQwIGZyb20g?=
+ =?utf-8?b?aHl0ZXIvb3Blbmt5bGluL3lhbmd0emU=?=
+
+---
+ PowerManagementDaemon/PowerManagementDaemon.pro | 4 ++++
+ PowerManagementDaemon/resources/10-monitor.conf | 7 +++++++
+ 2 files changed, 11 insertions(+)
+ create mode 100644 PowerManagementDaemon/resources/10-monitor.conf
+
+diff --git a/PowerManagementDaemon/PowerManagementDaemon.pro b/PowerManagementDaemon/PowerManagementDaemon.pro
+index 0701089..42e8d50 100644
+--- a/PowerManagementDaemon/PowerManagementDaemon.pro
++++ b/PowerManagementDaemon/PowerManagementDaemon.pro
+@@ -103,3 +103,7 @@ upmConf.files += resources/upm-global.conf
+ upmConf.path = /etc/ukui/ukui-power-manager
+ 
+ INSTALLS += upmConf
++
++xorg.files += resources/10-monitor.conf
++xorg.path = /usr/share/X11/xorg.conf.d/
++INSTALLS += xorg
+diff --git a/PowerManagementDaemon/resources/10-monitor.conf b/PowerManagementDaemon/resources/10-monitor.conf
+new file mode 100644
+index 0000000..0ff7c28
+--- /dev/null
++++ b/PowerManagementDaemon/resources/10-monitor.conf
+@@ -0,0 +1,7 @@
++Section "ServerFlags"
++        option "StanbyTime" "0"
++        option "SuspendTime" "0"
++        option "OffTime" "0"
++        option "BlankTime" "0"
++EndSection
++
