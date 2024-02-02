@@ -2,13 +2,18 @@ Source: ukui-power-manager
 Section: x11
 Priority: optional
 Maintainer: kylin Team <team+kylin@tracker.debian.org>
-Uploaders: hepuyao <hepuyao@kylinos.cn>, lizhuoan <lizhuoan@kylinos.cn>
+Uploaders: handsome_feng <jianfengli@ubuntukylin.com>,
+           xibowen <xibowen@kylinos.cn>
 Build-Depends: debhelper-compat (= 13),
                libglib2.0-dev,
                libgsettings-qt-dev,
                libkf5windowsystem-dev,
+               libkysdk-applications-dev,
+               libkysdk-base-dev,
                libpci-dev,
                libqt5x11extras5-dev,
+               libukcc-dev,
+               libukui-log4qt-dev,
                libupower-glib-dev,
                libx11-dev,
                libxext-dev,
@@ -17,7 +22,7 @@ Build-Depends: debhelper-compat (= 13),
                pkg-config,
                qtbase5-dev,
                qttools5-dev-tools
-Standards-Version: 4.5.0
+Standards-Version: 4.6.1.0
 Rules-Requires-Root: no
 Homepage: http://www.ukui.org/
 Vcs-Git: https://github.com/ukui/ukui-power-manager.git

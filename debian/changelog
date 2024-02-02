@@ -1,216 +1,86 @@
-ukui-power-manager (4.0.0.0-ok1.9) unstable; urgency=medium
+ukui-power-manager (4.0.0.0-1) unstable; urgency=medium
 
-  * close-cd #I8OA64 电源界面有一个空白选项
-  * 优化电池 dbus 获取方式
+  * New upstream release.
 
- -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 17 Jan 2024 14:17:39 +0800
+ -- xibowen <xibowen@kylinos.cn>  Wed, 17 Jan 2024 14:17:39 +0800
 
-ukui-power-manager (4.0.0.0-ok1.8) yangtze; urgency=medium
+ukui-power-manager (3.1.1-1) unstable; urgency=medium
 
-  * Errors in judging the cloud platform
+  * New upstream release.
 
- -- hanhongliang <hanhongliang@kylinos.cn>  Fri, 12 Jan 2024 17:16:23 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Tue, 22 Feb 2022 16:32:14 +0800
 
-ukui-power-manager (4.0.0.0-ok1.7) yangtze; urgency=medium
+ukui-power-manager (3.1.0-1) unstable; urgency=medium
 
-  * No idle module is loaded on the cloud platform or VM
+  * New upstream release, which rewritten with c++.
+  * debian/control:
+    - Bump standards-version to 4.6.0.
 
- -- hanhongliang <hanhongliang@kyilnos.cn>  Thu, 14 Dec 2023 17:23:06 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Thu, 28 Oct 2021 11:37:00 +0800
 
-ukui-power-manager (4.0.0.0-ok1.6) yangtze; urgency=medium
+ukui-power-manager (3.0.1-1) unstable; urgency=medium
 
-  * fix the external dbus interface
-  * close-cd: #I7DBH7 #I72MOM 英文系统下控制面板搜索不到电源
+  * New upstream release.
 
- -- hanhongliang <hanhongliang@kylinos.cn>  Thu, 30 Nov 2023 09:48:44 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Thu, 05 Aug 2021 14:41:52 +0800
 
-ukui-power-manager (4.0.0.0-ok1.5) yangtze; urgency=medium
+ukui-power-manager (3.0.0-1) unstable; urgency=medium
 
-  * 代码重构
-  * 通过设备类型判断是否是电源设备
+  * New upstream release. (Closes: #975168)
+  * debian/control:
+    - Add ukui-notification-daemon.
+    - Change systemd to systemd | elogind | consolekit.
 
- -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 24 Oct 2023 14:36:14 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Wed, 25 Nov 2020 11:49:54 +0800
 
-ukui-power-manager (4.0.0.0-ok1.4) yangtze; urgency=medium
+ukui-power-manager (2.0.2-1) unstable; urgency=medium
 
-  * 解决编译问题
+  * New upstream bugfix release:
+    - won't start sleep timer when session is not idle.
+    - Won't start sleep timer when session is not idle.
+    - Fix the wrong parameters when invoke ukui-control-center.
+    - Set EnableHighDpiScalling to avoid high dpi issue.
+    - Fix the wrong style of tooltip.
 
- -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 21 Jun 2023 14:00:35 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 30 Mar 2020 17:54:36 +0800
 
-ukui-power-manager (4.0.0.0-ok1.3) yangtze; urgency=medium
+ukui-power-manager (2.0.1-1) unstable; urgency=medium
 
-  * 解决编译问题
+  * New upstream release.
+    - Fix the focus issue.
+    - Fix the wrong layout in English.
+    - Fix the wrong popup place in multi-screen.
+    - Update the icon at the beginning.
+    - Adjust the right-click menu.
+    - Adjust the style.
+    - Add support for device addition/removal.
+    - Add charging effects.
+    - Show icon when battery is charging.
+    - Alway show predict time.
 
- -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 21 Jun 2023 09:25:44 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Fri, 20 Mar 2020 20:54:20 +0800
 
-ukui-power-manager (4.0.0.0-ok1.2) yangtze; urgency=medium
+ukui-power-manager (2.0.0-1) unstable; urgency=medium
 
-  * close-cd #I726MV 【主要】【电源管理】睡眠前十秒，没有降低屏幕亮度
-  * close-cd #I726LY 【主要】【电源管理】关闭显示器前十秒，没有降低屏幕亮度
+  * New upstream release.
+    - Display line_power and battery in qt way.
+  * d/control:
+    - Bump standards-version to 4.5.0.
+    - Bump compat level to 12.
+    - Set Rules-Requires-Root to no.
+    - Refresh the build-depends.
 
- -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 20 Jun 2023 17:12:46 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 03 Feb 2020 16:12:24 +0800
 
-ukui-power-manager (4.0.0.0-ok1.1) yangtze; urgency=medium
+ukui-power-manager (1.1.2-1) unstable; urgency=medium
 
-  * close-cd #I79LPB 电源计划，节能模式 性能模式 ，前台和后台对应异常
+  * Fix the error that can't open preferences dialog. (LP: #1764669)
+  * Drop the depends on libgnome-keyring. (LP: #1767165)
 
- -- hanhongliang <hanhongliang@kylinos.cn>  Fri, 02 Jun 2023 11:50:58 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 24 Dec 2018 11:47:10 +0800
 
-ukui-power-manager (4.0.0.0-ok1.0) yangtze; urgency=medium
+ukui-power-manager (1.1.1-1) unstable; urgency=medium
 
-  * ukui-power-manager版本号升级到4.0.0.0版本
+  * Initial release. (Closes: #903946)
 
- -- hepuyao <hepuyao@kylinos.cn>  Wed, 12 Apr 2023 17:42:55 +0800
-
-ukui-power-manager (3.1.1.3-ok24) yangtze; urgency=medium
-
-  * close-cd #I64KQX 【次要】【电源管理】点击任务栏电源图标，弹窗位置出错
-
- -- hanhongliang <hanhongliang@kylinos.cn>  Mon, 03 Apr 2023 16:19:04 +0800
-
-ukui-power-manager (3.1.1.3-ok23) yangtze; urgency=medium
-
-  * close-cd #I5VKDS 【电源管理】【任务栏】电源管理窗口左上、右上两个角不是圆角
-
- -- hanhongliang <hanhongliang@kylinos.cn>  Mon, 03 Apr 2023 14:11:18 +0800
-
-ukui-power-manager (3.1.1.3-ok22) yangtze; urgency=medium
-
-  * close-cd #I5XLZB 【UKUI需求 需求14099】【电源管理】插拔电源有通知，预期为无通知
-
- -- hanhongliang <hanhongliang@kylinos.cn>  Mon, 03 Apr 2023 14:06:09 +0800
-
-ukui-power-manager (3.1.1.3-ok21) yangtze; urgency=medium
-
-  * close-cd #I64FWN【主要】【电源管理】未连接电源，登录提示系统进入低电量状态，实际电量90%
-
- -- hanhongliang <hanhongliang@kylinos.cn>  Wed, 01 Mar 2023 15:28:05 +0800
-
-ukui-power-manager (3.1.1.3-ok20) yangtze; urgency=medium
-
-  * close-cd #147501 【电源管理】电量即将耗尽弹窗内容显示不全
-  * close-cd #148138 【电源管理】连续调节亮度存在反应延迟
-  * close-cd #157119 【电源管理】托盘处修改电源模式，设置中电源模式未跟随改变
-  * close-cd #150517 【设置】“此时间段进入睡眠”选项显示异常
-  * close-cd #149186
-    【电源管理】电池供电下，系统开机后短暂时间内查看电量提示信息，显示“正在充电”(等待一段时间可恢复正常显示)
-
- -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 28 Feb 2023 13:43:43 +0800
-
-ukui-power-manager (3.1.1.3-ok19) yangtze; urgency=medium
-
-  * openkylin项目无需按下电源键响应功能
-
- -- hepuyao <hepuyao@kylinos.cn>  Wed, 04 Jan 2023 17:27:23 +0800
-
-ukui-power-manager (3.1.1.3-ok17) yangtze; urgency=medium
-
-  * 解决控制面板编译失败问题
-
- -- Kevin Duan <duankaiwen@kylinos.cn>  Wed, 30 Nov 2022 09:35:43 +0800
-
-ukui-power-manager (3.1.1.3-ok16) yangtze; urgency=medium
-
-  * 解决控制面板编译失败问题
-
- -- Kevin Duan <duankaiwen@kylinos.cn>  Tue, 29 Nov 2022 18:52:05 +0800
-
-ukui-power-manager (3.1.1.3-ok14) yangtze; urgency=medium
-
-  * 解决控制面板编译失败问题
-
- -- hepuyao <hepuyao@kylinos.cn>  Mon, 28 Nov 2022 09:48:49 +0800
-
-ukui-power-manager (3.1.1.3-ok12) v101; urgency=medium
-
-  * 解决窗口位置偏移的问题
-
- -- hepuyao <hepuyao@kylinos.cn>  Mon, 21 Nov 2022 14:50:32 +0800
-
-ukui-power-manager (3.1.1.3-ok11) v101; urgency=medium
-
-  * 解决UI和编译问题
-
- -- hepuyao <hepuyao@kylinos.cn>  Thu, 03 Nov 2022 11:15:17 +0800
-
-ukui-power-manager (3.1.1.3-ok8) v101; urgency=medium
-
-  * 解决UI和编译问题
-
- -- hepuyao <hepuyao@kylinos.cn>  Wed, 02 Nov 2022 16:59:23 +0800
-
-ukui-power-manager (3.1.1.3-ok7) v101; urgency=medium
-
-  * 解决控制面板显示器界面亮度设置和任务栏亮度设置不生效
-
- -- hepuyao <hepuyao@kylinos.cn>  Mon, 31 Oct 2022 14:40:09 +0800
-
-ukui-power-manager (3.1.1.3-ok6) yangtze; urgency=medium
-
-  * bug:每次调整任务栏尺寸或者位置，都会弹出托盘
-  * 需求号:引入3.22需求
-  * 其他改动说明:无
-
- -- lizhuoan <lizhuoan@kylinos.cn>  Thu, 13 Oct 2022 15:54:23 +0800
-
-ukui-power-manager (3.1.1.3-ok5) yangtze; urgency=medium
-
-  * bug:每次调整任务栏尺寸或者位置，都会弹出托盘
-  * 需求号:无
-  * 其他改动说明:无
-  * 其他改动影响域:无
-
- -- lizhuoan <lizhuoan@kylinos.cn>  Thu, 13 Oct 2022 15:54:23 +0800
-
-ukui-power-manager (3.1.1.3-ok4) yangtze; urgency=medium
-
-  * bug:#131221 设置任务栏尺寸,电源托盘界面显示位置存在偏移
-        #131184 电源托盘界面弹窗中的“续航”、“性能”左侧图标，图标反白
-        #136962 亮度调节至10以下存在过度调节问题
-  * 需求号:无
-  * 其他改动说明:无
-  * 其他改动影响域:无
-
- -- 李卓安 <lizhuoan@kylinos.cn>  Tue, 13 Sep 2022 10:37:53 +0800
-
-ukui-power-manager (3.1.1.3-ok3) yangtze; urgency=medium
-
-  * close-cd #131035 设置缩放屏幕或方向后，右下角自动弹出电池模式窗口;
-
- -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 01 Aug 2022 16:30:52 +0800
-
-ukui-power-manager (3.1.1.3-ok3~0721) yangtze; urgency=medium
-
-  * bug:129544 【电源管理】任务栏点击电源，弹出的电池模式界面多一个窗管
-  * 需求号:无
-  * 其他改动说明:无
-  * 其他改动影响域:无
-
- -- hepuyao <hepuyao@kylinos.cn>  Tue, 19 Jul 2022 19:03:35 +0800
-
-ukui-power-manager (3.1.1.3-ok3~0720) yangtze; urgency=medium
-
-  * bug:129544 【电源管理】任务栏点击电源，弹出的电池模式界面多一个窗管
-  * 需求号:无
-  * 其他改动说明:无
-  * 其他改动影响域:无
-
- -- hepuyao <hepuyao@kylinos.cn>  Tue, 19 Jul 2022 19:03:35 +0800
-
-ukui-power-manager (3.1.1.3-ok3~0719) yangtze; urgency=medium
-
-  * bug:128438-五分钟后关闭显示器不生效
-        127768-盒盖设置关闭显示器不生效
-        127705-托盘电源管理提示名未汉化
-  * 需求号:无
-  * 其他改动说明:无
-  * 其他改动影响域:无
-
- -- lizhuoan <lizhuoan@kylinos.cn>  Tue, 19 Jul 2022 19:03:35 +0800
-
-ukui-power-manager (3.1.1.3-ok2~0624) yangtze; urgency=medium
-
-  * Initial for openKylin.
-  * 电源管理wayland适配
-
- -- Xie Wei <xiewei@kylinos.cn>  Fri, 20 May 2022 16:39:57 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Tue, 17 Jul 2018 13:34:54 +0800
