@@ -1,30 +1,50 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: ukui-about
-Source: https://gitlab2.kylin.com/kylin-desktop/ukui-power-manager.git
+Upstream-Name: ukui-power-manager
+Upstream-Contact: hanhongliang <hanhongliang@kylinos.cn>
+Source: <https://gitee.com/openkylin/ukui-power-manager>
 
 Files: *
-Copyright: 2021, KylinSoft Co., Ltd.
+Copyright: 2020, 2023, KylinSoft Co., Ltd.
 License: GPL-3+
 
-Files: ukui-upower/server/dbus-ukuipower.cpp
-       ukui-upower/server/dbus-ukuipower.h
-Copyright: 2021, KylinSoft Co., Ltd.
-           2020, The Qt Company Ltd.
-License: GPL-3+
+Files: plugin-power/powermacrodata.h
+Copyright: 2023, KylinSoft Co., Ltd.
+License: GPL-2+
 
-License: GPL-3+
- This program is free software: you can redistribute it and/or modify
+Files: ukui-power-manager-tray/customstyle.cpp
+  ukui-power-manager-tray/customstyle.h
+Copyright: 2023, KylinSoft Co., Ltd.
+License: LGPL-2.1+
+
+License: GPL-2+
+ This software is Copyright (c) 2024 by foo.
+ This is free software, licensed under:
+ The GNU General Public License, Version 2, June 1991
+ This program is free software; you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by
- the Free Software Foundation, either version 3 of the License, or
- (at your option) any later version.
- .
- This package is distributed in the hope that it will be useful,
- but WITHOUT ANY WARRANTY; without even the implied warranty of
- MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- GNU General Public License for more details.
- .
- You should have received a copy of the GNU General Public License
- along with this program. If not, see <https://www.gnu.org/licenses/>.
- .
- On Debian systems, the complete text of the GNU General
- Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+ the Free Software Foundation; version 2 dated June, 1991, or (at
+ your option) any later version.
+ On Debian systems, the complete text of version 2 of the GNU General
+ Public License can be found in '/usr/share/common-licenses/GPL-2'.
+
+License: GPL-3+
+ This software is Copyright (c) 2024 by foo.
+ This is free software, licensed under:
+ The GNU General Public License, Version 3, June 2007
+ This program is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation; version 3 dated June, 2007, or (at
+ your option) any later version.
+ On Debian systems, the complete text of version 3 of the GNU General
+ Public License can be found in '/usr/share/common-licenses/GPL-3'.
+
+License: LGPL-2.1+
+ This software is Copyright (c) 2024 by foo.
+ This is free software, licensed under:
+ The GNU Lesser General Public License, Version 2.1, February 1999
+ This program is free software; you can redistribute it and/or modify it
+ under the terms of the GNU Lesser General Public License as published by the
+ Free Software Foundation; version 2.1 of the License, or (at
+ your option) any later version.
+ On Debian systems, the complete text of version 2.1 of the GNU Lesser
+ General Public License can be found in '/usr/share/common-licenses/LGPL-2.1'.
