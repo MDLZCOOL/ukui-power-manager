@@ -6,9 +6,13 @@ TARGET = ukui-powermanagement
 CONFIG += c++11 link_pkgconfig
 
 PKGCONFIG += gsettings-qt
-#PKGCONFIG += kysdk-sysinfo
 
-#LIBS += -lukui-log4qt
+exists(/usr/include/kysdk/kysdk-system/libkysysinfo.h) {
+    DEFINES += KY_SDK_SYSINFO
+    PKGCONFIG += kysdk-sysinfo
+}
+
+//LIBS += -lukui-log4qt
 
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings

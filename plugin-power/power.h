@@ -27,21 +27,20 @@
 #include <QRadioButton>
 #include <QButtonGroup>
 #include <QApplication>
-#include <QBoxLayout>
-#include <QLabel>
-#include <QComboBox>
-#include <QFrame>
-#include <QPushButton>
 
-//#include <ukcc/interface/interface.h>
-//#include <ukcc/widgets/titlelabel.h>
-//#include <ukcc/widgets/comboxframe.h>
-//#include <ukcc/widgets/fixlabel.h>
-//#include <kysdk/kysdk-system/libkysysinfo.h>
-//#include <kysdk/kysdk-base/libkydiagnostics.h>
-//#include "kswitchbutton.h"
+#include <ukcc/interface/interface.h>
+#include <ukcc/widgets/titlelabel.h>
+#include <ukcc/widgets/comboxframe.h>
+#include <ukcc/widgets/fixlabel.h>
 
-//using namespace kdk;
+#ifdef KY_SDK_SYSINFO
+#include <kysdk/kysdk-system/libkysysinfo.h>
+#endif
+
+#include <kysdk/kysdk-base/libkydiagnostics.h>
+#include "kswitchbutton.h"
+
+using namespace kdk;
 
 namespace Ui {
 class Power;
@@ -54,24 +53,24 @@ enum policy
     power_policy_powersave,
 };
 
-class Power : public QObject/*, CommonInterface*/
+class Power : public QObject, CommonInterface
 {
     Q_OBJECT
     Q_PLUGIN_METADATA(IID "org.ukcc.CommonInterface")
-//    Q_INTERFACES(CommonInterface)
+    Q_INTERFACES(CommonInterface)
 
 public:
     explicit Power();
     ~Power();
 
-    QString plugini18nName()        ;
-    int pluginTypes()               ;
-    QWidget *pluginUi()             ;
-    bool isEnable() const           ;
-    const QString name() const      ;
-    bool isShowOnHomePage() const   ;
-    QIcon icon() const              ;
-    QString translationPath() const ;
+    QString plugini18nName()        Q_DECL_OVERRIDE;
+    int pluginTypes()               Q_DECL_OVERRIDE;
+    QWidget *pluginUi()             Q_DECL_OVERRIDE;
+    bool isEnable() const           Q_DECL_OVERRIDE;
+    const QString name() const      Q_DECL_OVERRIDE;
+    bool isShowOnHomePage() const   Q_DECL_OVERRIDE;
+    QIcon icon() const              Q_DECL_OVERRIDE;
+    QString translationPath() const Q_DECL_OVERRIDE;
 
 private:
     QString m_pluginName;
@@ -94,7 +93,7 @@ private:
     QWidget *m_pluginWidget;
 
 #define defineMainWidgetFrame(frameName)   \
-    QLabel *m_##frameName##TitleLabel; \
+    TitleLabel *m_##frameName##TitleLabel; \
     QFrame *m_##frameName##Frame;          \
     QVBoxLayout *m_##frameName##Layout;    \
     void frameName##SettingsFrame(QWidget *)
@@ -102,7 +101,7 @@ private:
 #define defineButtonWidgetFrame(frameName) \
     QFrame *m_##frameName##Frame;          \
     QLabel *m_##frameName##Label;          \
-    QPushButton *m_##frameName##Btn;     \
+    KSwitchButton *m_##frameName##Btn;     \
     QFrame *m_##frameName##Line
 
 #define defineComboBoxWidgetFrame(frameName)    \
@@ -124,8 +123,8 @@ private:
     QFrame *m_generalPowerDRSFrame;
     QHBoxLayout *m_DRSHBoxLayout;
     QLabel *m_generalPowerDRSLabel;
-    QLabel *m_DRSDetialLabel;
-    QPushButton *m_generalPowerDRSBtn;
+    FixLabel *m_DRSDetialLabel;
+    KSwitchButton *m_generalPowerDRSBtn;
     void generalPowerDRSSettingsFrame(QWidget *widget);
 
     QSpacerItem *m_spacerItem;
@@ -164,7 +163,7 @@ private:
     void addButtonSubFrame(
             QFrame *fatherFrame, QFrame **subFrame,
             QVBoxLayout *vBoxLayout, QFrame **lineBetween,
-            QLabel **subFrameLabel, QPushButton **button,
+            QLabel **subFrameLabel, KSwitchButton **button,
             const QString &buttonName);
     void addComboBoxSubFrame(
             QFrame *fatherFrame, QFrame **subFrame,

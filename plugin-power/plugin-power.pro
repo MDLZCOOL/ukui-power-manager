@@ -3,14 +3,18 @@ QT += widgets dbus
 TEMPLATE = lib
 CONFIG += plugin link_pkgconfig c++11
 
-#LIBS += -lukcc
+LIBS += -lukcc
 
 PKGCONFIG += gsettings-qt \
              gio-2.0 \
              gio-unix-2.0 \
              upower-glib \
-#             kysdk-qtwidgets \
-#             kysdk-sysinfo
+             kysdk-qtwidgets
+
+exists(/usr/include/kysdk/kysdk-system/libkysysinfo.h) {
+    DEFINES += KY_SDK_SYSINFO
+    PKGCONFIG += kysdk-sysinfo
+}
 
 TARGET = $$qtLibraryTarget(power)
 target.path = $$[QT_INSTALL_LIBS]/ukui-control-center

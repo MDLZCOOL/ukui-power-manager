@@ -22,7 +22,9 @@
 #include <QtDBus>
 #include <QDBusInterface>
 
-//#include <kysdk/kysdk-system/libkysysinfo.h>
+#ifdef KY_SDK_SYSINFO
+#include <kysdk/kysdk-system/libkysysinfo.h>
+#endif
 
 //#include <ksoundeffects.h>
 //using namespace kdk;

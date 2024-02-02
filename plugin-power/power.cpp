@@ -28,7 +28,7 @@ Power::Power() : m_firstLoad(true)
     QApplication::installTranslator(translator);
 
     m_pluginName = tr("Power");
-    m_pluginType = 1;
+    m_pluginType = SYSTEM;
 }
 
 Power::~Power() {}
@@ -133,21 +133,28 @@ QString Power::translationPath() const
 
 bool Power::isEnable() const
 {
-//    QString cloudPlatForm = QString(QLatin1String(kdk_system_get_hostCloudPlatform()));
-//    QString hostType = QString(QLatin1String(kdk_system_get_hostVirtType()));
-//    return !(cloudPlatForm == "huawei" || cloudPlatForm == "ctyun" || hostType != "none");
-    return true;
+    QString cloudPlatForm = QString(QLatin1String(""));
+    QString hostType = QString(QLatin1String(""));
+#ifdef KY_SDK_SYSINFO
+    cloudPlatForm = QString(QLatin1String(kdk_system_get_hostCloudPlatform()));
+    hostType = QString(QLatin1String(kdk_system_get_hostVirtType()));
+#endif
+
+    return !(cloudPlatForm == "huawei" || cloudPlatForm == "ctyun" || hostType != "none");
 }
 
 void Power::checkMachineType()
 {
-//    quint32 productFeature = kdk_system_get_productFeatures();
-    quint32 productFeature = 0;
+#ifdef KY_SDK_SYSINFO
+    quint32 productFeature = kdk_system_get_productFeatures();
     if (MACHINE_TYPE_ONLY_TABLET == productFeature ||
         MACHINE_TYPE_PC_AND_TABLET == productFeature) {
         m_isTablet = true;
         qDebug() << "machine is tablet:" << m_isTablet;
     }
+#else
+    m_isTablet = false;
+#endif
 
     if ("wayland" == qgetenv("XDG_SESSION_TYPE")) {
        m_isWayland = true;
@@ -237,7 +244,7 @@ void Power::initPluginWidget(QWidget *widget)
     verticalLayout->setContentsMargins(0, 0, 0, 0);
 
     qDebug() << "init general power main page";
-    m_generalPowerTitleLabel = new QLabel(widget);
+    m_generalPowerTitleLabel = new TitleLabel(widget);
     //~ contents_path /Power/General
     m_generalPowerTitleLabel->setText(tr("General"));
     verticalLayout->addWidget(m_generalPowerTitleLabel);
@@ -252,7 +259,7 @@ void Power::initPluginWidget(QWidget *widget)
     verticalLayout->addSpacerItem(m_spacerItem);
 
     qDebug() << "init power plan main page";
-    m_powerPlanTitleLabel = new QLabel(widget);
+    m_powerPlanTitleLabel = new TitleLabel(widget);
     //~ contents_path /Power/Select power plan
     m_powerPlanTitleLabel->setText(tr("Select power plan"));
     verticalLayout->addWidget(m_powerPlanTitleLabel);
@@ -262,7 +269,7 @@ void Power::initPluginWidget(QWidget *widget)
     verticalLayout->addSpacing(24);
 
     qDebug() << "init battery save plan main page";
-    m_batterySavePlanTitleLabel = new QLabel(widget);
+    m_batterySavePlanTitleLabel = new TitleLabel(widget);
     //~ contents_path /Power/Battery saving plan
     m_batterySavePlanTitleLabel->setText(tr("Battery saving plan"));
     verticalLayout->addWidget(m_batterySavePlanTitleLabel);
@@ -347,7 +354,7 @@ void Power::generalPowerDRSSettingsFrame(QWidget *widget)
     m_generalPowerDRSLabel->setAlignment(Qt::AlignBottom);
     m_generalPowerDRSLabel->setFixedWidth(550);
 
-    m_DRSDetialLabel = new QLabel(widget);
+    m_DRSDetialLabel = new FixLabel(widget);
     m_DRSDetialLabel->setText(tr("Reduce the occupation of backend running program resources and ensure smooth operation of key and focus applications."));
     m_DRSDetialLabel->setFixedWidth(550);
     m_DRSDetialLabel->setAlignment(Qt::AlignTop);
@@ -358,7 +365,7 @@ void Power::generalPowerDRSSettingsFrame(QWidget *widget)
     DRSLabelLayout->addWidget(m_generalPowerDRSLabel);
     DRSLabelLayout->addWidget(m_DRSDetialLabel);
 
-    m_generalPowerDRSBtn = new QPushButton(m_generalPowerDRSFrame);
+    m_generalPowerDRSBtn = new KSwitchButton(m_generalPowerDRSFrame);
 
     m_DRSHBoxLayout->addLayout(DRSLabelLayout);
     m_DRSHBoxLayout->addStretch();
@@ -480,7 +487,7 @@ void Power::initMainFrame(
 void Power::addButtonSubFrame(
         QFrame *fatherFrame, QFrame **subFrame,
         QVBoxLayout *vBoxLayout, QFrame **lineBetween,
-        QLabel **subFrameLabel, QPushButton **button,
+        QLabel **subFrameLabel, KSwitchButton **button,
         const QString &buttonName)
 {
     (*subFrame) = new QFrame(fatherFrame);
@@ -492,7 +499,7 @@ void Power::addButtonSubFrame(
     (*subFrameLabel) = new QLabel(*subFrame);
     (*subFrameLabel)->setFixedSize(550,60);
 
-    (*button) = new QPushButton(*subFrame);
+    (*button) = new KSwitchButton(*subFrame);
     (*button)->setObjectName(buttonName);
 
     SubFrameLayout->addWidget(*subFrameLabel);
@@ -794,17 +801,17 @@ void Power::initWidgetValue()
 
 void Power::connectWidgetSignals()
 {
-//    connect(m_wakeUpComputerNeedPwdBtn, &QPushButton::stateChanged, [=](bool checked){
-//        Power::buriedSettings(name(), "whether password is required for wake-up after sleep", QString("settings"), checked ? "true" : "false");
-//        m_screenSettings->set(SLEEP_ACTIVATION_ENABLED, checked);
-//    });
+    connect(m_wakeUpComputerNeedPwdBtn, &KSwitchButton::stateChanged, [=](bool checked){
+        Power::buriedSettings(name(), "whether password is required for wake-up after sleep", QString("settings"), checked ? "true" : "false");
+        m_screenSettings->set(SLEEP_ACTIVATION_ENABLED, checked);
+    });
 
-//    if (m_screenSettings->keys().contains("closeActivationEnabled")) {
-//        connect(m_wakeUpDisplayNeedPwdBtn, &QPushButton::stateChanged, [=](bool checked){
-//            Power::buriedSettings(name(), "whether password is required for wake-up screen", QString("settings"), checked ? "true" : "false");
-//            m_screenSettings->set(CLOSE_ACTIVATION_ENABLED, checked);
-//        });
-//    }
+    if (m_screenSettings->keys().contains("closeActivationEnabled")) {
+        connect(m_wakeUpDisplayNeedPwdBtn, &KSwitchButton::stateChanged, [=](bool checked){
+            Power::buriedSettings(name(), "whether password is required for wake-up screen", QString("settings"), checked ? "true" : "false");
+            m_screenSettings->set(CLOSE_ACTIVATION_ENABLED, checked);
+        });
+    }
 
     connect(m_powerKeyActionComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
         Power::buriedSettings(name(), "execute when pressing the power key", QString("select"), m_powerKeyActionComboBox->itemData(index).toString());
@@ -860,7 +867,7 @@ void Power::connectWidgetSignals()
         m_powerManagerSettings->set(GSETTINGS_KEY_BUTTON_LID_BATTERY, m_closeLidActionComboBox->itemData(index));
     });
 
-    connect(m_generalPowerDRSBtn, &QPushButton::clicked, this, [=](bool checked){
+    connect(m_generalPowerDRSBtn, &KSwitchButton::clicked, this, [=](bool checked){
         Power::buriedSettings(name(), "whether to enable dynamic resource scheduling", QString("select"), checked ? "true" : "false");
         if (m_procManagerSettings != nullptr && m_procManagerSettings->keys().contains("resourceLimitEnable")) {
             m_procManagerSettings->set(RESOURCE_LIMIT_ENABLE, checked);
@@ -889,17 +896,17 @@ void Power::connectWidgetSignals()
         }
     });
 
-    connect(m_batterySaveSwitchBtn, &QPushButton::clicked, this, [=](bool checked){
+    connect(m_batterySaveSwitchBtn, &KSwitchButton::clicked, this, [=](bool checked){
         Power::buriedSettings(name(), "whether to enable battery save mode", QString("select"), checked ? "true" : "false");
         m_powerManagerSettings->set(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, checked);
     });
 
-    connect(m_lowPowerAutoBatterySaveSwitchBtn, &QPushButton::clicked, this, [=](bool checked){
+    connect(m_lowPowerAutoBatterySaveSwitchBtn, &KSwitchButton::clicked, this, [=](bool checked){
         Power::buriedSettings(name(), "whether the saving mode is autoturned on when the battery is low", QString("select"), checked ? "true" : "false");
         m_powerManagerSettings->set(GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE, checked);
     });
 
-    connect(m_reduceBrightnessSwitchBtn, &QPushButton::clicked, this, [=](bool checked){
+    connect(m_reduceBrightnessSwitchBtn, &KSwitchButton::clicked, this, [=](bool checked){
         Power::buriedSettings(name(), "whether to reduce brightness when battery save mode is enabled", QString("select"), checked ? "true" : "false");
         m_powerManagerSettings->set(GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS, checked);
     });
@@ -1077,28 +1084,28 @@ void Power::setVisibleBySecurity()
 bool Power::buriedSettings(QString pluginName, QString settingsName, QString action, QString value)
 {
     // 埋点数据
-//    char appName[] = "ukui-control-center";
-//    QByteArray actiontr = action.toLocal8Bit();  // toLocal8Bit 支持中文
-//    char *messageType = actiontr.data();
+    char appName[] = "ukui-control-center";
+    QByteArray actiontr = action.toLocal8Bit();  // toLocal8Bit 支持中文
+    char *messageType = actiontr.data();
 
-//    KBuriedPoint pt[3];
-//    pt[0].key = "pluginName";
-//    std::string pluginStr = pluginName.toStdString();
-//    pt[0].value = pluginStr.c_str();
+    KBuriedPoint pt[3];
+    pt[0].key = "pluginName";
+    std::string pluginStr = pluginName.toStdString();
+    pt[0].value = pluginStr.c_str();
 
-//    pt[1].key = "settingsName";
-//    std::string settingStr = settingsName.toStdString();
-//    pt[1].value = settingStr.c_str();
+    pt[1].key = "settingsName";
+    std::string settingStr = settingsName.toStdString();
+    pt[1].value = settingStr.c_str();
 
-//    pt[2].key = "value";
-//    std::string valueStr = value.toStdString();
-//    pt[2].value = valueStr.c_str();
+    pt[2].key = "value";
+    std::string valueStr = value.toStdString();
+    pt[2].value = valueStr.c_str();
 
-//    if (kdk_buried_point(appName, messageType, pt, 3) == -1) {
-//        qDebug() << __FUNCTION__ << "messageType:" << action << "pluginName:" << pluginName
-//                 << "settingsName:" << settingsName << "value:" << value << "buried point fail !" << __LINE__;
-//        return false;
-//    }
+    if (kdk_buried_point(appName, messageType, pt, 3) == -1) {
+        qDebug() << __FUNCTION__ << "messageType:" << action << "pluginName:" << pluginName
+                 << "settingsName:" << settingsName << "value:" << value << "buried point fail !" << __LINE__;
+        return false;
+    }
 
     return true;
 }

@@ -113,15 +113,19 @@ void UpmCommonDBus::closeNotification(quint32 notificationId)
 
 void UpmCommonDBus::initPlatformType()
 {
-//    QString cloudPlatForm = QString(QLatin1String(kdk_system_get_hostCloudPlatform()));
-//    QString hostType = QString(QLatin1String(kdk_system_get_hostVirtType()));
+    QString cloudPlatForm = QString(QLatin1String(""));
+    QString hostType = QString(QLatin1String(""));
+#ifdef KY_SDK_SYSINFO
+    cloudPlatForm = QString(QLatin1String(kdk_system_get_hostCloudPlatform()));
+    hostType = QString(QLatin1String(kdk_system_get_hostVirtType()));
+#endif
 
-//    qDebug() << "cloud platform name:" << cloudPlatForm
-//             << "host type:" << hostType;
-//    if ((cloudPlatForm == "huawei" || cloudPlatForm == "ctyun" || hostType != "none")) {
-//        m_isCloudPlatform = true;
-//        qDebug() << "is cloud platform";
-//    }
+    qDebug() << "cloud platform name:" << cloudPlatForm
+             << "host type:" << hostType;
+    if ((cloudPlatForm == "huawei" || cloudPlatForm == "ctyun" || hostType != "none")) {
+        m_isCloudPlatform = true;
+        qDebug() << "is cloud platform";
+    }
 }
 
 bool UpmCommonDBus::isCloudPlatform()
