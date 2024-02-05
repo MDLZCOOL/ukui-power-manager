@@ -1,0 +1,189 @@
+From: hyter <18600038503@163.com>
+Date: Mon, 5 Feb 2024 06:54:44 +0000
+Subject: =?utf-8?b?ITQxIOabtOaWsOeJiOadg+S/oeaBryBNZXJnZSBwdWxsIHJlcXVlc3Qg?=
+ =?utf-8?b?ITQxIGZyb20geGlib3dlbi9vcGVua3lsaW4veWFuZ3R6ZQ==?=
+
+---
+ PowerManagementDaemon/main.cpp                 | 2 +-
+ common/global-define.h                         | 2 +-
+ plugin-power/powermacrodata.h                  | 2 +-
+ registeredQDbus/main.cpp                       | 2 +-
+ registeredQDbus/sysdbusregister.cpp            | 2 +-
+ registeredQDbus/sysdbusregister.h              | 2 +-
+ ukui-power-manager-tray/customstyle.cpp        | 2 +-
+ ukui-power-manager-tray/customstyle.h          | 2 +-
+ ukui-power-manager-tray/main.cpp               | 2 +-
+ ukui-power-manager-tray/notificationdialog.cpp | 2 +-
+ ukui-power-manager-tray/notificationdialog.h   | 2 +-
+ ukui-power-manager-tray/powertray.cpp          | 2 +-
+ ukui-power-manager-tray/powertray.h            | 2 +-
+ ukui-power-manager-tray/powerwindow.cpp        | 2 +-
+ ukui-power-manager-tray/powerwindow.h          | 2 +-
+ 15 files changed, 15 insertions(+), 15 deletions(-)
+
+diff --git a/PowerManagementDaemon/main.cpp b/PowerManagementDaemon/main.cpp
+index 6b6d69b..ce06dc2 100644
+--- a/PowerManagementDaemon/main.cpp
++++ b/PowerManagementDaemon/main.cpp
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright 2021 KylinSoft Co., Ltd.
++ * Copyright 2023 KylinSoft Co., Ltd.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+diff --git a/common/global-define.h b/common/global-define.h
+index abca215..aa07f3f 100644
+--- a/common/global-define.h
++++ b/common/global-define.h
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright 2021 KylinSoft Co., Ltd.
++ * Copyright 2023 KylinSoft Co., Ltd.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+diff --git a/plugin-power/powermacrodata.h b/plugin-power/powermacrodata.h
+index 574bb10..7166630 100644
+--- a/plugin-power/powermacrodata.h
++++ b/plugin-power/powermacrodata.h
+@@ -1,6 +1,6 @@
+ /* -*- Mode: C; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
+  *
+- * Copyright (C) 2019 Tianjin KYLIN Information Technology Co., Ltd.
++ * Copyright (C) 2023 KylinSoft Co., Ltd.
+  *
+  * This program is free software; you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+diff --git a/registeredQDbus/main.cpp b/registeredQDbus/main.cpp
+index c1a29aa..71dae94 100644
+--- a/registeredQDbus/main.cpp
++++ b/registeredQDbus/main.cpp
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright 2021 KylinSoft Co., Ltd.
++ * Copyright 2023 KylinSoft Co., Ltd.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+diff --git a/registeredQDbus/sysdbusregister.cpp b/registeredQDbus/sysdbusregister.cpp
+index 0017167..8b018c5 100644
+--- a/registeredQDbus/sysdbusregister.cpp
++++ b/registeredQDbus/sysdbusregister.cpp
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright 2021 KylinSoft Co., Ltd.
++ * Copyright 2023 KylinSoft Co., Ltd.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+diff --git a/registeredQDbus/sysdbusregister.h b/registeredQDbus/sysdbusregister.h
+index 7d94408..b36dd60 100644
+--- a/registeredQDbus/sysdbusregister.h
++++ b/registeredQDbus/sysdbusregister.h
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright 2021 KylinSoft Co., Ltd.
++ * Copyright 2023 KylinSoft Co., Ltd.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+diff --git a/ukui-power-manager-tray/customstyle.cpp b/ukui-power-manager-tray/customstyle.cpp
+index e3f6ec5..274b935 100644
+--- a/ukui-power-manager-tray/customstyle.cpp
++++ b/ukui-power-manager-tray/customstyle.cpp
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (C) 2019 Tianjin KYLIN Information Technology Co., Ltd.
++ * Copyright (C) 2023 KylinSoft Co., Ltd.
+  *
+  * This program or library is free software; you can redistribute it
+  * and/or modify it under the terms of the GNU Lesser General Public
+diff --git a/ukui-power-manager-tray/customstyle.h b/ukui-power-manager-tray/customstyle.h
+index 76cf968..02e56e8 100644
+--- a/ukui-power-manager-tray/customstyle.h
++++ b/ukui-power-manager-tray/customstyle.h
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (C) 2019 Tianjin KYLIN Information Technology Co., Ltd.
++ * Copyright (C) 2023 KylinSoft Co., Ltd.
+  *
+  * This program or library is free software; you can redistribute it
+  * and/or modify it under the terms of the GNU Lesser General Public
+diff --git a/ukui-power-manager-tray/main.cpp b/ukui-power-manager-tray/main.cpp
+index df386cc..04388c0 100644
+--- a/ukui-power-manager-tray/main.cpp
++++ b/ukui-power-manager-tray/main.cpp
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright 2021 KylinSoft Co., Ltd.
++ * Copyright 2023 KylinSoft Co., Ltd.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+diff --git a/ukui-power-manager-tray/notificationdialog.cpp b/ukui-power-manager-tray/notificationdialog.cpp
+index 5f27378..bfc84d9 100644
+--- a/ukui-power-manager-tray/notificationdialog.cpp
++++ b/ukui-power-manager-tray/notificationdialog.cpp
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright 2021 KylinSoft Co., Ltd.
++ * Copyright 2023 KylinSoft Co., Ltd.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+diff --git a/ukui-power-manager-tray/notificationdialog.h b/ukui-power-manager-tray/notificationdialog.h
+index 94b5a73..0c6b3be 100644
+--- a/ukui-power-manager-tray/notificationdialog.h
++++ b/ukui-power-manager-tray/notificationdialog.h
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright 2021 KylinSoft Co., Ltd.
++ * Copyright 2023 KylinSoft Co., Ltd.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+diff --git a/ukui-power-manager-tray/powertray.cpp b/ukui-power-manager-tray/powertray.cpp
+index 4becc9b..b8ed412 100644
+--- a/ukui-power-manager-tray/powertray.cpp
++++ b/ukui-power-manager-tray/powertray.cpp
+@@ -1,5 +1,5 @@
+ ﻿/*
+- * Copyright 2021 KylinSoft Co., Ltd.
++ * Copyright 2023 KylinSoft Co., Ltd.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+diff --git a/ukui-power-manager-tray/powertray.h b/ukui-power-manager-tray/powertray.h
+index 1d82423..febd1f4 100644
+--- a/ukui-power-manager-tray/powertray.h
++++ b/ukui-power-manager-tray/powertray.h
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright 2021 KylinSoft Co., Ltd.
++ * Copyright 2023 KylinSoft Co., Ltd.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+diff --git a/ukui-power-manager-tray/powerwindow.cpp b/ukui-power-manager-tray/powerwindow.cpp
+index 9b1106b..5c47dcd 100644
+--- a/ukui-power-manager-tray/powerwindow.cpp
++++ b/ukui-power-manager-tray/powerwindow.cpp
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright 2021 KylinSoft Co., Ltd.
++ * Copyright 2023 KylinSoft Co., Ltd.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
+diff --git a/ukui-power-manager-tray/powerwindow.h b/ukui-power-manager-tray/powerwindow.h
+index 36dec79..0d891fb 100644
+--- a/ukui-power-manager-tray/powerwindow.h
++++ b/ukui-power-manager-tray/powerwindow.h
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright 2021 KylinSoft Co., Ltd.
++ * Copyright 2023 KylinSoft Co., Ltd.
+  *
+  * This program is free software: you can redistribute it and/or modify
+  * it under the terms of the GNU General Public License as published by
