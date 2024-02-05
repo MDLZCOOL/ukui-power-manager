@@ -1,3 +1,11 @@
+ukui-power-manager (4.10.0.0-ok1.16) nile; urgency=medium
+
+  * 加入电池属性present的判断，判断电池节点是否有效
+  * 去掉托盘不使用的电池接口
+  * 去掉冰冻模式电池图标
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Mon, 05 Feb 2024 14:35:36 +0800
+
 ukui-power-manager (4.10.0.0-ok1.15) nile; urgency=medium
 
   * Remove the risk interface and use the common interface
