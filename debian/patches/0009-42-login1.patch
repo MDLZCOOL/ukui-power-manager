@@ -1,0 +1,905 @@
+From: =?utf-8?b?5rGf5bed5pyX5pyI?= <seolaeo@foxmail.com>
+Date: Mon, 5 Feb 2024 07:00:44 +0000
+Subject: =?utf-8?b?ITQyIOenu+mZpOWtmOWcqOaPkOadg+WFs+acuuWKn+iDveaOpeWPow==?=
+ =?utf-8?b?77yM552h55yg44CB5LyR55yg44CB5YWz5py677yM55u05o6l5L2/55SobG9naW4x?=
+ =?utf-8?b?5o6l5Y+jIE1lcmdlIHB1bGwgcmVxdWVzdCAhNDIgZnJvbSBoeXRlci9vcGVua3ls?=
+ =?utf-8?b?aW4vbmlsZQ==?=
+
+---
+ PowerManagementDaemon/PowerManagementDaemon.pro    |   4 +
+ PowerManagementDaemon/resources/10-monitor.conf    |   7 ++
+ .../upm-common-dbus/upm_commondbus.cpp             |  10 ++
+ .../upm-common-dbus/upm_commondbus.h               |   5 +
+ PowerManagementDaemon/upm_daemon.cpp               |   2 +-
+ PowerManagementDaemon/upm_lid.cpp                  |   6 +-
+ PowerManagementDaemon/upm_systemidle.cpp           |   2 +-
+ registeredQDbus/main.cpp                           |   6 +-
+ registeredQDbus/sysdbusregister.cpp                |  73 -----------
+ registeredQDbus/sysdbusregister.h                  |   9 --
+ .../criticalpercentageaction.cpp                   |  13 +-
+ ukui-power-manager-tray/powersupplydev.cpp         | 136 +++------------------
+ ukui-power-manager-tray/powersupplydev.h           |  28 +----
+ ukui-power-manager-tray/powertray.cpp              |  37 +-----
+ ukui-power-manager-tray/powertray.h                |  11 +-
+ .../upower-dbus/upowerbatterydbus.cpp              |  78 ++----------
+ .../upower-dbus/upowerbatterydbus.h                |  29 +----
+ 17 files changed, 87 insertions(+), 369 deletions(-)
+ create mode 100644 PowerManagementDaemon/resources/10-monitor.conf
+
+diff --git a/PowerManagementDaemon/PowerManagementDaemon.pro b/PowerManagementDaemon/PowerManagementDaemon.pro
+index 202dd64..245f2ff 100644
+--- a/PowerManagementDaemon/PowerManagementDaemon.pro
++++ b/PowerManagementDaemon/PowerManagementDaemon.pro
+@@ -113,3 +113,7 @@ upmConf.files += resources/upm-global.conf
+ upmConf.path = /etc/ukui/ukui-power-manager
+ 
+ INSTALLS += upmConf
++
++xorg.files += resources/10-monitor.conf
++xorg.path = /usr/share/X11/xorg.conf.d/
++INSTALLS += xorg
+diff --git a/PowerManagementDaemon/resources/10-monitor.conf b/PowerManagementDaemon/resources/10-monitor.conf
+new file mode 100644
+index 0000000..0ff7c28
+--- /dev/null
++++ b/PowerManagementDaemon/resources/10-monitor.conf
+@@ -0,0 +1,7 @@
++Section "ServerFlags"
++        option "StanbyTime" "0"
++        option "SuspendTime" "0"
++        option "OffTime" "0"
++        option "BlankTime" "0"
++EndSection
++
+diff --git a/PowerManagementDaemon/upm-common-dbus/upm_commondbus.cpp b/PowerManagementDaemon/upm-common-dbus/upm_commondbus.cpp
+index 1f2659d..56a3947 100644
+--- a/PowerManagementDaemon/upm-common-dbus/upm_commondbus.cpp
++++ b/PowerManagementDaemon/upm-common-dbus/upm_commondbus.cpp
+@@ -111,6 +111,16 @@ void UpmCommonDBus::closeNotification(quint32 notificationId)
+     dbusInterface.call("CloseNotification", notificationId);
+ }
+ 
++void UpmCommonDBus::controlLogin1Manager(QString action)
++{
++    QDBusInterface dbusInterface("org.freedesktop.login1",
++                                 "/org/freedesktop/login1",
++                                 "org.freedesktop.login1.Manager",
++                                 QDBusConnection::systemBus());
++    dbusInterface.call(action, true);
++    qInfo() << "system will" << action;
++}
++
+ void UpmCommonDBus::initPlatformType()
+ {
+     QString cloudPlatForm = QString(QLatin1String(kdk_system_get_hostCloudPlatform()));
+diff --git a/PowerManagementDaemon/upm-common-dbus/upm_commondbus.h b/PowerManagementDaemon/upm-common-dbus/upm_commondbus.h
+index 1d340ab..f7578c4 100644
+--- a/PowerManagementDaemon/upm-common-dbus/upm_commondbus.h
++++ b/PowerManagementDaemon/upm-common-dbus/upm_commondbus.h
+@@ -30,6 +30,10 @@ using namespace kdk;
+ #define SYSTEM_BUSY_SIGNAL_VALUE      0
+ #define SYSTEM_IDEL_SIGNAL_VALUE      3
+ 
++#define LOGIN1_DBUS_SET_POWEROFF            "PowerOff"
++#define LOGIN1_DBUS_SET_SUSPEND             "Suspend"
++#define LOGIN1_DBUS_SET_HIBERNATE           "Hibernate"
++
+ class UpmCommonDBus : public QObject
+ {
+     Q_OBJECT
+@@ -41,6 +45,7 @@ public:
+                              const QString &arg,
+                              bool permanent);
+     void closeNotification(quint32 notificationId);
++    void controlLogin1Manager(QString action);
+     void playSystemSound(SoundType type);
+     bool isCloudPlatform();
+ 
+diff --git a/PowerManagementDaemon/upm_daemon.cpp b/PowerManagementDaemon/upm_daemon.cpp
+index 8c2dbbd..55ad58d 100644
+--- a/PowerManagementDaemon/upm_daemon.cpp
++++ b/PowerManagementDaemon/upm_daemon.cpp
+@@ -126,7 +126,7 @@ void UpmDaemon::initAcpiSocket()
+         QString str = QString(data).simplified();
+         qDebug() << "acpi signal is" << str;
+         if (-1 != str.indexOf("thermal_zone LNXTHERM:00 000000f1 00000001", 0, Qt::CaseInsensitive)) {
+-            UpmControlDBus::self()->controlPowerManagement(UPM_DBUS_METHOD_SET_HIBERNATE, 0, false);
++            UpmCommonDBus::self()->controlLogin1Manager(LOGIN1_DBUS_SET_HIBERNATE);
+         }
+         qDebug() << str.indexOf("thermal_zone LNXTHERM:00 000000f1 00000001", 0, Qt::CaseInsensitive);
+     });
+diff --git a/PowerManagementDaemon/upm_lid.cpp b/PowerManagementDaemon/upm_lid.cpp
+index 2ba3cc1..03b82fe 100644
+--- a/PowerManagementDaemon/upm_lid.cpp
++++ b/PowerManagementDaemon/upm_lid.cpp
+@@ -119,16 +119,16 @@ void UpmLid::closeLidTurnOffDisplay()
+ 
+ void UpmLid::closeLidToSuspend()
+ {
+-    UpmControlDBus::self()->controlPowerManagement("Suspend", 0, false);
++    UpmCommonDBus::self()->controlLogin1Manager(LOGIN1_DBUS_SET_SUSPEND);
+ }
+ 
+ void UpmLid::closeLidToShutdown()
+ {
+-    UpmControlDBus::self()->controlPowerManagement("PowerOff", 0, false);
++    UpmCommonDBus::self()->controlLogin1Manager(LOGIN1_DBUS_SET_POWEROFF);
+ }
+ 
+ void UpmLid::closeLidToHibernate()
+ {
+-    UpmControlDBus::self()->controlPowerManagement("Hibernate", 0, false);
++    UpmCommonDBus::self()->controlLogin1Manager(LOGIN1_DBUS_SET_HIBERNATE);
+ }
+ 
+diff --git a/PowerManagementDaemon/upm_systemidle.cpp b/PowerManagementDaemon/upm_systemidle.cpp
+index dd8d44d..6474b6b 100644
+--- a/PowerManagementDaemon/upm_systemidle.cpp
++++ b/PowerManagementDaemon/upm_systemidle.cpp
+@@ -186,7 +186,7 @@ void UpmSystemIdle::dealTurnOffDisplay()
+ 
+ void UpmSystemIdle::dealSystemSuspend()
+ {
+-    UpmControlDBus::self()->controlPowerManagement("Suspend", 0, false);
++    UpmCommonDBus::self()->controlLogin1Manager(LOGIN1_DBUS_SET_SUSPEND);
+     m_systemSuspendTimer->stop();
+ }
+ 
+diff --git a/registeredQDbus/main.cpp b/registeredQDbus/main.cpp
+index c1a29aa..58ff856 100644
+--- a/registeredQDbus/main.cpp
++++ b/registeredQDbus/main.cpp
+@@ -18,24 +18,24 @@
+ #include <QCoreApplication>
+ #include <QDBusConnection>
+ #include <QDBusError>
+-#include <ukui-log4qt.h>
+ #include <QDebug>
+ #include <QStandardPaths>
+ #include "sysdbusregister.h"
+ 
+ int main(int argc, char *argv[])
+ {
+-//    initUkuiLog4qt("ukui-powermanagement-service");
+     QCoreApplication app(argc, argv);
+     app.setOrganizationName("Kylin Team");
+     app.setApplicationName("ukui-powermanagement-service");
++
+     QDBusConnection systemBus = QDBusConnection::systemBus();
+     if (!systemBus.registerService("org.ukui.powermanagement")) {
+         qCritical() << "QDbus register service failed reason:" << systemBus.lastError();
+         exit(1);
+     }
+ 
+-    if (!systemBus.registerObject("/", new SysdbusRegister(),
++    SysdbusRegister sysdbusRegister;
++    if (!systemBus.registerObject("/", &sysdbusRegister,
+                                   QDBusConnection::ExportAllSlots |
+                                   QDBusConnection::ExportAllSignals)) {
+         qCritical() << "QDbus register object failed reason:" << systemBus.lastError();
+diff --git a/registeredQDbus/sysdbusregister.cpp b/registeredQDbus/sysdbusregister.cpp
+index 0017167..2fde5a7 100644
+--- a/registeredQDbus/sysdbusregister.cpp
++++ b/registeredQDbus/sysdbusregister.cpp
+@@ -37,9 +37,6 @@ SysdbusRegister::SysdbusRegister()
+                                          QString::number(m_brightnessNode->getBrightnessPercent()));
+     }
+ 
+-    m_susThenHibSet = new QSettings(QString("/etc/systemd/sleep.conf"), QSettings::IniFormat, this);
+-    m_susThenHibSet->setIniCodec("UTF-8");
+-
+     m_devPowerControl = new DevPowerControl(this);
+ }
+ 
+@@ -72,39 +69,6 @@ QString SysdbusRegister::executeLinuxCmd(QString strCmd)
+     return strResult;
+ }
+ 
+-QString SysdbusRegister::canControl(const QString control)
+-{
+-    QDBusInterface interface(
+-        "org.freedesktop.login1",
+-        "/org/freedesktop/login1",
+-        "org.freedesktop.login1.Manager",
+-        QDBusConnection::systemBus());
+-    QDBusReply<QString> reply = interface.call(control);
+-    if (reply.isValid()) {
+-        if ("yes" == reply.value()) {
+-            return reply;
+-        } else {
+-            QDBusMessage message = QDBusMessage::createSignal("/", "org.ukui.powermanagement.interface", "CanControl");
+-            message << reply.value();
+-            QDBusConnection::systemBus().send(message);
+-            return reply;
+-        }
+-    } else {
+-        return "error";
+-    }
+-}
+-
+-void SysdbusRegister::controlLogin1Connection(QString type)
+-{
+-    bool ctrl = 1;
+-    QDBusInterface interface(
+-        "org.freedesktop.login1",
+-        "/org/freedesktop/login1",
+-        "org.freedesktop.login1.Manager",
+-        QDBusConnection::systemBus());
+-    interface.call(type, ctrl);
+-}
+-
+ void SysdbusRegister::blockLidAction()
+ {
+     QDBusInterface interface(
+@@ -262,43 +226,6 @@ void SysdbusRegister::SetAspmPolicy(const int policy)
+     }
+ }
+ 
+-void SysdbusRegister::LockScreen()
+-{
+-    //锁屏目前由后台处理
+-}
+-
+-void SysdbusRegister::Hibernate()
+-{
+-    if ("yes" == canControl("CanHibernate")) {
+-        controlLogin1Connection("Hibernate");
+-    }
+-}
+-
+-void SysdbusRegister::Suspend()
+-{
+-    if ("yes" == canControl("CanSuspend")) {
+-        controlLogin1Connection("Suspend");
+-    }
+-}
+-
+-void SysdbusRegister::PowerOff()
+-{
+-    if ("yes" == canControl("CanPowerOff")) {
+-        controlLogin1Connection("PowerOff");
+-    }
+-}
+-
+-void SysdbusRegister::SuspendThenHibernate()
+-{
+-    if ("yes" == canControl("CanSuspendThenHibernate")) {
+-        m_susThenHibSet->beginGroup("Sleep");
+-        m_susThenHibSet->setValue("HibernateDelaySec", 7200);
+-        m_susThenHibSet->endGroup();
+-        m_susThenHibSet->sync();
+-        controlLogin1Connection("SuspendThenHibernate");
+-    }
+-}
+-
+ void SysdbusRegister::SetSystemConfig(const QString userName, const QString key, const QString value)
+ {
+     m_powerConfig->updatePowerConfig(key, value);
+diff --git a/registeredQDbus/sysdbusregister.h b/registeredQDbus/sysdbusregister.h
+index 7d94408..3e39676 100644
+--- a/registeredQDbus/sysdbusregister.h
++++ b/registeredQDbus/sysdbusregister.h
+@@ -59,10 +59,8 @@ private:
+     bool m_blockLidAction = false;
+ 
+     void getCpuInfo();
+-    void controlLogin1Connection(QString);
+     void blockLidAction();
+     void releaseLidAction();
+-    QString canControl(const QString);
+     QString executeLinuxCmd(QString);
+ 
+     enum policy
+@@ -89,14 +87,7 @@ public slots:
+     Q_SCRIPTABLE void SetAudioPolicy(const int);
+     Q_SCRIPTABLE void SetAspmPolicy(const int);
+ 
+-    Q_SCRIPTABLE void LockScreen();
+-    Q_SCRIPTABLE void PowerOff();
+-    Q_SCRIPTABLE void Suspend();
+-    Q_SCRIPTABLE void Hibernate();
+-    Q_SCRIPTABLE void SuspendThenHibernate();
+-
+     Q_SCRIPTABLE void SetSystemConfig(const QString, const QString, const QString);
+-
+     Q_SCRIPTABLE QString GetSystemConfig(const QString);
+ 
+ signals:
+diff --git a/ukui-power-manager-tray/criticalpercentageaction.cpp b/ukui-power-manager-tray/criticalpercentageaction.cpp
+index 6f7bf33..21b081a 100644
+--- a/ukui-power-manager-tray/criticalpercentageaction.cpp
++++ b/ukui-power-manager-tray/criticalpercentageaction.cpp
+@@ -144,17 +144,18 @@ void CriticalPercentageAction::stopAction()
+ 
+ void CriticalPercentageAction::doAction()
+ {
+-    QDBusInterface qDBusInterface("org.ukui.powermanagement", "/",
+-                                  "org.ukui.powermanagement.interface",
+-                                  QDBusConnection::systemBus());
++    QDBusInterface dbusInterface("org.freedesktop.login1",
++                                 "/org/freedesktop/login1",
++                                 "org.freedesktop.login1.Manager",
++                                 QDBusConnection::systemBus());
+ 
+     qDebug() << "action:" << m_action;
+     if ("shutdown" == m_action) {
+-        qDBusInterface.call("PowerOff");
++        dbusInterface.call("PowerOff", true);
+     } else if ("hibernate" == m_action) {
+-        qDBusInterface.call("Hibernate");
++        dbusInterface.call("Hibernate", true);
+     } else if ("suspend" == m_action){
+-        qDBusInterface.call("Suspend");
++        dbusInterface.call("Suspend", true);
+     } else {
+         ;
+     }
+diff --git a/ukui-power-manager-tray/powersupplydev.cpp b/ukui-power-manager-tray/powersupplydev.cpp
+index 85bddb4..e4a176c 100644
+--- a/ukui-power-manager-tray/powersupplydev.cpp
++++ b/ukui-power-manager-tray/powersupplydev.cpp
+@@ -84,6 +84,20 @@ QString PowerSupplyDev::getUpowerDaemonVersion()
+     return m_upowerDBus->getUpowerDaemonVersion();
+ }
+ 
++bool PowerSupplyDev::hasBattery()
++{
++    if (0 == m_batteryDBusVector.size()) {
++        return false;
++    }
++
++    for (int batteryNum = 0; batteryNum < m_batteryDBusVector.size(); ++batteryNum) {
++        if (true == batteryIsPresent(batteryNum)) {
++            return true;
++        }
++    }
++    return false;
++}
++
+ int PowerSupplyDev::getBatteryNum()
+ {
+     return m_batteryDBusVector.size();
+@@ -94,20 +108,20 @@ int PowerSupplyDev::getLinePowerNum()
+     return m_linePowerDBusVector.size();
+ }
+ 
+-int PowerSupplyDev::getBatteryState(int index)
++bool PowerSupplyDev::batteryIsPresent(int index)
+ {
+     if (0 == m_batteryDBusVector.size()) {
+-        return 0;
++        return false;
+     }
+-    return m_batteryDBusVector.at(index)->getBatteryState();
++    return m_batteryDBusVector.at(index)->batteryIsPresent();
+ }
+ 
+-double PowerSupplyDev::getOneBatteryPercentage(int index)
++int PowerSupplyDev::getBatteryState(int index)
+ {
+     if (0 == m_batteryDBusVector.size()) {
+         return 0;
+     }
+-    return m_batteryDBusVector.at(index)->getBatteryPercentage();
++    return m_batteryDBusVector.at(index)->getBatteryState();
+ }
+ 
+ double PowerSupplyDev::getBatteryPercentage()
+@@ -124,54 +138,6 @@ double PowerSupplyDev::getBatteryPercentage()
+     return percentage / m_batteryDBusVector.size();
+ }
+ 
+-double PowerSupplyDev::calcBatteryPercentage()
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-
+-    double energyNow = 0.0;
+-    double energyFull = 0.0;
+-    for (int index = 0; index < m_batteryDBusVector.size(); ++index) {
+-        energyNow += m_batteryDBusVector.at(index)->getEnergyNow();
+-        energyFull += m_batteryDBusVector.at(index)->getEnergyFull();
+-    }
+-
+-    return energyNow / energyFull * 100;
+-}
+-
+-double PowerSupplyDev::getEnergyNow(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getEnergyNow();
+-}
+-
+-double PowerSupplyDev::getEnergyFull(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getEnergyFull();
+-}
+-
+-double PowerSupplyDev::getEnergyFullDesign(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getEnergyFullDesign();
+-}
+-
+-double PowerSupplyDev::getEnergyRate(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getEnergyRate();
+-}
+-
+ qlonglong PowerSupplyDev::getTimeToFull(int index)
+ {
+     if (0 == m_batteryDBusVector.size()) {
+@@ -188,54 +154,6 @@ qlonglong PowerSupplyDev::getTimeToEmpty(int index)
+     return m_batteryDBusVector.at(index)->getTimeToEmpty();
+ }
+ 
+-double PowerSupplyDev::getBatteryTemperature(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getBatteryTemperature();
+-}
+-
+-int PowerSupplyDev::getWarninglevel(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getWarninglevel();
+-}
+-
+-QString PowerSupplyDev::getBatteryVendor(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return "unknown";
+-    }
+-    return m_batteryDBusVector.at(index)->getBatteryVendor();
+-}
+-
+-QString PowerSupplyDev::getBatteryModel(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return "unknown";
+-    }
+-    return m_batteryDBusVector.at(index)->getBatteryModel();
+-}
+-
+-QString PowerSupplyDev::getOneBatteryIconName(int index)
+-{
+-    if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
+-        return "battery-level-0-charging-symbolic";
+-    }
+-    double percentage = m_batteryDBusVector.at(index)->getBatteryPercentage();
+-
+-    if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
+-        m_batteryIconName = QString("battery-level-%1-charging-symbolic").arg((int)percentage / 10 * 10);
+-    } else {
+-        m_batteryIconName = QString("battery-level-%1-symbolic").arg((int)percentage / 10 * 10);
+-    }
+-
+-    return m_batteryIconName;
+-}
+-
+ QString PowerSupplyDev::getBatteryIconName()
+ {
+     if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
+@@ -252,22 +170,6 @@ QString PowerSupplyDev::getBatteryIconName()
+     return m_batteryIconName;
+ }
+ 
+-QString PowerSupplyDev::getSoftFreezeModeBatteryIconName()
+-{
+-    if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
+-        return "battery-level-0-charging-symbolic";
+-    }
+-
+-    double percentage = getBatteryPercentage();
+-    if (true == getAcOnlineState()) {
+-        m_batteryIconName = QString("battery-level-%1-charging-soft-freeze-symbolic").arg((int)percentage / 10 * 10);
+-    } else {
+-        m_batteryIconName = QString("battery-level-%1-soft-freeze-symbolic").arg((int)percentage / 10 * 10);
+-    }
+-
+-    return m_batteryIconName;
+-}
+-
+ bool PowerSupplyDev::getAcOnlineState()
+ {
+     if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
+diff --git a/ukui-power-manager-tray/powersupplydev.h b/ukui-power-manager-tray/powersupplydev.h
+index 7947e26..53dcac1 100644
+--- a/ukui-power-manager-tray/powersupplydev.h
++++ b/ukui-power-manager-tray/powersupplydev.h
+@@ -76,44 +76,24 @@ public Q_SLOTS:
+ 
+     QString getUpowerDaemonVersion();
+ 
++    bool hasBattery();
++
+     int getBatteryNum();
+ 
+     int getLinePowerNum();
+ 
+-    int getBatteryState(int index = 0);
++    bool batteryIsPresent(int index = 0);
+ 
+-    double getOneBatteryPercentage(int index = 0);
++    int getBatteryState(int index = 0);
+ 
+     double getBatteryPercentage();
+ 
+-    double calcBatteryPercentage();
+-
+-    double getEnergyNow(int index = 0);
+-
+-    double getEnergyFull(int index = 0);
+-
+-    double getEnergyFullDesign(int index = 0);
+-
+-    double getEnergyRate(int index = 0);
+-
+     qlonglong getTimeToFull(int index = 0);
+ 
+     qlonglong getTimeToEmpty(int index = 0);
+ 
+-    double getBatteryTemperature(int index = 0);
+-
+-    int getWarninglevel(int index = 0);
+-
+-    QString getBatteryVendor(int index = 0);
+-
+-    QString getBatteryModel(int index = 0);
+-
+-    QString getOneBatteryIconName(int index = 0);
+-
+     QString getBatteryIconName();
+ 
+-    QString getSoftFreezeModeBatteryIconName();
+-
+     bool getAcOnlineState();
+ };
+ 
+diff --git a/ukui-power-manager-tray/powertray.cpp b/ukui-power-manager-tray/powertray.cpp
+index eef1ff6..e7ed1b7 100644
+--- a/ukui-power-manager-tray/powertray.cpp
++++ b/ukui-power-manager-tray/powertray.cpp
+@@ -23,16 +23,14 @@
+ #define UPM_SETTINGS_SCHEMA		           "org.ukui.power-manager"
+ #define UPM_SETTINGS_DISPLAY_LEFT_TIME     "dispaly-left-time-of-charge-and-discharge"
+ 
+-#define SOFT_FREEZE_MODE_GSETTINGS         "org.ukui.process-manager.soft-freeze-mode"
+-#define SOFT_FREEZE_MODE_ENABLED           "enabled"
+-
+ PowerTray::PowerTray(QObject *parent) : QObject(parent)
+ {
+     m_powerSupplyDev = new PowerSupplyDev(this);
+ 
+     qDebug() << "upower version is:" << m_powerSupplyDev->getUpowerDaemonVersion();
+ 
+-    if (0 == m_powerSupplyDev->getBatteryNum()) {
++    if (false == m_powerSupplyDev->hasBattery()) {
++        qDebug() << "No battery, Program exit";
+         exit(0);
+     }
+ 
+@@ -59,9 +57,6 @@ void PowerTray::initPowerTray()
+     m_settings = new QGSettings(UPM_SETTINGS_SCHEMA);
+     m_showBatteryLeftTime = m_settings->get(UPM_SETTINGS_DISPLAY_LEFT_TIME).toInt();
+ 
+-    m_softFreezeModeGsettings = new QGSettings(SOFT_FREEZE_MODE_GSETTINGS);
+-    m_enableSoftFreezeMode = m_softFreezeModeGsettings->get(SOFT_FREEZE_MODE_ENABLED).toBool();
+-
+     m_acChangeTimer = new QTimer(this);
+     m_isPowerSupplyChange = false;
+     connect(m_acChangeTimer, &QTimer::timeout, this, [=](){
+@@ -73,7 +68,7 @@ void PowerTray::initPowerTray()
+ 
+     m_trayIcon = new QSystemTrayIcon(this);
+     setTrayIconToolTipForAcOnlineChanged(m_acOnlineState, m_batteryPercentage);
+-    m_trayIconName = getBatteryIconName();
++    m_trayIconName = m_powerSupplyDev->getBatteryIconName();
+     setTrayIcon(m_trayIconName);
+ 
+     initTrayMenuUI();
+@@ -86,9 +81,6 @@ void PowerTray::initPowerTray()
+             this, &PowerTray::dealAcOnlineStateChanged);
+     connect(m_powerSupplyDev, &PowerSupplyDev::batteryInfoChanged,
+             this, &PowerTray::dealBatteryInfoChanged);
+-
+-    connect(m_softFreezeModeGsettings, &QGSettings::changed,
+-            this, &PowerTray::dealSoftFreezeModeGsettingsChanged);
+ }
+ 
+ void PowerTray::initTrayMenuUI()
+@@ -241,7 +233,7 @@ void PowerTray::acOnlineStateChangedAction()
+ 
+     //deal tray icon
+     setTrayIconToolTipForAcOnlineChanged(m_acOnlineState, m_batteryPercentage);
+-    m_trayIconName = getBatteryIconName();
++    m_trayIconName = m_powerSupplyDev->getBatteryIconName();
+     setTrayIcon(m_trayIconName);
+ 
+     //deal power window
+@@ -249,15 +241,6 @@ void PowerTray::acOnlineStateChangedAction()
+     m_powerWindow->setPowerStateLabelForAcOnlineChanged();
+ }
+ 
+-QString PowerTray::getBatteryIconName()
+-{
+-    if (true == m_enableSoftFreezeMode) {
+-        return m_powerSupplyDev->getSoftFreezeModeBatteryIconName();
+-    } else {
+-        return m_powerSupplyDev->getBatteryIconName();
+-    }
+-}
+-
+ void PowerTray::dealAcOnlineStateChanged(int index, bool value)
+ {
+     qDebug() << "power tray ac online state changed";
+@@ -283,7 +266,7 @@ void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChanged
+     //deal tray icon
+     setTrayIconToolTipForBatteryInfoChanged(m_batteryPercentage);
+ 
+-    QString trayIconName = getBatteryIconName();
++    QString trayIconName = m_powerSupplyDev->getBatteryIconName();
+     if (m_trayIconName != trayIconName) {
+         m_trayIconName = trayIconName;
+         setTrayIcon(m_trayIconName);
+@@ -294,16 +277,6 @@ void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChanged
+     m_powerWindow->setPowerStateLabelForBatteryInfoChanged();
+ }
+ 
+-void PowerTray::dealSoftFreezeModeGsettingsChanged(const QString &key)
+-{
+-    if (SOFT_FREEZE_MODE_ENABLED == key) {
+-        m_enableSoftFreezeMode = m_softFreezeModeGsettings->get(SOFT_FREEZE_MODE_ENABLED).toBool();
+-        m_trayIconName = getBatteryIconName();
+-        setTrayIcon(m_trayIconName);
+-        m_powerWindow->setIconName(m_trayIconName);
+-    }
+-}
+-
+ void PowerTray::updateBatteryInfo()
+ {
+     m_acOnlineState = m_powerSupplyDev->getAcOnlineState();
+diff --git a/ukui-power-manager-tray/powertray.h b/ukui-power-manager-tray/powertray.h
+index 1056c3f..f3e6998 100644
+--- a/ukui-power-manager-tray/powertray.h
++++ b/ukui-power-manager-tray/powertray.h
+@@ -14,6 +14,7 @@
+  * You should have received a copy of the GNU General Public License
+  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  */
++
+ #ifndef POWERTRAY_H
+ #define POWERTRAY_H
+ 
+@@ -45,7 +46,6 @@ private:
+     void setPowerWindowProperties();
+     void updateBatteryInfo();
+     void acOnlineStateChangedAction();
+-    QString getBatteryIconName();
+ 
+ private:
+     PowerSupplyDev  *m_powerSupplyDev;
+@@ -55,12 +55,9 @@ private:
+ 
+     QGSettings      *m_settings;
+     int             m_showBatteryLeftTime;
+-    QMenu           *m_TrayMenu;
+-
+-    QGSettings      *m_softFreezeModeGsettings;
+-    bool            m_enableSoftFreezeMode = false;
++    QMenu           *m_TrayMenu = nullptr;
+ 
+-    powerwindow     *m_powerWindow;
++    powerwindow     *m_powerWindow = nullptr;
+     QSystemTrayIcon *m_trayIcon;
+ 
+     bool            m_acOnlineState;
+@@ -74,8 +71,6 @@ private Q_SLOTS:
+ 
+     void dealAcOnlineStateChanged(int, bool);
+     void dealBatteryInfoChanged(int, QStringList);
+-
+-    void dealSoftFreezeModeGsettingsChanged(const QString &);
+ };
+ 
+ #endif // POWERTRAY_H
+diff --git a/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.cpp b/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.cpp
+index af62135..139026d 100644
+--- a/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.cpp
++++ b/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.cpp
+@@ -46,6 +46,10 @@ void UpowerBatteryDBus::dealBatteryPropertiesMessage(QDBusMessage msg)
+ 
+     QStringList batteryInfoChangedList;
+ 
++    if (map.contains("IsPresent")) {
++        m_batteryPresent = map.value(QString("IsPresent")).toBool();
++        batteryInfoChangedList.append("IsPresent");
++    }
+     if (map.contains("State")) {
+         m_batteryState = map.value(QString("State")).toInt();
+         batteryInfoChangedList.append("State");
+@@ -54,14 +58,6 @@ void UpowerBatteryDBus::dealBatteryPropertiesMessage(QDBusMessage msg)
+         m_percentage = map.value(QString("Percentage")).toDouble();
+         batteryInfoChangedList.append("Percentage");
+     }
+-    if (map.contains("Energy")) {
+-        m_energy = map.value(QString("Energy")).toDouble();
+-        batteryInfoChangedList.append("Energy");
+-    }
+-    if (map.contains("EnergyRate")) {
+-        m_energyRate = map.value(QString("EnergyRate")).toDouble();
+-        batteryInfoChangedList.append("EnergyRate");
+-    }
+     if (map.contains("TimeToFull")) {
+         m_timeToFull = map.value(QString("TimeToFull")).toLongLong();
+         batteryInfoChangedList.append("TimeToFull");
+@@ -70,16 +66,10 @@ void UpowerBatteryDBus::dealBatteryPropertiesMessage(QDBusMessage msg)
+         m_timeToEmpty = map.value(QString("TimeToEmpty")).toLongLong();
+         batteryInfoChangedList.append("TimeToEmpty");
+     }
+-    if (map.contains("Temperature")) {
+-        m_temperature = map.value(QString("Temperature")).toDouble();
+-        batteryInfoChangedList.append("Temperature");
+-    }
+-    if (map.contains("WarningLevel")) {
+-        m_warninglevel = map.value(QString("WarningLevel")).toInt();
+-        batteryInfoChangedList.append("WarningLevel");
+-    }
+ 
+-    Q_EMIT batteryInfoChanged(m_batteryId, batteryInfoChangedList);
++    if (0 != batteryInfoChangedList.size()) {
++        Q_EMIT batteryInfoChanged(m_batteryId, batteryInfoChangedList);
++    }
+ }
+ 
+ void UpowerBatteryDBus::initBatteryInfo()
+@@ -91,21 +81,19 @@ void UpowerBatteryDBus::initBatteryInfo()
+         QMap<QString, QVariant> map;
+         dbusArgs >> map;
+ 
++        m_batteryPresent = map.value(QString("IsPresent")).toBool();
+         m_batteryState = map.value(QString("State")).toInt();
+         m_percentage = map.value(QString("Percentage")).toDouble();
+-        m_energy = map.value(QString("Energy")).toDouble();
+-        m_energyFull = map.value(QString("EnergyFull")).toDouble();
+-        m_energyFullDesign = map.value(QString("EnergyFullDesign")).toDouble();
+-        m_energyRate = map.value(QString("EnergyRate")).toDouble();
+         m_timeToFull = map.value(QString("TimeToFull")).toLongLong();
+         m_timeToEmpty = map.value(QString("TimeToEmpty")).toLongLong();
+-        m_temperature = map.value(QString("Temperature")).toDouble();
+-        m_warninglevel = map.value(QString("WarningLevel")).toInt();
+-        m_vendor = map.value(QString("Vendor")).toString();
+-        m_model = map.value(QString("Model")).toString();
+     }
+ }
+ 
++bool UpowerBatteryDBus::batteryIsPresent()
++{
++    return m_batteryPresent;
++}
++
+ int UpowerBatteryDBus::getBatteryState()
+ {
+     return m_batteryState;
+@@ -116,26 +104,6 @@ double UpowerBatteryDBus::getBatteryPercentage()
+     return m_percentage;
+ }
+ 
+-double UpowerBatteryDBus::getEnergyNow()
+-{
+-    return m_energy;
+-}
+-
+-double UpowerBatteryDBus::getEnergyFull()
+-{
+-    return m_energyFull;
+-}
+-
+-double UpowerBatteryDBus::getEnergyFullDesign()
+-{
+-    return m_energyFullDesign;
+-}
+-
+-double UpowerBatteryDBus::getEnergyRate()
+-{
+-    return m_energyRate;
+-}
+-
+ qlonglong UpowerBatteryDBus::getTimeToFull()
+ {
+     return m_timeToFull;
+@@ -145,23 +113,3 @@ qlonglong UpowerBatteryDBus::getTimeToEmpty()
+ {
+     return m_timeToEmpty;
+ }
+-
+-double UpowerBatteryDBus::getBatteryTemperature()
+-{
+-    return m_temperature;
+-}
+-
+-int UpowerBatteryDBus::getWarninglevel()
+-{
+-    return m_warninglevel;
+-}
+-
+-QString UpowerBatteryDBus::getBatteryVendor()
+-{
+-    return m_vendor;
+-}
+-
+-QString UpowerBatteryDBus::getBatteryModel()
+-{
+-    return m_model;
+-}
+diff --git a/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.h b/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.h
+index 45d8bf7..d5646e8 100644
+--- a/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.h
++++ b/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.h
+@@ -36,30 +36,12 @@ private:
+ 
+     QDBusInterface *m_DBusInterface;
+ 
++    bool m_batteryPresent;
+     int m_batteryState;
+-
+     double m_percentage;
+-
+-    double m_energy;
+-
+-    double m_energyFull;
+-
+-    double m_energyFullDesign;
+-
+-    double m_energyRate;
+-
+     qlonglong m_timeToFull;
+-
+     qlonglong m_timeToEmpty;
+ 
+-    double m_temperature;
+-
+-    int m_warninglevel;
+-
+-    QString m_vendor;
+-
+-    QString m_model;
+-
+ Q_SIGNALS:
+     void batteryInfoChanged(int, QStringList);
+ 
+@@ -67,18 +49,11 @@ private Q_SLOTS:
+     void dealBatteryPropertiesMessage(QDBusMessage);
+ 
+ public:
++    bool batteryIsPresent();
+     int getBatteryState();
+     double getBatteryPercentage();
+-    double getEnergyNow();
+-    double getEnergyFull();
+-    double getEnergyFullDesign();
+-    double getEnergyRate();
+     qlonglong getTimeToFull();
+     qlonglong getTimeToEmpty();
+-    double getBatteryTemperature();
+-    int getWarninglevel();
+-    QString getBatteryVendor();
+-    QString getBatteryModel();
+ };
+ 
+ #endif // UPOWERBATTERYDBUS_H
