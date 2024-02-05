@@ -59,10 +59,8 @@ private:
     bool m_blockLidAction = false;
 
     void getCpuInfo();
-    void controlLogin1Connection(QString);
     void blockLidAction();
     void releaseLidAction();
-    QString canControl(const QString);
     QString executeLinuxCmd(QString);
 
     enum policy
@@ -89,14 +87,7 @@ public slots:
     Q_SCRIPTABLE void SetAudioPolicy(const int);
     Q_SCRIPTABLE void SetAspmPolicy(const int);
 
-    Q_SCRIPTABLE void LockScreen();
-    Q_SCRIPTABLE void PowerOff();
-    Q_SCRIPTABLE void Suspend();
-    Q_SCRIPTABLE void Hibernate();
-    Q_SCRIPTABLE void SuspendThenHibernate();
-
     Q_SCRIPTABLE void SetSystemConfig(const QString, const QString, const QString);
-
     Q_SCRIPTABLE QString GetSystemConfig(const QString);
 
 signals:

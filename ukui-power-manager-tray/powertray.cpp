@@ -23,16 +23,14 @@
 #define UPM_SETTINGS_SCHEMA		           "org.ukui.power-manager"
 #define UPM_SETTINGS_DISPLAY_LEFT_TIME     "dispaly-left-time-of-charge-and-discharge"
 
-#define SOFT_FREEZE_MODE_GSETTINGS         "org.ukui.process-manager.soft-freeze-mode"
-#define SOFT_FREEZE_MODE_ENABLED           "enabled"
-
 PowerTray::PowerTray(QObject *parent) : QObject(parent)
 {
     m_powerSupplyDev = new PowerSupplyDev(this);
 
     qDebug() << "upower version is:" << m_powerSupplyDev->getUpowerDaemonVersion();
 
-    if (0 == m_powerSupplyDev->getBatteryNum()) {
+    if (false == m_powerSupplyDev->hasBattery()) {
+        qDebug() << "No battery, Program exit";
         exit(0);
     }
 
@@ -59,9 +57,6 @@ void PowerTray::initPowerTray()
     m_settings = new QGSettings(UPM_SETTINGS_SCHEMA);
     m_showBatteryLeftTime = m_settings->get(UPM_SETTINGS_DISPLAY_LEFT_TIME).toInt();
 
-    m_softFreezeModeGsettings = new QGSettings(SOFT_FREEZE_MODE_GSETTINGS);
-    m_enableSoftFreezeMode = m_softFreezeModeGsettings->get(SOFT_FREEZE_MODE_ENABLED).toBool();
-
     m_acChangeTimer = new QTimer(this);
     m_isPowerSupplyChange = false;
     connect(m_acChangeTimer, &QTimer::timeout, this, [=](){
@@ -73,7 +68,7 @@ void PowerTray::initPowerTray()
 
     m_trayIcon = new QSystemTrayIcon(this);
     setTrayIconToolTipForAcOnlineChanged(m_acOnlineState, m_batteryPercentage);
-    m_trayIconName = getBatteryIconName();
+    m_trayIconName = m_powerSupplyDev->getBatteryIconName();
     setTrayIcon(m_trayIconName);
 
     initTrayMenuUI();
@@ -86,9 +81,6 @@ void PowerTray::initPowerTray()
             this, &PowerTray::dealAcOnlineStateChanged);
     connect(m_powerSupplyDev, &PowerSupplyDev::batteryInfoChanged,
             this, &PowerTray::dealBatteryInfoChanged);
-
-    connect(m_softFreezeModeGsettings, &QGSettings::changed,
-            this, &PowerTray::dealSoftFreezeModeGsettingsChanged);
 }
 
 void PowerTray::initTrayMenuUI()
@@ -241,21 +233,12 @@ void PowerTray::acOnlineStateChangedAction()
 
     //deal tray icon
     setTrayIconToolTipForAcOnlineChanged(m_acOnlineState, m_batteryPercentage);
-    m_trayIconName = getBatteryIconName();
+    m_trayIconName = m_powerSupplyDev->getBatteryIconName();
     setTrayIcon(m_trayIconName);
 
     //deal power window
     setPowerWindowProperties();
     m_powerWindow->setPowerStateLabelForAcOnlineChanged();
-}
-
-QString PowerTray::getBatteryIconName()
-{
-    if (true == m_enableSoftFreezeMode) {
-        return m_powerSupplyDev->getSoftFreezeModeBatteryIconName();
-    } else {
-        return m_powerSupplyDev->getBatteryIconName();
-    }
 }
 
 void PowerTray::dealAcOnlineStateChanged(int index, bool value)
@@ -283,7 +266,7 @@ void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChanged
     //deal tray icon
     setTrayIconToolTipForBatteryInfoChanged(m_batteryPercentage);
 
-    QString trayIconName = getBatteryIconName();
+    QString trayIconName = m_powerSupplyDev->getBatteryIconName();
     if (m_trayIconName != trayIconName) {
         m_trayIconName = trayIconName;
         setTrayIcon(m_trayIconName);
@@ -292,16 +275,6 @@ void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChanged
     //deal power window
     setPowerWindowProperties();
     m_powerWindow->setPowerStateLabelForBatteryInfoChanged();
-}
-
-void PowerTray::dealSoftFreezeModeGsettingsChanged(const QString &key)
-{
-    if (SOFT_FREEZE_MODE_ENABLED == key) {
-        m_enableSoftFreezeMode = m_softFreezeModeGsettings->get(SOFT_FREEZE_MODE_ENABLED).toBool();
-        m_trayIconName = getBatteryIconName();
-        setTrayIcon(m_trayIconName);
-        m_powerWindow->setIconName(m_trayIconName);
-    }
 }
 
 void PowerTray::updateBatteryInfo()
