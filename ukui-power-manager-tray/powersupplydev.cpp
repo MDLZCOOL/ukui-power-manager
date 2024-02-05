@@ -84,6 +84,20 @@ QString PowerSupplyDev::getUpowerDaemonVersion()
     return m_upowerDBus->getUpowerDaemonVersion();
 }
 
+bool PowerSupplyDev::hasBattery()
+{
+    if (0 == m_batteryDBusVector.size()) {
+        return false;
+    }
+
+    for (int batteryNum = 0; batteryNum < m_batteryDBusVector.size(); ++batteryNum) {
+        if (true == batteryIsPresent(batteryNum)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 int PowerSupplyDev::getBatteryNum()
 {
     return m_batteryDBusVector.size();
@@ -94,20 +108,20 @@ int PowerSupplyDev::getLinePowerNum()
     return m_linePowerDBusVector.size();
 }
 
+bool PowerSupplyDev::batteryIsPresent(int index)
+{
+    if (0 == m_batteryDBusVector.size()) {
+        return false;
+    }
+    return m_batteryDBusVector.at(index)->batteryIsPresent();
+}
+
 int PowerSupplyDev::getBatteryState(int index)
 {
     if (0 == m_batteryDBusVector.size()) {
         return 0;
     }
     return m_batteryDBusVector.at(index)->getBatteryState();
-}
-
-double PowerSupplyDev::getOneBatteryPercentage(int index)
-{
-    if (0 == m_batteryDBusVector.size()) {
-        return 0;
-    }
-    return m_batteryDBusVector.at(index)->getBatteryPercentage();
 }
 
 double PowerSupplyDev::getBatteryPercentage()
@@ -122,54 +136,6 @@ double PowerSupplyDev::getBatteryPercentage()
     }
 
     return percentage / m_batteryDBusVector.size();
-}
-
-double PowerSupplyDev::calcBatteryPercentage()
-{
-    if (0 == m_batteryDBusVector.size()) {
-        return 0;
-    }
-
-    double energyNow = 0.0;
-    double energyFull = 0.0;
-    for (int index = 0; index < m_batteryDBusVector.size(); ++index) {
-        energyNow += m_batteryDBusVector.at(index)->getEnergyNow();
-        energyFull += m_batteryDBusVector.at(index)->getEnergyFull();
-    }
-
-    return energyNow / energyFull * 100;
-}
-
-double PowerSupplyDev::getEnergyNow(int index)
-{
-    if (0 == m_batteryDBusVector.size()) {
-        return 0;
-    }
-    return m_batteryDBusVector.at(index)->getEnergyNow();
-}
-
-double PowerSupplyDev::getEnergyFull(int index)
-{
-    if (0 == m_batteryDBusVector.size()) {
-        return 0;
-    }
-    return m_batteryDBusVector.at(index)->getEnergyFull();
-}
-
-double PowerSupplyDev::getEnergyFullDesign(int index)
-{
-    if (0 == m_batteryDBusVector.size()) {
-        return 0;
-    }
-    return m_batteryDBusVector.at(index)->getEnergyFullDesign();
-}
-
-double PowerSupplyDev::getEnergyRate(int index)
-{
-    if (0 == m_batteryDBusVector.size()) {
-        return 0;
-    }
-    return m_batteryDBusVector.at(index)->getEnergyRate();
 }
 
 qlonglong PowerSupplyDev::getTimeToFull(int index)
@@ -188,54 +154,6 @@ qlonglong PowerSupplyDev::getTimeToEmpty(int index)
     return m_batteryDBusVector.at(index)->getTimeToEmpty();
 }
 
-double PowerSupplyDev::getBatteryTemperature(int index)
-{
-    if (0 == m_batteryDBusVector.size()) {
-        return 0;
-    }
-    return m_batteryDBusVector.at(index)->getBatteryTemperature();
-}
-
-int PowerSupplyDev::getWarninglevel(int index)
-{
-    if (0 == m_batteryDBusVector.size()) {
-        return 0;
-    }
-    return m_batteryDBusVector.at(index)->getWarninglevel();
-}
-
-QString PowerSupplyDev::getBatteryVendor(int index)
-{
-    if (0 == m_batteryDBusVector.size()) {
-        return "unknown";
-    }
-    return m_batteryDBusVector.at(index)->getBatteryVendor();
-}
-
-QString PowerSupplyDev::getBatteryModel(int index)
-{
-    if (0 == m_batteryDBusVector.size()) {
-        return "unknown";
-    }
-    return m_batteryDBusVector.at(index)->getBatteryModel();
-}
-
-QString PowerSupplyDev::getOneBatteryIconName(int index)
-{
-    if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
-        return "battery-level-0-charging-symbolic";
-    }
-    double percentage = m_batteryDBusVector.at(index)->getBatteryPercentage();
-
-    if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
-        m_batteryIconName = QString("battery-level-%1-charging-symbolic").arg((int)percentage / 10 * 10);
-    } else {
-        m_batteryIconName = QString("battery-level-%1-symbolic").arg((int)percentage / 10 * 10);
-    }
-
-    return m_batteryIconName;
-}
-
 QString PowerSupplyDev::getBatteryIconName()
 {
     if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
@@ -247,22 +165,6 @@ QString PowerSupplyDev::getBatteryIconName()
         m_batteryIconName = QString("battery-level-%1-charging-symbolic").arg((int)percentage / 10 * 10);
     } else {
         m_batteryIconName = QString("battery-level-%1-symbolic").arg((int)percentage / 10 * 10);
-    }
-
-    return m_batteryIconName;
-}
-
-QString PowerSupplyDev::getSoftFreezeModeBatteryIconName()
-{
-    if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
-        return "battery-level-0-charging-symbolic";
-    }
-
-    double percentage = getBatteryPercentage();
-    if (true == getAcOnlineState()) {
-        m_batteryIconName = QString("battery-level-%1-charging-soft-freeze-symbolic").arg((int)percentage / 10 * 10);
-    } else {
-        m_batteryIconName = QString("battery-level-%1-soft-freeze-symbolic").arg((int)percentage / 10 * 10);
     }
 
     return m_batteryIconName;

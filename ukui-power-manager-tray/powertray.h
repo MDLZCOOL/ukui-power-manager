@@ -14,6 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+
 #ifndef POWERTRAY_H
 #define POWERTRAY_H
 
@@ -45,7 +46,6 @@ private:
     void setPowerWindowProperties();
     void updateBatteryInfo();
     void acOnlineStateChangedAction();
-    QString getBatteryIconName();
 
 private:
     PowerSupplyDev  *m_powerSupplyDev;
@@ -55,12 +55,9 @@ private:
 
     QGSettings      *m_settings;
     int             m_showBatteryLeftTime;
-    QMenu           *m_TrayMenu;
+    QMenu           *m_TrayMenu = nullptr;
 
-    QGSettings      *m_softFreezeModeGsettings;
-    bool            m_enableSoftFreezeMode = false;
-
-    powerwindow     *m_powerWindow;
+    powerwindow     *m_powerWindow = nullptr;
     QSystemTrayIcon *m_trayIcon;
 
     bool            m_acOnlineState;
@@ -74,8 +71,6 @@ private Q_SLOTS:
 
     void dealAcOnlineStateChanged(int, bool);
     void dealBatteryInfoChanged(int, QStringList);
-
-    void dealSoftFreezeModeGsettingsChanged(const QString &);
 };
 
 #endif // POWERTRAY_H
