@@ -46,6 +46,10 @@ void UpowerBatteryDBus::dealBatteryPropertiesMessage(QDBusMessage msg)
 
     QStringList batteryInfoChangedList;
 
+    if (map.contains("IsPresent")) {
+        m_batteryPresent = map.value(QString("IsPresent")).toBool();
+        batteryInfoChangedList.append("IsPresent");
+    }
     if (map.contains("State")) {
         m_batteryState = map.value(QString("State")).toInt();
         batteryInfoChangedList.append("State");
@@ -53,14 +57,6 @@ void UpowerBatteryDBus::dealBatteryPropertiesMessage(QDBusMessage msg)
     if (map.contains("Percentage")) {
         m_percentage = map.value(QString("Percentage")).toDouble();
         batteryInfoChangedList.append("Percentage");
-    }
-    if (map.contains("Energy")) {
-        m_energy = map.value(QString("Energy")).toDouble();
-        batteryInfoChangedList.append("Energy");
-    }
-    if (map.contains("EnergyRate")) {
-        m_energyRate = map.value(QString("EnergyRate")).toDouble();
-        batteryInfoChangedList.append("EnergyRate");
     }
     if (map.contains("TimeToFull")) {
         m_timeToFull = map.value(QString("TimeToFull")).toLongLong();
@@ -70,16 +66,10 @@ void UpowerBatteryDBus::dealBatteryPropertiesMessage(QDBusMessage msg)
         m_timeToEmpty = map.value(QString("TimeToEmpty")).toLongLong();
         batteryInfoChangedList.append("TimeToEmpty");
     }
-    if (map.contains("Temperature")) {
-        m_temperature = map.value(QString("Temperature")).toDouble();
-        batteryInfoChangedList.append("Temperature");
-    }
-    if (map.contains("WarningLevel")) {
-        m_warninglevel = map.value(QString("WarningLevel")).toInt();
-        batteryInfoChangedList.append("WarningLevel");
-    }
 
-    Q_EMIT batteryInfoChanged(m_batteryId, batteryInfoChangedList);
+    if (0 != batteryInfoChangedList.size()) {
+        Q_EMIT batteryInfoChanged(m_batteryId, batteryInfoChangedList);
+    }
 }
 
 void UpowerBatteryDBus::initBatteryInfo()
@@ -91,19 +81,17 @@ void UpowerBatteryDBus::initBatteryInfo()
         QMap<QString, QVariant> map;
         dbusArgs >> map;
 
+        m_batteryPresent = map.value(QString("IsPresent")).toBool();
         m_batteryState = map.value(QString("State")).toInt();
         m_percentage = map.value(QString("Percentage")).toDouble();
-        m_energy = map.value(QString("Energy")).toDouble();
-        m_energyFull = map.value(QString("EnergyFull")).toDouble();
-        m_energyFullDesign = map.value(QString("EnergyFullDesign")).toDouble();
-        m_energyRate = map.value(QString("EnergyRate")).toDouble();
         m_timeToFull = map.value(QString("TimeToFull")).toLongLong();
         m_timeToEmpty = map.value(QString("TimeToEmpty")).toLongLong();
-        m_temperature = map.value(QString("Temperature")).toDouble();
-        m_warninglevel = map.value(QString("WarningLevel")).toInt();
-        m_vendor = map.value(QString("Vendor")).toString();
-        m_model = map.value(QString("Model")).toString();
     }
+}
+
+bool UpowerBatteryDBus::batteryIsPresent()
+{
+    return m_batteryPresent;
 }
 
 int UpowerBatteryDBus::getBatteryState()
@@ -116,26 +104,6 @@ double UpowerBatteryDBus::getBatteryPercentage()
     return m_percentage;
 }
 
-double UpowerBatteryDBus::getEnergyNow()
-{
-    return m_energy;
-}
-
-double UpowerBatteryDBus::getEnergyFull()
-{
-    return m_energyFull;
-}
-
-double UpowerBatteryDBus::getEnergyFullDesign()
-{
-    return m_energyFullDesign;
-}
-
-double UpowerBatteryDBus::getEnergyRate()
-{
-    return m_energyRate;
-}
-
 qlonglong UpowerBatteryDBus::getTimeToFull()
 {
     return m_timeToFull;
@@ -144,24 +112,4 @@ qlonglong UpowerBatteryDBus::getTimeToFull()
 qlonglong UpowerBatteryDBus::getTimeToEmpty()
 {
     return m_timeToEmpty;
-}
-
-double UpowerBatteryDBus::getBatteryTemperature()
-{
-    return m_temperature;
-}
-
-int UpowerBatteryDBus::getWarninglevel()
-{
-    return m_warninglevel;
-}
-
-QString UpowerBatteryDBus::getBatteryVendor()
-{
-    return m_vendor;
-}
-
-QString UpowerBatteryDBus::getBatteryModel()
-{
-    return m_model;
 }

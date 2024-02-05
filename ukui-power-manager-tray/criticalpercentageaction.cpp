@@ -144,17 +144,18 @@ void CriticalPercentageAction::stopAction()
 
 void CriticalPercentageAction::doAction()
 {
-    QDBusInterface qDBusInterface("org.ukui.powermanagement", "/",
-                                  "org.ukui.powermanagement.interface",
-                                  QDBusConnection::systemBus());
+    QDBusInterface dbusInterface("org.freedesktop.login1",
+                                 "/org/freedesktop/login1",
+                                 "org.freedesktop.login1.Manager",
+                                 QDBusConnection::systemBus());
 
     qDebug() << "action:" << m_action;
     if ("shutdown" == m_action) {
-        qDBusInterface.call("PowerOff");
+        dbusInterface.call("PowerOff", true);
     } else if ("hibernate" == m_action) {
-        qDBusInterface.call("Hibernate");
+        dbusInterface.call("Hibernate", true);
     } else if ("suspend" == m_action){
-        qDBusInterface.call("Suspend");
+        dbusInterface.call("Suspend", true);
     } else {
         ;
     }
