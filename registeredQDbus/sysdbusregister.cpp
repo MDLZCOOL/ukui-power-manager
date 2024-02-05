@@ -37,9 +37,6 @@ SysdbusRegister::SysdbusRegister()
                                          QString::number(m_brightnessNode->getBrightnessPercent()));
     }
 
-    m_susThenHibSet = new QSettings(QString("/etc/systemd/sleep.conf"), QSettings::IniFormat, this);
-    m_susThenHibSet->setIniCodec("UTF-8");
-
     m_devPowerControl = new DevPowerControl(this);
 }
 
@@ -70,39 +67,6 @@ QString SysdbusRegister::executeLinuxCmd(QString strCmd)
     process.waitForFinished();
     QString strResult = process.readAllStandardOutput() + process.readAllStandardError();
     return strResult;
-}
-
-QString SysdbusRegister::canControl(const QString control)
-{
-    QDBusInterface interface(
-        "org.freedesktop.login1",
-        "/org/freedesktop/login1",
-        "org.freedesktop.login1.Manager",
-        QDBusConnection::systemBus());
-    QDBusReply<QString> reply = interface.call(control);
-    if (reply.isValid()) {
-        if ("yes" == reply.value()) {
-            return reply;
-        } else {
-            QDBusMessage message = QDBusMessage::createSignal("/", "org.ukui.powermanagement.interface", "CanControl");
-            message << reply.value();
-            QDBusConnection::systemBus().send(message);
-            return reply;
-        }
-    } else {
-        return "error";
-    }
-}
-
-void SysdbusRegister::controlLogin1Connection(QString type)
-{
-    bool ctrl = 1;
-    QDBusInterface interface(
-        "org.freedesktop.login1",
-        "/org/freedesktop/login1",
-        "org.freedesktop.login1.Manager",
-        QDBusConnection::systemBus());
-    interface.call(type, ctrl);
 }
 
 void SysdbusRegister::blockLidAction()
@@ -259,43 +223,6 @@ void SysdbusRegister::SetAspmPolicy(const int policy)
         executeLinuxCmd(QString("echo default | tee /sys/module/pcie_aspm/parameters/policy"));
     } else {
         executeLinuxCmd(QString("echo powersave | tee /sys/module/pcie_aspm/parameters/policy"));
-    }
-}
-
-void SysdbusRegister::LockScreen()
-{
-    //锁屏目前由后台处理
-}
-
-void SysdbusRegister::Hibernate()
-{
-    if ("yes" == canControl("CanHibernate")) {
-        controlLogin1Connection("Hibernate");
-    }
-}
-
-void SysdbusRegister::Suspend()
-{
-    if ("yes" == canControl("CanSuspend")) {
-        controlLogin1Connection("Suspend");
-    }
-}
-
-void SysdbusRegister::PowerOff()
-{
-    if ("yes" == canControl("CanPowerOff")) {
-        controlLogin1Connection("PowerOff");
-    }
-}
-
-void SysdbusRegister::SuspendThenHibernate()
-{
-    if ("yes" == canControl("CanSuspendThenHibernate")) {
-        m_susThenHibSet->beginGroup("Sleep");
-        m_susThenHibSet->setValue("HibernateDelaySec", 7200);
-        m_susThenHibSet->endGroup();
-        m_susThenHibSet->sync();
-        controlLogin1Connection("SuspendThenHibernate");
     }
 }
 

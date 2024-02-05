@@ -30,6 +30,10 @@ using namespace kdk;
 #define SYSTEM_BUSY_SIGNAL_VALUE      0
 #define SYSTEM_IDEL_SIGNAL_VALUE      3
 
+#define LOGIN1_DBUS_SET_POWEROFF            "PowerOff"
+#define LOGIN1_DBUS_SET_SUSPEND             "Suspend"
+#define LOGIN1_DBUS_SET_HIBERNATE           "Hibernate"
+
 class UpmCommonDBus : public QObject
 {
     Q_OBJECT
@@ -41,6 +45,7 @@ public:
                              const QString &arg,
                              bool permanent);
     void closeNotification(quint32 notificationId);
+    void controlLogin1Manager(QString action);
     void playSystemSound(SoundType type);
     bool isCloudPlatform();
 

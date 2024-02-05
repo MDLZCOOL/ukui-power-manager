@@ -119,16 +119,16 @@ void UpmLid::closeLidTurnOffDisplay()
 
 void UpmLid::closeLidToSuspend()
 {
-    UpmControlDBus::self()->controlPowerManagement("Suspend", 0, false);
+    UpmCommonDBus::self()->controlLogin1Manager(LOGIN1_DBUS_SET_SUSPEND);
 }
 
 void UpmLid::closeLidToShutdown()
 {
-    UpmControlDBus::self()->controlPowerManagement("PowerOff", 0, false);
+    UpmCommonDBus::self()->controlLogin1Manager(LOGIN1_DBUS_SET_POWEROFF);
 }
 
 void UpmLid::closeLidToHibernate()
 {
-    UpmControlDBus::self()->controlPowerManagement("Hibernate", 0, false);
+    UpmCommonDBus::self()->controlLogin1Manager(LOGIN1_DBUS_SET_HIBERNATE);
 }
 

@@ -186,7 +186,7 @@ void UpmSystemIdle::dealTurnOffDisplay()
 
 void UpmSystemIdle::dealSystemSuspend()
 {
-    UpmControlDBus::self()->controlPowerManagement("Suspend", 0, false);
+    UpmCommonDBus::self()->controlLogin1Manager(LOGIN1_DBUS_SET_SUSPEND);
     m_systemSuspendTimer->stop();
 }
 

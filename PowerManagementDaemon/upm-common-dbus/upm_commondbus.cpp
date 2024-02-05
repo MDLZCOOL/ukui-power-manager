@@ -111,6 +111,16 @@ void UpmCommonDBus::closeNotification(quint32 notificationId)
     dbusInterface.call("CloseNotification", notificationId);
 }
 
+void UpmCommonDBus::controlLogin1Manager(QString action)
+{
+    QDBusInterface dbusInterface("org.freedesktop.login1",
+                                 "/org/freedesktop/login1",
+                                 "org.freedesktop.login1.Manager",
+                                 QDBusConnection::systemBus());
+    dbusInterface.call(action, true);
+    qInfo() << "system will" << action;
+}
+
 void UpmCommonDBus::initPlatformType()
 {
     QString cloudPlatForm = QString(QLatin1String(kdk_system_get_hostCloudPlatform()));
