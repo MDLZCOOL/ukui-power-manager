@@ -19,14 +19,14 @@ Build-Depends: debhelper-compat (= 13),
                libxext-dev,
                libxml-parser-perl,
                libxrandr-dev,
-               pkg-config,
+               pkgconf,
                qtbase5-dev,
                qttools5-dev-tools
 Standards-Version: 4.6.1.0
 Rules-Requires-Root: no
-Homepage: http://www.ukui.org/
-Vcs-Git: https://github.com/ukui/ukui-power-manager.git
-Vcs-Browser: https://github.com/ukui/ukui-power-manager
+Homepage: https://gitee.com/openkylin/ukui-power-manager
+Vcs-Git: https://gitee.com/openkylin/ukui-power-manager.git
+Vcs-Browser: https://gitee.com/openkylin/ukui-power-manager
 
 Package: ukui-power-manager
 Architecture: any
