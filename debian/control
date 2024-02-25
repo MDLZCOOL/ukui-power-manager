@@ -31,8 +31,6 @@ Vcs-Browser: https://gitee.com/openkylin/ukui-power-manager
 Package: ukui-power-manager
 Architecture: any
 Depends: dbus-x11, systemd, upower, ${misc:Depends}, ${shlibs:Depends}
-Replaces: ukui-control-center(<<3.22.1.25-ok2), ukui-power-manager-common
-Breaks: ukui-control-center(<<3.22.1.25-ok2)
 Description: power management tool for the UKUI desktop
  UKUI Power Manager is a session daemon for the UKUI desktop
  that takes care of system or desktop events related to power, and
