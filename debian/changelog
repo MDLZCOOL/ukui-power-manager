@@ -1,3 +1,9 @@
+ukui-power-manager (4.0.0.0-2) unstable; urgency=medium
+
+  * Fix the conflict with ukui-control-center. (Closes: #1064664)
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Mon, 26 Feb 2024 11:01:16 +0800
+
 ukui-power-manager (4.0.0.0-1) unstable; urgency=medium
 
   * New upstream release.
