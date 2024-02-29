@@ -23,17 +23,12 @@ SysdbusRegister::SysdbusRegister()
 {
     m_powerConfig = new PowerConfig(this);
 
-    int brightnessPercent = -1;
-    if (false == m_powerConfig->isFirstRun()) {
-        brightnessPercent = m_powerConfig->getPowerConfig(GSETTINGS_KEY_BRIGHTNESS_AC).toInt();
-    }
-
-    m_brightnessNode = new BrightnessNode(brightnessPercent, this);
-
-    if (-1 == brightnessPercent) {
+    if (true == m_powerConfig->isFirstRun()) {
         m_powerConfig->updatePowerConfig(GSETTINGS_KEY_BRIGHTNESS_AC,
-                                         QString::number(m_brightnessNode->getBrightnessPercent()));
+                                         QString::number(DEFAULE_BRIGHTNESS_PERCNET));
     }
+    int brightnessPercent = m_powerConfig->getPowerConfig(GSETTINGS_KEY_BRIGHTNESS_AC).toInt();
+    m_brightnessNode = new BrightnessNode(brightnessPercent, this);
 
     m_upmCpuControl = new UpmCpuControl(this);
 

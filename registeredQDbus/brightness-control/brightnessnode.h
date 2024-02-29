@@ -35,13 +35,12 @@ private:
     bool m_hasEffectiveNode;
     int m_maxbrightness;
     int m_effectiveMaxbrightness;
-    int m_brightnessPercent;
+    int m_brightnessPercent = 0;
 
     QStringList m_nodeDirs;
     QString m_effectiveNodePath;
 
     void initBrightnessNodeInfo();
-    void initBrightnessPercent(int percent);
     QString getBrightnessNodeFileContent(const QString &strNodePath, const QString &strNodeFile);
     bool getEffectiveBrightnessNode(const QStringList &nodesType, const QString &type);
     bool compatibleBrightnessNode();
