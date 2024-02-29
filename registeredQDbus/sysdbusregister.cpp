@@ -21,8 +21,6 @@
 
 SysdbusRegister::SysdbusRegister()
 {
-    getCpuInfo();
-
     m_powerConfig = new PowerConfig(this);
 
     int brightnessPercent = -1;
@@ -37,37 +35,16 @@ SysdbusRegister::SysdbusRegister()
                                          QString::number(m_brightnessNode->getBrightnessPercent()));
     }
 
+    m_upmCpuControl = new UpmCpuControl(this);
+
     m_devPowerControl = new DevPowerControl(this);
+
+    m_hardwarePowerControl = new HardwarePowerControl(this);
+
+    m_isPanguM900 = UpmCustomHardwareConfig::self()->isPanguM900();
 }
 
-SysdbusRegister::~SysdbusRegister()
-{
-    delete m_susThenHibSet;
-}
-
-void SysdbusRegister::getCpuInfo()
-{
-    m_cpuCoreNum = executeLinuxCmd("grep -c 'processor' /proc/cpuinfo").toInt();
-
-    QString result = executeLinuxCmd("cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors");
-    if (result.contains("schedutil")) {
-        m_cpuFreqMode[Balance] = "schedutil";
-    } else if (result.contains("ondemand")) {
-        m_cpuFreqMode[Balance] = "ondemand";
-    } else {
-        m_cpuFreqMode[Balance] = "powersave";
-    }
-}
-
-QString SysdbusRegister::executeLinuxCmd(QString strCmd)
-{
-    QProcess process;
-    //调用linux终端命令
-    process.start("bash", QStringList() << "-c" << strCmd);
-    process.waitForFinished();
-    QString strResult = process.readAllStandardOutput() + process.readAllStandardError();
-    return strResult;
-}
+SysdbusRegister::~SysdbusRegister() {}
 
 void SysdbusRegister::blockLidAction()
 {
@@ -159,71 +136,52 @@ void SysdbusRegister::SetReduceBacklightSwitch(const bool value)
     m_brightnessNode->setReduceMaxBrightness(value);
 }
 
+int SysdbusRegister::GetCpuPolicy()
+{
+    return m_cpuPolicy;
+}
+
 void SysdbusRegister::SetPcPolicy(const int policy)
 {
-    SetCpuPolicy(policy);
-    SetGpuPolicy(policy);
-    SetAudioPolicy(policy);
-    SetAspmPolicy(policy);
+    m_cpuPolicy = policy;
+    if (false == m_isPanguM900) {
+        m_upmCpuControl->setAllCorePolicy(policy);
+    }
 
-    if (Performance == policy) {
+    m_hardwarePowerControl->setGpuFrequencyMode(policy);
+    m_hardwarePowerControl->setAudioMode(policy);
+    m_hardwarePowerControl->setPcieAspmMode(policy);
+
+    if (system_policy_performance == policy) {
         m_devPowerControl->setAllDevicePerformance();
-    } else if (EnergySaving == policy) {
+    } else if (system_policy_powersave == policy) {
         m_devPowerControl->setAllDeviceSave();
     } else {
         m_devPowerControl->setAllDeviceBalance();
     }
 }
+
 void SysdbusRegister::SetCpuPolicy(const int policy)
 {
-    if (policy < Performance || policy > EnergySaving) {
-        return ;
-    }
-
-    for (int var = 0; var < m_cpuCoreNum; ++var) {
-        executeLinuxCmd(
-            QString("echo %1 | tee /sys/devices/system/cpu/cpu%2/cpufreq/scaling_governor")
-                    .arg(m_cpuFreqMode[policy]).arg(var));
+    m_cpuPolicy = policy;
+    if (false == m_isPanguM900) {
+        m_upmCpuControl->setAllCorePolicy(policy);
     }
 }
 
 void SysdbusRegister::SetGpuPolicy(const int policy)
 {
-    if (policy < Performance || policy > EnergySaving) {
-        return ;
-    }
-
-    QFile radeonFile("/sys/class/drm/card0/device/power_dpm_state");
-    QFile amdgpuFile("/sys/class/drm/card0/device/power_dpm_force_performance_level");
-    QStringList radeonPolicy = {"performance", "balanced", "battery"};
-    QStringList amdGpuPolicy = {"high", "auto", "low"};
-    QString cmd;
-    if (radeonFile.exists()) {
-        cmd = QString("echo %1 | tee /sys/class/drm/card0/device/power_dpm_state").arg(radeonPolicy[policy]);
-        executeLinuxCmd(cmd);
-    }
-    if (amdgpuFile.exists()) {
-        cmd = QString("echo %1 | tee /sys/class/drm/card0/device/power_dpm_force_performance_level").arg(amdGpuPolicy[policy]);
-        executeLinuxCmd(cmd);
-    }
+    m_hardwarePowerControl->setGpuFrequencyMode(policy);
 }
 
 void SysdbusRegister::SetAudioPolicy(const int policy)
 {
-    if (Performance == policy) {
-        executeLinuxCmd(QString("echo 0 | tee /sys/module/snd_hda_intel/parameters/power_save"));
-    } else {
-        executeLinuxCmd(QString("echo 1 | tee /sys/module/snd_hda_intel/parameters/power_save"));
-    }
+    m_hardwarePowerControl->setAudioMode(policy);
 }
 
 void SysdbusRegister::SetAspmPolicy(const int policy)
 {
-    if (Performance == policy) {
-        executeLinuxCmd(QString("echo default | tee /sys/module/pcie_aspm/parameters/policy"));
-    } else {
-        executeLinuxCmd(QString("echo powersave | tee /sys/module/pcie_aspm/parameters/policy"));
-    }
+    m_hardwarePowerControl->setPcieAspmMode(policy);
 }
 
 void SysdbusRegister::SetSystemConfig(const QString userName, const QString key, const QString value)

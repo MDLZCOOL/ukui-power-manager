@@ -1,7 +1,7 @@
 QT       += core dbus x11extras
 QT       -= gui
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
-include($$PWD/../common/common.pri)
+
 TARGET = ukui-powermanagement-service
 TEMPLATE = app
 
@@ -25,19 +25,39 @@ INSTALLS += \
     inst1 \
     inst2 \
 
+upmHardwareGlobalConf.files += conf/upm-hardware-global.conf
+upmHardwareGlobalConf.path = /etc/ukui/ukui-power-manager/
+
+upmHardwareExtendConf.files += conf/extend-config/Lenovo.config
+upmHardwareExtendConf.files += conf/extend-config/bxc.config
+upmHardwareExtendConf.path = /etc/ukui/ukui-power-manager/upm-hardware-extend.d/
+
+INSTALLS += upmHardwareGlobalConf upmHardwareExtendConf
+
 HEADERS += \
     brightness-control/brightnessnode.h \
+    common.h \
+    cpu-control/upmcpucontrol.h \
+    cpu-control/upmcpucoreinfo.h \
+    cpu-control/upmcpuoccupy.h \
     dev-power-control/devpowercontrol.h \
+    hardware-power-control/hardwarepowercontrol.h \
     powerconfig.h \
     sysdbusregister.h \
     dev-power-control/devicepowerinfo.h \
     dev-power-control/i2cdevice.h \
     dev-power-control/pcidevice.h \
     dev-power-control/satadevice.h \
+    upmcommonfile.h \
+    upmcustomhardwareconfig.h
 
 SOURCES += \
     brightness-control/brightnessnode.cpp \
+    cpu-control/upmcpucontrol.cpp \
+    cpu-control/upmcpucoreinfo.cpp \
+    cpu-control/upmcpuoccupy.cpp \
     dev-power-control/devpowercontrol.cpp \
+    hardware-power-control/hardwarepowercontrol.cpp \
     main.cpp \
     powerconfig.cpp \
     sysdbusregister.cpp \
@@ -45,4 +65,6 @@ SOURCES += \
     dev-power-control/i2cdevice.cpp \
     dev-power-control/pcidevice.cpp \
     dev-power-control/satadevice.cpp \
+    upmcommonfile.cpp \
+    upmcustomhardwareconfig.cpp
 

@@ -19,8 +19,7 @@
 #define BRIGHTNESSNODE_H
 
 #include <QObject>
-
-#include "upmpreprocessor.h"
+#include "../upmcustomhardwareconfig.h"
 
 #define BRIGHTNESS_NODE_PATH "/sys/class/backlight/"
 #define RESERVE_BRIGHTNESS_PERCENT    3

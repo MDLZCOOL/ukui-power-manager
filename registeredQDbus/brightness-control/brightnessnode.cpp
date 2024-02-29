@@ -30,9 +30,7 @@ BrightnessNode::BrightnessNode(int percent, QObject *parent) : QObject(parent)
 
     m_maxbrightness = 0;
 
-    UpmPreprocessor upp;
-
-    QString brightnessNode = upp.getBrightnessNode();
+    QString brightnessNode = UpmCustomHardwareConfig::self()->getBrightnessNode();
 
     qDebug() << "get brightness node:" << brightnessNode;
     if (brightnessNode.isNull()) {

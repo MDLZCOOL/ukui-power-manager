@@ -19,18 +19,18 @@
 
 DevPowerControl::DevPowerControl(QObject *parent) : QObject(parent)
 {
-    UpmPreprocessor upp;
-
-    if (upp.pciEnable()) {
-        m_pci = new PciDevice(this);
-    }
-
-    if (upp.i2cEnable()) {
-        m_i2c = new I2cDevice(this);
-    }
-
-    if (upp.sataEnable()) {
-        m_sata = new SataDevice(this);
+    QString config;
+    if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
+                UPM_KEY_EXTEND_BUS_DEVICE_AUTO_SUSPEND, config)) {
+        if (true == config.contains("pci")) {
+            m_pci = new PciDevice(this);
+        }
+        if (true == config.contains("sata")) {
+            m_sata = new SataDevice(this);
+        }
+        if (true == config.contains("iic")) {
+            m_i2c = new I2cDevice(this);
+        }
     }
 }
 
