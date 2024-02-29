@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.20) nile; urgency=medium
+  
+  * close-cd #I8LHQJ 【电源管理】系统安装完成登录默认为最低亮度
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Thu, 29 Feb 2024 13:39:09 +0800
+
 ukui-power-manager (4.10.0.0-ok1.19) nile; urgency=medium
 
   * 后台程序加入电池属性present的判断，判断电池节点是否有效
