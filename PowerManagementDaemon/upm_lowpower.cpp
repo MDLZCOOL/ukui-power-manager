@@ -104,24 +104,8 @@ void UpmLowPower::dealPercentageLowChanged(QVariant value)
     m_percentageLow = value.toInt();
     UpmControlDBus::self()->setUpmSystemConfig(GSETTINGS_KEY_PERCENTAGE_LOW,
                                                QString::number(m_percentageLow));
-    double percentage = UpmUpowerDBus::self()->getBatteryPercentage();
-    if (false == m_batteryLowState) {
-        if (m_percentageLow >= percentage && percentage > m_percentageAction) {
-            m_batteryLowState = true;
-            m_notificationId = UpmCommonDBus::self()->sendNotification(
-                        tr("Low battery notification"),
-                        tr("The system enters a low battery state"), true);
-            UpmCommonDBus::self()->playSystemSound(BATTERY_LOW);
-            if (true == m_autoEnableBatterySaver) {
-                UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, true);
-            }
-            emit percentageLowSignal(true);
-        }
-    } else {
-        if (percentage > m_percentageLow) {
-            batteryPercentageRecoveryAction();
-        }
-    }
+
+    UpmUpowerDBus::self()->refreshBatteryInfo();
 }
 
 void UpmLowPower::dealPercentageActionChanged(QVariant value)
@@ -210,8 +194,9 @@ void UpmLowPower::batteryPercentageLowAction()
         double percentage = UpmUpowerDBus::self()->getBatteryPercentage();
         if (m_percentageLow >= percentage && percentage > m_percentageAction) {
             m_batteryLowState = true;
-            m_notificationId = UpmCommonDBus::self()->sendNotification(tr("Low battery notification"),
-                                             tr("The system enters a low battery state"), true);
+            m_notificationId = UpmCommonDBus::self()->sendNotification(
+                        tr("Low battery notification"),
+                        tr("The system enters a low battery state"), true);
             UpmCommonDBus::self()->playSystemSound(BATTERY_LOW);
             if (true == m_autoEnableBatterySaver) {
                 UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, true);
@@ -248,7 +233,7 @@ void UpmLowPower::dealAcOnlineStateChanged(int index, bool acOnline)
 void UpmLowPower::dealBatteryInfoChanged(int index, QStringList batteryInfo)
 {
     qDebug() << "battery index:" << index
-             << "battery online state :" << batteryInfo;
+             << "battery info:" << batteryInfo;
     if (false == UpmUpowerDBus::self()->getAcOnlineState()) {
         batteryPercentageLowAction();
     }

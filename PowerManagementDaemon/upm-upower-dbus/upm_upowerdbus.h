@@ -66,43 +66,15 @@ public slots:
 
     bool getBatteryOnlineState();
 
-    QString getUpowerDaemonVersion();
+    bool hasBattery();
+
+    bool batteryIsPresent(int index = 0);
 
     int getBatteryNum();
 
     int getLinePowerNum();
 
-    int getBatteryState(int index = 0);
-
-    double getOneBatteryPercentage(int index = 0);
-
     double getBatteryPercentage();
-
-    double calcBatteryPercentage();
-
-    double getEnergyNow(int index = 0);
-
-    double getEnergyFull(int index = 0);
-
-    double getEnergyFullDesign(int index = 0);
-
-    double getEnergyRate(int index = 0);
-
-    qlonglong getTimeToFull(int index = 0);
-
-    qlonglong getTimeToEmpty(int index = 0);
-
-    double getBatteryTemperature(int index = 0);
-
-    int getWarninglevel(int index = 0);
-
-    QString getBatteryVendor(int index = 0);
-
-    QString getBatteryModel(int index = 0);
-
-    QString getOneBatteryIconName(int index = 0);
-
-    QString getBatteryIconName();
 
     bool getAcOnlineState();
 };

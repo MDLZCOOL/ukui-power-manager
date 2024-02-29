@@ -48,7 +48,7 @@ UpmDaemon::UpmDaemon(QObject *parent) : QObject(parent)
 
     m_fractionalFreezing = new UpmFractionalFreezing(this);
 
-    if (UpmUpowerDBus::self()->getBatteryNum() > 0) {
+    if (true == UpmUpowerDBus::self()->hasBattery()) {
         m_powerPolicyBattery = UpmCheckConfig::checkConfig(
                     GSETTINGS_KEY_POWER_POLICY_BATTERY,
                     power_policy_performance, QVariant::Int,
