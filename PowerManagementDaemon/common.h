@@ -22,6 +22,7 @@
 #include "upm-control-dbus/upm_controldbus.h"
 #include "upm-upower-dbus/upm_upowerdbus.h"
 #include "upm-gsettings/upm_gsettings.h"
+#include "upm-gsettings/upm_customdefaultgsettings.h"
 #include "upm-common-dbus/upm_commondbus.h"
 
 #include "upm_checkconfig.h"
@@ -42,7 +43,7 @@
 #define DEFAULE_SLEEP_DISPLAY_TIME      600
 #define DEFAULE_SLEEP_COMPUTER_TIME     900
 
-enum policy
+enum power_policy
 {
     power_policy_performance = 0,
     power_policy_balance,

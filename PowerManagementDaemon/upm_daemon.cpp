@@ -21,6 +21,9 @@ static QStringList g_policyList = {"performance", "balance", "powersave"};
 
 UpmDaemon::UpmDaemon(QObject *parent) : QObject(parent)
 {
+    UpmCustomDefaultGsettings upmCustomDefaultGsettings;
+    upmCustomDefaultGsettings.setUpmCustomDefaultGsettings();
+
     QStringList valueRange = {QString::number(0), QString::number(3)};
     m_powerPolicyAc = UpmCheckConfig::checkConfig(
                 GSETTINGS_KEY_POWER_POLICY_AC,

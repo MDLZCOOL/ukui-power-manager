@@ -59,6 +59,7 @@
 //亮度值
 #define GSETTINGS_KEY_BRIGHTNESS_AC            "brightnessAc"
 
+#define PREPROCESS_POWER_MODE   "preprocessPowerMode"
 //process gsettings 配置
 #define PROCESS_MANAGER_SETTINGS   "org.ukui.process-manager"
 #define GSETTINGS_KEY_RESOURCE_LIMIT_ENABLED   "resourceLimitEnabled"

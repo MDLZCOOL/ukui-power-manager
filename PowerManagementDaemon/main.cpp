@@ -19,7 +19,6 @@
 #include <ukui-log4qt.h>
 
 #include "upm_daemon.h"
-#include "upmpreprocessor.h"
 
 int main(int argc, char *argv[])
 {
@@ -31,9 +30,6 @@ int main(int argc, char *argv[])
     } else {
         qDebug() << "load ukui-power-manager-tray qm file error";
     }
-
-    UpmPreprocessor upp;
-    upp.start();
 
     UpmDaemon upmDaemon;
 
