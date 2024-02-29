@@ -53,11 +53,11 @@ BrightnessNode::BrightnessNode(int percent, QObject *parent) : QObject(parent)
         }
     }
 
-    initBrightnessPercent(percent);
-
     m_effectiveMaxbrightness = m_maxbrightness;
 
     qDebug() << "node path :" << m_effectiveNodePath;
+
+    setBrightnessPercent(percent);
 }
 
 BrightnessNode::~BrightnessNode() {}
@@ -81,19 +81,6 @@ void BrightnessNode::initBrightnessNodeInfo()
             m_maxbrightness = getBrightnessNodeFileContent(m_effectiveNodePath, "/max_brightness").toInt();
             break;
         }
-    }
-}
-
-void BrightnessNode::initBrightnessPercent(int percent)
-{
-    if (false == m_hasEffectiveNode) {
-        m_brightnessPercent = 0;
-        return ;
-    }
-    if (-1 == percent) {
-        m_brightnessPercent = getCurrentBrightness() / m_maxbrightness * 100;
-    } else {
-        m_brightnessPercent = percent;
     }
 }
 
@@ -157,6 +144,10 @@ void BrightnessNode::setCurrentBrightness(int brightness)
 
 void BrightnessNode::setBrightnessPercent(int percent)
 {
+    if (m_brightnessPercent == percent) {
+        return;
+    }
+
     if (percent < RESERVE_BRIGHTNESS_PERCENT) {
         setCurrentBrightness(m_effectiveMaxbrightness * 0.02);
         m_brightnessPercent = percent;

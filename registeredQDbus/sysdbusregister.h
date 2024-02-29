@@ -35,6 +35,8 @@
 
 
 
+#define DEFAULE_BRIGHTNESS_PERCNET      66
+
 class SysdbusRegister : public QObject
 {
     Q_OBJECT
