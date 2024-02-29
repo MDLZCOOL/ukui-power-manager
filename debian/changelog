@@ -1,3 +1,11 @@
+ukui-power-manager (4.10.0.0-ok1.17) nile; urgency=medium
+
+  * 优化cpu模式配置
+  * 优化硬件电源配置
+  * 优化硬件定制配置 
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 06 Feb 2024 14:16:03 +0800
+
 ukui-power-manager (4.10.0.0-ok1.16) nile; urgency=medium
 
   * 加入电池属性present的判断，判断电池节点是否有效
