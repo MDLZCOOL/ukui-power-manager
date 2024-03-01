@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.21) nile; urgency=medium
+
+  * 修改配置文件安装目录，/etc -> /usr/share
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Fri, 01 Mar 2024 16:04:45 +0800
+
 ukui-power-manager (4.10.0.0-ok1.20) nile; urgency=medium
   
   * close-cd #I8LHQJ 【电源管理】系统安装完成登录默认为最低亮度
