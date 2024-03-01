@@ -25,8 +25,8 @@
 
 #define UPM_HARDWARE_INFO_FILE                QStringLiteral("/sys/class/dmi/id/modalias")
 #define UPM_CPU_INFO_FILE                     QStringLiteral("/proc/cpuinfo")
-#define UPM_GLOBAL_HARDWARE_CONFIG_FILE       QStringLiteral("/etc/ukui/ukui-power-manager/upm-hardware-global.conf")
-#define UPM_EXTEND_HARDWARE_CONFIG_PATH       QStringLiteral("/etc/ukui/ukui-power-manager/upm-hardware-extend.d/")
+#define UPM_GLOBAL_HARDWARE_CONFIG_FILE       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-global.conf")
+#define UPM_EXTEND_HARDWARE_CONFIG_PATH       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/")
 
 #define UPM_GROUP_EXTEND_BRAND_GENERIC_CONFIG   QStringLiteral("Brand-generic-config")
 

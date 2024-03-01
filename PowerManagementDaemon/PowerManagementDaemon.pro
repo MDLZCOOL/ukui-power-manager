@@ -112,11 +112,11 @@ conf.path=/usr/share/glib-2.0/schemas/
 INSTALLS += conf
 
 upmGsettingsGlobalConf.files += resources/upm-gsettings-global.conf
-upmGsettingsGlobalConf.path = /etc/ukui/ukui-power-manager/
+upmGsettingsGlobalConf.path = /usr/share/ukui/ukui-power-manager/
 
 upmGsettingsExtendConf.files += resources/extend-config/Inspur.config
 upmGsettingsExtendConf.files += resources/extend-config/GreatWall.config
-upmGsettingsExtendConf.path = /etc/ukui/ukui-power-manager/upm-gsettings-extend.d/
+upmGsettingsExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-gsettings-extend.d/
 
 INSTALLS += upmGsettingsGlobalConf upmGsettingsExtendConf
 

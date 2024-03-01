@@ -25,8 +25,8 @@
 #define UPM_NO_THIS_KEY    QStringLiteral("no-this-key")
 
 #define UPM_HARDWARE_INFO_FILE            QStringLiteral("/sys/class/dmi/id/modalias")
-#define UPM_GLOBAL_GSETTINGS_CONFIG_FILE  QStringLiteral("/etc/ukui/ukui-power-manager/upm-gsettings-global.conf")
-#define UPM_EXTEND_GSETTINGS_CONFIG_PATH  QStringLiteral("/etc/ukui/ukui-power-manager/upm-gsettings-extend.d/")
+#define UPM_GLOBAL_GSETTINGS_CONFIG_FILE  QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-gsettings-global.conf")
+#define UPM_EXTEND_GSETTINGS_CONFIG_PATH  QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-gsettings-extend.d/")
 
 #define UPM_GROUP_DEFAULT_POLICY_AC          QStringLiteral("default-policy-ac")
 #define UPM_GROUP_DEFAULT_POLICY_BATTERY     QStringLiteral("default-policy-battery")

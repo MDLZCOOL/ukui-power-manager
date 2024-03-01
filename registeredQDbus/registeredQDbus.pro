@@ -26,11 +26,11 @@ INSTALLS += \
     inst2 \
 
 upmHardwareGlobalConf.files += conf/upm-hardware-global.conf
-upmHardwareGlobalConf.path = /etc/ukui/ukui-power-manager/
+upmHardwareGlobalConf.path = /usr/share/ukui/ukui-power-manager/
 
 upmHardwareExtendConf.files += conf/extend-config/Lenovo.config
 upmHardwareExtendConf.files += conf/extend-config/bxc.config
-upmHardwareExtendConf.path = /etc/ukui/ukui-power-manager/upm-hardware-extend.d/
+upmHardwareExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/
 
 INSTALLS += upmHardwareGlobalConf upmHardwareExtendConf
 
