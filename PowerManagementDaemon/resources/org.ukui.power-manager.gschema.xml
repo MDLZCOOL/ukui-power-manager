@@ -83,7 +83,7 @@
         <description>The percentage to reduce the keyboard backlight by when idle. For example, if set to '60', the backlight will be cut by 40% when idle. Legal values are between 0 and 100.</description>
     </key>
     <key name="idle-brightness" type="i">
-      <default>100</default>
+      <default>70</default>
       <summary>The brightness of the screen when idle</summary>
       <description>This is the laptop panel screen brightness used when the session is idle. Only valid when use-time-for-policy is true.</description>
     </key>
@@ -127,7 +127,6 @@
       <summary>LCD brightness when on BAT</summary>
       <description>The brightness of the display when on BAT power. Possible values are between 0.0 and 100.0.</description>
     </key>
-
     <key name="button-suspend" enum="org.ukui.power-manager.ActionType">
       <default>'suspend'</default>
       <summary>Suspend button action</summary>
@@ -349,6 +348,10 @@
     <key name="power-policy-auto" type="b">
       <default>false</default>
       <summary>If power policy mode should be auto switched when plugged in and out</summary>
+    </key>
+    <key name="idle-power-policy-auto" type="b">
+      <default>false</default>
+      <summary>Switch to a lower power policy when the system is idle</summary>
     </key>
     <key name="power-policy-mode" type="i">
       <default>2</default>

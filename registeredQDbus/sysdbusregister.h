@@ -31,47 +31,41 @@
 
 #include "dev-power-control/devpowercontrol.h"
 #include "brightness-control/brightnessnode.h"
+#include "cpu-control/upmcpucontrol.h"
+#include "hardware-power-control/hardwarepowercontrol.h"
+
 #include "powerconfig.h"
+#include "upmcustomhardwareconfig.h"
 
-
+#define DEFAULE_BRIGHTNESS_PERCNET      66
 
 class SysdbusRegister : public QObject
 {
     Q_OBJECT
-
     Q_CLASSINFO("D-Bus Interface", "org.ukui.powermanagement.interface")
 
 public:
     explicit SysdbusRegister();
-
     ~SysdbusRegister();
 
 private:
-    int m_cpuCoreNum;
     PowerConfig *m_powerConfig;
-    QStringList m_cpuFreqMode = {"performance", "powersave", "powersave"};
     BrightnessNode *m_brightnessNode;
+    UpmCpuControl *m_upmCpuControl;
     DevPowerControl *m_devPowerControl;
-    QSettings *m_susThenHibSet;
+    HardwarePowerControl *m_hardwarePowerControl;
+
+    bool m_isPanguM900 = false;
+    int m_cpuPolicy;
 
     QMap<QString, bool> m_userMap;
     QDBusUnixFileDescriptor m_login1Lock;
     bool m_blockLidAction = false;
 
-    void getCpuInfo();
     void blockLidAction();
     void releaseLidAction();
-    QString executeLinuxCmd(QString);
-
-    enum policy
-    {
-        Performance = 0,
-        Balance,
-        EnergySaving,
-    };
 
 public slots:
-
     Q_SCRIPTABLE void UserLogin(const QString);
     Q_SCRIPTABLE void UserLogout(const QString);
     Q_SCRIPTABLE void UserActive(const QString);
@@ -81,6 +75,7 @@ public slots:
     Q_SCRIPTABLE int GetMaxBrightness();
     Q_SCRIPTABLE void SetReduceBacklightSwitch(const bool);
 
+    Q_SCRIPTABLE int GetCpuPolicy();
     Q_SCRIPTABLE void SetPcPolicy(const int);
     Q_SCRIPTABLE void SetCpuPolicy(const int);
     Q_SCRIPTABLE void SetGpuPolicy(const int);

@@ -62,8 +62,6 @@ private slots:
     void dealPowerPolicyBatteryChanged(QVariant value);
     void dealPowerPolicyBatteryBackupChanged(QVariant value);
 
-    void dealBrightnessControlSignal(int action);
-
     void dealSystemConfigChanged(const QString, const QString, const QString);
 };
 

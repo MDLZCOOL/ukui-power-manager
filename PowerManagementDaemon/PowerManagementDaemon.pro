@@ -1,6 +1,7 @@
 QT       += core gui dbus network
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
+
 TARGET = ukui-powermanagement
 
 CONFIG += c++11 link_pkgconfig
@@ -55,12 +56,12 @@ qm_files.CONFIG = no_check_exist
 INSTALLS += qm_files
 
 DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
-include($$PWD/../common/common.pri)
 
 SOURCES += \
     main.cpp \
     upm-common-dbus/upm_commondbus.cpp \
     upm-control-dbus/upm_controldbus.cpp \
+    upm-gsettings/upm_customdefaultgsettings.cpp \
     upm-gsettings/upm_gsettings.cpp \
     upm-upower-dbus/upm_upowerdbus.cpp \
     upm-upower-dbus/upowerbatterydbus.cpp \
@@ -80,6 +81,7 @@ HEADERS += \
     common.h \
     upm-common-dbus/upm_commondbus.h \
     upm-control-dbus/upm_controldbus.h \
+    upm-gsettings/upm_customdefaultgsettings.h \
     upm-gsettings/upm_gsettings.h \
     upm-upower-dbus/upm_upowerdbus.h \
     upm-upower-dbus/upowerbatterydbus.h \
@@ -109,11 +111,16 @@ conf.files += resources/org.ukui.power-manager.gschema.xml
 conf.path=/usr/share/glib-2.0/schemas/
 INSTALLS += conf
 
-upmConf.files += resources/upm-global.conf
-upmConf.path = /etc/ukui/ukui-power-manager
+upmGsettingsGlobalConf.files += resources/upm-gsettings-global.conf
+upmGsettingsGlobalConf.path = /usr/share/ukui/ukui-power-manager/
 
-INSTALLS += upmConf
+upmGsettingsExtendConf.files += resources/extend-config/Inspur.config
+upmGsettingsExtendConf.files += resources/extend-config/GreatWall.config
+upmGsettingsExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-gsettings-extend.d/
+
+INSTALLS += upmGsettingsGlobalConf upmGsettingsExtendConf
 
 xorg.files += resources/10-monitor.conf
 xorg.path = /usr/share/X11/xorg.conf.d/
 INSTALLS += xorg
+
