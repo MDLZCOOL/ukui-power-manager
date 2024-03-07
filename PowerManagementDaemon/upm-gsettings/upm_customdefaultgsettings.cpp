@@ -66,6 +66,10 @@ void UpmCustomDefaultGsettings::setUpmCustomDefaultGsettings()
 
     powerGsettings.set(GSETTINGS_KEY_POWER_POLICY_BATTERY, getCustomDefaultCpuPolicyBattery());
 
+    powerGsettings.set(GSETTINGS_KEY_IDLE_BRIGHTNESS, getCustomDefaultIdleBrightness());
+
+    powerGsettings.set(GSETTINGS_KEY_IDLE_POWER_POLICY_AUTO, getCustomDefaultIdlePowerPolicyAuto());
+
     powerGsettings.set(PREPROCESS_POWER_MODE, true);
 }
 
@@ -130,6 +134,32 @@ int UpmCustomDefaultGsettings::getCustomDefaultCpuPolicyBattery()
         return cpuPolicy;
     }
     return power_policy_performance;
+}
+
+int UpmCustomDefaultGsettings::getCustomDefaultIdleBrightness()
+{
+    if (nullptr != m_extendConfig) {
+        QVariant value;
+        if (true == readConfig(m_extendConfig, m_productGroup,
+                               GSETTINGS_KEY_IDLE_BRIGHTNESS, value)) {
+            return value.toInt();
+        }
+    }
+    return 70;
+}
+
+bool UpmCustomDefaultGsettings::getCustomDefaultIdlePowerPolicyAuto()
+{
+    if (nullptr != m_extendConfig) {
+        QVariant value;
+        if (true == readConfig(m_extendConfig, m_productGroup,
+                               GSETTINGS_KEY_IDLE_POWER_POLICY_AUTO, value)) {
+            if (1 == value.toInt()) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 bool UpmCustomDefaultGsettings::getGlobalCpuDefaultPolicy(const QString &group, const QString &key)

@@ -33,9 +33,15 @@
 //空闲关闭显示器
 #define GSETTINGS_KEY_SLEEP_DISPLAY_AC         "sleepDisplayAc"
 #define GSETTINGS_KEY_SLEEP_DISPLAY_BATTERY    "sleepDisplayBattery"
+
 //空闲睡眠
 #define GSETTINGS_KEY_SLEEP_COMPUTER_AC        "sleepComputerAc"
 #define GSETTINGS_KEY_SLEEP_COMPUTER_BATTERY   "sleepComputerBattery"
+//空闲降低屏幕亮度
+#define GSETTINGS_KEY_IDLE_BRIGHTNESS          "idleBrightness"        //空闲状态亮度,降低为当前值的百分之多少
+//空闲时切换电源策略
+#define GSETTINGS_KEY_IDLE_POWER_POLICY_AUTO   "idlePowerPolicyAuto"
+
 //盒盖事件触发操作
 #define GSETTINGS_KEY_BUTTON_LID_AC            "buttonLidAc"
 #define GSETTINGS_KEY_BUTTON_LID_BATTERY       "buttonLidBattery"
@@ -101,6 +107,9 @@ signals:
 
     void sleepComputerAcChanged(QVariant);
     void sleepComputerBatteryChanged(QVariant);
+
+    void idleBrightnessChanged(QVariant);
+    void idlePowerPolicyAutoChanged(QVariant);
 
     void buttonLidAcChanged(QVariant);
     void buttonLidBatteryChanged(QVariant);

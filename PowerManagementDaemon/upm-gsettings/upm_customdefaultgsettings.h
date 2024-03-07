@@ -55,6 +55,8 @@ private:
 
     int getCustomDefaultCpuPolicyAc();
     int getCustomDefaultCpuPolicyBattery();
+    int getCustomDefaultIdleBrightness();
+    bool getCustomDefaultIdlePowerPolicyAuto();
 
     bool getGlobalCpuDefaultPolicy(const QString &group, const QString &key);
 

@@ -62,9 +62,11 @@ QVariant UpmCheckConfig::checkConfig(
                 qDebug() << "sync gsettings config:" << configName
                          << "action:" << tempValue;
             } else {
-                UpmGsettings::self()->setGsettingsConfig(configName, tempValue);
-                qDebug() << "sync sytstem config:" << configName
-                         << "action:" << tempValue;
+                if (tempValue != gsettingsValue) {
+                    UpmGsettings::self()->setGsettingsConfig(configName, tempValue);
+                    qDebug() << "sync sytstem config:" << configName
+                             << "action:" << tempValue;
+                }
             }
         } else {
             if (!tempValue.isNull()) {

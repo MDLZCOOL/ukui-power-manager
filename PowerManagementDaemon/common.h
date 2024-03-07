@@ -42,6 +42,7 @@
 #define DEFAULE_PERCENTAGE_ACTION       5
 #define DEFAULE_SLEEP_DISPLAY_TIME      600
 #define DEFAULE_SLEEP_COMPUTER_TIME     900
+#define DEFAULE_IDLE_BRIGHTNESS         70
 
 enum power_policy
 {

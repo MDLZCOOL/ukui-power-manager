@@ -137,6 +137,11 @@ void UpmGsettings::initGsettingsConfig()
     addConfigMonitor(GSETTINGS_KEY_SLEEP_COMPUTER_BATTERY,
                      &UpmGsettings::sleepComputerBatteryChanged);
 
+    addConfigMonitor(GSETTINGS_KEY_IDLE_BRIGHTNESS,
+                     &UpmGsettings::idleBrightnessChanged);
+    addConfigMonitor(GSETTINGS_KEY_IDLE_POWER_POLICY_AUTO,
+                     &UpmGsettings::idlePowerPolicyAutoChanged);
+
     addConfigMonitor(GSETTINGS_KEY_BUTTON_LID_AC,
                      &UpmGsettings::buttonLidAcChanged);
     addConfigMonitor(GSETTINGS_KEY_BUTTON_LID_BATTERY,

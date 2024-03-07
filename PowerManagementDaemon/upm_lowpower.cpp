@@ -133,14 +133,16 @@ void UpmLowPower::dealBatterySaveSwitchChanged(QVariant value)
         }
     } else {
         policy = getPowerPolicyBattery(GSETTINGS_KEY_POWER_POLICY_BATTERY_BACKUP);
-        UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY_BACKUP,
-                                                 power_policy_unknown);
-        if (power_policy_powersave != policy) {
-            UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY, policy);
-        }
-        if (true == m_enableReduceBrightness) {
-            UpmControlDBus::self()->controlPowerManagement(
-                        UPM_DBUS_METHOD_SET_REDUCE_BACKLIGHT_SWITCH, false);
+        if (power_policy_unknown != policy) {
+            UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY_BACKUP,
+                                                     power_policy_unknown);
+            if (power_policy_powersave != policy) {
+                UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY, policy);
+            }
+            if (true == m_enableReduceBrightness) {
+                UpmControlDBus::self()->controlPowerManagement(
+                            UPM_DBUS_METHOD_SET_REDUCE_BACKLIGHT_SWITCH, false);
+            }
         }
     }
 }
