@@ -1,3 +1,11 @@
+ukui-power-manager (4.10.0.0-ok1.22) nile; urgency=medium
+
+  * code-optimize:Reduce the screen brightness when the system is idle
+  * code-optimize:Switch the power policy to powersave when the system is idle
+  * code-optimize:Configure synchronization
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Thu, 07 Mar 2024 20:24:51 +0800
+
 ukui-power-manager (4.10.0.0-ok1.21) nile; urgency=medium
 
   * 修改配置文件安装目录，/etc -> /usr/share
