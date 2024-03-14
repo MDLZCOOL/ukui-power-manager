@@ -37,29 +37,9 @@ private:
 
     QDBusInterface *m_DBusInterface;
 
-    int m_batteryState;
+    bool m_batteryPresent;
 
     double m_percentage;
-
-    double m_energy;
-
-    double m_energyFull;
-
-    double m_energyFullDesign;
-
-    double m_energyRate;
-
-    qlonglong m_timeToFull;
-
-    qlonglong m_timeToEmpty;
-
-    double m_temperature;
-
-    int m_warninglevel;
-
-    QString m_vendor;
-
-    QString m_model;
 
 signals:
     void batteryInfoChanged(int, QStringList);
@@ -68,18 +48,10 @@ private slots:
     void dealBatteryPropertiesMessage(QDBusMessage);
 
 public:
-    int getBatteryState();
+    bool batteryIsPresent();
+
     double getBatteryPercentage();
-    double getEnergyNow();
-    double getEnergyFull();
-    double getEnergyFullDesign();
-    double getEnergyRate();
-    qlonglong getTimeToFull();
-    qlonglong getTimeToEmpty();
-    double getBatteryTemperature();
-    int getWarninglevel();
-    QString getBatteryVendor();
-    QString getBatteryModel();
+
     void refreshBatteryInfo();
 };
 

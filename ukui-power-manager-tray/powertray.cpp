@@ -248,6 +248,9 @@ void PowerTray::dealAcOnlineStateChanged(int index, bool value)
     m_acChangeTimer->start(60 * 1000);
 
     acOnlineStateChangedAction();
+    if (false == m_acOnlineState) {
+        qInfo() << "unplug power";
+    }
 }
 
 void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChangedList)
@@ -262,6 +265,9 @@ void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChanged
     m_showBatteryLeftTime = m_settings->get(UPM_SETTINGS_DISPLAY_LEFT_TIME).toInt();
 
     updateBatteryInfo();
+    if (false == m_acOnlineState && 1 == m_batteryPercentage) {
+        qInfo() << "battery remaining 1%";
+    }
 
     //deal tray icon
     setTrayIconToolTipForBatteryInfoChanged(m_batteryPercentage);
@@ -280,10 +286,7 @@ void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChanged
 void PowerTray::updateBatteryInfo()
 {
     m_acOnlineState = m_powerSupplyDev->getAcOnlineState();
-    qDebug() << "power tray ac online:" << m_acOnlineState;
     m_batteryState = m_powerSupplyDev->getBatteryState();
-    qDebug() << "power tray battery state:" << m_batteryState;
     m_batteryPercentage = m_powerSupplyDev->getBatteryPercentage();
-    qDebug() << "power tray battery percentage:" << m_batteryPercentage;
 }
 

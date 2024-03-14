@@ -21,6 +21,9 @@ static QStringList g_policyList = {"performance", "balance", "powersave"};
 
 UpmDaemon::UpmDaemon(QObject *parent) : QObject(parent)
 {
+    UpmCustomDefaultGsettings upmCustomDefaultGsettings;
+    upmCustomDefaultGsettings.setUpmCustomDefaultGsettings();
+
     QStringList valueRange = {QString::number(0), QString::number(3)};
     m_powerPolicyAc = UpmCheckConfig::checkConfig(
                 GSETTINGS_KEY_POWER_POLICY_AC,
@@ -38,14 +41,11 @@ UpmDaemon::UpmDaemon(QObject *parent) : QObject(parent)
 
     if (false == UpmCommonDBus::self()->isCloudPlatform()) {
         m_systemIdle = new UpmSystemIdle(this);
-
-        connect(m_systemIdle, &UpmSystemIdle::brightnessControlSignal,
-                this, &UpmDaemon::dealBrightnessControlSignal);
     }
 
     m_fractionalFreezing = new UpmFractionalFreezing(this);
 
-    if (UpmUpowerDBus::self()->getBatteryNum() > 0) {
+    if (true == UpmUpowerDBus::self()->hasBattery()) {
         m_powerPolicyBattery = UpmCheckConfig::checkConfig(
                     GSETTINGS_KEY_POWER_POLICY_BATTERY,
                     power_policy_performance, QVariant::Int,
@@ -124,11 +124,9 @@ void UpmDaemon::initAcpiSocket()
     connect(m_socket, &QLocalSocket::readyRead, this, [=]() {
         QByteArray data = m_socket->readAll();
         QString str = QString(data).simplified();
-        qDebug() << "acpi signal is" << str;
         if (-1 != str.indexOf("thermal_zone LNXTHERM:00 000000f1 00000001", 0, Qt::CaseInsensitive)) {
             UpmCommonDBus::self()->controlLogin1Manager(LOGIN1_DBUS_SET_HIBERNATE);
         }
-        qDebug() << str.indexOf("thermal_zone LNXTHERM:00 000000f1 00000001", 0, Qt::CaseInsensitive);
     });
 
     m_socket->connectToServer("/var/run/acpid.socket");
@@ -215,21 +213,4 @@ void UpmDaemon::dealPowerPolicyBatteryBackupChanged(QVariant value)
         qInfo() << "backup battery policy index error:" << policy;
         break;
     }
-}
-
-void UpmDaemon::dealBrightnessControlSignal(int action)
-{
-    int percentage = m_brightness->getBrightnessPercentage();
-
-    switch (action) {
-    case REDUCE_BRIGHTNESS:
-        m_brightness->setBrightnessPercentage(percentage * 0.7);
-        break;
-    case INCREASE_BRIGHTNESS:
-        m_brightness->setBrightnessPercentage(percentage);
-        break;
-    default:
-        break;
-    }
-    qDebug() << "brightness control action :" << action;
 }

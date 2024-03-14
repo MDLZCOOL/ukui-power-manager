@@ -23,9 +23,6 @@
 
 #include "common.h"
 
-#define DEFAULE_SLEEP_DISPLAY_TIME      600
-#define DEFAULE_SLEEP_COMPUTER_TIME     900
-
 class UpmSystemIdle : public QObject
 {
     Q_OBJECT
@@ -44,9 +41,23 @@ private:
 
     int m_enterIdleTime = 60;
 
+    int m_brightnessPercentage;
+    int m_idleBrightnessPercentage;
+    int m_actualPercentage;
+    bool m_idleReduceBrightness = false;
+    bool m_idlePowerPolicyAuto = false;
+
     void dealSystemStatusChanged(quint32);
     int getTurnOffDisplayTime();
     int getSystemSuspendTime();
+
+    void idleReduceBrightness();
+    void recoveryBrightness();
+
+    void idleSwitchPowerPolicy();
+    void recoveryPowerPolicy();
+
+    int getPowerPolicy();
 
 private slots:
     void dealSystemIdleStatus(bool);
@@ -54,10 +65,11 @@ private slots:
     void dealSystemSuspend();
     void dealReduceBrightness();
 
+    void startTimer();
     void stopTimer();
 
 signals:
-    void brightnessControlSignal(int);
+
 };
 
 #endif // UPM_SYSTEMIDLE_H

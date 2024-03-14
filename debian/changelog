@@ -1,3 +1,44 @@
+ukui-power-manager (4.10.0.0-ok1.22) nile; urgency=medium
+
+  * code-optimize:Reduce the screen brightness when the system is idle
+  * code-optimize:Switch the power policy to powersave when the system is idle
+  * code-optimize:Configure synchronization
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Thu, 07 Mar 2024 20:24:51 +0800
+
+ukui-power-manager (4.10.0.0-ok1.21) nile; urgency=medium
+
+  * 修改配置文件安装目录，/etc -> /usr/share
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Fri, 01 Mar 2024 16:04:45 +0800
+
+ukui-power-manager (4.10.0.0-ok1.20) nile; urgency=medium
+  
+  * close-cd #I8LHQJ 【电源管理】系统安装完成登录默认为最低亮度
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Thu, 29 Feb 2024 13:39:09 +0800
+
+ukui-power-manager (4.10.0.0-ok1.19) nile; urgency=medium
+
+  * 后台程序加入电池属性present的判断，判断电池节点是否有效
+  * 后台程序去掉不使用的电池接口
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 06 Feb 2024 15:32:22 +0800
+
+ukui-power-manager (4.10.0.0-ok1.18) nile; urgency=medium
+
+  * 优化定制默认Gsettings配置
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 06 Feb 2024 14:33:08 +0800
+
+ukui-power-manager (4.10.0.0-ok1.17) nile; urgency=medium
+
+  * 优化cpu模式配置
+  * 优化硬件电源配置
+  * 优化硬件定制配置 
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 06 Feb 2024 14:16:03 +0800
+
 ukui-power-manager (4.10.0.0-ok1.16) nile; urgency=medium
 
   * 加入电池属性present的判断，判断电池节点是否有效

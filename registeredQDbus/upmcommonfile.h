@@ -14,39 +14,22 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
+#ifndef UPMCOMMONFILE_H
+#define UPMCOMMONFILE_H
 
-
-#ifndef UPMPREPROCESSOR_H
-#define UPMPREPROCESSOR_H
-
-#include <QDir>
-#include <QDebug>
 #include <QObject>
-#include <QSettings>
-#include <QGSettings>
-#include <QTextStream>
-#include <QStandardPaths>
 
-class UpmPreprocessor : public QObject
+class UpmCommonFile : public QObject
 {
     Q_OBJECT
 public:
-    UpmPreprocessor(QObject *parent = nullptr);
-    ~UpmPreprocessor();
-    void start();
-    bool i2cEnable();
-    bool pciEnable();
-    bool sataEnable();
-    QString getBrightnessNode();
-private:
-    void preprocessPowerMode();
-    void readModalias();
-    void readCpuType();
-    bool checkConf(QString file, QString group, QString key);
-    QVariant readConfig(QString file, QString group, QString key);
-private:
-    QString m_modalias = "";
-    QString m_cpuType = "";
+    explicit UpmCommonFile(QObject *parent = nullptr);
+
+    static bool read(const QString &filePath, const QString &fileName, QString &content);
+    static bool write(const QString &filePath, const QString &fileName, const QString &content);
+    static bool exists(const QString &filePath, const QString &fileName);
+signals:
+
 };
 
-#endif // UPMPREPROCESSOR_H
+#endif // UPMCOMMONFILE_H

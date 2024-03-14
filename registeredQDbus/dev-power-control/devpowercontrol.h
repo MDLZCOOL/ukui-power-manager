@@ -23,7 +23,8 @@
 #include "pcidevice.h"
 #include "i2cdevice.h"
 #include "satadevice.h"
-#include "upmpreprocessor.h"
+#include "../upmcustomhardwareconfig.h"
+
 class DevPowerControl : public QObject
 {
     Q_OBJECT

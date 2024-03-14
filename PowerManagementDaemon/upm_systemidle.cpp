@@ -40,6 +40,23 @@ UpmSystemIdle::UpmSystemIdle(QObject *parent) : QObject(parent)
                 DEFAULE_SLEEP_COMPUTER_TIME, QVariant::Int,
                 valueRange, false).toInt();
 
+    valueRange.clear();
+    valueRange << QString::number(50) << QString::number(100);
+    m_idleBrightnessPercentage = UpmCheckConfig::checkConfig(
+                GSETTINGS_KEY_IDLE_BRIGHTNESS,
+                DEFAULE_IDLE_BRIGHTNESS, QVariant::Int,
+                valueRange, true).toInt();
+    if (m_idleBrightnessPercentage >= 50 && m_idleBrightnessPercentage < 100) {
+        m_idleReduceBrightness = true;
+    }
+
+    valueRange.clear();
+    valueRange << "true" << "false";
+    m_idlePowerPolicyAuto = UpmCheckConfig::checkConfig(
+                GSETTINGS_KEY_IDLE_POWER_POLICY_AUTO,
+                false, QVariant::Bool,
+                valueRange, false).toBool();
+
     connect(UpmGsettings::self(), &UpmGsettings::sleepDisplayAcChanged,
             this, [=](QVariant value) {
         m_turnoffDisplayAc = value.toInt();
@@ -84,71 +101,19 @@ UpmSystemIdle::UpmSystemIdle(QObject *parent) : QObject(parent)
 
 void UpmSystemIdle::dealSystemIdleStatus(bool systemIdle)
 {
-    int turnOffDisplayTime = getTurnOffDisplayTime();
-    int systemSuspendTime = getSystemSuspendTime();
-    int reduceBrightness = -1;
-    QVariant value;
-
     qDebug() << "system enter idle:" << systemIdle;
     if (true == systemIdle) {
-        if (turnOffDisplayTime > 0) {
-            m_turnOffDisplayTimer->start(turnOffDisplayTime * 1000);
-        } else {
-            qDebug() << "turn off display timer not started!";
-        }
-        if (systemSuspendTime > 0) {
-            m_systemSuspendTimer->start(systemSuspendTime * 1000);
-        } else {
-            qDebug() << "system suspend timer not started!";
-        }
+        startTimer();
 
-        if (turnOffDisplayTime > 0) {
-            reduceBrightness = turnOffDisplayTime - 10;
-            m_reduceBrightnessTimer->start(reduceBrightness * 1000);
-            qDebug() << "reduce brightness time:" << reduceBrightness;
-        }
+        idleReduceBrightness();
 
-        if (true == UpmUpowerDBus::self()->getAcOnlineState()) {
-            if (true == UpmGsettings::self()->getGsettingsConfig(
-                        GSETTINGS_KEY_POWER_POLICY_AC, value)) {
-                if (power_policy_balance == value.toInt()) {
-                    UpmControlDBus::self()->controlPowerManagement(
-                                UPM_DBUS_METHOD_SET_GPU_POLICY,
-                                power_policy_powersave);
-                }
-            }
-        } else {
-            if (true == UpmGsettings::self()->getGsettingsConfig(
-                        GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
-                if (power_policy_balance == value.toInt()) {
-                    UpmControlDBus::self()->controlPowerManagement(
-                                UPM_DBUS_METHOD_SET_GPU_POLICY,
-                                power_policy_powersave);
-                }
-            }
-        }
+        idleSwitchPowerPolicy();
     } else {
         stopTimer();
-        emit brightnessControlSignal(INCREASE_BRIGHTNESS);
-        if (true == UpmUpowerDBus::self()->getAcOnlineState()) {
-            if (true == UpmGsettings::self()->getGsettingsConfig(
-                        GSETTINGS_KEY_POWER_POLICY_AC, value)) {
-                if (power_policy_balance == value.toInt()) {
-                    UpmControlDBus::self()->controlPowerManagement(
-                                UPM_DBUS_METHOD_SET_GPU_POLICY,
-                                power_policy_balance);
-                }
-            }
-        } else {
-            if (true == UpmGsettings::self()->getGsettingsConfig(
-                        GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
-                if (power_policy_balance == value.toInt()) {
-                    UpmControlDBus::self()->controlPowerManagement(
-                                UPM_DBUS_METHOD_SET_GPU_POLICY,
-                                power_policy_balance);
-                }
-            }
-        }
+
+        recoveryBrightness();
+
+        recoveryPowerPolicy();
     }
 }
 
@@ -176,6 +141,100 @@ int UpmSystemIdle::getSystemSuspendTime()
     return systemSuspendTime;
 }
 
+void UpmSystemIdle::idleReduceBrightness()
+{
+    if (false == m_idleReduceBrightness) {
+        return ;
+    }
+
+    QVariant value;
+    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_BRIGHTNESS_AC, value)) {
+        m_brightnessPercentage = value.toInt();
+    }
+    if (false == UpmUpowerDBus::self()->getAcOnlineState()) {
+        m_actualPercentage = m_brightnessPercentage * m_idleBrightnessPercentage / 100;
+        UpmControlDBus::self()->controlPowerManagement(UPM_DBUS_METHOD_SET_BRIGHTNESS_PERCENT,
+                                                       m_actualPercentage);
+    } else {
+        m_actualPercentage = m_brightnessPercentage;
+    }
+}
+
+void UpmSystemIdle::dealReduceBrightness()
+{
+    if (false == m_idleReduceBrightness) {
+        QVariant value;
+        if (true == UpmGsettings::self()->getGsettingsConfig(
+                    GSETTINGS_KEY_BRIGHTNESS_AC, value)) {
+            m_brightnessPercentage = value.toInt();
+        }
+        m_actualPercentage = m_brightnessPercentage * 0.7;
+    } else {
+        m_actualPercentage = m_actualPercentage * 0.7;
+    }
+    UpmControlDBus::self()->controlPowerManagement(UPM_DBUS_METHOD_SET_BRIGHTNESS_PERCENT,
+                                                   m_actualPercentage);
+    m_reduceBrightnessTimer->stop();
+}
+
+void UpmSystemIdle::recoveryBrightness()
+{
+    if (m_actualPercentage != m_brightnessPercentage) {
+        UpmControlDBus::self()->controlPowerManagement(UPM_DBUS_METHOD_SET_BRIGHTNESS_PERCENT,
+                                                       m_brightnessPercentage);
+    }
+}
+
+void UpmSystemIdle::idleSwitchPowerPolicy()
+{
+    int powerPolicy = getPowerPolicy();
+
+    qDebug() << "idleSwitchPowerPolicy:" << powerPolicy;
+    if (power_policy_powersave != powerPolicy) {
+        if (true == m_idlePowerPolicyAuto) {
+            UpmControlDBus::self()->controlPowerManagement(
+                        UPM_DBUS_METHOD_SET_PC_POLICY, power_policy_powersave);
+        } else {
+            UpmControlDBus::self()->controlPowerManagement(
+                        UPM_DBUS_METHOD_SET_GPU_POLICY, power_policy_powersave);
+        }
+    }
+}
+
+void UpmSystemIdle::recoveryPowerPolicy()
+{
+    int powerPolicy = getPowerPolicy();
+
+    if (power_policy_powersave != powerPolicy) {
+        if (true == m_idlePowerPolicyAuto) {
+            UpmControlDBus::self()->controlPowerManagement(
+                        UPM_DBUS_METHOD_SET_PC_POLICY, powerPolicy);
+        } else {
+            UpmControlDBus::self()->controlPowerManagement(
+                        UPM_DBUS_METHOD_SET_GPU_POLICY, powerPolicy);
+        }
+    }
+}
+
+int UpmSystemIdle::getPowerPolicy()
+{
+    QVariant value;
+
+    if (true == UpmUpowerDBus::self()->getAcOnlineState()) {
+        if (true == UpmGsettings::self()->getGsettingsConfig(
+                    GSETTINGS_KEY_POWER_POLICY_AC, value)) {
+            return value.toInt();
+        }
+    } else {
+        if (true == UpmGsettings::self()->getGsettingsConfig(
+                    GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
+            return value.toInt();
+        }
+    }
+
+    return power_policy_unknown;
+}
+
 void UpmSystemIdle::dealTurnOffDisplay()
 {
     UpmControlDBus::self()->delayLockScreen("idle");
@@ -190,10 +249,28 @@ void UpmSystemIdle::dealSystemSuspend()
     m_systemSuspendTimer->stop();
 }
 
-void UpmSystemIdle::dealReduceBrightness()
+void UpmSystemIdle::startTimer()
 {
-    emit brightnessControlSignal(REDUCE_BRIGHTNESS);
-    m_reduceBrightnessTimer->stop();
+    int turnOffDisplayTime = getTurnOffDisplayTime();
+    int systemSuspendTime = getSystemSuspendTime();
+    int reduceBrightness = -1;
+
+    if (turnOffDisplayTime > 0) {
+        m_turnOffDisplayTimer->start(turnOffDisplayTime * 1000);
+    } else {
+        qDebug() << "turn off display timer not started!";
+    }
+    if (systemSuspendTime > 0) {
+        m_systemSuspendTimer->start(systemSuspendTime * 1000);
+    } else {
+        qDebug() << "system suspend timer not started!";
+    }
+
+    if (turnOffDisplayTime > 0) {
+        reduceBrightness = turnOffDisplayTime - 10;
+        m_reduceBrightnessTimer->start(reduceBrightness * 1000);
+        qDebug() << "reduce brightness time:" << reduceBrightness;
+    }
 }
 
 void UpmSystemIdle::stopTimer()
