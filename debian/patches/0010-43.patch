@@ -1,0 +1,3627 @@
+From: =?utf-8?b?5rGf5bed5pyX5pyI?= <seolaeo@foxmail.com>
+Date: Thu, 14 Mar 2024 01:31:50 +0000
+Subject: =?utf-8?b?ITQzIOS7o+eggeS8mOWMliBNZXJnZSBwdWxsIHJlcXVlc3QgITQzIGZy?=
+ =?utf-8?b?b20gaHl0ZXIvb3Blbmt5bGluL25pbGU=?=
+
+---
+ PowerManagementDaemon/PowerManagementDaemon.pro    |  15 +-
+ PowerManagementDaemon/common.h                     |   4 +-
+ PowerManagementDaemon/main.cpp                     |   4 -
+ .../resources/extend-config/GreatWall.config       |   5 +
+ .../resources/extend-config/Inspur.config          |   9 +
+ .../resources/org.ukui.power-manager.gschema.xml   |   7 +-
+ PowerManagementDaemon/resources/upm-global.conf    |  14 --
+ .../resources/upm-gsettings-global.conf            |  10 +
+ .../upm-gsettings/upm_customdefaultgsettings.cpp   | 227 +++++++++++++++++++++
+ .../upm-gsettings/upm_customdefaultgsettings.h     |  72 +++++++
+ .../upm-gsettings/upm_gsettings.cpp                |   5 +
+ .../upm-gsettings/upm_gsettings.h                  |  10 +
+ .../upm-upower-dbus/upm_upowerdbus.cpp             | 171 ++--------------
+ .../upm-upower-dbus/upm_upowerdbus.h               |  34 +--
+ .../upm-upower-dbus/upowerbatterydbus.cpp          |  98 +--------
+ .../upm-upower-dbus/upowerbatterydbus.h            |  36 +---
+ PowerManagementDaemon/upm_checkconfig.cpp          |   8 +-
+ PowerManagementDaemon/upm_daemon.cpp               |  27 +--
+ PowerManagementDaemon/upm_daemon.h                 |   2 -
+ PowerManagementDaemon/upm_lowpower.cpp             |  45 ++--
+ PowerManagementDaemon/upm_systemidle.cpp           | 201 ++++++++++++------
+ PowerManagementDaemon/upm_systemidle.h             |  20 +-
+ common/common.pri                                  |  10 -
+ common/global-define.h                             |  47 -----
+ common/upmpreprocessor.cpp                         | 186 -----------------
+ common/upmpreprocessor.h                           |  52 -----
+ .../brightness-control/brightnessnode.cpp          |  25 +--
+ .../brightness-control/brightnessnode.h            |   6 +-
+ registeredQDbus/common.h                           |  29 +++
+ registeredQDbus/conf/extend-config/Lenovo.config   |  16 ++
+ registeredQDbus/conf/extend-config/bxc.config      |  13 ++
+ registeredQDbus/conf/upm-hardware-global.conf      |   2 +
+ registeredQDbus/cpu-control/upmcpucontrol.cpp      | 217 ++++++++++++++++++++
+ registeredQDbus/cpu-control/upmcpucontrol.h        |  93 +++++++++
+ registeredQDbus/cpu-control/upmcpucoreinfo.cpp     |  99 +++++++++
+ registeredQDbus/cpu-control/upmcpucoreinfo.h       |  60 ++++++
+ registeredQDbus/cpu-control/upmcpuoccupy.cpp       |  95 +++++++++
+ registeredQDbus/cpu-control/upmcpuoccupy.h         |  57 ++++++
+ .../dev-power-control/devpowercontrol.cpp          |  24 +--
+ .../dev-power-control/devpowercontrol.h            |   3 +-
+ .../hardwarepowercontrol.cpp                       |  97 +++++++++
+ .../hardware-power-control/hardwarepowercontrol.h  |  58 ++++++
+ registeredQDbus/registeredQDbus.pro                |  24 ++-
+ registeredQDbus/sysdbusregister.cpp                | 107 +++-------
+ registeredQDbus/sysdbusregister.h                  |  27 +--
+ registeredQDbus/upmcommonfile.cpp                  |  59 ++++++
+ registeredQDbus/upmcommonfile.h                    |  35 ++++
+ registeredQDbus/upmcustomhardwareconfig.cpp        | 186 +++++++++++++++++
+ registeredQDbus/upmcustomhardwareconfig.h          |  78 +++++++
+ ukui-power-manager-tray/powertray.cpp              |   9 +-
+ 50 files changed, 1858 insertions(+), 880 deletions(-)
+ create mode 100644 PowerManagementDaemon/resources/extend-config/GreatWall.config
+ create mode 100644 PowerManagementDaemon/resources/extend-config/Inspur.config
+ delete mode 100644 PowerManagementDaemon/resources/upm-global.conf
+ create mode 100644 PowerManagementDaemon/resources/upm-gsettings-global.conf
+ create mode 100644 PowerManagementDaemon/upm-gsettings/upm_customdefaultgsettings.cpp
+ create mode 100644 PowerManagementDaemon/upm-gsettings/upm_customdefaultgsettings.h
+ delete mode 100644 common/common.pri
+ delete mode 100644 common/global-define.h
+ delete mode 100644 common/upmpreprocessor.cpp
+ delete mode 100644 common/upmpreprocessor.h
+ create mode 100644 registeredQDbus/common.h
+ create mode 100644 registeredQDbus/conf/extend-config/Lenovo.config
+ create mode 100644 registeredQDbus/conf/extend-config/bxc.config
+ create mode 100644 registeredQDbus/conf/upm-hardware-global.conf
+ create mode 100644 registeredQDbus/cpu-control/upmcpucontrol.cpp
+ create mode 100644 registeredQDbus/cpu-control/upmcpucontrol.h
+ create mode 100644 registeredQDbus/cpu-control/upmcpucoreinfo.cpp
+ create mode 100644 registeredQDbus/cpu-control/upmcpucoreinfo.h
+ create mode 100644 registeredQDbus/cpu-control/upmcpuoccupy.cpp
+ create mode 100644 registeredQDbus/cpu-control/upmcpuoccupy.h
+ create mode 100644 registeredQDbus/hardware-power-control/hardwarepowercontrol.cpp
+ create mode 100644 registeredQDbus/hardware-power-control/hardwarepowercontrol.h
+ create mode 100644 registeredQDbus/upmcommonfile.cpp
+ create mode 100644 registeredQDbus/upmcommonfile.h
+ create mode 100644 registeredQDbus/upmcustomhardwareconfig.cpp
+ create mode 100644 registeredQDbus/upmcustomhardwareconfig.h
+
+diff --git a/PowerManagementDaemon/PowerManagementDaemon.pro b/PowerManagementDaemon/PowerManagementDaemon.pro
+index 245f2ff..903a624 100644
+--- a/PowerManagementDaemon/PowerManagementDaemon.pro
++++ b/PowerManagementDaemon/PowerManagementDaemon.pro
+@@ -1,6 +1,7 @@
+ QT       += core gui dbus network
+ 
+ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
++
+ TARGET = ukui-powermanagement
+ 
+ CONFIG += c++11 link_pkgconfig
+@@ -55,12 +56,12 @@ qm_files.CONFIG = no_check_exist
+ INSTALLS += qm_files
+ 
+ DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
+-include($$PWD/../common/common.pri)
+ 
+ SOURCES += \
+     main.cpp \
+     upm-common-dbus/upm_commondbus.cpp \
+     upm-control-dbus/upm_controldbus.cpp \
++    upm-gsettings/upm_customdefaultgsettings.cpp \
+     upm-gsettings/upm_gsettings.cpp \
+     upm-upower-dbus/upm_upowerdbus.cpp \
+     upm-upower-dbus/upowerbatterydbus.cpp \
+@@ -80,6 +81,7 @@ HEADERS += \
+     common.h \
+     upm-common-dbus/upm_commondbus.h \
+     upm-control-dbus/upm_controldbus.h \
++    upm-gsettings/upm_customdefaultgsettings.h \
+     upm-gsettings/upm_gsettings.h \
+     upm-upower-dbus/upm_upowerdbus.h \
+     upm-upower-dbus/upowerbatterydbus.h \
+@@ -109,11 +111,16 @@ conf.files += resources/org.ukui.power-manager.gschema.xml
+ conf.path=/usr/share/glib-2.0/schemas/
+ INSTALLS += conf
+ 
+-upmConf.files += resources/upm-global.conf
+-upmConf.path = /etc/ukui/ukui-power-manager
++upmGsettingsGlobalConf.files += resources/upm-gsettings-global.conf
++upmGsettingsGlobalConf.path = /usr/share/ukui/ukui-power-manager/
++
++upmGsettingsExtendConf.files += resources/extend-config/Inspur.config
++upmGsettingsExtendConf.files += resources/extend-config/GreatWall.config
++upmGsettingsExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-gsettings-extend.d/
+ 
+-INSTALLS += upmConf
++INSTALLS += upmGsettingsGlobalConf upmGsettingsExtendConf
+ 
+ xorg.files += resources/10-monitor.conf
+ xorg.path = /usr/share/X11/xorg.conf.d/
+ INSTALLS += xorg
++
+diff --git a/PowerManagementDaemon/common.h b/PowerManagementDaemon/common.h
+index f048112..d9af591 100644
+--- a/PowerManagementDaemon/common.h
++++ b/PowerManagementDaemon/common.h
+@@ -22,6 +22,7 @@
+ #include "upm-control-dbus/upm_controldbus.h"
+ #include "upm-upower-dbus/upm_upowerdbus.h"
+ #include "upm-gsettings/upm_gsettings.h"
++#include "upm-gsettings/upm_customdefaultgsettings.h"
+ #include "upm-common-dbus/upm_commondbus.h"
+ 
+ #include "upm_checkconfig.h"
+@@ -41,8 +42,9 @@
+ #define DEFAULE_PERCENTAGE_ACTION       5
+ #define DEFAULE_SLEEP_DISPLAY_TIME      600
+ #define DEFAULE_SLEEP_COMPUTER_TIME     900
++#define DEFAULE_IDLE_BRIGHTNESS         70
+ 
+-enum policy
++enum power_policy
+ {
+     power_policy_performance = 0,
+     power_policy_balance,
+diff --git a/PowerManagementDaemon/main.cpp b/PowerManagementDaemon/main.cpp
+index 6b6d69b..436034a 100644
+--- a/PowerManagementDaemon/main.cpp
++++ b/PowerManagementDaemon/main.cpp
+@@ -19,7 +19,6 @@
+ #include <ukui-log4qt.h>
+ 
+ #include "upm_daemon.h"
+-#include "upmpreprocessor.h"
+ 
+ int main(int argc, char *argv[])
+ {
+@@ -32,9 +31,6 @@ int main(int argc, char *argv[])
+         qDebug() << "load ukui-power-manager-tray qm file error";
+     }
+ 
+-    UpmPreprocessor upp;
+-    upp.start();
+-
+     UpmDaemon upmDaemon;
+ 
+     return a.exec();
+diff --git a/PowerManagementDaemon/resources/extend-config/GreatWall.config b/PowerManagementDaemon/resources/extend-config/GreatWall.config
+new file mode 100644
+index 0000000..e3710ea
+--- /dev/null
++++ b/PowerManagementDaemon/resources/extend-config/GreatWall.config
+@@ -0,0 +1,5 @@
++[Brand-generic-config]
++#powerPolicyAc = 0
++#powerPolicyBattery = 2
++
++[product]
+diff --git a/PowerManagementDaemon/resources/extend-config/Inspur.config b/PowerManagementDaemon/resources/extend-config/Inspur.config
+new file mode 100644
+index 0000000..df74060
+--- /dev/null
++++ b/PowerManagementDaemon/resources/extend-config/Inspur.config
+@@ -0,0 +1,9 @@
++[Brand-generic-config]
++#powerPolicyAc = 1
++#powerPolicyBattery = 1
++
++[product]
++#使用电池时，系统进入空闲状态，降低显示器亮度，降低为当前值的百分之多少，当值为100时，不降低亮度
++#idleBrightness = 100
++#系统进入空闲状态，策略配置为节能模式
++#idlePowerPolicyAuto = 1
+diff --git a/PowerManagementDaemon/resources/org.ukui.power-manager.gschema.xml b/PowerManagementDaemon/resources/org.ukui.power-manager.gschema.xml
+index a19e2c6..d2077d4 100644
+--- a/PowerManagementDaemon/resources/org.ukui.power-manager.gschema.xml
++++ b/PowerManagementDaemon/resources/org.ukui.power-manager.gschema.xml
+@@ -83,7 +83,7 @@
+         <description>The percentage to reduce the keyboard backlight by when idle. For example, if set to '60', the backlight will be cut by 40% when idle. Legal values are between 0 and 100.</description>
+     </key>
+     <key name="idle-brightness" type="i">
+-      <default>100</default>
++      <default>70</default>
+       <summary>The brightness of the screen when idle</summary>
+       <description>This is the laptop panel screen brightness used when the session is idle. Only valid when use-time-for-policy is true.</description>
+     </key>
+@@ -127,7 +127,6 @@
+       <summary>LCD brightness when on BAT</summary>
+       <description>The brightness of the display when on BAT power. Possible values are between 0.0 and 100.0.</description>
+     </key>
+-
+     <key name="button-suspend" enum="org.ukui.power-manager.ActionType">
+       <default>'suspend'</default>
+       <summary>Suspend button action</summary>
+@@ -350,6 +349,10 @@
+       <default>false</default>
+       <summary>If power policy mode should be auto switched when plugged in and out</summary>
+     </key>
++    <key name="idle-power-policy-auto" type="b">
++      <default>false</default>
++      <summary>Switch to a lower power policy when the system is idle</summary>
++    </key>
+     <key name="power-policy-mode" type="i">
+       <default>2</default>
+       <summary>power policy mode</summary>
+diff --git a/PowerManagementDaemon/resources/upm-global.conf b/PowerManagementDaemon/resources/upm-global.conf
+deleted file mode 100644
+index 991f5b5..0000000
+--- a/PowerManagementDaemon/resources/upm-global.conf
++++ /dev/null
+@@ -1,14 +0,0 @@
+-[power-mode-default-balance]
+-boardName = ":rnNL203B:,:rnNZ252B-Inspur:,:rnNF251B-Inspur:,:rnNF251D-Inspur:"
+-
+-[lenovo_backlight]
+-boardName = ":rnLXKT-ZXE-N70:,:rnLXKT-ZXEG-N6:"
+-
+-[iic-white-list]
+-boardName = ""
+-
+-[pci-white-list]
+-boardName = ""
+-
+-[sata-white-list]
+-boardName = ""
+diff --git a/PowerManagementDaemon/resources/upm-gsettings-global.conf b/PowerManagementDaemon/resources/upm-gsettings-global.conf
+new file mode 100644
+index 0000000..97a0867
+--- /dev/null
++++ b/PowerManagementDaemon/resources/upm-gsettings-global.conf
+@@ -0,0 +1,10 @@
++[default-policy-ac]
++#balanceModeBoardName = ":rnNL203B:,:rnEM_KX_819_V20_D:"
++#powersaveModeBoardName = ""
++
++[default-policy-battery]
++#balanceModeBoardName = ":rnNL203B:,:rnEM_KX_819_V20_D:"
++#powersaveModeBoardName = ":rnToBesyncedwithFRU:"
++
++
++
+diff --git a/PowerManagementDaemon/upm-gsettings/upm_customdefaultgsettings.cpp b/PowerManagementDaemon/upm-gsettings/upm_customdefaultgsettings.cpp
+new file mode 100644
+index 0000000..3f7081e
+--- /dev/null
++++ b/PowerManagementDaemon/upm-gsettings/upm_customdefaultgsettings.cpp
+@@ -0,0 +1,227 @@
++/*
++ * Copyright 2024 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#include "upm_customdefaultgsettings.h"
++#include "upm_gsettings.h"
++
++#include <QDebug>
++#include <QDir>
++#include <QFileInfo>
++
++enum power_policy
++{
++    power_policy_performance = 0,
++    power_policy_balance,
++    power_policy_powersave,
++    power_policy_unknown
++};
++
++UpmCustomDefaultGsettings::UpmCustomDefaultGsettings(QObject *parent) : QObject(parent)
++{
++    getHardwareInfo();
++
++    m_globalConfig = new QSettings(UPM_GLOBAL_GSETTINGS_CONFIG_FILE, QSettings::IniFormat, this);
++
++    QString extendConfigFilePath;
++    if (true == getExtendConfigFile(extendConfigFilePath)) {
++        m_extendConfig = new QSettings(extendConfigFilePath, QSettings::IniFormat, this);
++        m_extendConfig->beginGroup("product");
++        QStringList productList = m_extendConfig->allKeys();
++        Q_FOREACH (const QString &product, productList) {
++            if (m_hardwareInfo.contains(product, Qt::CaseInsensitive)) {
++                if (1 == m_extendConfig->value(product).toInt()) {
++                    m_productGroup = product;
++                }
++                break;
++            }
++        }
++        m_extendConfig->endGroup();
++    }
++}
++
++UpmCustomDefaultGsettings::~UpmCustomDefaultGsettings() {}
++
++void UpmCustomDefaultGsettings::setUpmCustomDefaultGsettings()
++{
++    QGSettings powerGsettings(POWER_MANAGER_SETTINGS);
++    if (true == powerGsettings.get(PREPROCESS_POWER_MODE)) {
++        return;
++    }
++
++    powerGsettings.set(GSETTINGS_KEY_POWER_POLICY_AC, getCustomDefaultCpuPolicyAc());
++
++    powerGsettings.set(GSETTINGS_KEY_POWER_POLICY_BATTERY, getCustomDefaultCpuPolicyBattery());
++
++    powerGsettings.set(GSETTINGS_KEY_IDLE_BRIGHTNESS, getCustomDefaultIdleBrightness());
++
++    powerGsettings.set(GSETTINGS_KEY_IDLE_POWER_POLICY_AUTO, getCustomDefaultIdlePowerPolicyAuto());
++
++    powerGsettings.set(PREPROCESS_POWER_MODE, true);
++}
++
++void UpmCustomDefaultGsettings::getHardwareInfo()
++{
++    if (false == readAll(UPM_HARDWARE_INFO_FILE, m_hardwareInfo)) {
++        qDebug() << "get hardware info failed";
++    }
++}
++
++int UpmCustomDefaultGsettings::getCustomDefaultCpuPolicyAc()
++{
++    if (true == getGlobalCpuDefaultPolicy(UPM_GROUP_DEFAULT_POLICY_AC,
++                                          UPM_KEY_BALANCE_MODE_BOARD_NAME)) {
++        return power_policy_balance;
++    }
++    if (true == getGlobalCpuDefaultPolicy(UPM_GROUP_DEFAULT_POLICY_AC,
++                                          UPM_KEY_POWERSAVE_MODE_BOARD_NAME)) {
++        return power_policy_powersave;
++    }
++
++    if (nullptr != m_extendConfig) {
++        QVariant value;
++        int cpuPolicy = power_policy_performance;
++        if (true == readConfig(m_extendConfig,
++                               UPM_GROUP_EXTEND_BRAND_GENERIC_CONFIG,
++                               GSETTINGS_KEY_POWER_POLICY_AC, value)) {
++            cpuPolicy = value.toInt();
++        }
++        if (true == readConfig(m_extendConfig, m_productGroup,
++                               GSETTINGS_KEY_POWER_POLICY_AC, value)) {
++            cpuPolicy = value.toInt();
++        }
++        return cpuPolicy;
++    }
++    return power_policy_performance;
++}
++
++int UpmCustomDefaultGsettings::getCustomDefaultCpuPolicyBattery()
++{
++    if (true == getGlobalCpuDefaultPolicy(UPM_GROUP_DEFAULT_POLICY_BATTERY,
++                                          UPM_KEY_BALANCE_MODE_BOARD_NAME)) {
++        return power_policy_balance;
++    }
++    if (true == getGlobalCpuDefaultPolicy(UPM_GROUP_DEFAULT_POLICY_BATTERY,
++                                          UPM_KEY_POWERSAVE_MODE_BOARD_NAME)) {
++        return power_policy_powersave;
++    }
++
++    if (nullptr != m_extendConfig) {
++        QVariant value;
++        int cpuPolicy = power_policy_performance;
++        if (true == readConfig(m_extendConfig,
++                               UPM_GROUP_EXTEND_BRAND_GENERIC_CONFIG,
++                               GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
++            cpuPolicy = value.toInt();
++        }
++        if (true == readConfig(m_extendConfig, m_productGroup,
++                               GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
++            cpuPolicy = value.toInt();
++        }
++        return cpuPolicy;
++    }
++    return power_policy_performance;
++}
++
++int UpmCustomDefaultGsettings::getCustomDefaultIdleBrightness()
++{
++    if (nullptr != m_extendConfig) {
++        QVariant value;
++        if (true == readConfig(m_extendConfig, m_productGroup,
++                               GSETTINGS_KEY_IDLE_BRIGHTNESS, value)) {
++            return value.toInt();
++        }
++    }
++    return 70;
++}
++
++bool UpmCustomDefaultGsettings::getCustomDefaultIdlePowerPolicyAuto()
++{
++    if (nullptr != m_extendConfig) {
++        QVariant value;
++        if (true == readConfig(m_extendConfig, m_productGroup,
++                               GSETTINGS_KEY_IDLE_POWER_POLICY_AUTO, value)) {
++            if (1 == value.toInt()) {
++                return true;
++            }
++        }
++    }
++    return false;
++}
++
++bool UpmCustomDefaultGsettings::getGlobalCpuDefaultPolicy(const QString &group, const QString &key)
++{
++    QVariant value;
++    if (true == readConfig(m_globalConfig, group, key, value)) {
++        QStringList boards = value.toString().split(",");
++        Q_FOREACH (const QString &board, boards) {
++            if (m_hardwareInfo.contains(board, Qt::CaseInsensitive) && !board.isEmpty()) {
++                return true;
++            }
++        }
++    }
++    return false;
++}
++
++bool UpmCustomDefaultGsettings::readConfig(
++        QSettings *settings,
++        const QString &group,
++        const QString &key,
++        QVariant &value)
++{
++    if (nullptr == settings) {
++        return false;
++    }
++    settings->beginGroup(group);
++    value = settings->value(key, UPM_NO_THIS_KEY);
++    settings->endGroup();
++
++    if (UPM_NO_THIS_KEY == value.toString()) {
++        return false;
++    }
++    return true;
++}
++
++bool UpmCustomDefaultGsettings::getExtendConfigFile(QString &configFilePath)
++{
++    QDir extendConfigDir(UPM_EXTEND_GSETTINGS_CONFIG_PATH);
++
++    if (true == extendConfigDir.exists()) {
++        QStringList extendConfigs = extendConfigDir.entryList(QDir::Files | QDir::NoDotAndDotDot);
++        Q_FOREACH (const QString &extendConfig, extendConfigs) {
++            QStringList fileName = extendConfig.split(".");
++            if (m_hardwareInfo.contains(fileName[0], Qt::CaseInsensitive)) {
++                configFilePath = QString(UPM_EXTEND_GSETTINGS_CONFIG_PATH) + extendConfig;
++                return true;
++            }
++        }
++    }
++    return false;
++}
++
++bool UpmCustomDefaultGsettings::readAll(const QString &filePath, QString &content)
++{
++    QFile file(filePath);
++    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
++        qDebug() << "read file error :" << filePath;
++        return false;
++    }
++
++    content = file.readAll();
++    file.close();
++
++    return true;
++}
+diff --git a/PowerManagementDaemon/upm-gsettings/upm_customdefaultgsettings.h b/PowerManagementDaemon/upm-gsettings/upm_customdefaultgsettings.h
+new file mode 100644
+index 0000000..2662dcf
+--- /dev/null
++++ b/PowerManagementDaemon/upm-gsettings/upm_customdefaultgsettings.h
+@@ -0,0 +1,72 @@
++/*
++ * Copyright 2024 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#ifndef UPMCUSTOMDEFAULTGSETTINGS_H
++#define UPMCUSTOMDEFAULTGSETTINGS_H
++
++#include <QObject>
++#include <QGSettings>
++#include <QSettings>
++
++#define UPM_NO_THIS_KEY    QStringLiteral("no-this-key")
++
++#define UPM_HARDWARE_INFO_FILE            QStringLiteral("/sys/class/dmi/id/modalias")
++#define UPM_GLOBAL_GSETTINGS_CONFIG_FILE  QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-gsettings-global.conf")
++#define UPM_EXTEND_GSETTINGS_CONFIG_PATH  QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-gsettings-extend.d/")
++
++#define UPM_GROUP_DEFAULT_POLICY_AC          QStringLiteral("default-policy-ac")
++#define UPM_GROUP_DEFAULT_POLICY_BATTERY     QStringLiteral("default-policy-battery")
++
++#define UPM_KEY_BALANCE_MODE_BOARD_NAME      QStringLiteral("balanceModeBoardName")
++#define UPM_KEY_POWERSAVE_MODE_BOARD_NAME    QStringLiteral("powersaveModeBoardName")
++
++#define UPM_GROUP_EXTEND_BRAND_GENERIC_CONFIG   QStringLiteral("Brand-generic-config")
++
++class UpmCustomDefaultGsettings : public QObject
++{
++    Q_OBJECT
++public:
++    explicit UpmCustomDefaultGsettings(QObject *parent = nullptr);
++    ~UpmCustomDefaultGsettings();
++
++    void setUpmCustomDefaultGsettings();
++
++private:
++    QString m_hardwareInfo = "";
++    QSettings *m_globalConfig = nullptr;
++    QSettings *m_extendConfig = nullptr;
++    QString m_productGroup = "";
++
++    void getHardwareInfo();
++
++    int getCustomDefaultCpuPolicyAc();
++    int getCustomDefaultCpuPolicyBattery();
++    int getCustomDefaultIdleBrightness();
++    bool getCustomDefaultIdlePowerPolicyAuto();
++
++    bool getGlobalCpuDefaultPolicy(const QString &group, const QString &key);
++
++    bool readConfig(QSettings *settings, const QString &group,
++                    const QString &key, QVariant &value);
++    bool getExtendConfigFile(QString &configFilePath);
++    bool readAll(const QString &filePath, QString &content);
++
++signals:
++
++};
++
++#endif // UPMCUSTOMDEFAULTGSETTINGS_H
+diff --git a/PowerManagementDaemon/upm-gsettings/upm_gsettings.cpp b/PowerManagementDaemon/upm-gsettings/upm_gsettings.cpp
+index a1d4018..802b58d 100644
+--- a/PowerManagementDaemon/upm-gsettings/upm_gsettings.cpp
++++ b/PowerManagementDaemon/upm-gsettings/upm_gsettings.cpp
+@@ -137,6 +137,11 @@ void UpmGsettings::initGsettingsConfig()
+     addConfigMonitor(GSETTINGS_KEY_SLEEP_COMPUTER_BATTERY,
+                      &UpmGsettings::sleepComputerBatteryChanged);
+ 
++    addConfigMonitor(GSETTINGS_KEY_IDLE_BRIGHTNESS,
++                     &UpmGsettings::idleBrightnessChanged);
++    addConfigMonitor(GSETTINGS_KEY_IDLE_POWER_POLICY_AUTO,
++                     &UpmGsettings::idlePowerPolicyAutoChanged);
++
+     addConfigMonitor(GSETTINGS_KEY_BUTTON_LID_AC,
+                      &UpmGsettings::buttonLidAcChanged);
+     addConfigMonitor(GSETTINGS_KEY_BUTTON_LID_BATTERY,
+diff --git a/PowerManagementDaemon/upm-gsettings/upm_gsettings.h b/PowerManagementDaemon/upm-gsettings/upm_gsettings.h
+index a514a9a..62d7268 100644
+--- a/PowerManagementDaemon/upm-gsettings/upm_gsettings.h
++++ b/PowerManagementDaemon/upm-gsettings/upm_gsettings.h
+@@ -33,9 +33,15 @@
+ //空闲关闭显示器
+ #define GSETTINGS_KEY_SLEEP_DISPLAY_AC         "sleepDisplayAc"
+ #define GSETTINGS_KEY_SLEEP_DISPLAY_BATTERY    "sleepDisplayBattery"
++
+ //空闲睡眠
+ #define GSETTINGS_KEY_SLEEP_COMPUTER_AC        "sleepComputerAc"
+ #define GSETTINGS_KEY_SLEEP_COMPUTER_BATTERY   "sleepComputerBattery"
++//空闲降低屏幕亮度
++#define GSETTINGS_KEY_IDLE_BRIGHTNESS          "idleBrightness"        //空闲状态亮度,降低为当前值的百分之多少
++//空闲时切换电源策略
++#define GSETTINGS_KEY_IDLE_POWER_POLICY_AUTO   "idlePowerPolicyAuto"
++
+ //盒盖事件触发操作
+ #define GSETTINGS_KEY_BUTTON_LID_AC            "buttonLidAc"
+ #define GSETTINGS_KEY_BUTTON_LID_BATTERY       "buttonLidBattery"
+@@ -59,6 +65,7 @@
+ //亮度值
+ #define GSETTINGS_KEY_BRIGHTNESS_AC            "brightnessAc"
+ 
++#define PREPROCESS_POWER_MODE   "preprocessPowerMode"
+ //process gsettings 配置
+ #define PROCESS_MANAGER_SETTINGS   "org.ukui.process-manager"
+ #define GSETTINGS_KEY_RESOURCE_LIMIT_ENABLED   "resourceLimitEnabled"
+@@ -101,6 +108,9 @@ signals:
+     void sleepComputerAcChanged(QVariant);
+     void sleepComputerBatteryChanged(QVariant);
+ 
++    void idleBrightnessChanged(QVariant);
++    void idlePowerPolicyAutoChanged(QVariant);
++
+     void buttonLidAcChanged(QVariant);
+     void buttonLidBatteryChanged(QVariant);
+ 
+diff --git a/PowerManagementDaemon/upm-upower-dbus/upm_upowerdbus.cpp b/PowerManagementDaemon/upm-upower-dbus/upm_upowerdbus.cpp
+index 745dcad..eeabf72 100644
+--- a/PowerManagementDaemon/upm-upower-dbus/upm_upowerdbus.cpp
++++ b/PowerManagementDaemon/upm-upower-dbus/upm_upowerdbus.cpp
+@@ -92,181 +92,52 @@ bool UpmUpowerDBus::getBatteryOnlineState()
+     return m_upowerDBus->getBatteryOnlineState();
+ }
+ 
+-QString UpmUpowerDBus::getUpowerDaemonVersion()
+-{
+-    return m_upowerDBus->getUpowerDaemonVersion();
+-}
+-
+-int UpmUpowerDBus::getBatteryNum()
+-{
+-    return m_batteryDBusVector.size();
+-}
+-
+-int UpmUpowerDBus::getLinePowerNum()
+-{
+-    return m_linePowerDBusVector.size();
+-}
+-
+-int UpmUpowerDBus::getBatteryState(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getBatteryState();
+-}
+-
+-double UpmUpowerDBus::getOneBatteryPercentage(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getBatteryPercentage();
+-}
+-
+-double UpmUpowerDBus::getBatteryPercentage()
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-
+-    double percentage = 0.0;
+-    for (int index = 0; index < m_batteryDBusVector.size(); ++index) {
+-        percentage += m_batteryDBusVector.at(index)->getBatteryPercentage();
+-    }
+-
+-    return percentage / m_batteryDBusVector.size();
+-}
+-
+-double UpmUpowerDBus::calcBatteryPercentage()
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-
+-    double energyNow = 0.0;
+-    double energyFull = 0.0;
+-    for (int index = 0; index < m_batteryDBusVector.size(); ++index) {
+-        energyNow += m_batteryDBusVector.at(index)->getEnergyNow();
+-        energyFull += m_batteryDBusVector.at(index)->getEnergyFull();
+-    }
+-
+-    if (0 == energyFull) {
+-        return 0;
+-    }
+-
+-    return energyNow / energyFull * 100;
+-}
+-
+-double UpmUpowerDBus::getEnergyNow(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getEnergyNow();
+-}
+-
+-double UpmUpowerDBus::getEnergyFull(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getEnergyFull();
+-}
+-
+-double UpmUpowerDBus::getEnergyFullDesign(int index)
++bool UpmUpowerDBus::hasBattery()
+ {
+     if (0 == m_batteryDBusVector.size()) {
+-        return 0;
++        return false;
+     }
+-    return m_batteryDBusVector.at(index)->getEnergyFullDesign();
+-}
+ 
+-double UpmUpowerDBus::getEnergyRate(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
++    for (int batteryNum = 0; batteryNum < m_batteryDBusVector.size(); ++batteryNum) {
++        if (true == batteryIsPresent(batteryNum)) {
++            qInfo() << "Equipment has battery";
++            return true;
++        }
+     }
+-    return m_batteryDBusVector.at(index)->getEnergyRate();
++    qInfo() << "Equipment no battery";
++    return false;
+ }
+ 
+-qlonglong UpmUpowerDBus::getTimeToFull(int index)
++bool UpmUpowerDBus::batteryIsPresent(int index)
+ {
+     if (0 == m_batteryDBusVector.size()) {
+-        return 0;
++        return false;
+     }
+-    return m_batteryDBusVector.at(index)->getTimeToFull();
++    return m_batteryDBusVector.at(index)->batteryIsPresent();
+ }
+ 
+-qlonglong UpmUpowerDBus::getTimeToEmpty(int index)
++int UpmUpowerDBus::getBatteryNum()
+ {
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getTimeToEmpty();
++    return m_batteryDBusVector.size();
+ }
+ 
+-double UpmUpowerDBus::getBatteryTemperature(int index)
++int UpmUpowerDBus::getLinePowerNum()
+ {
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getBatteryTemperature();
++    return m_linePowerDBusVector.size();
+ }
+ 
+-int UpmUpowerDBus::getWarninglevel(int index)
++double UpmUpowerDBus::getBatteryPercentage()
+ {
+     if (0 == m_batteryDBusVector.size()) {
+         return 0;
+     }
+-    return m_batteryDBusVector.at(index)->getWarninglevel();
+-}
+-
+-QString UpmUpowerDBus::getBatteryVendor(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return "unknown";
+-    }
+-    return m_batteryDBusVector.at(index)->getBatteryVendor();
+-}
+-
+-QString UpmUpowerDBus::getBatteryModel(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return "unknown";
+-    }
+-    return m_batteryDBusVector.at(index)->getBatteryModel();
+-}
+-
+-QString UpmUpowerDBus::getOneBatteryIconName(int index)
+-{
+-    if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
+-        return "battery-level-0-charging-symbolic";
+-    }
+-    double percentage = m_batteryDBusVector.at(index)->getBatteryPercentage();
+-
+-    if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
+-        m_batteryIconName = QString("battery-level-%1-charging-symbolic").arg((int)percentage / 10 * 10);
+-    } else {
+-        m_batteryIconName = QString("battery-level-%1-symbolic").arg((int)percentage / 10 * 10);
+-    }
+-
+-    return m_batteryIconName;
+-}
+-
+-QString UpmUpowerDBus::getBatteryIconName()
+-{
+-    if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
+-        return "battery-level-0-charging-symbolic";
+-    }
+ 
+-    double percentage = getBatteryPercentage();
+-    if (true == getAcOnlineState()) {
+-        m_batteryIconName = QString("battery-level-%1-charging-symbolic").arg((int)percentage / 10 * 10);
+-    } else {
+-        m_batteryIconName = QString("battery-level-%1-symbolic").arg((int)percentage / 10 * 10);
++    double percentage = 0.0;
++    for (int index = 0; index < m_batteryDBusVector.size(); ++index) {
++        percentage += m_batteryDBusVector.at(index)->getBatteryPercentage();
+     }
+ 
+-    return m_batteryIconName;
++    return percentage / m_batteryDBusVector.size();
+ }
+ 
+ bool UpmUpowerDBus::getAcOnlineState()
+diff --git a/PowerManagementDaemon/upm-upower-dbus/upm_upowerdbus.h b/PowerManagementDaemon/upm-upower-dbus/upm_upowerdbus.h
+index 79f2a3f..884f64e 100644
+--- a/PowerManagementDaemon/upm-upower-dbus/upm_upowerdbus.h
++++ b/PowerManagementDaemon/upm-upower-dbus/upm_upowerdbus.h
+@@ -66,44 +66,16 @@ public slots:
+ 
+     bool getBatteryOnlineState();
+ 
+-    QString getUpowerDaemonVersion();
++    bool hasBattery();
++
++    bool batteryIsPresent(int index = 0);
+ 
+     int getBatteryNum();
+ 
+     int getLinePowerNum();
+ 
+-    int getBatteryState(int index = 0);
+-
+-    double getOneBatteryPercentage(int index = 0);
+-
+     double getBatteryPercentage();
+ 
+-    double calcBatteryPercentage();
+-
+-    double getEnergyNow(int index = 0);
+-
+-    double getEnergyFull(int index = 0);
+-
+-    double getEnergyFullDesign(int index = 0);
+-
+-    double getEnergyRate(int index = 0);
+-
+-    qlonglong getTimeToFull(int index = 0);
+-
+-    qlonglong getTimeToEmpty(int index = 0);
+-
+-    double getBatteryTemperature(int index = 0);
+-
+-    int getWarninglevel(int index = 0);
+-
+-    QString getBatteryVendor(int index = 0);
+-
+-    QString getBatteryModel(int index = 0);
+-
+-    QString getOneBatteryIconName(int index = 0);
+-
+-    QString getBatteryIconName();
+-
+     bool getAcOnlineState();
+ };
+ 
+diff --git a/PowerManagementDaemon/upm-upower-dbus/upowerbatterydbus.cpp b/PowerManagementDaemon/upm-upower-dbus/upowerbatterydbus.cpp
+index 8a42516..61ea8f0 100644
+--- a/PowerManagementDaemon/upm-upower-dbus/upowerbatterydbus.cpp
++++ b/PowerManagementDaemon/upm-upower-dbus/upowerbatterydbus.cpp
+@@ -47,40 +47,14 @@ void UpowerBatteryDBus::dealBatteryPropertiesMessage(QDBusMessage msg)
+ 
+     QStringList batteryInfoChangedList;
+ 
+-    if (map.contains("State")) {
+-        m_batteryState = map.value(QString("State")).toInt();
+-        batteryInfoChangedList.append("State");
+-    }
+     if (map.contains("Percentage")) {
+         m_percentage = map.value(QString("Percentage")).toDouble();
+         batteryInfoChangedList.append("Percentage");
+     }
+-    if (map.contains("Energy")) {
+-        m_energy = map.value(QString("Energy")).toDouble();
+-        batteryInfoChangedList.append("Energy");
+-    }
+-    if (map.contains("EnergyRate")) {
+-        m_energyRate = map.value(QString("EnergyRate")).toDouble();
+-        batteryInfoChangedList.append("EnergyRate");
+-    }
+-    if (map.contains("TimeToFull")) {
+-        m_timeToFull = map.value(QString("TimeToFull")).toLongLong();
+-        batteryInfoChangedList.append("TimeToFull");
+-    }
+-    if (map.contains("TimeToEmpty")) {
+-        m_timeToEmpty = map.value(QString("TimeToEmpty")).toLongLong();
+-        batteryInfoChangedList.append("TimeToEmpty");
+-    }
+-    if (map.contains("Temperature")) {
+-        m_temperature = map.value(QString("Temperature")).toDouble();
+-        batteryInfoChangedList.append("Temperature");
+-    }
+-    if (map.contains("WarningLevel")) {
+-        m_warninglevel = map.value(QString("WarningLevel")).toInt();
+-        batteryInfoChangedList.append("WarningLevel");
+-    }
+ 
+-    emit batteryInfoChanged(m_batteryId, batteryInfoChangedList);
++    if (0 != batteryInfoChangedList.size()) {
++        emit batteryInfoChanged(m_batteryId, batteryInfoChangedList);
++    }
+ }
+ 
+ void UpowerBatteryDBus::initBatteryInfo()
+@@ -92,24 +66,14 @@ void UpowerBatteryDBus::initBatteryInfo()
+         QMap<QString, QVariant> map;
+         dbusArgs >> map;
+ 
+-        m_batteryState = map.value(QString("State")).toInt();
++        m_batteryPresent = map.value(QString("IsPresent")).toBool();
+         m_percentage = map.value(QString("Percentage")).toDouble();
+-        m_energy = map.value(QString("Energy")).toDouble();
+-        m_energyFull = map.value(QString("EnergyFull")).toDouble();
+-        m_energyFullDesign = map.value(QString("EnergyFullDesign")).toDouble();
+-        m_energyRate = map.value(QString("EnergyRate")).toDouble();
+-        m_timeToFull = map.value(QString("TimeToFull")).toLongLong();
+-        m_timeToEmpty = map.value(QString("TimeToEmpty")).toLongLong();
+-        m_temperature = map.value(QString("Temperature")).toDouble();
+-        m_warninglevel = map.value(QString("WarningLevel")).toInt();
+-        m_vendor = map.value(QString("Vendor")).toString();
+-        m_model = map.value(QString("Model")).toString();
+     }
+ }
+ 
+-int UpowerBatteryDBus::getBatteryState()
++bool UpowerBatteryDBus::batteryIsPresent()
+ {
+-    return m_batteryState;
++    return m_batteryPresent;
+ }
+ 
+ double UpowerBatteryDBus::getBatteryPercentage()
+@@ -117,56 +81,6 @@ double UpowerBatteryDBus::getBatteryPercentage()
+     return m_percentage;
+ }
+ 
+-double UpowerBatteryDBus::getEnergyNow()
+-{
+-    return m_energy;
+-}
+-
+-double UpowerBatteryDBus::getEnergyFull()
+-{
+-    return m_energyFull;
+-}
+-
+-double UpowerBatteryDBus::getEnergyFullDesign()
+-{
+-    return m_energyFullDesign;
+-}
+-
+-double UpowerBatteryDBus::getEnergyRate()
+-{
+-    return m_energyRate;
+-}
+-
+-qlonglong UpowerBatteryDBus::getTimeToFull()
+-{
+-    return m_timeToFull;
+-}
+-
+-qlonglong UpowerBatteryDBus::getTimeToEmpty()
+-{
+-    return m_timeToEmpty;
+-}
+-
+-double UpowerBatteryDBus::getBatteryTemperature()
+-{
+-    return m_temperature;
+-}
+-
+-int UpowerBatteryDBus::getWarninglevel()
+-{
+-    return m_warninglevel;
+-}
+-
+-QString UpowerBatteryDBus::getBatteryVendor()
+-{
+-    return m_vendor;
+-}
+-
+-QString UpowerBatteryDBus::getBatteryModel()
+-{
+-    return m_model;
+-}
+-
+ void UpowerBatteryDBus::refreshBatteryInfo()
+ {
+     QDBusInterface dBusInterface("org.freedesktop.UPower",
+diff --git a/PowerManagementDaemon/upm-upower-dbus/upowerbatterydbus.h b/PowerManagementDaemon/upm-upower-dbus/upowerbatterydbus.h
+index ea0c514..aa3875b 100644
+--- a/PowerManagementDaemon/upm-upower-dbus/upowerbatterydbus.h
++++ b/PowerManagementDaemon/upm-upower-dbus/upowerbatterydbus.h
+@@ -37,30 +37,10 @@ private:
+ 
+     QDBusInterface *m_DBusInterface;
+ 
+-    int m_batteryState;
++    bool m_batteryPresent;
+ 
+     double m_percentage;
+ 
+-    double m_energy;
+-
+-    double m_energyFull;
+-
+-    double m_energyFullDesign;
+-
+-    double m_energyRate;
+-
+-    qlonglong m_timeToFull;
+-
+-    qlonglong m_timeToEmpty;
+-
+-    double m_temperature;
+-
+-    int m_warninglevel;
+-
+-    QString m_vendor;
+-
+-    QString m_model;
+-
+ signals:
+     void batteryInfoChanged(int, QStringList);
+ 
+@@ -68,18 +48,10 @@ private slots:
+     void dealBatteryPropertiesMessage(QDBusMessage);
+ 
+ public:
+-    int getBatteryState();
++    bool batteryIsPresent();
++
+     double getBatteryPercentage();
+-    double getEnergyNow();
+-    double getEnergyFull();
+-    double getEnergyFullDesign();
+-    double getEnergyRate();
+-    qlonglong getTimeToFull();
+-    qlonglong getTimeToEmpty();
+-    double getBatteryTemperature();
+-    int getWarninglevel();
+-    QString getBatteryVendor();
+-    QString getBatteryModel();
++
+     void refreshBatteryInfo();
+ };
+ 
+diff --git a/PowerManagementDaemon/upm_checkconfig.cpp b/PowerManagementDaemon/upm_checkconfig.cpp
+index 18981b7..c90cc99 100644
+--- a/PowerManagementDaemon/upm_checkconfig.cpp
++++ b/PowerManagementDaemon/upm_checkconfig.cpp
+@@ -62,9 +62,11 @@ QVariant UpmCheckConfig::checkConfig(
+                 qDebug() << "sync gsettings config:" << configName
+                          << "action:" << tempValue;
+             } else {
+-                UpmGsettings::self()->setGsettingsConfig(configName, tempValue);
+-                qDebug() << "sync sytstem config:" << configName
+-                         << "action:" << tempValue;
++                if (tempValue != gsettingsValue) {
++                    UpmGsettings::self()->setGsettingsConfig(configName, tempValue);
++                    qDebug() << "sync sytstem config:" << configName
++                             << "action:" << tempValue;
++                }
+             }
+         } else {
+             if (!tempValue.isNull()) {
+diff --git a/PowerManagementDaemon/upm_daemon.cpp b/PowerManagementDaemon/upm_daemon.cpp
+index 55ad58d..0ff7789 100644
+--- a/PowerManagementDaemon/upm_daemon.cpp
++++ b/PowerManagementDaemon/upm_daemon.cpp
+@@ -21,6 +21,9 @@ static QStringList g_policyList = {"performance", "balance", "powersave"};
+ 
+ UpmDaemon::UpmDaemon(QObject *parent) : QObject(parent)
+ {
++    UpmCustomDefaultGsettings upmCustomDefaultGsettings;
++    upmCustomDefaultGsettings.setUpmCustomDefaultGsettings();
++
+     QStringList valueRange = {QString::number(0), QString::number(3)};
+     m_powerPolicyAc = UpmCheckConfig::checkConfig(
+                 GSETTINGS_KEY_POWER_POLICY_AC,
+@@ -38,14 +41,11 @@ UpmDaemon::UpmDaemon(QObject *parent) : QObject(parent)
+ 
+     if (false == UpmCommonDBus::self()->isCloudPlatform()) {
+         m_systemIdle = new UpmSystemIdle(this);
+-
+-        connect(m_systemIdle, &UpmSystemIdle::brightnessControlSignal,
+-                this, &UpmDaemon::dealBrightnessControlSignal);
+     }
+ 
+     m_fractionalFreezing = new UpmFractionalFreezing(this);
+ 
+-    if (UpmUpowerDBus::self()->getBatteryNum() > 0) {
++    if (true == UpmUpowerDBus::self()->hasBattery()) {
+         m_powerPolicyBattery = UpmCheckConfig::checkConfig(
+                     GSETTINGS_KEY_POWER_POLICY_BATTERY,
+                     power_policy_performance, QVariant::Int,
+@@ -124,11 +124,9 @@ void UpmDaemon::initAcpiSocket()
+     connect(m_socket, &QLocalSocket::readyRead, this, [=]() {
+         QByteArray data = m_socket->readAll();
+         QString str = QString(data).simplified();
+-        qDebug() << "acpi signal is" << str;
+         if (-1 != str.indexOf("thermal_zone LNXTHERM:00 000000f1 00000001", 0, Qt::CaseInsensitive)) {
+             UpmCommonDBus::self()->controlLogin1Manager(LOGIN1_DBUS_SET_HIBERNATE);
+         }
+-        qDebug() << str.indexOf("thermal_zone LNXTHERM:00 000000f1 00000001", 0, Qt::CaseInsensitive);
+     });
+ 
+     m_socket->connectToServer("/var/run/acpid.socket");
+@@ -216,20 +214,3 @@ void UpmDaemon::dealPowerPolicyBatteryBackupChanged(QVariant value)
+         break;
+     }
+ }
+-
+-void UpmDaemon::dealBrightnessControlSignal(int action)
+-{
+-    int percentage = m_brightness->getBrightnessPercentage();
+-
+-    switch (action) {
+-    case REDUCE_BRIGHTNESS:
+-        m_brightness->setBrightnessPercentage(percentage * 0.7);
+-        break;
+-    case INCREASE_BRIGHTNESS:
+-        m_brightness->setBrightnessPercentage(percentage);
+-        break;
+-    default:
+-        break;
+-    }
+-    qDebug() << "brightness control action :" << action;
+-}
+diff --git a/PowerManagementDaemon/upm_daemon.h b/PowerManagementDaemon/upm_daemon.h
+index 7284338..c66d6a3 100644
+--- a/PowerManagementDaemon/upm_daemon.h
++++ b/PowerManagementDaemon/upm_daemon.h
+@@ -62,8 +62,6 @@ private slots:
+     void dealPowerPolicyBatteryChanged(QVariant value);
+     void dealPowerPolicyBatteryBackupChanged(QVariant value);
+ 
+-    void dealBrightnessControlSignal(int action);
+-
+     void dealSystemConfigChanged(const QString, const QString, const QString);
+ };
+ 
+diff --git a/PowerManagementDaemon/upm_lowpower.cpp b/PowerManagementDaemon/upm_lowpower.cpp
+index 96a9843..5d9783d 100644
+--- a/PowerManagementDaemon/upm_lowpower.cpp
++++ b/PowerManagementDaemon/upm_lowpower.cpp
+@@ -104,24 +104,8 @@ void UpmLowPower::dealPercentageLowChanged(QVariant value)
+     m_percentageLow = value.toInt();
+     UpmControlDBus::self()->setUpmSystemConfig(GSETTINGS_KEY_PERCENTAGE_LOW,
+                                                QString::number(m_percentageLow));
+-    double percentage = UpmUpowerDBus::self()->getBatteryPercentage();
+-    if (false == m_batteryLowState) {
+-        if (m_percentageLow >= percentage && percentage > m_percentageAction) {
+-            m_batteryLowState = true;
+-            m_notificationId = UpmCommonDBus::self()->sendNotification(
+-                        tr("Low battery notification"),
+-                        tr("The system enters a low battery state"), true);
+-            UpmCommonDBus::self()->playSystemSound(BATTERY_LOW);
+-            if (true == m_autoEnableBatterySaver) {
+-                UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, true);
+-            }
+-            emit percentageLowSignal(true);
+-        }
+-    } else {
+-        if (percentage > m_percentageLow) {
+-            batteryPercentageRecoveryAction();
+-        }
+-    }
++
++    UpmUpowerDBus::self()->refreshBatteryInfo();
+ }
+ 
+ void UpmLowPower::dealPercentageActionChanged(QVariant value)
+@@ -149,14 +133,16 @@ void UpmLowPower::dealBatterySaveSwitchChanged(QVariant value)
+         }
+     } else {
+         policy = getPowerPolicyBattery(GSETTINGS_KEY_POWER_POLICY_BATTERY_BACKUP);
+-        UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY_BACKUP,
+-                                                 power_policy_unknown);
+-        if (power_policy_powersave != policy) {
+-            UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY, policy);
+-        }
+-        if (true == m_enableReduceBrightness) {
+-            UpmControlDBus::self()->controlPowerManagement(
+-                        UPM_DBUS_METHOD_SET_REDUCE_BACKLIGHT_SWITCH, false);
++        if (power_policy_unknown != policy) {
++            UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY_BACKUP,
++                                                     power_policy_unknown);
++            if (power_policy_powersave != policy) {
++                UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY, policy);
++            }
++            if (true == m_enableReduceBrightness) {
++                UpmControlDBus::self()->controlPowerManagement(
++                            UPM_DBUS_METHOD_SET_REDUCE_BACKLIGHT_SWITCH, false);
++            }
+         }
+     }
+ }
+@@ -210,8 +196,9 @@ void UpmLowPower::batteryPercentageLowAction()
+         double percentage = UpmUpowerDBus::self()->getBatteryPercentage();
+         if (m_percentageLow >= percentage && percentage > m_percentageAction) {
+             m_batteryLowState = true;
+-            m_notificationId = UpmCommonDBus::self()->sendNotification(tr("Low battery notification"),
+-                                             tr("The system enters a low battery state"), true);
++            m_notificationId = UpmCommonDBus::self()->sendNotification(
++                        tr("Low battery notification"),
++                        tr("The system enters a low battery state"), true);
+             UpmCommonDBus::self()->playSystemSound(BATTERY_LOW);
+             if (true == m_autoEnableBatterySaver) {
+                 UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, true);
+@@ -248,7 +235,7 @@ void UpmLowPower::dealAcOnlineStateChanged(int index, bool acOnline)
+ void UpmLowPower::dealBatteryInfoChanged(int index, QStringList batteryInfo)
+ {
+     qDebug() << "battery index:" << index
+-             << "battery online state :" << batteryInfo;
++             << "battery info:" << batteryInfo;
+     if (false == UpmUpowerDBus::self()->getAcOnlineState()) {
+         batteryPercentageLowAction();
+     }
+diff --git a/PowerManagementDaemon/upm_systemidle.cpp b/PowerManagementDaemon/upm_systemidle.cpp
+index 6474b6b..46c87c8 100644
+--- a/PowerManagementDaemon/upm_systemidle.cpp
++++ b/PowerManagementDaemon/upm_systemidle.cpp
+@@ -40,6 +40,23 @@ UpmSystemIdle::UpmSystemIdle(QObject *parent) : QObject(parent)
+                 DEFAULE_SLEEP_COMPUTER_TIME, QVariant::Int,
+                 valueRange, false).toInt();
+ 
++    valueRange.clear();
++    valueRange << QString::number(50) << QString::number(100);
++    m_idleBrightnessPercentage = UpmCheckConfig::checkConfig(
++                GSETTINGS_KEY_IDLE_BRIGHTNESS,
++                DEFAULE_IDLE_BRIGHTNESS, QVariant::Int,
++                valueRange, true).toInt();
++    if (m_idleBrightnessPercentage >= 50 && m_idleBrightnessPercentage < 100) {
++        m_idleReduceBrightness = true;
++    }
++
++    valueRange.clear();
++    valueRange << "true" << "false";
++    m_idlePowerPolicyAuto = UpmCheckConfig::checkConfig(
++                GSETTINGS_KEY_IDLE_POWER_POLICY_AUTO,
++                false, QVariant::Bool,
++                valueRange, false).toBool();
++
+     connect(UpmGsettings::self(), &UpmGsettings::sleepDisplayAcChanged,
+             this, [=](QVariant value) {
+         m_turnoffDisplayAc = value.toInt();
+@@ -84,71 +101,19 @@ UpmSystemIdle::UpmSystemIdle(QObject *parent) : QObject(parent)
+ 
+ void UpmSystemIdle::dealSystemIdleStatus(bool systemIdle)
+ {
+-    int turnOffDisplayTime = getTurnOffDisplayTime();
+-    int systemSuspendTime = getSystemSuspendTime();
+-    int reduceBrightness = -1;
+-    QVariant value;
+-
+     qDebug() << "system enter idle:" << systemIdle;
+     if (true == systemIdle) {
+-        if (turnOffDisplayTime > 0) {
+-            m_turnOffDisplayTimer->start(turnOffDisplayTime * 1000);
+-        } else {
+-            qDebug() << "turn off display timer not started!";
+-        }
+-        if (systemSuspendTime > 0) {
+-            m_systemSuspendTimer->start(systemSuspendTime * 1000);
+-        } else {
+-            qDebug() << "system suspend timer not started!";
+-        }
++        startTimer();
+ 
+-        if (turnOffDisplayTime > 0) {
+-            reduceBrightness = turnOffDisplayTime - 10;
+-            m_reduceBrightnessTimer->start(reduceBrightness * 1000);
+-            qDebug() << "reduce brightness time:" << reduceBrightness;
+-        }
++        idleReduceBrightness();
+ 
+-        if (true == UpmUpowerDBus::self()->getAcOnlineState()) {
+-            if (true == UpmGsettings::self()->getGsettingsConfig(
+-                        GSETTINGS_KEY_POWER_POLICY_AC, value)) {
+-                if (power_policy_balance == value.toInt()) {
+-                    UpmControlDBus::self()->controlPowerManagement(
+-                                UPM_DBUS_METHOD_SET_GPU_POLICY,
+-                                power_policy_powersave);
+-                }
+-            }
+-        } else {
+-            if (true == UpmGsettings::self()->getGsettingsConfig(
+-                        GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
+-                if (power_policy_balance == value.toInt()) {
+-                    UpmControlDBus::self()->controlPowerManagement(
+-                                UPM_DBUS_METHOD_SET_GPU_POLICY,
+-                                power_policy_powersave);
+-                }
+-            }
+-        }
++        idleSwitchPowerPolicy();
+     } else {
+         stopTimer();
+-        emit brightnessControlSignal(INCREASE_BRIGHTNESS);
+-        if (true == UpmUpowerDBus::self()->getAcOnlineState()) {
+-            if (true == UpmGsettings::self()->getGsettingsConfig(
+-                        GSETTINGS_KEY_POWER_POLICY_AC, value)) {
+-                if (power_policy_balance == value.toInt()) {
+-                    UpmControlDBus::self()->controlPowerManagement(
+-                                UPM_DBUS_METHOD_SET_GPU_POLICY,
+-                                power_policy_balance);
+-                }
+-            }
+-        } else {
+-            if (true == UpmGsettings::self()->getGsettingsConfig(
+-                        GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
+-                if (power_policy_balance == value.toInt()) {
+-                    UpmControlDBus::self()->controlPowerManagement(
+-                                UPM_DBUS_METHOD_SET_GPU_POLICY,
+-                                power_policy_balance);
+-                }
+-            }
+-        }
++
++        recoveryBrightness();
++
++        recoveryPowerPolicy();
+     }
+ }
+ 
+@@ -176,6 +141,100 @@ int UpmSystemIdle::getSystemSuspendTime()
+     return systemSuspendTime;
+ }
+ 
++void UpmSystemIdle::idleReduceBrightness()
++{
++    if (false == m_idleReduceBrightness) {
++        return ;
++    }
++
++    QVariant value;
++    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_BRIGHTNESS_AC, value)) {
++        m_brightnessPercentage = value.toInt();
++    }
++    if (false == UpmUpowerDBus::self()->getAcOnlineState()) {
++        m_actualPercentage = m_brightnessPercentage * m_idleBrightnessPercentage / 100;
++        UpmControlDBus::self()->controlPowerManagement(UPM_DBUS_METHOD_SET_BRIGHTNESS_PERCENT,
++                                                       m_actualPercentage);
++    } else {
++        m_actualPercentage = m_brightnessPercentage;
++    }
++}
++
++void UpmSystemIdle::dealReduceBrightness()
++{
++    if (false == m_idleReduceBrightness) {
++        QVariant value;
++        if (true == UpmGsettings::self()->getGsettingsConfig(
++                    GSETTINGS_KEY_BRIGHTNESS_AC, value)) {
++            m_brightnessPercentage = value.toInt();
++        }
++        m_actualPercentage = m_brightnessPercentage * 0.7;
++    } else {
++        m_actualPercentage = m_actualPercentage * 0.7;
++    }
++    UpmControlDBus::self()->controlPowerManagement(UPM_DBUS_METHOD_SET_BRIGHTNESS_PERCENT,
++                                                   m_actualPercentage);
++    m_reduceBrightnessTimer->stop();
++}
++
++void UpmSystemIdle::recoveryBrightness()
++{
++    if (m_actualPercentage != m_brightnessPercentage) {
++        UpmControlDBus::self()->controlPowerManagement(UPM_DBUS_METHOD_SET_BRIGHTNESS_PERCENT,
++                                                       m_brightnessPercentage);
++    }
++}
++
++void UpmSystemIdle::idleSwitchPowerPolicy()
++{
++    int powerPolicy = getPowerPolicy();
++
++    qDebug() << "idleSwitchPowerPolicy:" << powerPolicy;
++    if (power_policy_powersave != powerPolicy) {
++        if (true == m_idlePowerPolicyAuto) {
++            UpmControlDBus::self()->controlPowerManagement(
++                        UPM_DBUS_METHOD_SET_PC_POLICY, power_policy_powersave);
++        } else {
++            UpmControlDBus::self()->controlPowerManagement(
++                        UPM_DBUS_METHOD_SET_GPU_POLICY, power_policy_powersave);
++        }
++    }
++}
++
++void UpmSystemIdle::recoveryPowerPolicy()
++{
++    int powerPolicy = getPowerPolicy();
++
++    if (power_policy_powersave != powerPolicy) {
++        if (true == m_idlePowerPolicyAuto) {
++            UpmControlDBus::self()->controlPowerManagement(
++                        UPM_DBUS_METHOD_SET_PC_POLICY, powerPolicy);
++        } else {
++            UpmControlDBus::self()->controlPowerManagement(
++                        UPM_DBUS_METHOD_SET_GPU_POLICY, powerPolicy);
++        }
++    }
++}
++
++int UpmSystemIdle::getPowerPolicy()
++{
++    QVariant value;
++
++    if (true == UpmUpowerDBus::self()->getAcOnlineState()) {
++        if (true == UpmGsettings::self()->getGsettingsConfig(
++                    GSETTINGS_KEY_POWER_POLICY_AC, value)) {
++            return value.toInt();
++        }
++    } else {
++        if (true == UpmGsettings::self()->getGsettingsConfig(
++                    GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
++            return value.toInt();
++        }
++    }
++
++    return power_policy_unknown;
++}
++
+ void UpmSystemIdle::dealTurnOffDisplay()
+ {
+     UpmControlDBus::self()->delayLockScreen("idle");
+@@ -190,10 +249,28 @@ void UpmSystemIdle::dealSystemSuspend()
+     m_systemSuspendTimer->stop();
+ }
+ 
+-void UpmSystemIdle::dealReduceBrightness()
++void UpmSystemIdle::startTimer()
+ {
+-    emit brightnessControlSignal(REDUCE_BRIGHTNESS);
+-    m_reduceBrightnessTimer->stop();
++    int turnOffDisplayTime = getTurnOffDisplayTime();
++    int systemSuspendTime = getSystemSuspendTime();
++    int reduceBrightness = -1;
++
++    if (turnOffDisplayTime > 0) {
++        m_turnOffDisplayTimer->start(turnOffDisplayTime * 1000);
++    } else {
++        qDebug() << "turn off display timer not started!";
++    }
++    if (systemSuspendTime > 0) {
++        m_systemSuspendTimer->start(systemSuspendTime * 1000);
++    } else {
++        qDebug() << "system suspend timer not started!";
++    }
++
++    if (turnOffDisplayTime > 0) {
++        reduceBrightness = turnOffDisplayTime - 10;
++        m_reduceBrightnessTimer->start(reduceBrightness * 1000);
++        qDebug() << "reduce brightness time:" << reduceBrightness;
++    }
+ }
+ 
+ void UpmSystemIdle::stopTimer()
+diff --git a/PowerManagementDaemon/upm_systemidle.h b/PowerManagementDaemon/upm_systemidle.h
+index 0eeb595..443c690 100644
+--- a/PowerManagementDaemon/upm_systemidle.h
++++ b/PowerManagementDaemon/upm_systemidle.h
+@@ -23,9 +23,6 @@
+ 
+ #include "common.h"
+ 
+-#define DEFAULE_SLEEP_DISPLAY_TIME      600
+-#define DEFAULE_SLEEP_COMPUTER_TIME     900
+-
+ class UpmSystemIdle : public QObject
+ {
+     Q_OBJECT
+@@ -44,20 +41,35 @@ private:
+ 
+     int m_enterIdleTime = 60;
+ 
++    int m_brightnessPercentage;
++    int m_idleBrightnessPercentage;
++    int m_actualPercentage;
++    bool m_idleReduceBrightness = false;
++    bool m_idlePowerPolicyAuto = false;
++
+     void dealSystemStatusChanged(quint32);
+     int getTurnOffDisplayTime();
+     int getSystemSuspendTime();
+ 
++    void idleReduceBrightness();
++    void recoveryBrightness();
++
++    void idleSwitchPowerPolicy();
++    void recoveryPowerPolicy();
++
++    int getPowerPolicy();
++
+ private slots:
+     void dealSystemIdleStatus(bool);
+     void dealTurnOffDisplay();
+     void dealSystemSuspend();
+     void dealReduceBrightness();
+ 
++    void startTimer();
+     void stopTimer();
+ 
+ signals:
+-    void brightnessControlSignal(int);
++
+ };
+ 
+ #endif // UPM_SYSTEMIDLE_H
+diff --git a/common/common.pri b/common/common.pri
+deleted file mode 100644
+index f05d308..0000000
+--- a/common/common.pri
++++ /dev/null
+@@ -1,10 +0,0 @@
+-INCLUDEPATH += -I $$PWD/
+-
+-HEADERS += \
+-    $$PWD/global-define.h \
+-    $$PWD/upmpreprocessor.h \
+-
+-SOURCES += \
+-    $$PWD/upmpreprocessor.cpp
+-
+-PKGCONFIG += gsettings-qt   \
+diff --git a/common/global-define.h b/common/global-define.h
+deleted file mode 100644
+index abca215..0000000
+--- a/common/global-define.h
++++ /dev/null
+@@ -1,47 +0,0 @@
+-/*
+- * Copyright 2021 KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+- */
+-
+-#include <QString>
+-
+-namespace Upm {
+-
+-#define UPM_MODALIAS_PATH  QStringLiteral("/sys/class/dmi/id/modalias")
+-#define UPM_CPU_INFO_PATH  QStringLiteral("/proc/cpuinfo")
+-#define UPM_GLOBAL_CONFIG  QStringLiteral("/etc/ukui/ukui-power-manager/upm-global.conf")
+-
+-#define UPM_POWER_MODE_BALANCE_SCHEMA  QStringLiteral("power-mode-default-balance")
+-#define UPM_LENOVO_BACKLIGHT   QStringLiteral("lenovo_backlight")
+-#define UPM_POWER_IIC_SCHEMA   QStringLiteral("iic-white-list")
+-#define UPM_POWER_PCI_SCHEMA   QStringLiteral("pci-white-list")
+-#define UPM_POWER_SATA_SCHEMA  QStringLiteral("sata-white-list")
+-
+-#define UPM_POWER_MODE_BALANCE_KEY        QStringLiteral("boardName")
+-#define UPM_LENOVO_BOARD_NAME_KEY         QStringLiteral("boardName")
+-
+-#define POWER_MANAGER_SETTINGS   ("org.ukui.power-manager")
+-#define POWER_POLICY_AC  QStringLiteral("powerPolicyAc")        //电源策略(0:性能 1:平衡 2:节能)
+-#define POWER_POLICY_BATTERY  QStringLiteral("powerPolicyBattery")      //电源策略(0:性能 1:平衡 2:节能)
+-#define PRE_POWER_MODE    QStringLiteral("preprocessPowerMode")
+-
+-
+-enum powerMode{
+-    Performance = 0,
+-    Balance,
+-    EnergySaving,
+-};
+-
+-}
+diff --git a/common/upmpreprocessor.cpp b/common/upmpreprocessor.cpp
+deleted file mode 100644
+index ddb9cfd..0000000
+--- a/common/upmpreprocessor.cpp
++++ /dev/null
+@@ -1,186 +0,0 @@
+-/*
+- * Copyright 2023 KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+- */
+-
+-
+-#include "upmpreprocessor.h"
+-/**
+-   没有配置文件，即为新用户,按照主板配置列表进行恢复。
+- */
+-#include "global-define.h"
+-UpmPreprocessor::UpmPreprocessor(QObject *parent)
+-{
+-    readModalias();
+-    readCpuType();
+-}
+-
+-UpmPreprocessor::~UpmPreprocessor()
+-{
+-
+-}
+-
+-void UpmPreprocessor::start()
+-{
+-    preprocessPowerMode();
+-}
+-
+-bool UpmPreprocessor::i2cEnable()
+-{
+-    static int ret = -1;
+-    if (ret > -1) {
+-        return ret;
+-    }
+-
+-    ret = checkConf(UPM_GLOBAL_CONFIG, UPM_POWER_IIC_SCHEMA,
+-                    UPM_POWER_MODE_BALANCE_KEY);
+-    return ret;
+-}
+-
+-bool UpmPreprocessor::pciEnable()
+-{
+-    static int ret = -1;
+-    if (ret > -1) {
+-        return ret;
+-    }
+-
+-    ret = checkConf(UPM_GLOBAL_CONFIG, UPM_POWER_PCI_SCHEMA,
+-                    UPM_POWER_MODE_BALANCE_KEY);
+-    return ret;
+-}
+-
+-bool UpmPreprocessor::sataEnable()
+-{
+-    static int ret = -1;
+-    if (ret > -1) {
+-        return ret;
+-    }
+-
+-    ret = checkConf(UPM_GLOBAL_CONFIG, UPM_POWER_SATA_SCHEMA,
+-                    UPM_POWER_MODE_BALANCE_KEY);
+-    return ret;
+-}
+-
+-void UpmPreprocessor::preprocessPowerMode()
+-{
+-    QGSettings settings(POWER_MANAGER_SETTINGS);
+-    if (settings.get(PRE_POWER_MODE).toBool()) {
+-        return;
+-    }
+-
+-    QString filePath = QStandardPaths::locate(QStandardPaths::ConfigLocation,
+-                                              QStringLiteral("ukui-power-manager.conf"));
+-
+-
+-    settings.set(PRE_POWER_MODE, true);
+-    QFileInfo fileInfo(filePath);
+-    if (fileInfo.isFile()) {
+-        return;
+-    }
+-
+-    QStringList boards = readConfig(UPM_GLOBAL_CONFIG, UPM_POWER_MODE_BALANCE_SCHEMA,
+-                                    UPM_POWER_MODE_BALANCE_KEY).toString().split(",");
+-
+-    Q_FOREACH (const QString &str, boards) {
+-        if (m_modalias.contains(str) && !str.isEmpty()) {
+-            settings.set(POWER_POLICY_AC, Upm::powerMode::Balance);
+-            settings.set(POWER_POLICY_BATTERY, Upm::powerMode::Balance);
+-            break;
+-        }
+-    }
+-}
+-
+-bool UpmPreprocessor::checkConf(QString file, QString group, QString key)
+-{
+-    QStringList boards = readConfig(file, group, key).toString().split(",");
+-
+-    Q_FOREACH (const QString &str, boards) {
+-        if (m_modalias.contains(str) && !str.isEmpty()) {
+-            return true;
+-        }
+-    }
+-    return false;
+-}
+-
+-
+-void UpmPreprocessor::readModalias()
+-{
+-    QFile file;
+-    QString filePath = UPM_MODALIAS_PATH;
+-
+-    file.setFileName(filePath);
+-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+-        return;
+-
+-    QTextStream pstream(&file);
+-    m_modalias = pstream.readAll();
+-    file.close();
+-}
+-
+-
+-void UpmPreprocessor::readCpuType()
+-{
+-    QFile file;
+-    QString filePath = UPM_CPU_INFO_PATH;
+-
+-    file.setFileName(filePath);
+-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+-        return;
+-
+-    QTextStream pstream(&file);
+-    m_cpuType = pstream.readAll();
+-    file.close();
+-}
+-
+-
+-QVariant UpmPreprocessor::readConfig(QString file, QString group, QString key)
+-{
+-    QVariant ret;
+-    QSettings settings(file, QSettings::IniFormat);
+-    settings.beginGroup(group);
+-    ret = settings.value(key);
+-    settings.endGroup();
+-    settings.sync();
+-
+-    return ret;
+-}
+-
+-
+-
+-QString UpmPreprocessor::getBrightnessNode()
+-{
+-    QStringList boardNames = readConfig(
+-                UPM_GLOBAL_CONFIG, UPM_LENOVO_BACKLIGHT,
+-                UPM_LENOVO_BOARD_NAME_KEY).toString().split(",");
+-
+-    Q_FOREACH (const QString &str, boardNames) {
+-        if (m_modalias.contains(str) && !str.isEmpty()) {
+-            return UPM_LENOVO_BACKLIGHT;
+-        }
+-    }
+-
+-    QStringList cpuAndNodes = {"ZHAOXIN:acpi_video0",
+-                               "loongson:loongson-gpu",
+-                               "Phytium:ec_bl"};
+-
+-    Q_FOREACH (const QString &str, cpuAndNodes) {
+-        QStringList cpuAndNode = str.split(":");
+-        if (m_cpuType.contains(cpuAndNode[0], Qt::CaseInsensitive)) {
+-            return cpuAndNode[1];
+-        }
+-    }
+-
+-    return QString();
+-}
+diff --git a/common/upmpreprocessor.h b/common/upmpreprocessor.h
+deleted file mode 100644
+index 2b2f7e7..0000000
+--- a/common/upmpreprocessor.h
++++ /dev/null
+@@ -1,52 +0,0 @@
+-/*
+- * Copyright 2023 KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+- */
+-
+-
+-#ifndef UPMPREPROCESSOR_H
+-#define UPMPREPROCESSOR_H
+-
+-#include <QDir>
+-#include <QDebug>
+-#include <QObject>
+-#include <QSettings>
+-#include <QGSettings>
+-#include <QTextStream>
+-#include <QStandardPaths>
+-
+-class UpmPreprocessor : public QObject
+-{
+-    Q_OBJECT
+-public:
+-    UpmPreprocessor(QObject *parent = nullptr);
+-    ~UpmPreprocessor();
+-    void start();
+-    bool i2cEnable();
+-    bool pciEnable();
+-    bool sataEnable();
+-    QString getBrightnessNode();
+-private:
+-    void preprocessPowerMode();
+-    void readModalias();
+-    void readCpuType();
+-    bool checkConf(QString file, QString group, QString key);
+-    QVariant readConfig(QString file, QString group, QString key);
+-private:
+-    QString m_modalias = "";
+-    QString m_cpuType = "";
+-};
+-
+-#endif // UPMPREPROCESSOR_H
+diff --git a/registeredQDbus/brightness-control/brightnessnode.cpp b/registeredQDbus/brightness-control/brightnessnode.cpp
+index e1caaab..01e8dc8 100644
+--- a/registeredQDbus/brightness-control/brightnessnode.cpp
++++ b/registeredQDbus/brightness-control/brightnessnode.cpp
+@@ -30,9 +30,7 @@ BrightnessNode::BrightnessNode(int percent, QObject *parent) : QObject(parent)
+ 
+     m_maxbrightness = 0;
+ 
+-    UpmPreprocessor upp;
+-
+-    QString brightnessNode = upp.getBrightnessNode();
++    QString brightnessNode = UpmCustomHardwareConfig::self()->getBrightnessNode();
+ 
+     qDebug() << "get brightness node:" << brightnessNode;
+     if (brightnessNode.isNull()) {
+@@ -53,11 +51,11 @@ BrightnessNode::BrightnessNode(int percent, QObject *parent) : QObject(parent)
+         }
+     }
+ 
+-    initBrightnessPercent(percent);
+-
+     m_effectiveMaxbrightness = m_maxbrightness;
+ 
+     qDebug() << "node path :" << m_effectiveNodePath;
++
++    setBrightnessPercent(percent);
+ }
+ 
+ BrightnessNode::~BrightnessNode() {}
+@@ -84,19 +82,6 @@ void BrightnessNode::initBrightnessNodeInfo()
+     }
+ }
+ 
+-void BrightnessNode::initBrightnessPercent(int percent)
+-{
+-    if (false == m_hasEffectiveNode) {
+-        m_brightnessPercent = 0;
+-        return ;
+-    }
+-    if (-1 == percent) {
+-        m_brightnessPercent = getCurrentBrightness() / m_maxbrightness * 100;
+-    } else {
+-        m_brightnessPercent = percent;
+-    }
+-}
+-
+ bool BrightnessNode::getEffectiveBrightnessNode(const QStringList &nodesType, const QString &type)
+ {
+     int nodesNum = 0;
+@@ -157,6 +142,10 @@ void BrightnessNode::setCurrentBrightness(int brightness)
+ 
+ void BrightnessNode::setBrightnessPercent(int percent)
+ {
++    if (m_brightnessPercent == percent) {
++        return;
++    }
++
+     if (percent < RESERVE_BRIGHTNESS_PERCENT) {
+         setCurrentBrightness(m_effectiveMaxbrightness * 0.02);
+         m_brightnessPercent = percent;
+diff --git a/registeredQDbus/brightness-control/brightnessnode.h b/registeredQDbus/brightness-control/brightnessnode.h
+index c97f396..3e8c32b 100644
+--- a/registeredQDbus/brightness-control/brightnessnode.h
++++ b/registeredQDbus/brightness-control/brightnessnode.h
+@@ -19,8 +19,7 @@
+ #define BRIGHTNESSNODE_H
+ 
+ #include <QObject>
+-
+-#include "upmpreprocessor.h"
++#include "../upmcustomhardwareconfig.h"
+ 
+ #define BRIGHTNESS_NODE_PATH "/sys/class/backlight/"
+ #define RESERVE_BRIGHTNESS_PERCENT    3
+@@ -36,13 +35,12 @@ private:
+     bool m_hasEffectiveNode;
+     int m_maxbrightness;
+     int m_effectiveMaxbrightness;
+-    int m_brightnessPercent;
++    int m_brightnessPercent = 0;
+ 
+     QStringList m_nodeDirs;
+     QString m_effectiveNodePath;
+ 
+     void initBrightnessNodeInfo();
+-    void initBrightnessPercent(int percent);
+     QString getBrightnessNodeFileContent(const QString &strNodePath, const QString &strNodeFile);
+     bool getEffectiveBrightnessNode(const QStringList &nodesType, const QString &type);
+     bool compatibleBrightnessNode();
+diff --git a/registeredQDbus/common.h b/registeredQDbus/common.h
+new file mode 100644
+index 0000000..1cebb6f
+--- /dev/null
++++ b/registeredQDbus/common.h
+@@ -0,0 +1,29 @@
++/*
++ * Copyright 2024 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++#ifndef COMMON_H
++#define COMMON_H
++
++
++enum system_policy
++{
++    system_policy_performance = 0,
++    system_policy_balance,
++    system_policy_powersave,
++    system_policy_max
++};
++
++#endif // COMMON_H
+diff --git a/registeredQDbus/conf/extend-config/Lenovo.config b/registeredQDbus/conf/extend-config/Lenovo.config
+new file mode 100644
+index 0000000..b1c0a89
+--- /dev/null
++++ b/registeredQDbus/conf/extend-config/Lenovo.config
+@@ -0,0 +1,16 @@
++[Brand-generic-config]
++
++
++[product]
++#LXKT-ZXE-N70 = 1
++#LXKT-ZXEG-N6 = 1
++
++[LXKT-ZXE-N70]
++#brightnessNode = lenovo_backlight
++
++[LXKT-ZXEG-N6]
++#brightnessNode = lenovo_backlight
++
++#总线设备自动挂前
++#busDeviceAutoSuspend = "iic:pci:sata"
++
+diff --git a/registeredQDbus/conf/extend-config/bxc.config b/registeredQDbus/conf/extend-config/bxc.config
+new file mode 100644
+index 0000000..838fe9a
+--- /dev/null
++++ b/registeredQDbus/conf/extend-config/bxc.config
+@@ -0,0 +1,13 @@
++[Brand-generic-config]
++
++[product]
++#NZ275D = 1
++
++[NZ275D]
++#balanceModeMaxFrequency = 2400000
++#采样时间-关核频率-开核频率-保留核心数
++#performanceAutoSwitchCpuCore = 30000-50-70-1
++#balanceAutoSwitchCpuCore = 30000-50-70-1
++#powersaveAutoSwitchCpuCore = 30000-50-70-2
++
++
+diff --git a/registeredQDbus/conf/upm-hardware-global.conf b/registeredQDbus/conf/upm-hardware-global.conf
+new file mode 100644
+index 0000000..ae30b1a
+--- /dev/null
++++ b/registeredQDbus/conf/upm-hardware-global.conf
+@@ -0,0 +1,2 @@
++[this_product]
++firstRun=1
+diff --git a/registeredQDbus/cpu-control/upmcpucontrol.cpp b/registeredQDbus/cpu-control/upmcpucontrol.cpp
+new file mode 100644
+index 0000000..b8a3362
+--- /dev/null
++++ b/registeredQDbus/cpu-control/upmcpucontrol.cpp
+@@ -0,0 +1,217 @@
++/*
++ * Copyright 2023 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++#include "upmcpucontrol.h"
++
++#include <QDebug>
++#include <QThread>
++
++UpmCpuControl::UpmCpuControl(QObject *parent) : QObject(parent)
++{
++    m_cpuCoreNum = QThread::idealThreadCount();
++    qDebug() << "m_cpuCoreNum :" << m_cpuCoreNum;
++
++    m_maxCpuOnlineCore = m_cpuCoreNum - 1;
++    m_cpuOnlineCore = m_maxCpuOnlineCore;
++
++    for (int cpuCoreNum = 0; cpuCoreNum < m_cpuCoreNum; ++cpuCoreNum) {
++        m_allCpuCoreInfo.push_back(new UpmCpuCoreInfo(cpuCoreNum, this));
++    }
++
++    initBalanceModeLimitCpuFreq();
++
++    initAutoSwitchCpuCore();
++}
++
++void UpmCpuControl::initBalanceModeLimitCpuFreq()
++{
++    QString config;
++    m_balanceModeSetMaxFreq =
++            UpmCustomHardwareConfig::self()->getExtendConfig(
++                UPM_KEY_EXTEND_BALANCE_MODE_MAX_FREQUENCY, config);
++    if (true == m_balanceModeSetMaxFreq) {
++        m_balanceMaxCpuFrequency = config.toInt();
++    }
++}
++
++void UpmCpuControl::initAutoSwitchCpuCore()
++{
++    m_cpuOccupy = new UpmCpuOccupy(this);
++    connect(m_cpuOccupy, &UpmCpuOccupy::cpuCoreSwitchSignal,
++            this, &UpmCpuControl::dealCpuSwitchSignal);
++
++    for (int policy = system_policy_performance; policy < system_policy_max; ++policy) {
++        initAutoSwitchCpuCoreConfig(policy);
++    }
++}
++
++void UpmCpuControl::initAutoSwitchCpuCoreConfig(int cpuPolicy)
++{
++    if (cpuPolicy < system_policy_performance
++     || cpuPolicy > system_policy_powersave) {
++        return ;
++    }
++
++    QStringList configKeys = {UPM_KEY_EXTEND_PERFORMANCE_AUTO_SWITCH_CPU_CORE,
++                              UPM_KEY_EXTEND_BALANCE_AUTO_SWITCH_CPU_CORE,
++                              UPM_KEY_EXTEND_POWERSAVE_AUTO_SWITCH_CPU_CORE};
++    QString config;
++    m_configs[cpuPolicy].configActive =
++            UpmCustomHardwareConfig::self()->getExtendConfig(configKeys[cpuPolicy], config);
++    if (true == m_configs[cpuPolicy].configActive) {
++        QStringList configs = config.split("-");
++        if (max_auto_switch_cpu_core_config == configs.size()) {
++            m_configs[cpuPolicy].cpuSamplingInterval = configs[cpu_sampling_interval].toInt();
++            m_configs[cpuPolicy].offlineCpuOccupy = configs[offline_cpu_occupy].toInt();
++            m_configs[cpuPolicy].onlineCpuOccupy = configs[online_cpu_occupy].toInt();
++            m_configs[cpuPolicy].reserveCoreNum = configs[reserve_core_num].toInt();
++            if (0 == m_configs[cpuPolicy].reserveCoreNum) {
++                m_configs[cpuPolicy].reserveCoreNum = 1;
++            }
++        } else {
++            m_configs[cpuPolicy].configActive = false;
++        }
++    }
++}
++
++int UpmCpuControl::getCpuCoreNum()
++{
++    return m_cpuCoreNum;
++}
++
++void UpmCpuControl::setCorePolicy(int cpuCoreId, int cpuPolicy)
++{
++    if (cpuCoreId >= m_cpuCoreNum) {
++        return ;
++    }
++    m_allCpuCoreInfo[cpuCoreId]->setCorePolicy(cpuPolicy);
++}
++
++void UpmCpuControl::setCoreMaxFreq(int cpuCoreId, int cpuFrequency)
++{
++    if (cpuCoreId >= m_cpuCoreNum) {
++        return ;
++    }
++    m_allCpuCoreInfo[cpuCoreId]->setCoreMaxFreq(cpuFrequency);
++}
++
++int UpmCpuControl::getDefaultCoreMaxFreq(int cpuCoreId)
++{
++    return m_allCpuCoreInfo[cpuCoreId]->getDefaultCoreMaxFreq();
++}
++
++void UpmCpuControl::setCoreDefaultMaxFreq(int cpuCoreId)
++{
++    if (cpuCoreId >= m_cpuCoreNum) {
++        return ;
++    }
++    m_allCpuCoreInfo[cpuCoreId]->setDefaultCoreMaxFreq();
++}
++
++void UpmCpuControl::setAllCorePolicy(int cpuPolicy)
++{
++    if (cpuPolicy < system_policy_performance
++     || cpuPolicy > system_policy_powersave) {
++        return ;
++    }
++
++    m_cpuPolicy = cpuPolicy;
++
++    m_cpuOccupy->stopCalcCpuOccupy();
++
++    for (int cpuCoreNum = 0; cpuCoreNum < m_cpuCoreNum; ++cpuCoreNum) {
++        setCpuCoreOnlineState(cpuCoreNum, cpu_core_online);
++        if (true == m_balanceModeSetMaxFreq) {
++            if (system_policy_balance == m_cpuPolicy) {
++                setCoreMaxFreq(cpuCoreNum, m_balanceMaxCpuFrequency);
++            } else {
++                setCoreDefaultMaxFreq(cpuCoreNum);
++            }
++        }
++        m_allCpuCoreInfo[cpuCoreNum]->setCorePolicy(m_cpuPolicy);
++    }
++    m_cpuOnlineCore = m_maxCpuOnlineCore;
++
++    if (true == m_configs[m_cpuPolicy].configActive) {
++        m_cpuOccupy->startCalcCpuOccupy(m_configs[m_cpuPolicy].cpuSamplingInterval,
++                                        m_configs[m_cpuPolicy].offlineCpuOccupy,
++                                        m_configs[m_cpuPolicy].onlineCpuOccupy);
++    }
++}
++
++void UpmCpuControl::setAllCoreMaxFreq(int cpuFrequency)
++{
++    for (int cpuCoreNum = 0; cpuCoreNum < m_cpuCoreNum; ++cpuCoreNum) {
++        m_allCpuCoreInfo[cpuCoreNum]->setCoreMaxFreq(cpuFrequency);
++    }
++}
++
++void UpmCpuControl::setAllCoreDefaultMaxFreq()
++{
++    for (int cpuCoreNum = 0; cpuCoreNum < m_cpuCoreNum; ++cpuCoreNum) {
++        m_allCpuCoreInfo[cpuCoreNum]->setDefaultCoreMaxFreq();
++    }
++}
++
++int UpmCpuControl::getCpuCoreOnlineState(int cpuCoreId)
++{
++    if (cpuCoreId >= m_cpuCoreNum) {
++        return cpu_core_error;
++    }
++    return m_allCpuCoreInfo[cpuCoreId]->getCpuCoreOnlineState();
++}
++
++void UpmCpuControl::setCpuCoreOnlineState(int cpuCoreId, int online)
++{
++    if (cpuCoreId >= m_cpuCoreNum) {
++        return ;
++    }
++    if (0 == cpuCoreId) {
++        return ;
++    }
++
++    m_allCpuCoreInfo[cpuCoreId]->setCpuCoreOnlineState(online);
++}
++
++void UpmCpuControl::configCpuOccupyParameter(
++        int cpuPolicy,
++        int cpuSamplingInterval, int offlineCpuOccupy,
++        int onlineCpuOccupy, int reserveCoreNum)
++{
++    m_configs[cpuPolicy].cpuSamplingInterval = cpuSamplingInterval;
++    m_configs[cpuPolicy].offlineCpuOccupy = offlineCpuOccupy;
++    m_configs[cpuPolicy].onlineCpuOccupy = onlineCpuOccupy;
++    m_configs[cpuPolicy].reserveCoreNum = reserveCoreNum;
++    m_configs[cpuPolicy].configActive = true;
++}
++
++void UpmCpuControl::dealCpuSwitchSignal(bool coreOnline)
++{
++    if (true == coreOnline) {
++        if (m_cpuOnlineCore < m_maxCpuOnlineCore) {
++            m_cpuOnlineCore++;
++            setCpuCoreOnlineState(m_cpuOnlineCore, cpu_core_online);
++        }
++    } else {
++        if (m_cpuOnlineCore >= m_configs[m_cpuPolicy].reserveCoreNum) {
++            setCpuCoreOnlineState(m_cpuOnlineCore, cpu_core_offline);
++            m_cpuOnlineCore--;
++        }
++    }
++}
++
++
++
+diff --git a/registeredQDbus/cpu-control/upmcpucontrol.h b/registeredQDbus/cpu-control/upmcpucontrol.h
+new file mode 100644
+index 0000000..0c92dec
+--- /dev/null
++++ b/registeredQDbus/cpu-control/upmcpucontrol.h
+@@ -0,0 +1,93 @@
++/*
++ * Copyright 2023 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++#ifndef UPMCPUCONTROL_H
++#define UPMCPUCONTROL_H
++
++#include <QObject>
++#include <QVector>
++
++#include "upmcpucoreinfo.h"
++#include "upmcpuoccupy.h"
++
++#include "../common.h"
++#include "../upmcustomhardwareconfig.h"
++
++enum em_auto_switch_cpu_core_config
++{
++    cpu_sampling_interval = 0,
++    offline_cpu_occupy,
++    online_cpu_occupy,
++    reserve_core_num,
++    max_auto_switch_cpu_core_config
++};
++
++typedef struct stu_auto_switch_cpu_core_config
++{
++    int cpuSamplingInterval;
++    int offlineCpuOccupy;
++    int onlineCpuOccupy;
++    int reserveCoreNum;
++    bool configActive;
++}AutoSwitchCpuCoreConfig;
++
++class UpmCpuControl : public QObject
++{
++    Q_OBJECT
++public:
++    explicit UpmCpuControl(QObject *parent = nullptr);
++
++    int getCpuCoreNum();
++    void setCorePolicy(int cpuCoreId, int cpuPolicy);
++    void setCoreMaxFreq(int cpuCoreId, int cpuFrequency);
++    int getDefaultCoreMaxFreq(int cpuCoreId);
++    void setCoreDefaultMaxFreq(int cpuCoreId);
++
++    void setAllCorePolicy(int cpuPolicy);
++    void setAllCoreMaxFreq(int cpuFrequency);
++    void setAllCoreDefaultMaxFreq();
++
++    int getCpuCoreOnlineState(int cpuCoreId);
++    void setCpuCoreOnlineState(int cpuCoreId, int online);
++
++    void configCpuOccupyParameter(int cpuPolicy,
++                                  int cpuSamplingInterval, int offlineCpuOccupy,
++                                  int onlineCpuOccupy, int reserveCoreNum);
++
++private:
++    int m_cpuCoreNum;
++    int m_cpuPolicy;
++    QVector<UpmCpuCoreInfo *> m_allCpuCoreInfo;
++    int m_balanceMaxCpuFrequency = 0;
++    bool m_balanceModeSetMaxFreq = false;
++
++    UpmCpuOccupy *m_cpuOccupy;
++    AutoSwitchCpuCoreConfig m_configs[system_policy_max];
++    int m_maxCpuOnlineCore;
++    int m_cpuOnlineCore;
++
++    void initBalanceModeLimitCpuFreq();
++    void initAutoSwitchCpuCore();
++    void initAutoSwitchCpuCoreConfig(int cpuPolicy);
++
++private slots:
++    void dealCpuSwitchSignal(bool);
++
++signals:
++
++};
++
++#endif // UPMCPUCONTROL_H
+diff --git a/registeredQDbus/cpu-control/upmcpucoreinfo.cpp b/registeredQDbus/cpu-control/upmcpucoreinfo.cpp
+new file mode 100644
+index 0000000..0bb84af
+--- /dev/null
++++ b/registeredQDbus/cpu-control/upmcpucoreinfo.cpp
+@@ -0,0 +1,99 @@
++/*
++ * Copyright 2023 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++#include "upmcpucoreinfo.h"
++
++#include "../common.h"
++#include "../upmcommonfile.h"
++
++UpmCpuCoreInfo::UpmCpuCoreInfo(int cpuCoreId, QObject *parent) : QObject(parent)
++{
++    m_cpuCoreId = cpuCoreId;
++
++    QString result;
++    if (true == UpmCommonFile::read(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
++                                    CPU_SCALING_AVAILABLE_GOVERNORS, result)) {
++        if (result.contains("ondemand")) {
++            m_coreFreqMode[system_policy_balance] = "ondemand";
++        } else if (result.contains("schedutil")) {
++            m_coreFreqMode[system_policy_balance] = "schedutil";
++        }
++    }
++
++    if (true == UpmCommonFile::read(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
++                                    CPU_SCALING_MAX_FREQ, result)) {
++        m_defaultMaxFreq = result.toUInt();
++    }
++
++    if (true == UpmCommonFile::read(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
++                                    CPU_SCALING_MIN_FREQ, result)) {
++        m_defaultMinFreq = result.toUInt();
++    }
++}
++
++int UpmCpuCoreInfo::getCpuCoreOnlineState()
++{
++    QString result;
++    if (true == UpmCommonFile::read(QString(CPU_DEVICES_PATH).arg(m_cpuCoreId),
++                                    CPU_CORE_ONLINE, result)) {
++        return result.toInt();
++    }
++    return cpu_core_error;
++}
++
++void UpmCpuCoreInfo::setCpuCoreOnlineState(int online)
++{
++    if (cpu_core_online == online || cpu_core_offline == online) {
++        UpmCommonFile::write(QString(CPU_DEVICES_PATH).arg(m_cpuCoreId),
++                             CPU_CORE_ONLINE, QString::number(online));
++    }
++}
++
++void UpmCpuCoreInfo::setCorePolicy(int cpuPolicy)
++{
++    if (cpuPolicy < system_policy_performance
++     || cpuPolicy > system_policy_powersave) {
++        return ;
++    }
++    UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
++                         CPU_SCALING_GOVERNORS,
++                         m_coreFreqMode[cpuPolicy]);
++}
++
++void UpmCpuCoreInfo::setCoreMaxFreq(int cpuFrequency)
++{
++    if (cpuFrequency > m_defaultMaxFreq) {
++        UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
++                             CPU_SCALING_MAX_FREQ, QString::number(m_defaultMaxFreq));
++    } else if (cpuFrequency < m_defaultMinFreq) {
++        UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
++                             CPU_SCALING_MAX_FREQ, QString::number(m_defaultMinFreq));
++    } else {
++        UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
++                             CPU_SCALING_MAX_FREQ, QString::number(cpuFrequency));
++    }
++}
++
++int UpmCpuCoreInfo::getDefaultCoreMaxFreq()
++{
++    return m_defaultMaxFreq;
++}
++
++void UpmCpuCoreInfo::setDefaultCoreMaxFreq()
++{
++    UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
++                         CPU_SCALING_MAX_FREQ, QString::number(m_defaultMaxFreq));
++}
+diff --git a/registeredQDbus/cpu-control/upmcpucoreinfo.h b/registeredQDbus/cpu-control/upmcpucoreinfo.h
+new file mode 100644
+index 0000000..f45c50a
+--- /dev/null
++++ b/registeredQDbus/cpu-control/upmcpucoreinfo.h
+@@ -0,0 +1,60 @@
++/*
++ * Copyright 2023 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++#ifndef UPMCPUCOREINFO_H
++#define UPMCPUCOREINFO_H
++
++#include <QObject>
++
++#define CPU_DEVICES_PATH                   "/sys/devices/system/cpu/cpu%1/"
++#define CPU_CORE_ONLINE                    "online"
++#define CPU_DEVICES_FREQ_PATH              "/sys/devices/system/cpu/cpu%1/cpufreq/"
++#define CPU_SCALING_GOVERNORS              "scaling_governor"
++#define CPU_SCALING_AVAILABLE_GOVERNORS    "scaling_available_governors"
++#define CPU_SCALING_MAX_FREQ               "scaling_max_freq"
++#define CPU_SCALING_MIN_FREQ               "scaling_min_freq"
++
++enum cpu_core_online_state
++{
++    cpu_core_offline = 0,
++    cpu_core_online,
++    cpu_core_error,
++};
++
++class UpmCpuCoreInfo : public QObject
++{
++    Q_OBJECT
++public:
++    explicit UpmCpuCoreInfo(int cpuCoreId, QObject *parent = nullptr);
++
++    int getCpuCoreOnlineState(void);
++    void setCpuCoreOnlineState(int online);
++
++    void setCorePolicy(int cpuPolicy);
++    void setCoreMaxFreq(int cpuFrequency);
++    int getDefaultCoreMaxFreq();
++    void setDefaultCoreMaxFreq();
++
++private:
++    int m_cpuCoreId = -1;
++    int m_defaultMaxFreq = 0;
++    int m_defaultMinFreq = 0;
++    QStringList m_coreFreqMode = {"performance", "powersave", "powersave"};
++signals:
++
++};
++
++#endif // UPMCPUINFO_H
+diff --git a/registeredQDbus/cpu-control/upmcpuoccupy.cpp b/registeredQDbus/cpu-control/upmcpuoccupy.cpp
+new file mode 100644
+index 0000000..0281518
+--- /dev/null
++++ b/registeredQDbus/cpu-control/upmcpuoccupy.cpp
+@@ -0,0 +1,95 @@
++/*
++ * Copyright 2023 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++#include "upmcpuoccupy.h"
++#include "../upmcommonfile.h"
++
++#include <QDebug>
++
++UpmCpuOccupy::UpmCpuOccupy(QObject *parent) : QObject(parent)
++{
++    m_calcCpuOccupyTimer = new QTimer(this);
++    connect(m_calcCpuOccupyTimer, &QTimer::timeout, this, &UpmCpuOccupy::calcCpuOccupy);
++}
++
++void UpmCpuOccupy::startCalcCpuOccupy(int timeout, int offlineCpuOccupy, int onlineCpuOccupy)
++{
++    if (timeout < 10000
++    || offlineCpuOccupy < MIN_OFFLINE_CPU_OCCUPY
++    || onlineCpuOccupy > MAX_ONLINE_CPU_OCCUPY) {
++        return ;
++    }
++
++    if (offlineCpuOccupy > onlineCpuOccupy
++    || onlineCpuOccupy - offlineCpuOccupy < MIN_CPU_OCCUPY_INTERVAL) {
++        return ;
++    }
++
++    qDebug() << "start calc cpu occupy:" << timeout << offlineCpuOccupy << onlineCpuOccupy;
++    m_offlineCpuOccupy = offlineCpuOccupy;
++    m_onlineCpuOccupy = onlineCpuOccupy;
++    getCpuOccupyTime(m_lastTotalTime, m_lastUserTime);
++    qDebug() << "init cpu time:" << m_lastTotalTime << m_lastUserTime;
++    m_calcCpuOccupyTimer->start(timeout);
++}
++
++void UpmCpuOccupy::stopCalcCpuOccupy()
++{
++    if (m_calcCpuOccupyTimer->isActive()) {
++        m_calcCpuOccupyTimer->stop();
++    }
++}
++
++void UpmCpuOccupy::calcCpuOccupy()
++{
++    getCpuOccupyTime(m_currentTotalTime, m_currentUserTime);
++    qDebug() << "current cpu time:" << m_currentTotalTime << m_currentUserTime;
++
++    int cpuOccupy = (m_currentUserTime - m_lastUserTime) * 100/(m_currentTotalTime - m_lastTotalTime);
++    qDebug() << "cpu occupy:" << cpuOccupy;
++
++    m_lastTotalTime = m_currentTotalTime;
++    m_lastUserTime = m_currentUserTime;
++
++    if (cpuOccupy < m_offlineCpuOccupy) {
++        emit cpuCoreSwitchSignal(false);
++    } else if (cpuOccupy > m_onlineCpuOccupy){
++        emit cpuCoreSwitchSignal(true);
++    } else {
++        ;
++    }
++}
++
++void UpmCpuOccupy::getCpuOccupyTime(quint64 &totalTime, quint64 &userTime)
++{
++    QString result;
++    quint64 total = 0;
++    QStringList cpuState;
++
++    if (true == UpmCommonFile::read(CPU_PROC_PATH, CPU_PROC_STATE, result)) {
++        if (result.contains("cpu")) {
++            cpuState = result.split(" ");
++//            qDebug() << "cpu time list:" << cpuState;
++            for (int i = 2; i < cpuState.size(); ++i) {
++                total += cpuState[i].toULong();
++            }
++        }
++    }
++
++    totalTime = total;
++    userTime = total - cpuState[5].toULong();
++}
++
+diff --git a/registeredQDbus/cpu-control/upmcpuoccupy.h b/registeredQDbus/cpu-control/upmcpuoccupy.h
+new file mode 100644
+index 0000000..ee5dee5
+--- /dev/null
++++ b/registeredQDbus/cpu-control/upmcpuoccupy.h
+@@ -0,0 +1,57 @@
++/*
++ * Copyright 2023 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++#ifndef UPMCPUOCCUPY_H
++#define UPMCPUOCCUPY_H
++
++#include <QObject>
++#include <QTimer>
++
++#define CPU_PROC_PATH        "/proc/"
++#define CPU_PROC_STATE        "stat"
++
++#define MIN_OFFLINE_CPU_OCCUPY       25
++#define MAX_ONLINE_CPU_OCCUPY        85
++#define MIN_CPU_OCCUPY_INTERVAL      10
++
++class UpmCpuOccupy : public QObject
++{
++    Q_OBJECT
++public:
++    explicit UpmCpuOccupy(QObject *parent = nullptr);
++
++    void startCalcCpuOccupy(int timeout, int offlineCpuOccupy, int onlineCpuOccupy);
++    void stopCalcCpuOccupy();
++private:
++    QTimer *m_calcCpuOccupyTimer;
++
++    quint64 m_currentTotalTime = 0;
++    quint64 m_currentUserTime = 0;
++    quint64 m_lastTotalTime = 0;
++    quint64 m_lastUserTime = 0;
++
++    int m_offlineCpuOccupy = 0;
++    int m_onlineCpuOccupy = 0;
++    void getCpuOccupyTime(quint64 &totalTime, quint64 &userTime);
++
++private slots:
++    void calcCpuOccupy();
++
++signals:
++    void cpuCoreSwitchSignal(bool);
++};
++
++#endif // UPMCPUOCCUPY_H
+diff --git a/registeredQDbus/dev-power-control/devpowercontrol.cpp b/registeredQDbus/dev-power-control/devpowercontrol.cpp
+index dad1541..14ca6c3 100644
+--- a/registeredQDbus/dev-power-control/devpowercontrol.cpp
++++ b/registeredQDbus/dev-power-control/devpowercontrol.cpp
+@@ -19,18 +19,18 @@
+ 
+ DevPowerControl::DevPowerControl(QObject *parent) : QObject(parent)
+ {
+-    UpmPreprocessor upp;
+-
+-    if (upp.pciEnable()) {
+-        m_pci = new PciDevice(this);
+-    }
+-
+-    if (upp.i2cEnable()) {
+-        m_i2c = new I2cDevice(this);
+-    }
+-
+-    if (upp.sataEnable()) {
+-        m_sata = new SataDevice(this);
++    QString config;
++    if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
++                UPM_KEY_EXTEND_BUS_DEVICE_AUTO_SUSPEND, config)) {
++        if (true == config.contains("pci")) {
++            m_pci = new PciDevice(this);
++        }
++        if (true == config.contains("sata")) {
++            m_sata = new SataDevice(this);
++        }
++        if (true == config.contains("iic")) {
++            m_i2c = new I2cDevice(this);
++        }
+     }
+ }
+ 
+diff --git a/registeredQDbus/dev-power-control/devpowercontrol.h b/registeredQDbus/dev-power-control/devpowercontrol.h
+index b345dcf..0c3d48d 100644
+--- a/registeredQDbus/dev-power-control/devpowercontrol.h
++++ b/registeredQDbus/dev-power-control/devpowercontrol.h
+@@ -23,7 +23,8 @@
+ #include "pcidevice.h"
+ #include "i2cdevice.h"
+ #include "satadevice.h"
+-#include "upmpreprocessor.h"
++#include "../upmcustomhardwareconfig.h"
++
+ class DevPowerControl : public QObject
+ {
+     Q_OBJECT
+diff --git a/registeredQDbus/hardware-power-control/hardwarepowercontrol.cpp b/registeredQDbus/hardware-power-control/hardwarepowercontrol.cpp
+new file mode 100644
+index 0000000..61dbc60
+--- /dev/null
++++ b/registeredQDbus/hardware-power-control/hardwarepowercontrol.cpp
+@@ -0,0 +1,97 @@
++/*
++ * Copyright 2024 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#include "hardwarepowercontrol.h"
++
++#include "../common.h"
++#include "../upmcommonfile.h"
++#include "../upmcustomhardwareconfig.h"
++
++HardwarePowerControl::HardwarePowerControl(QObject *parent) : QObject(parent)
++{
++    initGpuFrequencyState();
++
++    initGpuFrequencyLevel();
++}
++
++HardwarePowerControl::~HardwarePowerControl() {}
++
++void HardwarePowerControl::initGpuFrequencyState()
++{
++    QString config;
++    if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
++                UPM_KEY_EXTEND_GPU_FREQUENCY_STATE, config)) {
++        QStringList gpuPowerDpmState = config.split("-");
++        if (system_policy_max == gpuPowerDpmState.size()) {
++            m_gpuPowerDpmState[system_policy_performance] = gpuPowerDpmState[system_policy_performance];
++            m_gpuPowerDpmState[system_policy_balance] = gpuPowerDpmState[system_policy_balance];
++            m_gpuPowerDpmState[system_policy_powersave] = gpuPowerDpmState[system_policy_powersave];
++        }
++    }
++}
++
++void HardwarePowerControl::initGpuFrequencyLevel()
++{
++    QString config;
++    if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
++                UPM_KEY_EXTEND_GPU_FREQUENCY_LEVEL, config)) {
++        QStringList gpuPowerDpmLevel = config.split("-");
++        if (system_policy_max == gpuPowerDpmLevel.size()) {
++            m_gpuPowerDpmLevel[system_policy_performance] = gpuPowerDpmLevel[system_policy_performance];
++            m_gpuPowerDpmLevel[system_policy_balance] = gpuPowerDpmLevel[system_policy_balance];
++            m_gpuPowerDpmLevel[system_policy_powersave] = gpuPowerDpmLevel[system_policy_powersave];
++        }
++    }
++}
++
++void HardwarePowerControl::setGpuFrequencyMode(const int policy)
++{
++    if (policy < system_policy_performance || policy > system_policy_powersave) {
++        return ;
++    }
++
++    if (true == UpmCommonFile::exists(GPU_DEVICES_PATH, GPU_POWER_DPM_STATE)) {
++        UpmCommonFile::write(GPU_DEVICES_PATH, GPU_POWER_DPM_STATE, m_gpuPowerDpmState[policy]);
++    }
++    if (true == UpmCommonFile::exists(GPU_DEVICES_PATH, GPU_POWER_DPM_LEVEL)) {
++        UpmCommonFile::write(GPU_DEVICES_PATH, GPU_POWER_DPM_LEVEL, m_gpuPowerDpmLevel[policy]);
++    }
++}
++
++void HardwarePowerControl::setAudioMode(const int policy)
++{
++    QStringList intelAudioMode = {INTEL_AUDIO_MODE_POWERSAVE_OFF,
++                                  INTEL_AUDIO_MODE_POWERSAVE_ON,
++                                  INTEL_AUDIO_MODE_POWERSAVE_ON};
++
++    if (policy < system_policy_performance || policy > system_policy_powersave) {
++        return ;
++    }
++
++    UpmCommonFile::write(INTEL_AUDIO_PATH, INTEL_AUDIO_FILE, intelAudioMode[policy]);
++}
++
++void HardwarePowerControl::setPcieAspmMode(const int policy)
++{
++    QStringList pcieAspmMode = {"default", "powersave", "powersave"};
++
++    if (policy < system_policy_performance || policy > system_policy_powersave) {
++        return ;
++    }
++
++    UpmCommonFile::write(PCIE_ASPM_PATH, PCIE_ASPM_FILE, pcieAspmMode[policy]);
++}
+diff --git a/registeredQDbus/hardware-power-control/hardwarepowercontrol.h b/registeredQDbus/hardware-power-control/hardwarepowercontrol.h
+new file mode 100644
+index 0000000..5f645eb
+--- /dev/null
++++ b/registeredQDbus/hardware-power-control/hardwarepowercontrol.h
+@@ -0,0 +1,58 @@
++/*
++ * Copyright 2024 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#ifndef HARDWAREPOWERCONTROL_H
++#define HARDWAREPOWERCONTROL_H
++
++#include <QObject>
++
++#define GPU_DEVICES_PATH        "/sys/class/drm/card0/device/"
++#define GPU_POWER_DPM_STATE     "power_dpm_state"
++#define GPU_POWER_DPM_LEVEL     "power_dpm_force_performance_level"
++
++#define INTEL_AUDIO_PATH     "/sys/module/snd_hda_intel/parameters/"
++#define INTEL_AUDIO_FILE     "power_save"
++
++#define PCIE_ASPM_PATH       "/sys/module/pcie_aspm/parameters/"
++#define PCIE_ASPM_FILE       "policy"
++
++#define INTEL_AUDIO_MODE_POWERSAVE_OFF    "0"
++#define INTEL_AUDIO_MODE_POWERSAVE_ON     "1"
++
++class HardwarePowerControl : public QObject
++{
++    Q_OBJECT
++public:
++    explicit HardwarePowerControl(QObject *parent = nullptr);
++    ~HardwarePowerControl();
++
++    void setGpuFrequencyMode(const int policy);
++    void setAudioMode(const int policy);
++    void setPcieAspmMode(const int policy);
++
++private:
++    QStringList m_gpuPowerDpmState = {"performance", "balanced", "battery"};
++    QStringList m_gpuPowerDpmLevel = {"high", "auto", "low"};
++
++    void initGpuFrequencyState();
++    void initGpuFrequencyLevel();
++
++signals:
++
++};
++
++#endif // HARDWAREPOWERCONTROL_H
+diff --git a/registeredQDbus/registeredQDbus.pro b/registeredQDbus/registeredQDbus.pro
+index 5faa868..c321d5d 100644
+--- a/registeredQDbus/registeredQDbus.pro
++++ b/registeredQDbus/registeredQDbus.pro
+@@ -1,7 +1,7 @@
+ QT       += core dbus x11extras
+ QT       -= gui
+ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
+-include($$PWD/../common/common.pri)
++
+ TARGET = ukui-powermanagement-service
+ TEMPLATE = app
+ 
+@@ -25,19 +25,39 @@ INSTALLS += \
+     inst1 \
+     inst2 \
+ 
++upmHardwareGlobalConf.files += conf/upm-hardware-global.conf
++upmHardwareGlobalConf.path = /usr/share/ukui/ukui-power-manager/
++
++upmHardwareExtendConf.files += conf/extend-config/Lenovo.config
++upmHardwareExtendConf.files += conf/extend-config/bxc.config
++upmHardwareExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/
++
++INSTALLS += upmHardwareGlobalConf upmHardwareExtendConf
++
+ HEADERS += \
+     brightness-control/brightnessnode.h \
++    common.h \
++    cpu-control/upmcpucontrol.h \
++    cpu-control/upmcpucoreinfo.h \
++    cpu-control/upmcpuoccupy.h \
+     dev-power-control/devpowercontrol.h \
++    hardware-power-control/hardwarepowercontrol.h \
+     powerconfig.h \
+     sysdbusregister.h \
+     dev-power-control/devicepowerinfo.h \
+     dev-power-control/i2cdevice.h \
+     dev-power-control/pcidevice.h \
+     dev-power-control/satadevice.h \
++    upmcommonfile.h \
++    upmcustomhardwareconfig.h
+ 
+ SOURCES += \
+     brightness-control/brightnessnode.cpp \
++    cpu-control/upmcpucontrol.cpp \
++    cpu-control/upmcpucoreinfo.cpp \
++    cpu-control/upmcpuoccupy.cpp \
+     dev-power-control/devpowercontrol.cpp \
++    hardware-power-control/hardwarepowercontrol.cpp \
+     main.cpp \
+     powerconfig.cpp \
+     sysdbusregister.cpp \
+@@ -45,4 +65,6 @@ SOURCES += \
+     dev-power-control/i2cdevice.cpp \
+     dev-power-control/pcidevice.cpp \
+     dev-power-control/satadevice.cpp \
++    upmcommonfile.cpp \
++    upmcustomhardwareconfig.cpp
+ 
+diff --git a/registeredQDbus/sysdbusregister.cpp b/registeredQDbus/sysdbusregister.cpp
+index 2fde5a7..8a585f1 100644
+--- a/registeredQDbus/sysdbusregister.cpp
++++ b/registeredQDbus/sysdbusregister.cpp
+@@ -21,53 +21,25 @@
+ 
+ SysdbusRegister::SysdbusRegister()
+ {
+-    getCpuInfo();
+-
+     m_powerConfig = new PowerConfig(this);
+ 
+-    int brightnessPercent = -1;
+-    if (false == m_powerConfig->isFirstRun()) {
+-        brightnessPercent = m_powerConfig->getPowerConfig(GSETTINGS_KEY_BRIGHTNESS_AC).toInt();
++    if (true == m_powerConfig->isFirstRun()) {
++        m_powerConfig->updatePowerConfig(GSETTINGS_KEY_BRIGHTNESS_AC,
++                                         QString::number(DEFAULE_BRIGHTNESS_PERCNET));
+     }
+-
++    int brightnessPercent = m_powerConfig->getPowerConfig(GSETTINGS_KEY_BRIGHTNESS_AC).toInt();
+     m_brightnessNode = new BrightnessNode(brightnessPercent, this);
+ 
+-    if (-1 == brightnessPercent) {
+-        m_powerConfig->updatePowerConfig(GSETTINGS_KEY_BRIGHTNESS_AC,
+-                                         QString::number(m_brightnessNode->getBrightnessPercent()));
+-    }
++    m_upmCpuControl = new UpmCpuControl(this);
+ 
+     m_devPowerControl = new DevPowerControl(this);
+-}
+ 
+-SysdbusRegister::~SysdbusRegister()
+-{
+-    delete m_susThenHibSet;
+-}
++    m_hardwarePowerControl = new HardwarePowerControl(this);
+ 
+-void SysdbusRegister::getCpuInfo()
+-{
+-    m_cpuCoreNum = executeLinuxCmd("grep -c 'processor' /proc/cpuinfo").toInt();
+-
+-    QString result = executeLinuxCmd("cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors");
+-    if (result.contains("schedutil")) {
+-        m_cpuFreqMode[Balance] = "schedutil";
+-    } else if (result.contains("ondemand")) {
+-        m_cpuFreqMode[Balance] = "ondemand";
+-    } else {
+-        m_cpuFreqMode[Balance] = "powersave";
+-    }
++    m_isPanguM900 = UpmCustomHardwareConfig::self()->isPanguM900();
+ }
+ 
+-QString SysdbusRegister::executeLinuxCmd(QString strCmd)
+-{
+-    QProcess process;
+-    //调用linux终端命令
+-    process.start("bash", QStringList() << "-c" << strCmd);
+-    process.waitForFinished();
+-    QString strResult = process.readAllStandardOutput() + process.readAllStandardError();
+-    return strResult;
+-}
++SysdbusRegister::~SysdbusRegister() {}
+ 
+ void SysdbusRegister::blockLidAction()
+ {
+@@ -159,71 +131,52 @@ void SysdbusRegister::SetReduceBacklightSwitch(const bool value)
+     m_brightnessNode->setReduceMaxBrightness(value);
+ }
+ 
++int SysdbusRegister::GetCpuPolicy()
++{
++    return m_cpuPolicy;
++}
++
+ void SysdbusRegister::SetPcPolicy(const int policy)
+ {
+-    SetCpuPolicy(policy);
+-    SetGpuPolicy(policy);
+-    SetAudioPolicy(policy);
+-    SetAspmPolicy(policy);
++    m_cpuPolicy = policy;
++    if (false == m_isPanguM900) {
++        m_upmCpuControl->setAllCorePolicy(policy);
++    }
++
++    m_hardwarePowerControl->setGpuFrequencyMode(policy);
++    m_hardwarePowerControl->setAudioMode(policy);
++    m_hardwarePowerControl->setPcieAspmMode(policy);
+ 
+-    if (Performance == policy) {
++    if (system_policy_performance == policy) {
+         m_devPowerControl->setAllDevicePerformance();
+-    } else if (EnergySaving == policy) {
++    } else if (system_policy_powersave == policy) {
+         m_devPowerControl->setAllDeviceSave();
+     } else {
+         m_devPowerControl->setAllDeviceBalance();
+     }
+ }
++
+ void SysdbusRegister::SetCpuPolicy(const int policy)
+ {
+-    if (policy < Performance || policy > EnergySaving) {
+-        return ;
+-    }
+-
+-    for (int var = 0; var < m_cpuCoreNum; ++var) {
+-        executeLinuxCmd(
+-            QString("echo %1 | tee /sys/devices/system/cpu/cpu%2/cpufreq/scaling_governor")
+-                    .arg(m_cpuFreqMode[policy]).arg(var));
++    m_cpuPolicy = policy;
++    if (false == m_isPanguM900) {
++        m_upmCpuControl->setAllCorePolicy(policy);
+     }
+ }
+ 
+ void SysdbusRegister::SetGpuPolicy(const int policy)
+ {
+-    if (policy < Performance || policy > EnergySaving) {
+-        return ;
+-    }
+-
+-    QFile radeonFile("/sys/class/drm/card0/device/power_dpm_state");
+-    QFile amdgpuFile("/sys/class/drm/card0/device/power_dpm_force_performance_level");
+-    QStringList radeonPolicy = {"performance", "balanced", "battery"};
+-    QStringList amdGpuPolicy = {"high", "auto", "low"};
+-    QString cmd;
+-    if (radeonFile.exists()) {
+-        cmd = QString("echo %1 | tee /sys/class/drm/card0/device/power_dpm_state").arg(radeonPolicy[policy]);
+-        executeLinuxCmd(cmd);
+-    }
+-    if (amdgpuFile.exists()) {
+-        cmd = QString("echo %1 | tee /sys/class/drm/card0/device/power_dpm_force_performance_level").arg(amdGpuPolicy[policy]);
+-        executeLinuxCmd(cmd);
+-    }
++    m_hardwarePowerControl->setGpuFrequencyMode(policy);
+ }
+ 
+ void SysdbusRegister::SetAudioPolicy(const int policy)
+ {
+-    if (Performance == policy) {
+-        executeLinuxCmd(QString("echo 0 | tee /sys/module/snd_hda_intel/parameters/power_save"));
+-    } else {
+-        executeLinuxCmd(QString("echo 1 | tee /sys/module/snd_hda_intel/parameters/power_save"));
+-    }
++    m_hardwarePowerControl->setAudioMode(policy);
+ }
+ 
+ void SysdbusRegister::SetAspmPolicy(const int policy)
+ {
+-    if (Performance == policy) {
+-        executeLinuxCmd(QString("echo default | tee /sys/module/pcie_aspm/parameters/policy"));
+-    } else {
+-        executeLinuxCmd(QString("echo powersave | tee /sys/module/pcie_aspm/parameters/policy"));
+-    }
++    m_hardwarePowerControl->setPcieAspmMode(policy);
+ }
+ 
+ void SysdbusRegister::SetSystemConfig(const QString userName, const QString key, const QString value)
+diff --git a/registeredQDbus/sysdbusregister.h b/registeredQDbus/sysdbusregister.h
+index 3e39676..2c58e5c 100644
+--- a/registeredQDbus/sysdbusregister.h
++++ b/registeredQDbus/sysdbusregister.h
+@@ -31,47 +31,41 @@
+ 
+ #include "dev-power-control/devpowercontrol.h"
+ #include "brightness-control/brightnessnode.h"
+-#include "powerconfig.h"
++#include "cpu-control/upmcpucontrol.h"
++#include "hardware-power-control/hardwarepowercontrol.h"
+ 
++#include "powerconfig.h"
++#include "upmcustomhardwareconfig.h"
+ 
++#define DEFAULE_BRIGHTNESS_PERCNET      66
+ 
+ class SysdbusRegister : public QObject
+ {
+     Q_OBJECT
+-
+     Q_CLASSINFO("D-Bus Interface", "org.ukui.powermanagement.interface")
+ 
+ public:
+     explicit SysdbusRegister();
+-
+     ~SysdbusRegister();
+ 
+ private:
+-    int m_cpuCoreNum;
+     PowerConfig *m_powerConfig;
+-    QStringList m_cpuFreqMode = {"performance", "powersave", "powersave"};
+     BrightnessNode *m_brightnessNode;
++    UpmCpuControl *m_upmCpuControl;
+     DevPowerControl *m_devPowerControl;
+-    QSettings *m_susThenHibSet;
++    HardwarePowerControl *m_hardwarePowerControl;
++
++    bool m_isPanguM900 = false;
++    int m_cpuPolicy;
+ 
+     QMap<QString, bool> m_userMap;
+     QDBusUnixFileDescriptor m_login1Lock;
+     bool m_blockLidAction = false;
+ 
+-    void getCpuInfo();
+     void blockLidAction();
+     void releaseLidAction();
+-    QString executeLinuxCmd(QString);
+-
+-    enum policy
+-    {
+-        Performance = 0,
+-        Balance,
+-        EnergySaving,
+-    };
+ 
+ public slots:
+-
+     Q_SCRIPTABLE void UserLogin(const QString);
+     Q_SCRIPTABLE void UserLogout(const QString);
+     Q_SCRIPTABLE void UserActive(const QString);
+@@ -81,6 +75,7 @@ public slots:
+     Q_SCRIPTABLE int GetMaxBrightness();
+     Q_SCRIPTABLE void SetReduceBacklightSwitch(const bool);
+ 
++    Q_SCRIPTABLE int GetCpuPolicy();
+     Q_SCRIPTABLE void SetPcPolicy(const int);
+     Q_SCRIPTABLE void SetCpuPolicy(const int);
+     Q_SCRIPTABLE void SetGpuPolicy(const int);
+diff --git a/registeredQDbus/upmcommonfile.cpp b/registeredQDbus/upmcommonfile.cpp
+new file mode 100644
+index 0000000..f64b726
+--- /dev/null
++++ b/registeredQDbus/upmcommonfile.cpp
+@@ -0,0 +1,59 @@
++/*
++ * Copyright 2023 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++#include "upmcommonfile.h"
++
++#include <QDebug>
++#include <QFileInfo>
++#include <QTextStream>
++
++UpmCommonFile::UpmCommonFile(QObject *parent) : QObject(parent) {}
++
++bool UpmCommonFile::read(const QString &filePath, const QString &fileName, QString &content)
++{
++    QFile file(filePath + fileName);
++    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
++        qDebug() << "read file error :" << filePath + fileName;
++        return false;
++    }
++
++    content = file.readLine();
++    file.close();
++
++    return true;
++}
++
++bool UpmCommonFile::write(const QString &filePath, const QString &fileName, const QString &content)
++{
++    QFile file(filePath + fileName);
++    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
++        qDebug() << "write file error :" << filePath + fileName;
++        return false;
++    }
++
++    QTextStream in(&file);
++    in << content << endl;
++    file.close();
++
++    return true;
++}
++
++bool UpmCommonFile::exists(const QString &filePath, const QString &fileName)
++{
++    QFile file(filePath + fileName);
++    return file.exists();
++}
++
+diff --git a/registeredQDbus/upmcommonfile.h b/registeredQDbus/upmcommonfile.h
+new file mode 100644
+index 0000000..ea980a6
+--- /dev/null
++++ b/registeredQDbus/upmcommonfile.h
+@@ -0,0 +1,35 @@
++/*
++ * Copyright 2023 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++#ifndef UPMCOMMONFILE_H
++#define UPMCOMMONFILE_H
++
++#include <QObject>
++
++class UpmCommonFile : public QObject
++{
++    Q_OBJECT
++public:
++    explicit UpmCommonFile(QObject *parent = nullptr);
++
++    static bool read(const QString &filePath, const QString &fileName, QString &content);
++    static bool write(const QString &filePath, const QString &fileName, const QString &content);
++    static bool exists(const QString &filePath, const QString &fileName);
++signals:
++
++};
++
++#endif // UPMCOMMONFILE_H
+diff --git a/registeredQDbus/upmcustomhardwareconfig.cpp b/registeredQDbus/upmcustomhardwareconfig.cpp
+new file mode 100644
+index 0000000..c67c81b
+--- /dev/null
++++ b/registeredQDbus/upmcustomhardwareconfig.cpp
+@@ -0,0 +1,186 @@
++/*
++ * Copyright 2024 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#include "upmcustomhardwareconfig.h"
++
++#include <QDebug>
++#include <QDir>
++#include <QFileInfo>
++
++Q_GLOBAL_STATIC(UpmCustomHardwareConfig, s_upmCustomHardwareConfig)
++
++UpmCustomHardwareConfig::UpmCustomHardwareConfig(QObject *parent) : QObject(parent)
++{
++    getHardwareInfo();
++    getCpuType();
++
++    m_globalConfig = new QSettings(UPM_GLOBAL_HARDWARE_CONFIG_FILE, QSettings::IniFormat, this);
++
++    m_globalConfig->beginGroup(UPM_GROUP_THIS_PRODUCT);
++    //是否是首次运行
++    if (1 == m_globalConfig->value(UPM_KEY_FIRST_RUN).toInt()) {
++        //是否有扩展配置，对应品牌
++        if (true == getExtendConfigFile(m_extendConfigPath)) {
++            //有扩展配置，将配置文件路径写入全局配置文件
++            m_globalConfig->setValue(UPM_KEY_EXTEND_CONFIG_PATH, m_extendConfigPath);
++
++            m_extendConfig = new QSettings(m_extendConfigPath, QSettings::IniFormat, this);
++            m_extendConfig->beginGroup("product");
++
++            //配置文件中group[product]为产品标识，标识与硬件信息对应做为group，标识下的key为配置内容
++            QStringList productList = m_extendConfig->allKeys();
++            Q_FOREACH (const QString &product, productList) {
++                if (m_hardwareInfo.contains(product, Qt::CaseInsensitive)) {
++                    //扩展配置中，有对应产品型号，将标识写入全局配置
++                    if (1 == m_extendConfig->value(product).toInt()) {
++                        m_productGroup = product;
++                        m_globalConfig->setValue(UPM_KEY_DEVICE_IDENTIFICATION, m_productGroup);
++                    }
++                    break;
++                }
++            }
++            m_extendConfig->endGroup();
++        }
++        m_globalConfig->setValue(UPM_KEY_FIRST_RUN, 0);
++    } else {
++        //不是首次运行，直接从全局配置中读取配置文件及产品标识
++        m_extendConfigPath = m_globalConfig->value(UPM_KEY_EXTEND_CONFIG_PATH).toString();
++        m_productGroup = m_globalConfig->value(UPM_KEY_DEVICE_IDENTIFICATION).toString();
++        if (false == m_extendConfigPath.isEmpty()) {
++            qDebug() << "extend config path:" << m_extendConfigPath;
++            m_extendConfig = new QSettings(m_extendConfigPath, QSettings::IniFormat, this);
++        }
++    }
++
++    m_globalConfig->endGroup();
++    m_globalConfig->sync();
++}
++
++UpmCustomHardwareConfig::~UpmCustomHardwareConfig() {}
++
++UpmCustomHardwareConfig *UpmCustomHardwareConfig::self()
++{
++    return s_upmCustomHardwareConfig;
++}
++
++bool UpmCustomHardwareConfig::isPanguM900()
++{
++    if (true == m_cpuType.contains("PANGU M900", Qt::CaseInsensitive)) {
++        return true;
++    }
++    return false;
++}
++
++QString UpmCustomHardwareConfig::getBrightnessNode()
++{
++    if (nullptr != m_extendConfig) {
++        QVariant value;
++        if (true == readConfig(m_extendConfig, m_productGroup,
++                               UPM_KEY_EXTEND_BRIGHTNESS_NODE, value)) {
++            return value.toString();
++        }
++    }
++
++    QStringList cpuAndNodes = {"ZHAOXIN:acpi_video0",
++                               "loongson:loongson-gpu",
++                               "Phytium:ec_bl"};
++
++    Q_FOREACH (const QString &str, cpuAndNodes) {
++        QStringList cpuAndNode = str.split(":");
++        if (m_cpuType.contains(cpuAndNode[0], Qt::CaseInsensitive)) {
++            return cpuAndNode[1];
++        }
++    }
++
++    return QString();
++}
++
++bool UpmCustomHardwareConfig::getExtendConfig(const QString &configKey, QString &config)
++{
++    QVariant value;
++    if (true == readConfig(m_extendConfig, m_productGroup, configKey, value)) {
++        config = value.toString();
++        return true;
++    }
++    return false;
++}
++
++void UpmCustomHardwareConfig::getHardwareInfo()
++{
++    if (false == readAll(UPM_HARDWARE_INFO_FILE, m_hardwareInfo)) {
++        qDebug() << "get hardware info failed";
++    }
++}
++
++void UpmCustomHardwareConfig::getCpuType()
++{
++    if (false == readAll(UPM_CPU_INFO_FILE, m_cpuType)) {
++        qDebug() << "get cpu info failed";
++    }
++}
++
++bool UpmCustomHardwareConfig::readConfig(QSettings *settings,
++        const QString &group, const QString &key, QVariant &value)
++{
++    if (nullptr == settings) {
++        return false;
++    }
++    settings->beginGroup(group);
++    value = settings->value(key, UPM_NO_THIS_KEY);
++    settings->endGroup();
++
++    if (UPM_NO_THIS_KEY == value.toString()) {
++        return false;
++    }
++    return true;
++}
++
++bool UpmCustomHardwareConfig::getExtendConfigFile(QString &configFilePath)
++{
++    QDir extendConfigDir(UPM_EXTEND_HARDWARE_CONFIG_PATH);
++
++    if (true == extendConfigDir.exists()) {
++        QStringList extendConfigs = extendConfigDir.entryList(QDir::Files | QDir::NoDotAndDotDot);
++        qDebug() << "dirs :" << extendConfigDir;
++        Q_FOREACH (const QString &extendConfig, extendConfigs) {
++            qDebug() << "extend config:" << extendConfig;
++            QStringList fileName = extendConfig.split(".");
++            qDebug() << "fileName:" << fileName;
++            if (m_hardwareInfo.contains(fileName[0], Qt::CaseInsensitive)) {
++                configFilePath = QString(UPM_EXTEND_HARDWARE_CONFIG_PATH) + extendConfig;
++                qDebug() << "configFilePath:" << configFilePath;
++                return true;
++            }
++        }
++    }
++    qDebug() << "get extend config file failed";
++    return false;
++}
++
++bool UpmCustomHardwareConfig::readAll(const QString &filePath, QString &content)
++{
++    QFile file(filePath);
++    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
++        qDebug() << "read file error :" << filePath;
++        return false;
++    }
++
++    content = file.readAll();
++    file.close();
++
++    return true;
++}
+diff --git a/registeredQDbus/upmcustomhardwareconfig.h b/registeredQDbus/upmcustomhardwareconfig.h
+new file mode 100644
+index 0000000..a096bad
+--- /dev/null
++++ b/registeredQDbus/upmcustomhardwareconfig.h
+@@ -0,0 +1,78 @@
++/*
++ * Copyright 2024 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#ifndef UPMCUSTOMHARDWARECONFIG_H
++#define UPMCUSTOMHARDWARECONFIG_H
++
++#include <QObject>
++#include <QSettings>
++
++#define UPM_NO_THIS_KEY    QStringLiteral("no-this-key")
++
++#define UPM_HARDWARE_INFO_FILE                QStringLiteral("/sys/class/dmi/id/modalias")
++#define UPM_CPU_INFO_FILE                     QStringLiteral("/proc/cpuinfo")
++#define UPM_GLOBAL_HARDWARE_CONFIG_FILE       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-global.conf")
++#define UPM_EXTEND_HARDWARE_CONFIG_PATH       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/")
++
++#define UPM_GROUP_EXTEND_BRAND_GENERIC_CONFIG   QStringLiteral("Brand-generic-config")
++
++#define UPM_GROUP_THIS_PRODUCT                QStringLiteral("this_product")
++#define UPM_KEY_FIRST_RUN                     QStringLiteral("firstRun")
++#define UPM_KEY_EXTEND_CONFIG_PATH            QStringLiteral("extendConfigPath")
++#define UPM_KEY_DEVICE_IDENTIFICATION         QStringLiteral("deviceIdentification")
++
++#define UPM_KEY_EXTEND_BRIGHTNESS_NODE                    QStringLiteral("brightnessNode")
++#define UPM_KEY_EXTEND_BALANCE_MODE_MAX_FREQUENCY         QStringLiteral("balanceModeMaxFrequency")
++#define UPM_KEY_EXTEND_PERFORMANCE_AUTO_SWITCH_CPU_CORE   QStringLiteral("performanceAutoSwitchCpuCore")
++#define UPM_KEY_EXTEND_BALANCE_AUTO_SWITCH_CPU_CORE       QStringLiteral("balanceAutoSwitchCpuCore")
++#define UPM_KEY_EXTEND_POWERSAVE_AUTO_SWITCH_CPU_CORE     QStringLiteral("powersaveAutoSwitchCpuCore")
++#define UPM_KEY_EXTEND_BUS_DEVICE_AUTO_SUSPEND            QStringLiteral("busDeviceAutoSuspend")
++#define UPM_KEY_EXTEND_GPU_FREQUENCY_STATE                QStringLiteral("gpuFrequencyState")
++#define UPM_KEY_EXTEND_GPU_FREQUENCY_LEVEL                QStringLiteral("gpuFrequencyLevel")
++
++class UpmCustomHardwareConfig : public QObject
++{
++    Q_OBJECT
++public:
++    explicit UpmCustomHardwareConfig(QObject *parent = nullptr);
++    ~UpmCustomHardwareConfig();
++    static UpmCustomHardwareConfig *self();
++
++    bool isPanguM900();
++    QString getBrightnessNode();
++    bool getExtendConfig(const QString &configKey, QString &config);
++
++private:
++    QString m_hardwareInfo = "";
++    QString m_cpuType = "";
++    QSettings *m_globalConfig = nullptr;
++    QSettings *m_extendConfig = nullptr;
++    QString m_productGroup = "";
++    QString m_extendConfigPath = "";
++
++    void getHardwareInfo();
++    void getCpuType();
++
++    bool readConfig(QSettings *settings, const QString &group,
++                    const QString &key, QVariant &value);
++    bool getExtendConfigFile(QString &configFilePath);
++    bool readAll(const QString &filePath, QString &content);
++signals:
++
++};
++
++#endif // UPMCUSTOMDEFAULTHARDWARECONFIG_H
+diff --git a/ukui-power-manager-tray/powertray.cpp b/ukui-power-manager-tray/powertray.cpp
+index e7ed1b7..df4f502 100644
+--- a/ukui-power-manager-tray/powertray.cpp
++++ b/ukui-power-manager-tray/powertray.cpp
+@@ -248,6 +248,9 @@ void PowerTray::dealAcOnlineStateChanged(int index, bool value)
+     m_acChangeTimer->start(60 * 1000);
+ 
+     acOnlineStateChangedAction();
++    if (false == m_acOnlineState) {
++        qInfo() << "unplug power";
++    }
+ }
+ 
+ void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChangedList)
+@@ -262,6 +265,9 @@ void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChanged
+     m_showBatteryLeftTime = m_settings->get(UPM_SETTINGS_DISPLAY_LEFT_TIME).toInt();
+ 
+     updateBatteryInfo();
++    if (false == m_acOnlineState && 1 == m_batteryPercentage) {
++        qInfo() << "battery remaining 1%";
++    }
+ 
+     //deal tray icon
+     setTrayIconToolTipForBatteryInfoChanged(m_batteryPercentage);
+@@ -280,10 +286,7 @@ void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChanged
+ void PowerTray::updateBatteryInfo()
+ {
+     m_acOnlineState = m_powerSupplyDev->getAcOnlineState();
+-    qDebug() << "power tray ac online:" << m_acOnlineState;
+     m_batteryState = m_powerSupplyDev->getBatteryState();
+-    qDebug() << "power tray battery state:" << m_batteryState;
+     m_batteryPercentage = m_powerSupplyDev->getBatteryPercentage();
+-    qDebug() << "power tray battery percentage:" << m_batteryPercentage;
+ }
+ 
