@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.23) nile; urgency=medium
+
+  * close-cd #I81BFB 【电源管理】任务栏托盘处的电源管理图标打开不会关闭其他组件的弹窗 
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Thu, 21 Mar 2024 17:07:48 +0800
+
 ukui-power-manager (4.10.0.0-ok1.22) nile; urgency=medium
 
   * code-optimize:Reduce the screen brightness when the system is idle
