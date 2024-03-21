@@ -426,6 +426,7 @@ void powerwindow::showPowerWindow()
         resetWindowPosition();
         KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
         this->show();
+        this->activateWindow();
     } else {
         this->show();
         kdk::UkuiStyleHelper::self()->removeHeader(this);
