@@ -1,3 +1,10 @@
+ukui-power-manager (4.10.0.0-ok1.24) nile; urgency=medium
+
+  * code-optimize:gsettings and upower-dbus interface
+    replace-interface:ukui-panel position (dbus -> gsettings)
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 26 Mar 2024 09:23:35 +0800
+
 ukui-power-manager (4.10.0.0-ok1.23) nile; urgency=medium
 
   * close-cd #I81BFB 【电源管理】任务栏托盘处的电源管理图标打开不会关闭其他组件的弹窗 
