@@ -25,29 +25,39 @@
 #include <ukuistylehelper/ukuistylehelper.h>
 #include <windowmanager/windowmanager.h>
 
-#define ORG_UKUI_STYLE "org.ukui.style"
-#define POWER_MANAGER_SETTINGS "org.ukui.power-manager"
-#define SYSTEM_FONT_SIZE "systemFontSize"
-#define STYLE_NAME "styleName"
-
-#define MARGIN 8
-
-#define TRANSPARENCY_SETTINGS "org.ukui.control-center.personalise"
-#define TRANSPARENCY_KEY "transparency"
-
-#define POWER_POLICY_AC "powerPolicyAc"
-#define POWER_POLICY_BATTERY "powerPolicyBattery"
-
 powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
 {
     qDebug() << " power window init start";
     initPlatformType();
     setWindowProperty(); //设置窗口属性
-    initgsetting();
+    installEventFilter(this);
+
+    QVariant value;
+    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_SYSTEM_FONT_SIZE, value)) {
+        m_sysFontSize = value.toDouble();
+    }
+    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_AC, value)) {
+        m_powerPolicyAc = value.toInt();
+    }
+    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
+        m_powerPolicyBattery = value.toInt();
+    }
+
     initUI();            //初始化UI
     setSliderValue();
 
-    watchTranspartency();
+    connect(UpmGsettings::self(), &UpmGsettings::systemFontSizeChanged, this, [=](QVariant value) {
+        m_sysFontSize = value.toDouble();
+        setPercentageLabelFontsize();
+        if (true == m_acOnlineChange) {
+            setPowerStateLabelForAcOnlineChanged();
+        } else {
+            setPowerStateLabelForBatteryInfoChanged();
+        }
+    });
+    connect(UpmGsettings::self(), &UpmGsettings::styleNameChanged, this, [=](QVariant value) {
+        m_iconButton->setIcon(QIcon::fromTheme(m_iconName));
+    });
 
     if (true == m_isWayland) {
         kdk::UkuiStyleHelper::self()->removeHeader(this);
@@ -55,6 +65,25 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
         kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
         resetWindowPosition();
     }
+
+    connect(UpmGsettings::self(), &UpmGsettings::powerPolicyAcChanged, this, [=](QVariant value) {
+        m_powerPolicyAc = value.toInt();
+        setSliderValue();
+    });
+    connect(UpmGsettings::self(), &UpmGsettings::powerPolicyBatteryChanged, this, [=](QVariant value) {
+        m_powerPolicyBattery = value.toInt();
+        setSliderValue();
+    });
+
+    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_TRANSPARENCY_KEY, value)) {
+        m_transparency = value.toDouble();
+    }
+    this->update();
+
+    connect(UpmGsettings::self(), &UpmGsettings::transparencyChanged, this, [=](QVariant value) {
+        m_transparency = value.toDouble();
+        this->update();
+    });
 
     //监听屏幕改变的信号
     connect(QApplication::desktop(), &QDesktopWidget::resized, this, [=]() {
@@ -68,17 +97,9 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
     connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() {
         resetWindowPosition();
     });
-
-    installEventFilter(this);
 }
 
-powerwindow::~powerwindow()
-{
-    if (nullptr != m_transparencyGsettings) {
-        delete m_transparencyGsettings;
-        m_transparencyGsettings = nullptr;
-    }
-}
+powerwindow::~powerwindow() {}
 
 void powerwindow::setWindowProperty()
 {
@@ -101,18 +122,18 @@ void powerwindow::setWindowProperty()
 
 void powerwindow::initUI()
 {
-    this->setFixedSize(420, 265 + m_deviceNum * 60);
-
-    m_pmainlayout = new QVBoxLayout(this);
-    m_firstlayout = new QHBoxLayout(this);
-    m_toplayout = new QHBoxLayout(this);
-    m_lastlayout = new QHBoxLayout(this);
-    m_statelayout = new QHBoxLayout(this);
+    this->setFixedSize(420, 265);
 
     m_firstwidget = new QWidget(this);
-    m_topwidget = new QWidget(this);
-    m_lastWidget = new QWidget(this);
+    m_topwidget   = new QWidget(this);
+    m_lastWidget  = new QWidget(this);
     m_statewidget = new QWidget(this);
+
+    m_pmainlayout = new QVBoxLayout(this);
+    m_firstlayout = new QHBoxLayout(m_firstwidget);
+    m_toplayout   = new QHBoxLayout(m_topwidget);
+    m_lastlayout  = new QHBoxLayout(m_lastWidget);
+    m_statelayout = new QHBoxLayout(m_statewidget);
 
     m_iconButton = new QPushButton(this);
     m_iconButton->setFixedSize(QSize(48, 65));
@@ -148,7 +169,6 @@ void powerwindow::initUI()
     m_enduranceIconButtun->setStyle(new CustomStyle);
     QIcon icon1 = QIcon::fromTheme("ukui-eco-symbolic");
     m_enduranceIconButtun->setIcon(icon1);
-
     m_enduranceIconButtun->setText(tr("Endurance"));
 
     m_performanceIconButtun = new QToolButton(this);
@@ -169,7 +189,6 @@ void powerwindow::initUI()
     m_toplayout->setSpacing(0);
     m_toplayout->addWidget(m_toplabel);
     m_toplayout->addItem(new QSpacerItem(10, 2));
-    m_topwidget->setLayout(m_toplayout);
 
     //第一行布局
     m_firstlayout->setContentsMargins(18, 0, 24, 0);
@@ -179,22 +198,18 @@ void powerwindow::initUI()
     m_firstlayout->addStretch();
     m_firstlayout->addWidget(m_powerStateLabel, 0, Qt::AlignRight | Qt::AlignVCenter);
 
-    m_firstwidget->setLayout(m_firstlayout);
-
     //滑动条下方标识布局
     m_statelayout->setContentsMargins(18, 0, 5, 0);
     m_statelayout->setSpacing(0);
     m_statelayout->addWidget(m_enduranceIconButtun, 0, Qt::AlignLeft | Qt::AlignCenter);
     m_statelayout->addStretch();
     m_statelayout->addWidget(m_performanceIconButtun, 0, Qt::AlignRight);
-    m_statewidget->setLayout(m_statelayout);
 
     //电源设置按钮布局
     m_lastlayout->setContentsMargins(24, 0, 24, 0);
     m_lastlayout->setSpacing(0);
     m_lastlayout->addWidget(m_settingLabel);
     m_lastlayout->addStretch();
-    m_lastWidget->setLayout(m_lastlayout);
     m_settingLabel->setCursor(Qt::PointingHandCursor);
 
     //总体布局
@@ -211,38 +226,6 @@ void powerwindow::initUI()
     m_pmainlayout->addWidget(m_segmentationLine_2);
     m_pmainlayout->addWidget(m_lastWidget);
     this->setLayout(m_pmainlayout);
-}
-
-void powerwindow::initgsetting()
-{
-    const QByteArray styleId(ORG_UKUI_STYLE);
-    if (QGSettings::isSchemaInstalled(styleId)) {
-        m_styleSettings = new QGSettings(styleId);
-        m_sysFontSize = m_styleSettings->get(SYSTEM_FONT_SIZE).toDouble();
-        connect(m_styleSettings, &QGSettings::changed, this, [=](const QString &key) {
-            if (key == SYSTEM_FONT_SIZE) {
-                m_sysFontSize = m_styleSettings->get(SYSTEM_FONT_SIZE).toDouble();
-                setPercentageLabelFontsize();
-                if (true == m_acOnlineChange) {
-                    setPowerStateLabelForAcOnlineChanged();
-                } else {
-                    setPowerStateLabelForBatteryInfoChanged();
-                }
-            }
-            if (key == STYLE_NAME) {
-                m_iconButton->setIcon(QIcon::fromTheme(m_iconName));
-            }
-        });
-    }
-
-    const QByteArray powerId(POWER_MANAGER_SETTINGS);
-    m_PowerManagerGsettings = new QGSettings(powerId);
-    connect(m_PowerManagerGsettings, &QGSettings::changed, this, [=](const QString &key) {
-        if (key == POWER_POLICY_AC || key == POWER_POLICY_BATTERY) {
-            qDebug() << "m_PowerManagerGsettings changed !";
-            setSliderValue();
-        }
-    });
 }
 
 void powerwindow::initPlatformType()
@@ -320,6 +303,7 @@ void powerwindow::setPowerStateLabelForBatteryInfoChanged()
     QString power_state_text("");
     int hour = 0;
     int minute = 0;
+    qint64 batteryLeftTime = 0;
 
     switch (m_batteryState) {
         case battery_state_unknown:
@@ -329,7 +313,8 @@ void powerwindow::setPowerStateLabelForBatteryInfoChanged()
             }
             break;
         case battery_state_charging:
-            if (false == m_showBatteryLeftTime || 0 == m_timeToFull
+            batteryLeftTime = m_timeToFull;
+            if (false == m_showBatteryLeftTime || 0 == batteryLeftTime
             || true == m_batteryStateChanged || m_batteryPercentage > 95) {
                 if (100 == m_batteryPercentage) {
                     power_state_text = QString(tr("fully charged"));
@@ -337,8 +322,8 @@ void powerwindow::setPowerStateLabelForBatteryInfoChanged()
                     power_state_text = QString(tr("Charging"));
                 }
             } else {
-                hour = m_timeToFull / 3600;
-                minute = ((m_timeToFull) % 3600) / 60;
+                hour = batteryLeftTime / 3600;
+                minute = ((batteryLeftTime) % 3600) / 60;
                 if (0 == hour) {
                     power_state_text = QString(tr("%1 minutes \nuntil fully charged")).arg(minute);
                 } else if (hour > 10) {
@@ -369,12 +354,12 @@ void powerwindow::setPowerStateLabelForBatteryInfoChanged()
             }
             break;
         case battery_state_discharging:
-            if (false == m_showBatteryLeftTime || 0 == m_timeToEmpty
-            || true == m_batteryStateChanged) {
+            batteryLeftTime = m_timeToEmpty;
+            if (false == m_showBatteryLeftTime || 0 == batteryLeftTime || true == m_batteryStateChanged) {
                 power_state_text = QString(tr("Discharging"));
             } else {
-                hour = m_timeToEmpty / 3600;
-                minute = ((m_timeToEmpty) % 3600) / 60;
+                hour = batteryLeftTime / 3600;
+                minute = ((batteryLeftTime) % 3600) / 60;
                 if (0 == hour) {
                     power_state_text = QString(tr("%1 minutes \nremaining")).arg(minute);
                 } else if (hour > 20) {
@@ -421,7 +406,6 @@ void powerwindow::setPercentageLabelFontsize()
 
 void powerwindow::showPowerWindow()
 {
-
     if (false == m_isWayland) {
         resetWindowPosition();
         KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
@@ -438,30 +422,46 @@ void powerwindow::showPowerWindow()
 
 void powerwindow::resetWindowPosition()
 {
-    QDBusInterface panelDBus("org.ukui.panel", "/panel/position", "org.ukui.panel", QDBusConnection::sessionBus());
-    QDBusReply<QVariantList> reply = panelDBus.call("GetPrimaryScreenGeometry");
-    switch (reply.value().at(4).toInt()) {
-        case PanelUp:
-            m_windowPositionRect = QRect(reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                         reply.value().at(1).toInt() + MARGIN,
-                         this->width(), this->height());
+    QVariant value;
+    int panelSize = 46;
+    int panelPosition = panel_bottom;
+
+    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_SIZE, value)) {
+        panelSize = value.toInt();
+    }
+    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_POSITION, value)) {
+        panelPosition = value.toInt();
+    }
+
+    QRect availableGeometry = QGuiApplication::screenAt(QCursor::pos())->geometry();
+    int x = 0;
+    int y = 0;
+    int margin = 8;
+
+    switch (panelPosition) {
+        case PanelPosition::panel_top:
+            x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
+            y = availableGeometry.y() + panelSize + margin;
             break;
-        case PanelLeft:
-            m_windowPositionRect = QRect(reply.value().at(0).toInt() + MARGIN,
-                         reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                         this->width(), this->height());
+
+        case PanelPosition::panel_left:
+            x = availableGeometry.x() + panelSize + margin;
+            y = availableGeometry.y() + availableGeometry.height() - this->height() - margin;
             break;
-        case PanelRight:
-            m_windowPositionRect = QRect(reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                         reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                         this->width(), this->height());
+
+        case PanelPosition::panel_right:
+            x = availableGeometry.x() + availableGeometry.width() - panelSize - this->width() - margin;
+            y = availableGeometry.y() + availableGeometry.height() - this->height() - margin;
             break;
+
         default:
-            m_windowPositionRect = QRect(reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
-                         reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
-                         this->width(), this->height());
+            x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
+            y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
             break;
     }
+
+    m_windowPositionRect = QRect(x, y, this->width(), this->height());
+
     if (false == m_isWayland) {
         this->setGeometry(m_windowPositionRect);
     } else {
@@ -469,105 +469,48 @@ void powerwindow::resetWindowPosition()
     }
 }
 
-void powerwindow::watchTranspartency()
-{
-    const QByteArray transparency_id(TRANSPARENCY_SETTINGS);
-    if (QGSettings::isSchemaInstalled(transparency_id)) {
-        m_transparencyGsettings = new QGSettings(transparency_id);
-        m_transparency = m_transparencyGsettings->get(TRANSPARENCY_KEY).toDouble() * 255;
-        this->update();
-        connect(m_transparencyGsettings, &QGSettings::changed, this, [=](const QString &key) {
-            if (key == TRANSPARENCY_KEY) {
-                m_transparency = m_transparencyGsettings->get(TRANSPARENCY_KEY).toDouble() * 255;
-                this->update();
-            }
-        });
-    } else {
-        m_transparency = 0.75;
-    }
-}
-
 void powerwindow::sliderValueChanged(int value)
 {
     qDebug() << "ac online state:" << m_acOnlineState << "slider value:" << value;
+    if (value < 0 || value > 2) {
+        return ;
+    }
+
+    int policy[3] = {EnergySaving, Balance, Performance};
+
     if (true == m_acOnlineState) {
-        switch (value) {
-            case 0:
-                m_PowerManagerGsettings->set(POWER_POLICY_AC, EnergySaving);
-                m_StateSlider->setToolTip(tr("Better endurance"));
-                break;
-            case 1:
-                m_PowerManagerGsettings->set(POWER_POLICY_AC, Balance);
-                m_StateSlider->setToolTip(tr("Better performance"));
-                break;
-            case 2:
-                m_PowerManagerGsettings->set(POWER_POLICY_AC, Performance);
-                m_StateSlider->setToolTip(tr("Best performance"));
-                break;
-            default:
-                break;
-        }
+        UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_AC, policy[value]);
     } else {
-        switch (value) {
-            case 0:
-                m_PowerManagerGsettings->set(POWER_POLICY_BATTERY, EnergySaving);
-                m_StateSlider->setToolTip(tr("Better endurance"));
-                break;
-            case 1:
-                m_PowerManagerGsettings->set(POWER_POLICY_BATTERY, Balance);
-                m_StateSlider->setToolTip(tr("Better performance"));
-                break;
-            case 2:
-                m_PowerManagerGsettings->set(POWER_POLICY_BATTERY, Performance);
-                m_StateSlider->setToolTip(tr("Best performance"));
-                break;
-            default:
-                break;
-        }
+        UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY, policy[value]);
     }
 }
 
 void powerwindow::setSliderValue()
 {
-    int policy = -1;
-    if (true == m_acOnlineState) {
-        policy = m_PowerManagerGsettings->get(POWER_POLICY_AC).toInt();
-    } else {
-        policy = m_PowerManagerGsettings->get(POWER_POLICY_BATTERY).toInt();
-    }
-    qDebug() << "ac online state:" << m_acOnlineState << "policy:" << policy;
+    qDebug() << "ac online state:" << m_acOnlineState;
 
-    switch (policy) {
-        case Performance:
-            m_StateSlider->setValue(2);
-            m_StateSlider->setToolTip(tr("Best performance"));
-            break;
-        case Balance:
-            m_StateSlider->setValue(1);
-            m_StateSlider->setToolTip(tr("Better performance"));
-            break;
-        case EnergySaving:
-            m_StateSlider->setValue(0);
-            m_StateSlider->setToolTip(tr("Better endurance"));
-            break;
-        default:
-            break;
+    int sliderPosition[3] = {2, 1, 0};
+
+    if (true == m_acOnlineState) {
+        m_StateSlider->setValue(sliderPosition[m_powerPolicyAc]);
+    } else {
+        m_StateSlider->setValue(sliderPosition[m_powerPolicyBattery]);
     }
 }
 
-void powerwindow::paintEvent(QPaintEvent *e)
+void powerwindow::paintEvent(QPaintEvent *event)
 {
-    QStyleOption opt;
-    opt.init(this);
-    QPainter p(this);
-    p.setPen(Qt::NoPen);
+    QStyleOption styleOption;
+    styleOption.init(this);
+    QPainter painter(this);
+    painter.setPen(Qt::NoPen);
     QColor color = palette().color(QPalette::Base);
-    color.setAlpha(m_transparency);
+    color.setAlphaF(m_transparency);
     QBrush brush = QBrush(color);
-    p.setBrush(brush);
+    painter.setBrush(brush);
 
-    p.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
-    p.drawRect(opt.rect);
+    painter.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
+    painter.drawRect(styleOption.rect);
 }
 
 bool powerwindow::eventFilter(QObject *watched, QEvent *event)

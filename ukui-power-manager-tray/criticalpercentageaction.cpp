@@ -24,32 +24,31 @@
 #define POWER_PERCENTAGE_ACTION           "percentageAction"
 #define POWER_ACTION_CRITICAL_BATTERY     "actionCriticalBattery"
 
-CriticalPercentageAction::CriticalPercentageAction(PowerSupplyDev *powerSupplyDev, QObject *parent) : QObject(parent)
+CriticalPercentageAction::CriticalPercentageAction(QObject *parent) : QObject(parent)
 {
-    if (nullptr == powerSupplyDev) {
-        m_powerSupplyDev = new PowerSupplyDev(this);
-    } else {
-        m_powerSupplyDev = powerSupplyDev;
-    }
-    m_acOnlineState = m_powerSupplyDev->getAcOnlineState();
-    connect(m_powerSupplyDev, &PowerSupplyDev::acOnlineStateChanged,
+    m_acOnlineState = UpmUpowerDBus::self()->getAcOnlineState();
+    connect(UpmUpowerDBus::self(), &UpmUpowerDBus::acOnlineStateChanged,
             this, &CriticalPercentageAction::dealAcOnlineStateChanged);
-    connect(m_powerSupplyDev, &PowerSupplyDev::batteryInfoChanged,
+    connect(UpmUpowerDBus::self(), &UpmUpowerDBus::batteryInfoChanged,
             this, &CriticalPercentageAction::dealBatteryInfoChanged);
 
-    m_settings = new QGSettings(POWER_MANAGER_SETTINGS);
-    m_criticalPercentage = m_settings->get(POWER_PERCENTAGE_ACTION).toInt();
-    m_action = m_settings->get(POWER_ACTION_CRITICAL_BATTERY).toString();
-    connect(m_settings, &QGSettings::changed, this, [=](const QString &key) {
-        qDebug() << "m_settings changed key:" << key;
-        if (key == POWER_PERCENTAGE_ACTION) {
-            m_criticalPercentage = m_settings->get(POWER_PERCENTAGE_ACTION).toInt();
-            qDebug() << "critical percentage :" << m_criticalPercentage;
-        }
-        if (key == POWER_ACTION_CRITICAL_BATTERY) {
-            m_action = m_settings->get(POWER_ACTION_CRITICAL_BATTERY).toString();
-            qDebug() << "critical percentage action:" << m_action;
-        }
+    QVariant value;
+    if (true == UpmGsettings::self()->getGsettingsConfig(
+                GSETTINGS_KEY_PERCENTAGE_ACTION, value)) {
+        m_criticalPercentage = value.toInt();
+    }
+    if (true == UpmGsettings::self()->getGsettingsConfig(
+                GSETTINGS_KEY_ACTION_CRITICAL_BATTERY, value)) {
+        m_action = value.toString();
+    }
+
+    connect(UpmGsettings::self(), &UpmGsettings::percentageActionChanged,
+            this, [=](QVariant value) {
+        m_criticalPercentage = value.toInt();
+    });
+    connect(UpmGsettings::self(), &UpmGsettings::actionCriticalBatteryChanged,
+            this, [=](QVariant value) {
+        m_action = value.toString();
     });
 
     m_criticalState = false;
@@ -63,10 +62,6 @@ CriticalPercentageAction::CriticalPercentageAction(PowerSupplyDev *powerSupplyDe
 
 CriticalPercentageAction::~CriticalPercentageAction()
 {
-    if (nullptr != m_settings) {
-        delete m_settings;
-        m_settings = nullptr;
-    }
     if (nullptr != m_notificationDialog) {
         delete m_notificationDialog;
         m_notificationDialog = nullptr;
@@ -78,7 +73,7 @@ void CriticalPercentageAction::dealAcOnlineStateChanged(int index, bool value)
     Q_UNUSED(index)
     Q_UNUSED(value)
     qDebug() << "Critical percentage action deal ac online changed";
-    m_acOnlineState = m_powerSupplyDev->getAcOnlineState();
+    m_acOnlineState = value;
     if (true == m_acOnlineState) {
         stopAction();
     } else {
@@ -100,7 +95,7 @@ void CriticalPercentageAction::dealBatteryInfoChanged(int index, QStringList bat
 
 void CriticalPercentageAction::dealAction()
 {
-    m_batteryPercentage = m_powerSupplyDev->getBatteryPercentage();
+    m_batteryPercentage = UpmUpowerDBus::self()->getBatteryPercentage();
     if (m_batteryPercentage > m_criticalPercentage) {
         return ;
     }
