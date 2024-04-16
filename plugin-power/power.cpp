@@ -133,14 +133,16 @@ QString Power::translationPath() const
 
 bool Power::isEnable() const
 {
+#ifdef KY_SDK_SYSINFO
     QString cloudPlatForm = QString(QLatin1String(""));
     QString hostType = QString(QLatin1String(""));
-#ifdef KY_SDK_SYSINFO
     cloudPlatForm = QString(QLatin1String(kdk_system_get_hostCloudPlatform()));
     hostType = QString(QLatin1String(kdk_system_get_hostVirtType()));
-#endif
 
     return !(cloudPlatForm == "huawei" || cloudPlatForm == "ctyun" || hostType != "none");
+#endif
+
+    return true;
 }
 
 void Power::checkMachineType()
@@ -716,87 +718,124 @@ void Power::setupComboBoxText()
 
 void Power::initWidgetValue()
 {
-    m_wakeUpComputerNeedPwdBtn->setChecked(
-                m_screenSettings->get(SLEEP_ACTIVATION_ENABLED).toBool());
-
-    m_wakeUpDisplayNeedPwdBtn->setChecked(
-                m_screenSettings->get(CLOSE_ACTIVATION_ENABLED).toBool());
-
-    m_powerKeyActionComboBox->setCurrentIndex(
-                m_powerKeyActionComboBox->findData(
-                    m_powerManagerSettings->get(GSETTINGS_KEY_BUTTON_POWER).toString()));
-
-    QVariant value = m_powerManagerSettings->get(GSETTINGS_KEY_SLEEP_DISPLAY_AC);
-    if(-1 == value.toInt()) {
-        m_idleTurnOffDisplayComboBox->setCurrentIndex(m_idleTurnOffDisplayComboBox->findData(0));
-    } else {
-        m_idleTurnOffDisplayComboBox->setCurrentIndex(m_idleTurnOffDisplayComboBox->findData(value.toInt() / FIXES));
+    if (m_screenSettings->keys().contains(SLEEP_ACTIVATION_ENABLED)) {
+        m_wakeUpComputerNeedPwdBtn->setChecked(
+            m_screenSettings->get(SLEEP_ACTIVATION_ENABLED).toBool());
     }
 
-    value = m_powerManagerSettings->get(GSETTINGS_KEY_SLEEP_COMPUTER_AC);
-    if(-1 == value.toInt()) {
-        m_idleSuspendComboBox->setCurrentIndex(m_idleSuspendComboBox->findData(0));
-    } else {
-        m_idleSuspendComboBox->setCurrentIndex(m_idleSuspendComboBox->findData(value.toInt() / FIXES));
+    if (m_screenSettings->keys().contains(CLOSE_ACTIVATION_ENABLED)) {
+        m_wakeUpDisplayNeedPwdBtn->setChecked(
+            m_screenSettings->get(CLOSE_ACTIVATION_ENABLED).toBool());
     }
 
-    m_closeLidActionComboBox->setCurrentIndex(
-                m_closeLidActionComboBox->findData(
-                    m_powerManagerSettings->get(GSETTINGS_KEY_BUTTON_LID_AC).toString()));
+
+    if (m_powerManagerSettings->keys().contains(GSETTINGS_KEY_BUTTON_POWER)) {
+        m_powerKeyActionComboBox->setCurrentIndex(
+            m_powerKeyActionComboBox->findData(
+                m_powerManagerSettings->get(GSETTINGS_KEY_BUTTON_POWER).toString()));
+    }
+
+    QVariant value;
+    if (m_powerManagerSettings->keys().contains(GSETTINGS_KEY_SLEEP_DISPLAY_AC)) {
+        value = m_powerManagerSettings->get(GSETTINGS_KEY_SLEEP_DISPLAY_AC);
+        if(-1 == value.toInt()) {
+            m_idleTurnOffDisplayComboBox->setCurrentIndex(m_idleTurnOffDisplayComboBox->findData(0));
+        } else {
+            m_idleTurnOffDisplayComboBox->setCurrentIndex(m_idleTurnOffDisplayComboBox->findData(value.toInt() / FIXES));
+        }
+    }
+
+    if (m_powerManagerSettings->keys().contains(GSETTINGS_KEY_SLEEP_COMPUTER_AC)) {
+        value = m_powerManagerSettings->get(GSETTINGS_KEY_SLEEP_COMPUTER_AC);
+        if(-1 == value.toInt()) {
+            m_idleSuspendComboBox->setCurrentIndex(m_idleSuspendComboBox->findData(0));
+        } else {
+            m_idleSuspendComboBox->setCurrentIndex(m_idleSuspendComboBox->findData(value.toInt() / FIXES));
+        }
+    }
+
+
+    if (m_powerManagerSettings->keys().contains(GSETTINGS_KEY_BUTTON_LID_AC)) {
+        m_closeLidActionComboBox->setCurrentIndex(
+            m_closeLidActionComboBox->findData(
+                m_powerManagerSettings->get(GSETTINGS_KEY_BUTTON_LID_AC).toString()));
+    }
+
 
     if (m_procManagerSettings != nullptr &&
         m_procManagerSettings->keys().contains("resourceLimitEnable")) {
         m_generalPowerDRSBtn->setChecked(m_procManagerSettings->get(RESOURCE_LIMIT_ENABLE).toBool());
     }
 
-    int policy = m_powerManagerSettings->get(GSETTINGS_KEY_POWER_POLICY_AC).toInt();
-    switch (policy) {
-    case power_policy_performance:
-        m_acPolicyComboBox->setCurrentIndex(2);
-        break;
-    case power_policy_balance:
-        m_acPolicyComboBox->setCurrentIndex(0);
-        break;
-    case power_policy_powersave:
-        m_acPolicyComboBox->setCurrentIndex(1);
-        break;
-    default:
-        break;
+    int policy;
+    if (m_powerManagerSettings->keys().contains(GSETTINGS_KEY_POWER_POLICY_AC)) {
+        policy = m_powerManagerSettings->get(GSETTINGS_KEY_POWER_POLICY_AC).toInt();
+        switch (policy) {
+            case power_policy_performance:
+                m_acPolicyComboBox->setCurrentIndex(2);
+                break;
+            case power_policy_balance:
+                m_acPolicyComboBox->setCurrentIndex(0);
+                break;
+            case power_policy_powersave:
+                m_acPolicyComboBox->setCurrentIndex(1);
+                break;
+            default:
+                break;
+        }
     }
 
-    policy = m_powerManagerSettings->get(GSETTINGS_KEY_POWER_POLICY_BATTERY).toInt();
-    switch (policy) {
-    case power_policy_performance:
-        m_batteryPolicyComboBox->setCurrentIndex(2);
-        break;
-    case power_policy_balance:
-        m_batteryPolicyComboBox->setCurrentIndex(0);
-        break;
-    case power_policy_powersave:
-        m_batteryPolicyComboBox->setCurrentIndex(1);
-        break;
-    default:
-        break;
+    if (m_powerManagerSettings->keys().contains(GSETTINGS_KEY_POWER_POLICY_BATTERY)) {
+        policy = m_powerManagerSettings->get(GSETTINGS_KEY_POWER_POLICY_BATTERY).toInt();
+        switch (policy) {
+            case power_policy_performance:
+                m_batteryPolicyComboBox->setCurrentIndex(2);
+                break;
+            case power_policy_balance:
+                m_batteryPolicyComboBox->setCurrentIndex(0);
+                break;
+            case power_policy_powersave:
+                m_batteryPolicyComboBox->setCurrentIndex(1);
+                break;
+            default:
+                break;
+        }
     }
 
-    m_batterySaveSwitchBtn->setChecked(
-                m_powerManagerSettings->get(GSETTINGS_KEY_BATTERY_SAVE_SWITCH).toBool());
+    if (m_powerManagerSettings->keys().contains(GSETTINGS_KEY_BATTERY_SAVE_SWITCH)) {
+        m_batterySaveSwitchBtn->setChecked(
+            m_powerManagerSettings->get(GSETTINGS_KEY_BATTERY_SAVE_SWITCH).toBool());
+    }
 
-    m_lowPowerAutoBatterySaveSwitchBtn->setChecked(
-                m_powerManagerSettings->get(GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE).toBool());
 
-    m_reduceBrightnessSwitchBtn->setChecked(
-                m_powerManagerSettings->get(GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS).toBool());
+    if (m_powerManagerSettings->keys().contains(GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE)) {
+        m_lowPowerAutoBatterySaveSwitchBtn->setChecked(
+            m_powerManagerSettings->get(GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE).toBool());
+    }
 
-    m_lowPowerNotificationComboBox->setCurrentIndex(
-                m_powerManagerSettings->get(GSETTINGS_KEY_PERCENTAGE_LOW).toInt() / 10 - 1);
 
-    m_criticalPercentageComboBox->setCurrentIndex(
-                m_powerManagerSettings->get(GSETTINGS_KEY_PERCENTAGE_ACTION).toInt() - 5);
+    if (m_powerManagerSettings->keys().contains(GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS)) {
+        m_reduceBrightnessSwitchBtn->setChecked(
+            m_powerManagerSettings->get(GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS).toBool());
+    }
 
-    m_criticalPercentageActionComboBox->setCurrentIndex(
-                m_criticalPercentageActionComboBox->findData(
-                    m_powerManagerSettings->get(GSETTINGS_KEY_ACTION_CRITICAL_BATTERY).toString()));
+
+    if (m_powerManagerSettings->keys().contains(GSETTINGS_KEY_PERCENTAGE_LOW)) {
+        m_lowPowerNotificationComboBox->setCurrentIndex(
+            m_powerManagerSettings->get(GSETTINGS_KEY_PERCENTAGE_LOW).toInt() / 10 - 1);
+    }
+
+
+    if (m_powerManagerSettings->keys().contains(GSETTINGS_KEY_PERCENTAGE_ACTION)) {
+        m_criticalPercentageComboBox->setCurrentIndex(
+            m_powerManagerSettings->get(GSETTINGS_KEY_PERCENTAGE_ACTION).toInt() - 5);
+    }
+
+    if (m_powerManagerSettings->keys().contains(GSETTINGS_KEY_ACTION_CRITICAL_BATTERY)) {
+        m_criticalPercentageActionComboBox->setCurrentIndex(
+            m_criticalPercentageActionComboBox->findData(
+                m_powerManagerSettings->get(GSETTINGS_KEY_ACTION_CRITICAL_BATTERY).toString()));
+    }
 }
 
 void Power::connectWidgetSignals()

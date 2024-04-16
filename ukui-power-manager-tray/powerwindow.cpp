@@ -218,7 +218,9 @@ void powerwindow::initgsetting()
     const QByteArray styleId(ORG_UKUI_STYLE);
     if (QGSettings::isSchemaInstalled(styleId)) {
         m_styleSettings = new QGSettings(styleId);
-        m_sysFontSize = m_styleSettings->get(SYSTEM_FONT_SIZE).toDouble();
+        if (m_styleSettings->keys().contains(SYSTEM_FONT_SIZE)) {
+            m_sysFontSize = m_styleSettings->get(SYSTEM_FONT_SIZE).toDouble();
+        }
         connect(m_styleSettings, &QGSettings::changed, this, [=](const QString &key) {
             if (key == SYSTEM_FONT_SIZE) {
                 m_sysFontSize = m_styleSettings->get(SYSTEM_FONT_SIZE).toDouble();
@@ -472,7 +474,10 @@ void powerwindow::watchTranspartency()
     const QByteArray transparency_id(TRANSPARENCY_SETTINGS);
     if (QGSettings::isSchemaInstalled(transparency_id)) {
         m_transparencyGsettings = new QGSettings(transparency_id);
-        m_transparency = m_transparencyGsettings->get(TRANSPARENCY_KEY).toDouble() * 255;
+
+        if (m_transparencyGsettings->keys().contains(TRANSPARENCY_KEY)) {
+            m_transparency = m_transparencyGsettings->get(TRANSPARENCY_KEY).toDouble() * 255;
+        }
         this->update();
         connect(m_transparencyGsettings, &QGSettings::changed, this, [=](const QString &key) {
             if (key == TRANSPARENCY_KEY) {
