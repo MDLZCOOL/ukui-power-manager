@@ -1,3 +1,10 @@
+ukui-power-manager (4.0.0.1-1) unstable; urgency=medium
+
+  * New upstream bugfix release.
+    - fix the crash loading power module from ukui-control-center.
+
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Tue, 16 Apr 2024 10:47:07 +0800
+
 ukui-power-manager (4.0.0.0-2) unstable; urgency=medium
 
   * Fix the conflict with ukui-control-center. (Closes: #1064664)
