@@ -14,33 +14,25 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
-#ifndef POWERSUPPLYDEV_H
-#define POWERSUPPLYDEV_H
+#ifndef UPM_UPOWERDBUS_H
+#define UPM_UPOWERDBUS_H
 
 #include <QObject>
 
-#include "upower-dbus/upowerdbus.h"
-#include "upower-dbus/upowerbatterydbus.h"
-#include "upower-dbus/upowerlinepowerdbus.h"
+#include "upowerdbus.h"
+#include "upowerbatterydbus.h"
+#include "upowerlinepowerdbus.h"
 
-typedef enum {
-    battery_state_unknown = 0,
-    battery_state_charging,
-    battery_state_discharging,
-    battery_state_empty,
-    battery_state_fully,
-    battery_state_pending_charge,
-    battery_state_pending_discharge,
-    battery_state_last
-} BatteryState;
-
-class PowerSupplyDev : public QObject
+class UpmUpowerDBus : public QObject
 {
     Q_OBJECT
+
 public:
-    explicit PowerSupplyDev(QObject *parent = nullptr);
-    ~PowerSupplyDev();
+    explicit UpmUpowerDBus(QObject *parent = nullptr);
+    ~UpmUpowerDBus();
+    static UpmUpowerDBus* self();
+
+    void refreshBatteryInfo();
 
 private:
     UPowerDBus *m_upowerDBus;
@@ -74,17 +66,15 @@ public Q_SLOTS:
 
     bool getBatteryOnlineState();
 
-    QString getUpowerDaemonVersion();
-
     bool hasBattery();
-
-    int getBatteryNum();
-
-    int getLinePowerNum();
 
     bool batteryIsPresent(int index = 0);
 
     int getBatteryState(int index = 0);
+
+    int getBatteryNum();
+
+    int getLinePowerNum();
 
     double getBatteryPercentage();
 
@@ -92,9 +82,9 @@ public Q_SLOTS:
 
     qlonglong getTimeToEmpty(int index = 0);
 
-    QString getBatteryIconName();
+    QString getBatteryIconName(int index = 0);
 
     bool getAcOnlineState();
 };
 
-#endif // POWERSUPPLYDEV_H
+#endif // UPM_UPOWERDBUS_H

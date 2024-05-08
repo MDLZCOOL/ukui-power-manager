@@ -40,7 +40,9 @@
 #include "divider.h"
 #include "kwindowsystem.h"
 #include "customstyle.h"
-#include "powersupplydev.h"
+
+#include "upm-gsettings/upm_gsettings.h"
+#include "upower-dbus/upm_upowerdbus.h"
 
 using namespace kdk;
 
@@ -64,26 +66,25 @@ public:
     void showPowerWindow();
 
 private :
-    int           m_deviceNum = 0;
-    double        m_sysFontSize;
+    bool         m_isWayland = false;
 
-    bool          m_isWayland = false;
+    int          m_batteryState = battery_state_last;
+    bool         m_batteryStateChanged = false;
+    int          m_batteryPercentage;
+    bool         m_acOnlineState = true;
+    bool         m_acOnlineChange;
+    int          m_showBatteryLeftTime;
+    qint64       m_timeToFull;
+    qint64       m_timeToEmpty;
+    QString      m_iconName;
+    int          m_powerPolicyAc;
+    int          m_powerPolicyBattery;
 
-    int           m_batteryState = battery_state_last;
-    bool          m_batteryStateChanged = false;
-    int           m_batteryPercentage;
-    bool          m_acOnlineState = true;
-    bool          m_acOnlineChange;
-    int           m_showBatteryLeftTime;
-    qlonglong     m_timeToFull;
-    qlonglong     m_timeToEmpty;
-    QString       m_iconName;
-
-    double        m_transparency;
-    QGSettings    *m_transparencyGsettings = nullptr;
-    QGSettings    *m_PowerManagerGsettings;
-    QGSettings    *m_styleSettings;
-    QDBusInterface    *m_interface;
+    int          m_panelSize;
+    int          m_panelPosition;
+    QRect        m_windowPositionRect;
+    double       m_sysFontSize = 10;
+    double       m_transparency = 0.75;
 
     QVBoxLayout  *m_pmainlayout    = nullptr;
     QHBoxLayout  *m_toplayout      = nullptr;
@@ -109,39 +110,36 @@ private :
     KSlider      *m_StateSlider;
     KyLable      *m_settingLabel;
 
-    QRect        m_windowPositionRect;
-
-    enum PanelStatePosition
-    {
-        PanelDown = 0,
-        PanelUp,
-        PanelLeft,
-        PanelRight
-    };
-
     enum powerPolicy
     {
         Performance = 0,
         Balance,
         EnergySaving,
     };
+    enum PanelPosition
+    {
+        panel_bottom = 0,
+        panel_top,
+        panel_left,
+        panel_right
+    };
+
+
 
     void initUI();
-    void initgsetting();
     void initPlatformType();
     void resetWindowPosition();
     void setWindowProperty();
+    void setSliderValue();
 
     bool eventFilter(QObject *watched, QEvent *event);
     void keyPressEvent(QKeyEvent *event);
-    void watchTranspartency();
-    void setSliderValue();
 
 private Q_SLOTS:
     void sliderValueChanged(int);
 
 protected:
-    void paintEvent(QPaintEvent *e);
+    void paintEvent(QPaintEvent *event);
 };
 
 #endif // POWERWINDOW_H
