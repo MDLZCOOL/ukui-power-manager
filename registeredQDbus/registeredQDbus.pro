@@ -12,6 +12,7 @@ LIBS += -lukui-log4qt -lpci -lukuiserviceinterface
 
 DESTDIR = .
 INCLUDEPATH += .
+
 DEFINES += MODULE_NAME=\\\"pm\\\"
 inst1.files += conf/org.ukui.powermanagement.service
 inst1.path = /usr/share/dbus-1/system-services/

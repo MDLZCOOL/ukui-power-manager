@@ -36,7 +36,78 @@
 #define UPM_KEY_DEVICE_IDENTIFICATION         QStringLiteral("deviceIdentification")
 
 #define UPM_KEY_EXTEND_BRIGHTNESS_NODE                    QStringLiteral("brightnessNode")
+
+#define UPM_KEY_EXTEND_PERFORMANCE_IDEL_RESERVE_CPU0      QStringLiteral("performanceIdleReserveCpu0")
+#define UPM_KEY_EXTEND_BALANCE_IDEL_RESERVE_CPU0          QStringLiteral("balanceIdleReserveCpu0")
+#define UPM_KEY_EXTEND_POWERSAVE_IDEL_RESERVE_CPU0        QStringLiteral("powersaveIdleReserveCpu0")
+
+
+/*定制状态 AC start*/
+//AC start
+//是否定制频率
+#define UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ         QStringLiteral("CustomedCpuFreq")
+//定制平衡最大值
+#define UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_MAX_FREQ_AC         QStringLiteral("customedBalanceMaxFreqAc")
+//定制平衡最小值
+#define UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_MIN_FREQUENCY_AC         QStringLiteral("customedBlanceMinFreqAc")
+//定制平衡模式，模式节点写入的模式关键字
+#define UPM_KEY_EXTEND_BALANCE_MODE_AC         QStringLiteral("balanceModeAc")
+
+//定制性能最大值
+#define UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_MAX_FREQ_AC         QStringLiteral("customedPerformanceMaxFreqAc")
+//定制性能最小值
+#define UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_MIN_FREQUENCY_AC         QStringLiteral("customedPerformanceMinFreqAc")
+//定制性能模式，模式节点写入的模式关键字
+#define UPM_KEY_EXTEND_PERFORMANCE_MODE_AC         QStringLiteral("performanceModeAc")
+
+//定制节能最大值
+#define UPM_KEY_EXTEND_CUSTOMED_SAVE_MODE_MAX_FREQ_AC         QStringLiteral("customedPowerSaveMaxFreqAc")
+//定制节能最小值
+#define UPM_KEY_EXTEND_CUSTOMED_SAVE_MODE_MIN_FREQUENCY_AC         QStringLiteral("customedPowerSaveMinFreqAc")
+//定制节能模式，模式节点写入的模式关键字
+#define UPM_KEY_EXTEND_SAVE_MODE_AC         QStringLiteral("powerSaveModeAc")
+
+//DC start
+//定制平衡最大值
+#define UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_MAX_FREQ_DC         QStringLiteral("customedBalanceMaxFreqDc")
+//定制平衡最小值
+#define UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_MIN_FREQUENCY_DC         QStringLiteral("customedBlanceMinFreqDc")
+//定制平衡模式，模式节点写入的模式关键字
+#define UPM_KEY_EXTEND_BALANCE_MODE_DC         QStringLiteral("balanceModeDc")
+
+//定制性能最大值
+#define UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_MAX_FREQ_DC         QStringLiteral("customedPerformanceMaxFreqDc")
+//定制性能最小值
+#define UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_MIN_FREQUENCY_DC         QStringLiteral("customedPerformanceMinFreqDc")
+//定制性能模式，模式节点写入的模式关键字
+#define UPM_KEY_EXTEND_PERFORMANCE_MODE_DC         QStringLiteral("performanceModeDc")
+
+//定制节能最大值
+#define UPM_KEY_EXTEND_CUSTOMED_SAVE_MODE_MAX_FREQ_DC         QStringLiteral("customedPowerSaveMaxFreqDc")
+//定制节能最小值
+#define UPM_KEY_EXTEND_CUSTOMED_SAVE_MODE_MIN_FREQUENCY_DC         QStringLiteral("customedPowerSaveMinFreqDc")
+//定制节能模式，模式节点写入的模式关键字
+#define UPM_KEY_EXTEND_SAVE_MODE_DC         QStringLiteral("powerSaveModeDc")
+
+
+//定制平衡最大值
+#define UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_MAX_FREQUENCY         QStringLiteral("customedBalanceMaxFreq")
+//定制平衡最小值
+#define UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_MIN_FREQUENCY         QStringLiteral("customedBlanceMinFreq")
+
+/*定制状态 end*/
+
+/*平衡模式  定义开始*/
+//平衡模式下空闲调整频率
+
+#define UPM_KEY_EXTEND_BALANCE_MODE_REDUCE_FREQUENCY      QStringLiteral("balanceModeReduceFrequency")
+
+//平衡模式最大频率
 #define UPM_KEY_EXTEND_BALANCE_MODE_MAX_FREQUENCY         QStringLiteral("balanceModeMaxFrequency")
+/*定制平衡模式  定义结束*/
+
+
+
 #define UPM_KEY_EXTEND_PERFORMANCE_AUTO_SWITCH_CPU_CORE   QStringLiteral("performanceAutoSwitchCpuCore")
 #define UPM_KEY_EXTEND_BALANCE_AUTO_SWITCH_CPU_CORE       QStringLiteral("balanceAutoSwitchCpuCore")
 #define UPM_KEY_EXTEND_POWERSAVE_AUTO_SWITCH_CPU_CORE     QStringLiteral("powersaveAutoSwitchCpuCore")
