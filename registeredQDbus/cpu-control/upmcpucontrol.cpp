@@ -21,6 +21,8 @@
 
 UpmCpuControl::UpmCpuControl(QObject *parent) : QObject(parent)
 {
+    m_onBattery = false; //默认电源模式
+
     m_cpuCoreNum = QThread::idealThreadCount();
     qDebug() << "m_cpuCoreNum :" << m_cpuCoreNum;
 
@@ -30,12 +32,14 @@ UpmCpuControl::UpmCpuControl(QObject *parent) : QObject(parent)
     for (int cpuCoreNum = 0; cpuCoreNum < m_cpuCoreNum; ++cpuCoreNum) {
         m_allCpuCoreInfo.push_back(new UpmCpuCoreInfo(cpuCoreNum, this));
     }
+    initCustomedModeCpuFreq();
 
     initSystemIdleReserveCpu0();
 
     initBalanceModeLimitCpuFreq();
 
     initAutoSwitchCpuCore();
+
 }
 
 void UpmCpuControl::initSystemIdleReserveCpu0()
@@ -71,6 +75,51 @@ void UpmCpuControl::initBalanceModeLimitCpuFreq()
                 UPM_KEY_EXTEND_BALANCE_MODE_MAX_FREQUENCY, config)) {
         m_balanceMaxCpuFrequency = config.toInt();
     }
+}
+
+void UpmCpuControl::initCustomedModeCpuFreq()
+{
+    QString config;
+    if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
+                UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ, config)) {
+        if (1 == config.toInt()) {
+            this->setProperty(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data(),true);
+        } else {
+            qDebug()<<"customed config error!...";
+            return;
+        }
+    } else {
+        qDebug()<<"need config custmoed...";
+        return;
+    }
+
+    for (int i = 0; i < m_customedCpuFreqList.size(); ++i) {
+        for (int j = 0; j < m_customedCpuFreqList[i].size(); ++j) {
+            for (const QString &str : m_customedCpuFreqList[i][j]) {
+                if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
+                            str, config)) {
+                        this->setProperty(str.toLatin1().data(), config);
+                       if (str.contains("freq",Qt::CaseInsensitive)) {
+                            if(!m_allCpuCoreInfo[0]->getAllAvailableFreq().contains(config)) {
+                                this->setProperty(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data(),false);
+                                qDebug()<<"can;t find" << config << "in" << m_allCpuCoreInfo[0]->getAllAvailableFreq();
+                                return;
+                            }
+                       } else {
+                           if(!m_allCpuCoreInfo[0]->getAllAvailableGovernors().contains(config)) {
+                               this->setProperty(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data(),false);
+                               qDebug()<<"can;t find" << config << "in" << m_allCpuCoreInfo[0]->getAllAvailableGovernors();
+                               return;
+                           }
+                       }
+                } else {
+                    qDebug()<<i<<j<<"--read error--"<<str<<config;
+                }
+            }
+        }
+    }
+
+    initAcWatcher();
 }
 
 void UpmCpuControl::initAutoSwitchCpuCore()
@@ -119,6 +168,50 @@ void UpmCpuControl::initAutoSwitchCpuCoreConfig(int cpuPolicy)
     }
 }
 
+void UpmCpuControl::initAcWatcher()
+{
+    QDBusConnection::systemBus().connect(
+        UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, "PropertiesChanged", this, SLOT(dealAcWatcherMssage(void)));
+
+    QDBusInterface iface(UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
+    QDBusReply<QVariant> reply = iface.call("Get", "org.freedesktop.UPower", "OnBattery");
+    if (reply.isValid()) {
+        m_onBattery = reply.value().toBool();
+    }
+}
+
+void UpmCpuControl::setCustomedMode(int cpuPolicy)
+{
+    static int lastacState = -1;
+    static int lastPolicy = -1;
+    QString maxFreq;
+    QString minFreq;
+    QString mode;
+
+    if (lastacState == m_onBattery && lastPolicy == cpuPolicy) {
+        return;
+    }
+
+    lastacState = m_onBattery;
+    lastPolicy = cpuPolicy;
+
+    maxFreq = m_customedCpuFreqList[m_onBattery][cpuPolicy][0];
+    minFreq = m_customedCpuFreqList[m_onBattery][cpuPolicy][1];
+    mode = m_customedCpuFreqList[m_onBattery][cpuPolicy][2];
+
+    maxFreq = this->property(maxFreq.toLatin1().data()).toString();
+    minFreq = this->property(minFreq.toLatin1().data()).toString();
+    mode = this->property(mode.toLatin1().data()).toString();
+
+    for (int cpuCoreNum = 0; cpuCoreNum < m_cpuCoreNum; ++cpuCoreNum) {
+        setCpuCoreOnlineState(cpuCoreNum, cpu_core_online);
+        m_allCpuCoreInfo[cpuCoreNum]->setCorePolicy(cpuPolicy);//先设置模式然后再设置频率，否则频率会被模式修改。
+        setCoreMaxFreq(cpuCoreNum,maxFreq.toInt());
+        setCoreMinFreq(cpuCoreNum,minFreq.toInt());
+
+    }
+}
+
 int UpmCpuControl::getCpuCoreNum()
 {
     return m_cpuCoreNum;
@@ -148,6 +241,14 @@ void UpmCpuControl::setCoreMaxFreq(int cpuCoreId, int cpuFrequency)
     m_allCpuCoreInfo[cpuCoreId]->setCoreMaxFreq(cpuFrequency);
 }
 
+void UpmCpuControl::setCoreMinFreq(int cpuCoreId, int cpuFrequency)
+{
+    if (cpuCoreId >= m_cpuCoreNum) {
+        return ;
+    }
+    m_allCpuCoreInfo[cpuCoreId]->setCoreMaxFreq(cpuFrequency);
+}
+
 int UpmCpuControl::getDefaultCoreMaxFreq(int cpuCoreId)
 {
     return m_allCpuCoreInfo[cpuCoreId]->getDefaultCoreMaxFreq();
@@ -168,8 +269,14 @@ void UpmCpuControl::setAllCorePolicy(int cpuPolicy)
     }
 
     m_cpuPolicy = cpuPolicy;
-
     m_cpuOccupy->stopCalcCpuOccupy();
+
+    if (this->property(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data()).toBool()) {
+        setCustomedMode(cpuPolicy);
+        qDebug() << "use customed config.";
+        return;
+    }
+
 
     for (int cpuCoreNum = 0; cpuCoreNum < m_cpuCoreNum; ++cpuCoreNum) {
         setCpuCoreOnlineState(cpuCoreNum, cpu_core_online);
@@ -302,6 +409,19 @@ void UpmCpuControl::dealCpuSwitchSignal(bool coreOnline)
             setCpuCoreOnlineState(m_cpuOnlineCore, cpu_core_offline);
             m_cpuOnlineCore--;
         }
+    }
+}
+
+void UpmCpuControl::dealAcWatcherMssage()
+{
+    QDBusInterface iface(UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
+    QDBusReply<QVariant> reply = iface.call("Get", "org.freedesktop.UPower", "OnBattery");
+    if (reply.isValid()) {
+        m_onBattery = reply.value().toBool();
+    }
+
+    if (m_cpuPolicy >= 0) {
+        setAllCorePolicy(m_cpuPolicy);
     }
 }
 

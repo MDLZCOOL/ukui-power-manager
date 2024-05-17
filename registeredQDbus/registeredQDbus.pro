@@ -13,7 +13,7 @@ LIBS += -lukui-log4qt -lpci
 DESTDIR = .
 INCLUDEPATH += .
 INCLUDEPATH += $$PWD/../shared/include
-DEFINES += QT_NO_DEBUG_OUTPUT
+#DEFINES += QT_NO_DEBUG_OUTPUT
 DEFINES += MODULE_NAME=\\\"pm\\\"
 
 upmDbusAuthorityControlEtc.files += conf/org.ukui.powermanagement.yaml
