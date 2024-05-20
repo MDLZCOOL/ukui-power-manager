@@ -1,0 +1,2004 @@
+From: =?utf-8?b?5rGf5bed5pyX5pyI?= <seolaeo@foxmail.com>
+Date: Mon, 20 May 2024 02:07:03 +0000
+Subject: =?utf-8?b?ITQ0ICNJODFCRkIg44CQ55S15rqQ566h55CG44CR5Lu75Yqh5qCP5omY?=
+ =?utf-8?b?55uY5aSE55qE55S15rqQ566h55CG5Zu+5qCH5omT5byA5LiN5Lya5YWz6Zet5YW2?=
+ =?utf-8?b?5LuW57uE5Lu255qE5by556qXIE1lcmdlIHB1bGwgcmVxdWVzdCAhNDQgZnJvbSBo?=
+ =?utf-8?b?eXRlci9vcGVua3lsaW4vbmlsZQ==?=
+
+---
+ .../criticalpercentageaction.cpp                   |  51 ++--
+ ukui-power-manager-tray/criticalpercentageaction.h |  29 +-
+ ukui-power-manager-tray/powersupplydev.cpp         | 184 -------------
+ ukui-power-manager-tray/powersupplydev.h           | 100 -------
+ ukui-power-manager-tray/powertray.cpp              |  80 +++---
+ ukui-power-manager-tray/powertray.h                |  19 +-
+ ukui-power-manager-tray/powerwindow.cpp            | 298 +++++++++------------
+ ukui-power-manager-tray/powerwindow.h              |  68 +++--
+ .../ukui-power-manager-tray.pro                    |   6 +-
+ .../upm-gsettings/upm_gsettings.cpp                | 174 ++++++++++++
+ .../upm-gsettings/upm_gsettings.h                  | 112 ++++++++
+ .../upower-dbus/upm_upowerdbus.cpp                 | 195 ++++++++++++++
+ .../upower-dbus/upm_upowerdbus.h                   |  90 +++++++
+ .../upower-dbus/upowerbatterydbus.cpp              |  15 +-
+ .../upower-dbus/upowerbatterydbus.h                |  14 +
+ 15 files changed, 850 insertions(+), 585 deletions(-)
+ delete mode 100644 ukui-power-manager-tray/powersupplydev.cpp
+ delete mode 100644 ukui-power-manager-tray/powersupplydev.h
+ create mode 100644 ukui-power-manager-tray/upm-gsettings/upm_gsettings.cpp
+ create mode 100644 ukui-power-manager-tray/upm-gsettings/upm_gsettings.h
+ create mode 100644 ukui-power-manager-tray/upower-dbus/upm_upowerdbus.cpp
+ create mode 100644 ukui-power-manager-tray/upower-dbus/upm_upowerdbus.h
+
+diff --git a/ukui-power-manager-tray/criticalpercentageaction.cpp b/ukui-power-manager-tray/criticalpercentageaction.cpp
+index 21b081a..03924ef 100644
+--- a/ukui-power-manager-tray/criticalpercentageaction.cpp
++++ b/ukui-power-manager-tray/criticalpercentageaction.cpp
+@@ -24,32 +24,31 @@
+ #define POWER_PERCENTAGE_ACTION           "percentageAction"
+ #define POWER_ACTION_CRITICAL_BATTERY     "actionCriticalBattery"
+ 
+-CriticalPercentageAction::CriticalPercentageAction(PowerSupplyDev *powerSupplyDev, QObject *parent) : QObject(parent)
++CriticalPercentageAction::CriticalPercentageAction(QObject *parent) : QObject(parent)
+ {
+-    if (nullptr == powerSupplyDev) {
+-        m_powerSupplyDev = new PowerSupplyDev(this);
+-    } else {
+-        m_powerSupplyDev = powerSupplyDev;
+-    }
+-    m_acOnlineState = m_powerSupplyDev->getAcOnlineState();
+-    connect(m_powerSupplyDev, &PowerSupplyDev::acOnlineStateChanged,
++    m_acOnlineState = UpmUpowerDBus::self()->getAcOnlineState();
++    connect(UpmUpowerDBus::self(), &UpmUpowerDBus::acOnlineStateChanged,
+             this, &CriticalPercentageAction::dealAcOnlineStateChanged);
+-    connect(m_powerSupplyDev, &PowerSupplyDev::batteryInfoChanged,
++    connect(UpmUpowerDBus::self(), &UpmUpowerDBus::batteryInfoChanged,
+             this, &CriticalPercentageAction::dealBatteryInfoChanged);
+ 
+-    m_settings = new QGSettings(POWER_MANAGER_SETTINGS);
+-    m_criticalPercentage = m_settings->get(POWER_PERCENTAGE_ACTION).toInt();
+-    m_action = m_settings->get(POWER_ACTION_CRITICAL_BATTERY).toString();
+-    connect(m_settings, &QGSettings::changed, this, [=](const QString &key) {
+-        qDebug() << "m_settings changed key:" << key;
+-        if (key == POWER_PERCENTAGE_ACTION) {
+-            m_criticalPercentage = m_settings->get(POWER_PERCENTAGE_ACTION).toInt();
+-            qDebug() << "critical percentage :" << m_criticalPercentage;
+-        }
+-        if (key == POWER_ACTION_CRITICAL_BATTERY) {
+-            m_action = m_settings->get(POWER_ACTION_CRITICAL_BATTERY).toString();
+-            qDebug() << "critical percentage action:" << m_action;
+-        }
++    QVariant value;
++    if (true == UpmGsettings::self()->getGsettingsConfig(
++                GSETTINGS_KEY_PERCENTAGE_ACTION, value)) {
++        m_criticalPercentage = value.toInt();
++    }
++    if (true == UpmGsettings::self()->getGsettingsConfig(
++                GSETTINGS_KEY_ACTION_CRITICAL_BATTERY, value)) {
++        m_action = value.toString();
++    }
++
++    connect(UpmGsettings::self(), &UpmGsettings::percentageActionChanged,
++            this, [=](QVariant value) {
++        m_criticalPercentage = value.toInt();
++    });
++    connect(UpmGsettings::self(), &UpmGsettings::actionCriticalBatteryChanged,
++            this, [=](QVariant value) {
++        m_action = value.toString();
+     });
+ 
+     m_criticalState = false;
+@@ -63,10 +62,6 @@ CriticalPercentageAction::CriticalPercentageAction(PowerSupplyDev *powerSupplyDe
+ 
+ CriticalPercentageAction::~CriticalPercentageAction()
+ {
+-    if (nullptr != m_settings) {
+-        delete m_settings;
+-        m_settings = nullptr;
+-    }
+     if (nullptr != m_notificationDialog) {
+         delete m_notificationDialog;
+         m_notificationDialog = nullptr;
+@@ -78,7 +73,7 @@ void CriticalPercentageAction::dealAcOnlineStateChanged(int index, bool value)
+     Q_UNUSED(index)
+     Q_UNUSED(value)
+     qDebug() << "Critical percentage action deal ac online changed";
+-    m_acOnlineState = m_powerSupplyDev->getAcOnlineState();
++    m_acOnlineState = value;
+     if (true == m_acOnlineState) {
+         stopAction();
+     } else {
+@@ -100,7 +95,7 @@ void CriticalPercentageAction::dealBatteryInfoChanged(int index, QStringList bat
+ 
+ void CriticalPercentageAction::dealAction()
+ {
+-    m_batteryPercentage = m_powerSupplyDev->getBatteryPercentage();
++    m_batteryPercentage = UpmUpowerDBus::self()->getBatteryPercentage();
+     if (m_batteryPercentage > m_criticalPercentage) {
+         return ;
+     }
+diff --git a/ukui-power-manager-tray/criticalpercentageaction.h b/ukui-power-manager-tray/criticalpercentageaction.h
+index 25b9f09..3304157 100644
+--- a/ukui-power-manager-tray/criticalpercentageaction.h
++++ b/ukui-power-manager-tray/criticalpercentageaction.h
+@@ -19,9 +19,10 @@
+ 
+ #include <QObject>
+ #include <QTimer>
+-#include <QGSettings>
+ 
+-#include "powersupplydev.h"
++#include "upm-gsettings/upm_gsettings.h"
++#include "upower-dbus/upm_upowerdbus.h"
++
+ #include "notificationdialog.h"
+ #include "fullscreenmask.h"
+ 
+@@ -29,21 +30,19 @@ class CriticalPercentageAction : public QObject
+ {
+     Q_OBJECT
+ public:
+-    explicit CriticalPercentageAction(PowerSupplyDev *powerSupplyDev, QObject *parent = nullptr);
++    explicit CriticalPercentageAction(QObject *parent = nullptr);
+     ~CriticalPercentageAction();
+ private:
+-    PowerSupplyDev  *m_powerSupplyDev;
+-    bool            m_acOnlineState;
+-    double          m_batteryPercentage;
+-
+-    QGSettings      *m_settings;
+-    QTimer          *m_timer;
+-    int             m_criticalPercentage;
+-    QString         m_action;
+-
+-    NotificationDialog *m_notificationDialog;
+-    FullScreenMask *m_fullScreenMask;
+-    bool            m_criticalState;
++    bool      m_acOnlineState;
++    double    m_batteryPercentage;
++
++    bool      m_criticalState;
++    int       m_criticalPercentage = 5;
++    QString   m_action;
++    QTimer    *m_timer;
++
++    NotificationDialog  *m_notificationDialog;
++    FullScreenMask      *m_fullScreenMask;
+ 
+     void dealAction();
+     void stopAction();
+diff --git a/ukui-power-manager-tray/powersupplydev.cpp b/ukui-power-manager-tray/powersupplydev.cpp
+deleted file mode 100644
+index e4a176c..0000000
+--- a/ukui-power-manager-tray/powersupplydev.cpp
++++ /dev/null
+@@ -1,184 +0,0 @@
+-/*
+- * Copyright 2023 KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+- */
+-
+-#include <QDebug>
+-
+-#include "powersupplydev.h"
+-
+-PowerSupplyDev::PowerSupplyDev(QObject *parent) : QObject(parent)
+-{
+-    m_upowerDBus = new UPowerDBus(this);
+-    connect(m_upowerDBus, &UPowerDBus::lidStateChanged, this, &PowerSupplyDev::dealLidStateChanged);
+-    connect(m_upowerDBus, &UPowerDBus::batteryOnlineStateChanged, this, &PowerSupplyDev::dealBatteryOnlineStateChanged);
+-
+-    int index = 0;
+-    QStringList batteryPathList = m_upowerDBus->getBatteryPathList();
+-    for (index = 0; index < batteryPathList.size(); ++index) {
+-        UpowerBatteryDBus *upowerBatteryDBus = new UpowerBatteryDBus(index, batteryPathList.at(index), this);
+-        connect(upowerBatteryDBus, &UpowerBatteryDBus::batteryInfoChanged, this, &PowerSupplyDev::dealBatteryInfoChanged);
+-        m_batteryDBusVector << upowerBatteryDBus;
+-    }
+-
+-    QStringList linePowerPathList = m_upowerDBus->getLinePowerPathList();
+-    for (index = 0; index < linePowerPathList.size(); ++index) {
+-        UpowerLinePowerDBus *upowerLinePowerDBus = new UpowerLinePowerDBus(index, linePowerPathList.at(index), this);
+-        connect(upowerLinePowerDBus, &UpowerLinePowerDBus::acOnlineStateChanged, this, &PowerSupplyDev::dealAcOnlineStateChanged);
+-        m_linePowerDBusVector << upowerLinePowerDBus;
+-    }
+-
+-    qDebug() << "Battery Num:" << m_batteryDBusVector.size();
+-    qDebug() << "line power Num:" << m_linePowerDBusVector.size();
+-}
+-
+-PowerSupplyDev::~PowerSupplyDev() {}
+-
+-void PowerSupplyDev::dealLidStateChanged(bool value)
+-{
+-    qDebug() << "dealLidStateChanged";
+-    Q_EMIT lidStateChanged(value);
+-}
+-
+-void PowerSupplyDev::dealBatteryOnlineStateChanged(bool value)
+-{
+-    Q_EMIT batteryOnlineStateChanged(value);
+-}
+-
+-void PowerSupplyDev::dealBatteryInfoChanged(int index, QStringList batteryInfoChangedList)
+-{
+-    qDebug() << "dealBatteryInfoChanged";
+-    Q_EMIT batteryInfoChanged(index, batteryInfoChangedList);
+-}
+-
+-void PowerSupplyDev::dealAcOnlineStateChanged(int index, bool value)
+-{
+-    qDebug() << "dealAcOnlineStateChanged";
+-    Q_EMIT acOnlineStateChanged(index, value);
+-}
+-
+-bool PowerSupplyDev::getLidClosedState()
+-{
+-    return m_upowerDBus->getLidClosedState();
+-}
+-
+-bool PowerSupplyDev::getBatteryOnlineState()
+-{
+-    return m_upowerDBus->getBatteryOnlineState();
+-}
+-
+-QString PowerSupplyDev::getUpowerDaemonVersion()
+-{
+-    return m_upowerDBus->getUpowerDaemonVersion();
+-}
+-
+-bool PowerSupplyDev::hasBattery()
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return false;
+-    }
+-
+-    for (int batteryNum = 0; batteryNum < m_batteryDBusVector.size(); ++batteryNum) {
+-        if (true == batteryIsPresent(batteryNum)) {
+-            return true;
+-        }
+-    }
+-    return false;
+-}
+-
+-int PowerSupplyDev::getBatteryNum()
+-{
+-    return m_batteryDBusVector.size();
+-}
+-
+-int PowerSupplyDev::getLinePowerNum()
+-{
+-    return m_linePowerDBusVector.size();
+-}
+-
+-bool PowerSupplyDev::batteryIsPresent(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return false;
+-    }
+-    return m_batteryDBusVector.at(index)->batteryIsPresent();
+-}
+-
+-int PowerSupplyDev::getBatteryState(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getBatteryState();
+-}
+-
+-double PowerSupplyDev::getBatteryPercentage()
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-
+-    double percentage = 0.0;
+-    for (int index = 0; index < m_batteryDBusVector.size(); ++index) {
+-        percentage += m_batteryDBusVector.at(index)->getBatteryPercentage();
+-    }
+-
+-    return percentage / m_batteryDBusVector.size();
+-}
+-
+-qlonglong PowerSupplyDev::getTimeToFull(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getTimeToFull();
+-}
+-
+-qlonglong PowerSupplyDev::getTimeToEmpty(int index)
+-{
+-    if (0 == m_batteryDBusVector.size()) {
+-        return 0;
+-    }
+-    return m_batteryDBusVector.at(index)->getTimeToEmpty();
+-}
+-
+-QString PowerSupplyDev::getBatteryIconName()
+-{
+-    if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
+-        return "battery-level-0-charging-symbolic";
+-    }
+-
+-    double percentage = getBatteryPercentage();
+-    if (true == getAcOnlineState()) {
+-        m_batteryIconName = QString("battery-level-%1-charging-symbolic").arg((int)percentage / 10 * 10);
+-    } else {
+-        m_batteryIconName = QString("battery-level-%1-symbolic").arg((int)percentage / 10 * 10);
+-    }
+-
+-    return m_batteryIconName;
+-}
+-
+-bool PowerSupplyDev::getAcOnlineState()
+-{
+-    if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
+-        return true;
+-    }
+-    for (int index = 0; index < m_linePowerDBusVector.size(); ++index) {
+-        if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
+-            return true;
+-        }
+-    }
+-    return false;
+-}
+diff --git a/ukui-power-manager-tray/powersupplydev.h b/ukui-power-manager-tray/powersupplydev.h
+deleted file mode 100644
+index 53dcac1..0000000
+--- a/ukui-power-manager-tray/powersupplydev.h
++++ /dev/null
+@@ -1,100 +0,0 @@
+-/*
+- * Copyright 2023 KylinSoft Co., Ltd.
+- *
+- * This program is free software: you can redistribute it and/or modify
+- * it under the terms of the GNU General Public License as published by
+- * the Free Software Foundation, either version 3 of the License, or
+- * (at your option) any later version.
+- *
+- * This program is distributed in the hope that it will be useful,
+- * but WITHOUT ANY WARRANTY; without even the implied warranty of
+- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+- * GNU General Public License for more details.
+- *
+- * You should have received a copy of the GNU General Public License
+- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
+- */
+-
+-#ifndef POWERSUPPLYDEV_H
+-#define POWERSUPPLYDEV_H
+-
+-#include <QObject>
+-
+-#include "upower-dbus/upowerdbus.h"
+-#include "upower-dbus/upowerbatterydbus.h"
+-#include "upower-dbus/upowerlinepowerdbus.h"
+-
+-typedef enum {
+-    battery_state_unknown = 0,
+-    battery_state_charging,
+-    battery_state_discharging,
+-    battery_state_empty,
+-    battery_state_fully,
+-    battery_state_pending_charge,
+-    battery_state_pending_discharge,
+-    battery_state_last
+-} BatteryState;
+-
+-class PowerSupplyDev : public QObject
+-{
+-    Q_OBJECT
+-public:
+-    explicit PowerSupplyDev(QObject *parent = nullptr);
+-    ~PowerSupplyDev();
+-
+-private:
+-    UPowerDBus *m_upowerDBus;
+-
+-    QVector<UpowerBatteryDBus *> m_batteryDBusVector;
+-
+-    QVector<UpowerLinePowerDBus *> m_linePowerDBusVector;
+-
+-    QString m_batteryIconName;
+-
+-Q_SIGNALS:
+-    void lidStateChanged(bool);
+-
+-    void batteryOnlineStateChanged(bool);
+-
+-    void batteryInfoChanged(int, QStringList);
+-
+-    void acOnlineStateChanged(int, bool);
+-
+-private:
+-    void dealLidStateChanged(bool);
+-
+-    void dealBatteryOnlineStateChanged(bool);
+-
+-    void dealBatteryInfoChanged(int, QStringList);
+-
+-    void dealAcOnlineStateChanged(int, bool);
+-
+-public Q_SLOTS:
+-    bool getLidClosedState();
+-
+-    bool getBatteryOnlineState();
+-
+-    QString getUpowerDaemonVersion();
+-
+-    bool hasBattery();
+-
+-    int getBatteryNum();
+-
+-    int getLinePowerNum();
+-
+-    bool batteryIsPresent(int index = 0);
+-
+-    int getBatteryState(int index = 0);
+-
+-    double getBatteryPercentage();
+-
+-    qlonglong getTimeToFull(int index = 0);
+-
+-    qlonglong getTimeToEmpty(int index = 0);
+-
+-    QString getBatteryIconName();
+-
+-    bool getAcOnlineState();
+-};
+-
+-#endif // POWERSUPPLYDEV_H
+diff --git a/ukui-power-manager-tray/powertray.cpp b/ukui-power-manager-tray/powertray.cpp
+index df4f502..2ce571f 100644
+--- a/ukui-power-manager-tray/powertray.cpp
++++ b/ukui-power-manager-tray/powertray.cpp
+@@ -20,23 +20,21 @@
+ #include "powertray.h"
+ #include "powerwindow.h"
+ 
+-#define UPM_SETTINGS_SCHEMA		           "org.ukui.power-manager"
+-#define UPM_SETTINGS_DISPLAY_LEFT_TIME     "dispaly-left-time-of-charge-and-discharge"
+-
+ PowerTray::PowerTray(QObject *parent) : QObject(parent)
+ {
+-    m_powerSupplyDev = new PowerSupplyDev(this);
+-
+-    qDebug() << "upower version is:" << m_powerSupplyDev->getUpowerDaemonVersion();
+-
+-    if (false == m_powerSupplyDev->hasBattery()) {
++    if (false == UpmUpowerDBus::self()->hasBattery()) {
+         qDebug() << "No battery, Program exit";
+         exit(0);
+     }
+ 
+     initPowerTray();
+-
+-    m_criticalPercentageAction = new CriticalPercentageAction(m_powerSupplyDev, this);
++    QDBusConnection::systemBus().connect("org.freedesktop.login1",
++                                         "/org/freedesktop/login1",
++                                         "org.freedesktop.login1.Manager",
++                                         "PrepareForSleep",
++                                         this,
++                                         SLOT(dealWakeUpSignal(bool)));
++    m_criticalPercentageAction = new CriticalPercentageAction(this);
+ }
+ 
+ PowerTray::~PowerTray()
+@@ -54,8 +52,14 @@ PowerTray::~PowerTray()
+ 
+ void PowerTray::initPowerTray()
+ {
+-    m_settings = new QGSettings(UPM_SETTINGS_SCHEMA);
+-    m_showBatteryLeftTime = m_settings->get(UPM_SETTINGS_DISPLAY_LEFT_TIME).toInt();
++    QVariant value;
++    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_DISPLAY_LEFT_TIME, value)) {
++        m_showBatteryLeftTime = value.toInt();
++    }
++    connect(UpmGsettings::self(), &UpmGsettings::dispalyLeftTimeOfChargeAndDischargeChanged,
++            this, [=](QVariant value) {
++        m_showBatteryLeftTime = value.toInt();
++    });
+ 
+     m_acChangeTimer = new QTimer(this);
+     m_isPowerSupplyChange = false;
+@@ -68,7 +72,7 @@ void PowerTray::initPowerTray()
+ 
+     m_trayIcon = new QSystemTrayIcon(this);
+     setTrayIconToolTipForAcOnlineChanged(m_acOnlineState, m_batteryPercentage);
+-    m_trayIconName = m_powerSupplyDev->getBatteryIconName();
++    m_trayIconName = UpmUpowerDBus::self()->getBatteryIconName();
+     setTrayIcon(m_trayIconName);
+ 
+     initTrayMenuUI();
+@@ -77,9 +81,9 @@ void PowerTray::initPowerTray()
+     connect(m_trayIcon, SIGNAL(activated(QSystemTrayIcon::ActivationReason)),
+             this, SLOT(onActivatedIcon(QSystemTrayIcon::ActivationReason)));
+ 
+-    connect(m_powerSupplyDev, &PowerSupplyDev::acOnlineStateChanged,
++    connect(UpmUpowerDBus::self(), &UpmUpowerDBus::acOnlineStateChanged,
+             this, &PowerTray::dealAcOnlineStateChanged);
+-    connect(m_powerSupplyDev, &PowerSupplyDev::batteryInfoChanged,
++    connect(UpmUpowerDBus::self(), &UpmUpowerDBus::batteryInfoChanged,
+             this, &PowerTray::dealBatteryInfoChanged);
+ }
+ 
+@@ -114,9 +118,7 @@ void PowerTray::setPowerWindowProperties()
+     m_powerWindow->setBatteryState(m_batteryState);
+     m_powerWindow->setBatteryPercentage(m_batteryPercentage);
+     m_powerWindow->setShowPowerLeftTime(m_showBatteryLeftTime);
+-    m_powerWindow->setBatteryLeftTime(
+-                m_powerSupplyDev->getTimeToFull(),
+-                m_powerSupplyDev->getTimeToEmpty());
++    m_powerWindow->setBatteryLeftTime(m_timeToFull, m_timeToEmpty);
+ }
+ 
+ void PowerTray::setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, double percentage)
+@@ -134,10 +136,10 @@ void PowerTray::setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, double
+ 
+ void PowerTray::setTrayIconToolTipForBatteryInfoChanged(double percentage)
+ {
+-    qlonglong batteryLeftTime = 0;
++    qint64 batteryLeftTime = 0;
+     int hour = 0;
+ 
+-    switch (m_powerSupplyDev->getBatteryState()) {
++    switch (UpmUpowerDBus::self()->getBatteryState()) {
+         case battery_state_unknown:
+         case battery_state_fully:
+             if (100 == percentage) {
+@@ -148,7 +150,7 @@ void PowerTray::setTrayIconToolTipForBatteryInfoChanged(double percentage)
+             break;
+ 
+         case battery_state_charging:
+-            batteryLeftTime = m_powerSupplyDev->getTimeToFull();
++            batteryLeftTime = m_timeToFull;
+             if (0 == m_showBatteryLeftTime || 0 == batteryLeftTime || percentage > 95 ) {
+                 if (100 == percentage) {
+                     m_trayIcon->setToolTip(tr("fully charged (100%)"));
+@@ -173,7 +175,7 @@ void PowerTray::setTrayIconToolTipForBatteryInfoChanged(double percentage)
+             break;
+ 
+         case battery_state_discharging:
+-            batteryLeftTime = m_powerSupplyDev->getTimeToEmpty();
++            batteryLeftTime = m_timeToEmpty;
+             if (0 == m_showBatteryLeftTime || 0 == batteryLeftTime) {
+                 m_trayIcon->setToolTip(tr("%1% remaining").arg(percentage));
+             } else {
+@@ -215,11 +217,10 @@ void PowerTray::onActivatedIcon(QSystemTrayIcon::ActivationReason reason)
+ {
+     if (reason == 3) {
+         bool isVisible = m_powerWindow->isVisible();
++        qDebug() << "power window is visible:" << isVisible;
+         if (true == isVisible) {
+-            qDebug() << "m_powerWindow isVisible:" << isVisible;
+             m_powerWindow->hide();
+         } else {
+-            qDebug() << "m_powerWindow isVisible:" << isVisible;
+             m_powerWindow->showPowerWindow();
+         }
+     } else {
+@@ -233,7 +234,7 @@ void PowerTray::acOnlineStateChangedAction()
+ 
+     //deal tray icon
+     setTrayIconToolTipForAcOnlineChanged(m_acOnlineState, m_batteryPercentage);
+-    m_trayIconName = m_powerSupplyDev->getBatteryIconName();
++    m_trayIconName = UpmUpowerDBus::self()->getBatteryIconName();
+     setTrayIcon(m_trayIconName);
+ 
+     //deal power window
+@@ -245,7 +246,7 @@ void PowerTray::dealAcOnlineStateChanged(int index, bool value)
+ {
+     qDebug() << "power tray ac online state changed";
+     m_isPowerSupplyChange = true;
+-    m_acChangeTimer->start(60 * 1000);
++    m_acChangeTimer->start(120 * 1000);
+ 
+     acOnlineStateChangedAction();
+     if (false == m_acOnlineState) {
+@@ -262,17 +263,15 @@ void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChanged
+         return ;
+     }
+ 
+-    m_showBatteryLeftTime = m_settings->get(UPM_SETTINGS_DISPLAY_LEFT_TIME).toInt();
+-
+     updateBatteryInfo();
+-    if (false == m_acOnlineState && 1 == m_batteryPercentage) {
++    if (false == m_acOnlineState && m_batteryPercentage < 2) {
+         qInfo() << "battery remaining 1%";
+     }
+ 
+     //deal tray icon
+     setTrayIconToolTipForBatteryInfoChanged(m_batteryPercentage);
+ 
+-    QString trayIconName = m_powerSupplyDev->getBatteryIconName();
++    QString trayIconName = UpmUpowerDBus::self()->getBatteryIconName();
+     if (m_trayIconName != trayIconName) {
+         m_trayIconName = trayIconName;
+         setTrayIcon(m_trayIconName);
+@@ -283,10 +282,25 @@ void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChanged
+     m_powerWindow->setPowerStateLabelForBatteryInfoChanged();
+ }
+ 
++void PowerTray::dealWakeUpSignal(bool isSleepState)
++{
++    if (true == isSleepState) {
++        qDebug() << "The computer is going to sleep ";
++    } else {
++        qDebug() << "The computer wakes up ";
++        //机器刚从休眠或睡眠中唤醒时，此时不显示时间
++        m_isPowerSupplyChange = true;
++        m_acChangeTimer->start(60 * 1000);
++        acOnlineStateChangedAction();
++    }
++}
++
+ void PowerTray::updateBatteryInfo()
+ {
+-    m_acOnlineState = m_powerSupplyDev->getAcOnlineState();
+-    m_batteryState = m_powerSupplyDev->getBatteryState();
+-    m_batteryPercentage = m_powerSupplyDev->getBatteryPercentage();
++    m_acOnlineState = UpmUpowerDBus::self()->getAcOnlineState();
++    m_batteryState = UpmUpowerDBus::self()->getBatteryState();
++    m_batteryPercentage = UpmUpowerDBus::self()->getBatteryPercentage();
++    m_timeToFull = UpmUpowerDBus::self()->getTimeToFull();
++    m_timeToEmpty = UpmUpowerDBus::self()->getTimeToEmpty();
+ }
+ 
+diff --git a/ukui-power-manager-tray/powertray.h b/ukui-power-manager-tray/powertray.h
+index f3e6998..9d43472 100644
+--- a/ukui-power-manager-tray/powertray.h
++++ b/ukui-power-manager-tray/powertray.h
+@@ -19,13 +19,14 @@
+ #define POWERTRAY_H
+ 
+ #include <QMainWindow>
+-#include <QGSettings>
+ #include <QSystemTrayIcon>
+ #include <QMenu>
+ #include <QTimer>
+ 
++#include "upm-gsettings/upm_gsettings.h"
++#include "upower-dbus/upm_upowerdbus.h"
++
+ #include "powerwindow.h"
+-#include "powersupplydev.h"
+ #include "criticalpercentageaction.h"
+ 
+ class PowerTray : public QObject
+@@ -35,9 +36,8 @@ public:
+     explicit PowerTray(QObject *parent = 0);
+     ~PowerTray();
+ 
+-    void initPowerTray();
+-
+ private:
++    void initPowerTray();
+     void setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, double percentage);
+     void setTrayIconToolTipForBatteryInfoChanged(double percentage);
+     void setTrayIcon(QString strIconName);
+@@ -48,13 +48,10 @@ private:
+     void acOnlineStateChangedAction();
+ 
+ private:
+-    PowerSupplyDev  *m_powerSupplyDev;
+-
+     QTimer          *m_acChangeTimer;
+     bool            m_isPowerSupplyChange;
+ 
+-    QGSettings      *m_settings;
+-    int             m_showBatteryLeftTime;
++    int             m_showBatteryLeftTime = 1;
+     QMenu           *m_TrayMenu = nullptr;
+ 
+     powerwindow     *m_powerWindow = nullptr;
+@@ -64,13 +61,19 @@ private:
+     int             m_batteryState;
+     double          m_batteryPercentage;
+     QString         m_trayIconName;
++
+     CriticalPercentageAction *m_criticalPercentageAction;
+     NotificationDialog *m_dialog;
++
++    qint64  m_timeToFull;
++    qint64  m_timeToEmpty;
++
+ private Q_SLOTS:
+     void onActivatedIcon(QSystemTrayIcon::ActivationReason reason);
+ 
+     void dealAcOnlineStateChanged(int, bool);
+     void dealBatteryInfoChanged(int, QStringList);
++    void dealWakeUpSignal(bool);
+ };
+ 
+ #endif // POWERTRAY_H
+diff --git a/ukui-power-manager-tray/powerwindow.cpp b/ukui-power-manager-tray/powerwindow.cpp
+index 35202b9..8d829db 100644
+--- a/ukui-power-manager-tray/powerwindow.cpp
++++ b/ukui-power-manager-tray/powerwindow.cpp
+@@ -25,29 +25,39 @@
+ #include <ukuistylehelper/ukuistylehelper.h>
+ #include <windowmanager/windowmanager.h>
+ 
+-#define ORG_UKUI_STYLE "org.ukui.style"
+-#define POWER_MANAGER_SETTINGS "org.ukui.power-manager"
+-#define SYSTEM_FONT_SIZE "systemFontSize"
+-#define STYLE_NAME "styleName"
+-
+-#define MARGIN 8
+-
+-#define TRANSPARENCY_SETTINGS "org.ukui.control-center.personalise"
+-#define TRANSPARENCY_KEY "transparency"
+-
+-#define POWER_POLICY_AC "powerPolicyAc"
+-#define POWER_POLICY_BATTERY "powerPolicyBattery"
+-
+ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
+ {
+     qDebug() << " power window init start";
+     initPlatformType();
+     setWindowProperty(); //设置窗口属性
+-    initgsetting();
++    installEventFilter(this);
++
++    QVariant value;
++    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_SYSTEM_FONT_SIZE, value)) {
++        m_sysFontSize = value.toDouble();
++    }
++    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_AC, value)) {
++        m_powerPolicyAc = value.toInt();
++    }
++    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
++        m_powerPolicyBattery = value.toInt();
++    }
++
+     initUI();            //初始化UI
+     setSliderValue();
+ 
+-    watchTranspartency();
++    connect(UpmGsettings::self(), &UpmGsettings::systemFontSizeChanged, this, [=](QVariant value) {
++        m_sysFontSize = value.toDouble();
++        setPercentageLabelFontsize();
++        if (true == m_acOnlineChange) {
++            setPowerStateLabelForAcOnlineChanged();
++        } else {
++            setPowerStateLabelForBatteryInfoChanged();
++        }
++    });
++    connect(UpmGsettings::self(), &UpmGsettings::styleNameChanged, this, [=](QVariant value) {
++        m_iconButton->setIcon(QIcon::fromTheme(m_iconName));
++    });
+ 
+     if (true == m_isWayland) {
+         kdk::UkuiStyleHelper::self()->removeHeader(this);
+@@ -56,6 +66,25 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
+         resetWindowPosition();
+     }
+ 
++    connect(UpmGsettings::self(), &UpmGsettings::powerPolicyAcChanged, this, [=](QVariant value) {
++        m_powerPolicyAc = value.toInt();
++        setSliderValue();
++    });
++    connect(UpmGsettings::self(), &UpmGsettings::powerPolicyBatteryChanged, this, [=](QVariant value) {
++        m_powerPolicyBattery = value.toInt();
++        setSliderValue();
++    });
++
++    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_TRANSPARENCY_KEY, value)) {
++        m_transparency = value.toDouble();
++    }
++    this->update();
++
++    connect(UpmGsettings::self(), &UpmGsettings::transparencyChanged, this, [=](QVariant value) {
++        m_transparency = value.toDouble();
++        this->update();
++    });
++
+     //监听屏幕改变的信号
+     connect(QApplication::desktop(), &QDesktopWidget::resized, this, [=]() {
+         QTimer::singleShot(1000, this, [=]() {
+@@ -68,17 +97,9 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
+     connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() {
+         resetWindowPosition();
+     });
+-
+-    installEventFilter(this);
+ }
+ 
+-powerwindow::~powerwindow()
+-{
+-    if (nullptr != m_transparencyGsettings) {
+-        delete m_transparencyGsettings;
+-        m_transparencyGsettings = nullptr;
+-    }
+-}
++powerwindow::~powerwindow() {}
+ 
+ void powerwindow::setWindowProperty()
+ {
+@@ -101,19 +122,19 @@ void powerwindow::setWindowProperty()
+ 
+ void powerwindow::initUI()
+ {
+-    this->setFixedSize(420, 265 + m_deviceNum * 60);
+-
+-    m_pmainlayout = new QVBoxLayout(this);
+-    m_firstlayout = new QHBoxLayout(this);
+-    m_toplayout = new QHBoxLayout(this);
+-    m_lastlayout = new QHBoxLayout(this);
+-    m_statelayout = new QHBoxLayout(this);
++    this->setFixedSize(420, 265);
+ 
+     m_firstwidget = new QWidget(this);
+-    m_topwidget = new QWidget(this);
+-    m_lastWidget = new QWidget(this);
++    m_topwidget   = new QWidget(this);
++    m_lastWidget  = new QWidget(this);
+     m_statewidget = new QWidget(this);
+ 
++    m_pmainlayout = new QVBoxLayout(this);
++    m_firstlayout = new QHBoxLayout(m_firstwidget);
++    m_toplayout   = new QHBoxLayout(m_topwidget);
++    m_lastlayout  = new QHBoxLayout(m_lastWidget);
++    m_statelayout = new QHBoxLayout(m_statewidget);
++
+     m_iconButton = new QPushButton(this);
+     m_iconButton->setFixedSize(QSize(48, 65));
+     m_iconButton->setIconSize(QSize(30, 30));
+@@ -148,7 +169,6 @@ void powerwindow::initUI()
+     m_enduranceIconButtun->setStyle(new CustomStyle);
+     QIcon icon1 = QIcon::fromTheme("ukui-eco-symbolic");
+     m_enduranceIconButtun->setIcon(icon1);
+-
+     m_enduranceIconButtun->setText(tr("Endurance"));
+ 
+     m_performanceIconButtun = new QToolButton(this);
+@@ -169,7 +189,6 @@ void powerwindow::initUI()
+     m_toplayout->setSpacing(0);
+     m_toplayout->addWidget(m_toplabel);
+     m_toplayout->addItem(new QSpacerItem(10, 2));
+-    m_topwidget->setLayout(m_toplayout);
+ 
+     //第一行布局
+     m_firstlayout->setContentsMargins(18, 0, 24, 0);
+@@ -179,22 +198,18 @@ void powerwindow::initUI()
+     m_firstlayout->addStretch();
+     m_firstlayout->addWidget(m_powerStateLabel, 0, Qt::AlignRight | Qt::AlignVCenter);
+ 
+-    m_firstwidget->setLayout(m_firstlayout);
+-
+     //滑动条下方标识布局
+     m_statelayout->setContentsMargins(18, 0, 5, 0);
+     m_statelayout->setSpacing(0);
+     m_statelayout->addWidget(m_enduranceIconButtun, 0, Qt::AlignLeft | Qt::AlignCenter);
+     m_statelayout->addStretch();
+     m_statelayout->addWidget(m_performanceIconButtun, 0, Qt::AlignRight);
+-    m_statewidget->setLayout(m_statelayout);
+ 
+     //电源设置按钮布局
+     m_lastlayout->setContentsMargins(24, 0, 24, 0);
+     m_lastlayout->setSpacing(0);
+     m_lastlayout->addWidget(m_settingLabel);
+     m_lastlayout->addStretch();
+-    m_lastWidget->setLayout(m_lastlayout);
+     m_settingLabel->setCursor(Qt::PointingHandCursor);
+ 
+     //总体布局
+@@ -213,38 +228,6 @@ void powerwindow::initUI()
+     this->setLayout(m_pmainlayout);
+ }
+ 
+-void powerwindow::initgsetting()
+-{
+-    const QByteArray styleId(ORG_UKUI_STYLE);
+-    if (QGSettings::isSchemaInstalled(styleId)) {
+-        m_styleSettings = new QGSettings(styleId);
+-        m_sysFontSize = m_styleSettings->get(SYSTEM_FONT_SIZE).toDouble();
+-        connect(m_styleSettings, &QGSettings::changed, this, [=](const QString &key) {
+-            if (key == SYSTEM_FONT_SIZE) {
+-                m_sysFontSize = m_styleSettings->get(SYSTEM_FONT_SIZE).toDouble();
+-                setPercentageLabelFontsize();
+-                if (true == m_acOnlineChange) {
+-                    setPowerStateLabelForAcOnlineChanged();
+-                } else {
+-                    setPowerStateLabelForBatteryInfoChanged();
+-                }
+-            }
+-            if (key == STYLE_NAME) {
+-                m_iconButton->setIcon(QIcon::fromTheme(m_iconName));
+-            }
+-        });
+-    }
+-
+-    const QByteArray powerId(POWER_MANAGER_SETTINGS);
+-    m_PowerManagerGsettings = new QGSettings(powerId);
+-    connect(m_PowerManagerGsettings, &QGSettings::changed, this, [=](const QString &key) {
+-        if (key == POWER_POLICY_AC || key == POWER_POLICY_BATTERY) {
+-            qDebug() << "m_PowerManagerGsettings changed !";
+-            setSliderValue();
+-        }
+-    });
+-}
+-
+ void powerwindow::initPlatformType()
+ {
+     if ("wayland" == qgetenv("XDG_SESSION_TYPE")) {
+@@ -320,6 +303,7 @@ void powerwindow::setPowerStateLabelForBatteryInfoChanged()
+     QString power_state_text("");
+     int hour = 0;
+     int minute = 0;
++    qint64 batteryLeftTime = 0;
+ 
+     switch (m_batteryState) {
+         case battery_state_unknown:
+@@ -329,7 +313,8 @@ void powerwindow::setPowerStateLabelForBatteryInfoChanged()
+             }
+             break;
+         case battery_state_charging:
+-            if (false == m_showBatteryLeftTime || 0 == m_timeToFull
++            batteryLeftTime = m_timeToFull;
++            if (false == m_showBatteryLeftTime || 0 == batteryLeftTime
+             || true == m_batteryStateChanged || m_batteryPercentage > 95) {
+                 if (100 == m_batteryPercentage) {
+                     power_state_text = QString(tr("fully charged"));
+@@ -337,8 +322,8 @@ void powerwindow::setPowerStateLabelForBatteryInfoChanged()
+                     power_state_text = QString(tr("Charging"));
+                 }
+             } else {
+-                hour = m_timeToFull / 3600;
+-                minute = ((m_timeToFull) % 3600) / 60;
++                hour = batteryLeftTime / 3600;
++                minute = ((batteryLeftTime) % 3600) / 60;
+                 if (0 == hour) {
+                     power_state_text = QString(tr("%1 minutes \nuntil fully charged")).arg(minute);
+                 } else if (hour > 10) {
+@@ -369,12 +354,12 @@ void powerwindow::setPowerStateLabelForBatteryInfoChanged()
+             }
+             break;
+         case battery_state_discharging:
+-            if (false == m_showBatteryLeftTime || 0 == m_timeToEmpty
+-            || true == m_batteryStateChanged) {
++            batteryLeftTime = m_timeToEmpty;
++            if (false == m_showBatteryLeftTime || 0 == batteryLeftTime || true == m_batteryStateChanged) {
+                 power_state_text = QString(tr("Discharging"));
+             } else {
+-                hour = m_timeToEmpty / 3600;
+-                minute = ((m_timeToEmpty) % 3600) / 60;
++                hour = batteryLeftTime / 3600;
++                minute = ((batteryLeftTime) % 3600) / 60;
+                 if (0 == hour) {
+                     power_state_text = QString(tr("%1 minutes \nremaining")).arg(minute);
+                 } else if (hour > 20) {
+@@ -421,11 +406,11 @@ void powerwindow::setPercentageLabelFontsize()
+ 
+ void powerwindow::showPowerWindow()
+ {
+-
+     if (false == m_isWayland) {
+         resetWindowPosition();
+         KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
+         this->show();
++        this->activateWindow();
+     } else {
+         this->show();
+         kdk::UkuiStyleHelper::self()->removeHeader(this);
+@@ -437,30 +422,46 @@ void powerwindow::showPowerWindow()
+ 
+ void powerwindow::resetWindowPosition()
+ {
+-    QDBusInterface panelDBus("org.ukui.panel", "/panel/position", "org.ukui.panel", QDBusConnection::sessionBus());
+-    QDBusReply<QVariantList> reply = panelDBus.call("GetPrimaryScreenGeometry");
+-    switch (reply.value().at(4).toInt()) {
+-        case PanelUp:
+-            m_windowPositionRect = QRect(reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
+-                         reply.value().at(1).toInt() + MARGIN,
+-                         this->width(), this->height());
++    QVariant value;
++    int panelSize = 46;
++    int panelPosition = panel_bottom;
++
++    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_SIZE, value)) {
++        panelSize = value.toInt();
++    }
++    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_POSITION, value)) {
++        panelPosition = value.toInt();
++    }
++
++    QRect availableGeometry = QGuiApplication::screenAt(QCursor::pos())->geometry();
++    int x = 0;
++    int y = 0;
++    int margin = 8;
++
++    switch (panelPosition) {
++        case PanelPosition::panel_top:
++            x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
++            y = availableGeometry.y() + panelSize + margin;
+             break;
+-        case PanelLeft:
+-            m_windowPositionRect = QRect(reply.value().at(0).toInt() + MARGIN,
+-                         reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+-                         this->width(), this->height());
++
++        case PanelPosition::panel_left:
++            x = availableGeometry.x() + panelSize + margin;
++            y = availableGeometry.y() + availableGeometry.height() - this->height() - margin;
+             break;
+-        case PanelRight:
+-            m_windowPositionRect = QRect(reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
+-                         reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+-                         this->width(), this->height());
++
++        case PanelPosition::panel_right:
++            x = availableGeometry.x() + availableGeometry.width() - panelSize - this->width() - margin;
++            y = availableGeometry.y() + availableGeometry.height() - this->height() - margin;
+             break;
++
+         default:
+-            m_windowPositionRect = QRect(reply.value().at(0).toInt() + reply.value().at(2).toInt() - this->width() - MARGIN,
+-                         reply.value().at(1).toInt() + reply.value().at(3).toInt() - this->height() - MARGIN,
+-                         this->width(), this->height());
++            x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
++            y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
+             break;
+     }
++
++    m_windowPositionRect = QRect(x, y, this->width(), this->height());
++
+     if (false == m_isWayland) {
+         this->setGeometry(m_windowPositionRect);
+     } else {
+@@ -468,105 +469,48 @@ void powerwindow::resetWindowPosition()
+     }
+ }
+ 
+-void powerwindow::watchTranspartency()
+-{
+-    const QByteArray transparency_id(TRANSPARENCY_SETTINGS);
+-    if (QGSettings::isSchemaInstalled(transparency_id)) {
+-        m_transparencyGsettings = new QGSettings(transparency_id);
+-        m_transparency = m_transparencyGsettings->get(TRANSPARENCY_KEY).toDouble() * 255;
+-        this->update();
+-        connect(m_transparencyGsettings, &QGSettings::changed, this, [=](const QString &key) {
+-            if (key == TRANSPARENCY_KEY) {
+-                m_transparency = m_transparencyGsettings->get(TRANSPARENCY_KEY).toDouble() * 255;
+-                this->update();
+-            }
+-        });
+-    } else {
+-        m_transparency = 0.75;
+-    }
+-}
+-
+ void powerwindow::sliderValueChanged(int value)
+ {
+     qDebug() << "ac online state:" << m_acOnlineState << "slider value:" << value;
++    if (value < 0 || value > 2) {
++        return ;
++    }
++
++    int policy[3] = {EnergySaving, Balance, Performance};
++
+     if (true == m_acOnlineState) {
+-        switch (value) {
+-            case 0:
+-                m_PowerManagerGsettings->set(POWER_POLICY_AC, EnergySaving);
+-                m_StateSlider->setToolTip(tr("Better endurance"));
+-                break;
+-            case 1:
+-                m_PowerManagerGsettings->set(POWER_POLICY_AC, Balance);
+-                m_StateSlider->setToolTip(tr("Better performance"));
+-                break;
+-            case 2:
+-                m_PowerManagerGsettings->set(POWER_POLICY_AC, Performance);
+-                m_StateSlider->setToolTip(tr("Best performance"));
+-                break;
+-            default:
+-                break;
+-        }
++        UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_AC, policy[value]);
+     } else {
+-        switch (value) {
+-            case 0:
+-                m_PowerManagerGsettings->set(POWER_POLICY_BATTERY, EnergySaving);
+-                m_StateSlider->setToolTip(tr("Better endurance"));
+-                break;
+-            case 1:
+-                m_PowerManagerGsettings->set(POWER_POLICY_BATTERY, Balance);
+-                m_StateSlider->setToolTip(tr("Better performance"));
+-                break;
+-            case 2:
+-                m_PowerManagerGsettings->set(POWER_POLICY_BATTERY, Performance);
+-                m_StateSlider->setToolTip(tr("Best performance"));
+-                break;
+-            default:
+-                break;
+-        }
++        UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY, policy[value]);
+     }
+ }
+ 
+ void powerwindow::setSliderValue()
+ {
+-    int policy = -1;
++    qDebug() << "ac online state:" << m_acOnlineState;
++
++    int sliderPosition[3] = {2, 1, 0};
++
+     if (true == m_acOnlineState) {
+-        policy = m_PowerManagerGsettings->get(POWER_POLICY_AC).toInt();
++        m_StateSlider->setValue(sliderPosition[m_powerPolicyAc]);
+     } else {
+-        policy = m_PowerManagerGsettings->get(POWER_POLICY_BATTERY).toInt();
+-    }
+-    qDebug() << "ac online state:" << m_acOnlineState << "policy:" << policy;
+-
+-    switch (policy) {
+-        case Performance:
+-            m_StateSlider->setValue(2);
+-            m_StateSlider->setToolTip(tr("Best performance"));
+-            break;
+-        case Balance:
+-            m_StateSlider->setValue(1);
+-            m_StateSlider->setToolTip(tr("Better performance"));
+-            break;
+-        case EnergySaving:
+-            m_StateSlider->setValue(0);
+-            m_StateSlider->setToolTip(tr("Better endurance"));
+-            break;
+-        default:
+-            break;
++        m_StateSlider->setValue(sliderPosition[m_powerPolicyBattery]);
+     }
+ }
+ 
+-void powerwindow::paintEvent(QPaintEvent *e)
++void powerwindow::paintEvent(QPaintEvent *event)
+ {
+-    QStyleOption opt;
+-    opt.init(this);
+-    QPainter p(this);
+-    p.setPen(Qt::NoPen);
++    QStyleOption styleOption;
++    styleOption.init(this);
++    QPainter painter(this);
++    painter.setPen(Qt::NoPen);
+     QColor color = palette().color(QPalette::Base);
+-    color.setAlpha(m_transparency);
++    color.setAlphaF(m_transparency);
+     QBrush brush = QBrush(color);
+-    p.setBrush(brush);
++    painter.setBrush(brush);
+ 
+-    p.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
+-    p.drawRect(opt.rect);
++    painter.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
++    painter.drawRect(styleOption.rect);
+ }
+ 
+ bool powerwindow::eventFilter(QObject *watched, QEvent *event)
+diff --git a/ukui-power-manager-tray/powerwindow.h b/ukui-power-manager-tray/powerwindow.h
+index 36dec79..0ff988f 100644
+--- a/ukui-power-manager-tray/powerwindow.h
++++ b/ukui-power-manager-tray/powerwindow.h
+@@ -40,7 +40,9 @@
+ #include "divider.h"
+ #include "kwindowsystem.h"
+ #include "customstyle.h"
+-#include "powersupplydev.h"
++
++#include "upm-gsettings/upm_gsettings.h"
++#include "upower-dbus/upm_upowerdbus.h"
+ 
+ using namespace kdk;
+ 
+@@ -64,26 +66,25 @@ public:
+     void showPowerWindow();
+ 
+ private :
+-    int           m_deviceNum = 0;
+-    double        m_sysFontSize;
+-
+-    bool          m_isWayland = false;
+-
+-    int           m_batteryState = battery_state_last;
+-    bool          m_batteryStateChanged = false;
+-    int           m_batteryPercentage;
+-    bool          m_acOnlineState = true;
+-    bool          m_acOnlineChange;
+-    int           m_showBatteryLeftTime;
+-    qlonglong     m_timeToFull;
+-    qlonglong     m_timeToEmpty;
+-    QString       m_iconName;
+-
+-    double        m_transparency;
+-    QGSettings    *m_transparencyGsettings = nullptr;
+-    QGSettings    *m_PowerManagerGsettings;
+-    QGSettings    *m_styleSettings;
+-    QDBusInterface    *m_interface;
++    bool         m_isWayland = false;
++
++    int          m_batteryState = battery_state_last;
++    bool         m_batteryStateChanged = false;
++    int          m_batteryPercentage;
++    bool         m_acOnlineState = true;
++    bool         m_acOnlineChange;
++    int          m_showBatteryLeftTime;
++    qint64       m_timeToFull;
++    qint64       m_timeToEmpty;
++    QString      m_iconName;
++    int          m_powerPolicyAc;
++    int          m_powerPolicyBattery;
++
++    int          m_panelSize;
++    int          m_panelPosition;
++    QRect        m_windowPositionRect;
++    double       m_sysFontSize = 10;
++    double       m_transparency = 0.75;
+ 
+     QVBoxLayout  *m_pmainlayout    = nullptr;
+     QHBoxLayout  *m_toplayout      = nullptr;
+@@ -109,39 +110,36 @@ private :
+     KSlider      *m_StateSlider;
+     KyLable      *m_settingLabel;
+ 
+-    QRect        m_windowPositionRect;
+-
+-    enum PanelStatePosition
+-    {
+-        PanelDown = 0,
+-        PanelUp,
+-        PanelLeft,
+-        PanelRight
+-    };
+-
+     enum powerPolicy
+     {
+         Performance = 0,
+         Balance,
+         EnergySaving,
+     };
++    enum PanelPosition
++    {
++        panel_bottom = 0,
++        panel_top,
++        panel_left,
++        panel_right
++    };
++
++
+ 
+     void initUI();
+-    void initgsetting();
+     void initPlatformType();
+     void resetWindowPosition();
+     void setWindowProperty();
++    void setSliderValue();
+ 
+     bool eventFilter(QObject *watched, QEvent *event);
+     void keyPressEvent(QKeyEvent *event);
+-    void watchTranspartency();
+-    void setSliderValue();
+ 
+ private Q_SLOTS:
+     void sliderValueChanged(int);
+ 
+ protected:
+-    void paintEvent(QPaintEvent *e);
++    void paintEvent(QPaintEvent *event);
+ };
+ 
+ #endif // POWERWINDOW_H
+diff --git a/ukui-power-manager-tray/ukui-power-manager-tray.pro b/ukui-power-manager-tray/ukui-power-manager-tray.pro
+index 50c6c8b..7b2d9d6 100644
+--- a/ukui-power-manager-tray/ukui-power-manager-tray.pro
++++ b/ukui-power-manager-tray/ukui-power-manager-tray.pro
+@@ -71,10 +71,11 @@ SOURCES += \
+     fullscreenmask.cpp \
+     main.cpp \
+     notificationdialog.cpp \
+-    powersupplydev.cpp \
+     powertray.cpp \
+     powerwindow.cpp \
+     kylable.cpp \
++    upm-gsettings/upm_gsettings.cpp \
++    upower-dbus/upm_upowerdbus.cpp \
+     upower-dbus/upowerbatterydbus.cpp \
+     upower-dbus/upowerdbus.cpp \
+     upower-dbus/upowerlinepowerdbus.cpp \
+@@ -87,10 +88,11 @@ HEADERS += \
+     divider.h \
+     fullscreenmask.h \
+     notificationdialog.h \
+-    powersupplydev.h \
+     powertray.h \
+     powerwindow.h \
+     kylable.h \
++    upm-gsettings/upm_gsettings.h \
++    upower-dbus/upm_upowerdbus.h \
+     upower-dbus/upowerbatterydbus.h \
+     upower-dbus/upowerdbus.h \
+     upower-dbus/upowerlinepowerdbus.h \
+diff --git a/ukui-power-manager-tray/upm-gsettings/upm_gsettings.cpp b/ukui-power-manager-tray/upm-gsettings/upm_gsettings.cpp
+new file mode 100644
+index 0000000..6518233
+--- /dev/null
++++ b/ukui-power-manager-tray/upm-gsettings/upm_gsettings.cpp
+@@ -0,0 +1,174 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
++#include "upm_gsettings.h"
++
++#include <QDebug>
++
++Q_GLOBAL_STATIC(UpmGsettings, s_upmGsettings)
++
++UpmGsettings::UpmGsettings(QObject *parent) : QObject(parent)
++{
++    initPowerGsettings();
++
++    initPanelGsettings();
++
++    initStyleGsettings();
++
++    initControlCenterGsettings();
++}
++
++UpmGsettings::~UpmGsettings()
++{
++    delete m_powerGsettings;
++    delete m_panelGsettings;
++    delete m_styleGsettings;
++    delete m_controlCenterGsettings;
++}
++
++UpmGsettings *UpmGsettings::self()
++{
++    return s_upmGsettings;
++}
++
++void UpmGsettings::dealGsettingsKeyChanged(const QString &key)
++{
++    if (true == m_qHashValue.contains(key)) {
++        if (m_allPowerKey.contains(key)) {
++            m_qHashValue[key] = m_powerGsettings->get(key);
++        } else if (m_allPanelKey.contains(key)) {
++            m_qHashValue[key] = m_panelGsettings->get(key);
++        } else if (m_allStyleKey.contains(key)) {
++            m_qHashValue[key] = m_styleGsettings->get(key);
++        } else if (m_allControlCenterKey.contains(key)) {
++            m_qHashValue[key] = m_controlCenterGsettings->get(key);
++        }
++        Q_EMIT (this->*m_qHashSignalsFuns[key])(m_qHashValue[key]);
++        qDebug() << "key" << key << "changed";
++    } else {
++        qDebug() << "this key:" << key << "is not monitored!";
++    }
++}
++
++void UpmGsettings::setGsettingsConfig(const QString &configName, QVariant value)
++{
++    if (true == m_qHashValue.contains(configName)) {
++        m_qHashValue[configName] = value;
++        if (m_allPowerKey.contains(configName)) {
++            m_powerGsettings->set(configName, value);
++        } else if (m_allPanelKey.contains(configName)) {
++            m_panelGsettings->set(configName, value);
++        } else if (m_allStyleKey.contains(configName)) {
++            m_styleGsettings->set(configName, value);
++        } else if (m_allControlCenterKey.contains(configName)) {
++            m_controlCenterGsettings->set(configName, value);
++        }
++        qDebug() << "set key:" << configName << "value:" << value;
++    } else {
++        qInfo() << "this key:" << configName << "is not monitored!";
++    }
++}
++
++bool UpmGsettings::getGsettingsConfig(const QString &configName, QVariant &value)
++{
++    qDebug() << "get key:" << configName;
++    if (true == m_qHashValue.contains(configName)) {
++        value = m_qHashValue[configName];
++        return true;
++    }
++    qInfo() << "this key:" << configName << "is not monitored!";
++    return false;
++}
++
++void UpmGsettings::addConfigMonitor(const QString &configName, pSignalFun signalFun)
++{
++    if (m_allPowerKey.contains(configName)) {
++        m_qHashValue[configName] = m_powerGsettings->get(configName);
++        m_qHashSignalsFuns[configName] = signalFun;
++        qDebug() << "power gsetting:" << configName << "to be monitored!";
++    } else if (m_allPanelKey.contains(configName)) {
++        m_qHashValue[configName] = m_panelGsettings->get(configName);
++        m_qHashSignalsFuns[configName] = signalFun;
++        qDebug() << "panel gsetting:" << configName << "to be monitored!";
++    } else if (m_allStyleKey.contains(configName)) {
++        m_qHashValue[configName] = m_styleGsettings->get(configName);
++        m_qHashSignalsFuns[configName] = signalFun;
++        qDebug() << "style gsetting:" << configName << "to be monitored!";
++    } else if (m_allControlCenterKey.contains(configName)) {
++        m_qHashValue[configName] = m_controlCenterGsettings->get(configName);
++        m_qHashSignalsFuns[configName] = signalFun;
++        qDebug() << "control center gsetting:" << configName << "to be monitored!";
++    } else {
++        qInfo() << "without this key:" << configName;
++    }
++}
++
++void UpmGsettings::initPowerGsettings()
++{
++    m_powerGsettings = new QGSettings(QByteArray(POWER_MANAGER_SETTINGS));
++    m_allPowerKey = m_powerGsettings->keys();
++
++    addConfigMonitor(GSETTINGS_KEY_POWER_POLICY_AC,
++                     &UpmGsettings::powerPolicyAcChanged);
++    addConfigMonitor(GSETTINGS_KEY_POWER_POLICY_BATTERY,
++                     &UpmGsettings::powerPolicyBatteryChanged);
++    addConfigMonitor(GSETTINGS_KEY_DISPLAY_LEFT_TIME,
++                     &UpmGsettings::dispalyLeftTimeOfChargeAndDischargeChanged);
++    addConfigMonitor(GSETTINGS_KEY_PERCENTAGE_ACTION,
++                     &UpmGsettings::percentageActionChanged);
++    addConfigMonitor(GSETTINGS_KEY_ACTION_CRITICAL_BATTERY,
++                     &UpmGsettings::actionCriticalBatteryChanged);
++
++    connect(m_powerGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
++}
++
++void UpmGsettings::initPanelGsettings()
++{
++    m_panelGsettings = new QGSettings(QByteArray(PANEL_SETTINGS));
++    m_allPanelKey = m_panelGsettings->keys();
++
++    addConfigMonitor(GSETTINGS_KEY_PANEL_SIZE,
++                     &UpmGsettings::panelsizeChanged);
++    addConfigMonitor(GSETTINGS_KEY_PANEL_POSITION,
++                     &UpmGsettings::panelpositionChanged);
++
++    connect(m_panelGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
++}
++
++void UpmGsettings::initStyleGsettings()
++{
++    m_styleGsettings = new QGSettings(QByteArray(STYLE_SETTINGS));
++    m_allStyleKey = m_styleGsettings->keys();
++
++    addConfigMonitor(GSETTINGS_KEY_SYSTEM_FONT_SIZE,
++                     &UpmGsettings::systemFontSizeChanged);
++    addConfigMonitor(GSETTINGS_KEY_STYLE_NAME,
++                     &UpmGsettings::styleNameChanged);
++
++    connect(m_styleGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
++}
++
++void UpmGsettings::initControlCenterGsettings()
++{
++    m_controlCenterGsettings = new QGSettings(QByteArray(CONTROL_CENTER_SETTINGS));
++    m_allControlCenterKey = m_controlCenterGsettings->keys();
++
++    addConfigMonitor(GSETTINGS_KEY_TRANSPARENCY_KEY,
++                     &UpmGsettings::transparencyChanged);
++
++    connect(m_controlCenterGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
++}
+diff --git a/ukui-power-manager-tray/upm-gsettings/upm_gsettings.h b/ukui-power-manager-tray/upm-gsettings/upm_gsettings.h
+new file mode 100644
+index 0000000..6c941c5
+--- /dev/null
++++ b/ukui-power-manager-tray/upm-gsettings/upm_gsettings.h
+@@ -0,0 +1,112 @@
++/*
++ * Copyright (C) 2023, KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
++ *
++ */
++#ifndef UPM_GSETTINGS_H
++#define UPM_GSETTINGS_H
++
++#include <QObject>
++#include <QProcess>
++#include <QGSettings>
++#include <QVariant>
++
++//power gsettings 配置
++#define POWER_MANAGER_SETTINGS                 "org.ukui.power-manager"
++
++//电源策略(0:节能 1:平衡 2:性能)
++#define GSETTINGS_KEY_POWER_POLICY_AC          "powerPolicyAc"
++#define GSETTINGS_KEY_POWER_POLICY_BATTERY     "powerPolicyBattery"
++
++#define GSETTINGS_KEY_DISPLAY_LEFT_TIME        "dispalyLeftTimeOfChargeAndDischarge"
++//极低电量
++#define GSETTINGS_KEY_PERCENTAGE_ACTION        "percentageAction"
++//极低电量时执行
++#define GSETTINGS_KEY_ACTION_CRITICAL_BATTERY  "actionCriticalBattery"
++
++//任务栏 gsettings 配置
++#define PANEL_SETTINGS                         "org.ukui.panel.settings"
++#define GSETTINGS_KEY_PANEL_SIZE               "panelsize"
++#define GSETTINGS_KEY_PANEL_POSITION           "panelposition"
++
++//style gsettings 配置
++#define STYLE_SETTINGS                         "org.ukui.style"
++
++#define GSETTINGS_KEY_SYSTEM_FONT_SIZE         "systemFontSize"
++#define GSETTINGS_KEY_STYLE_NAME               "styleName"
++
++//control-center gsettings 配置
++#define CONTROL_CENTER_SETTINGS                "org.ukui.control-center.personalise"
++
++#define GSETTINGS_KEY_TRANSPARENCY_KEY         "transparency"
++
++
++class UpmGsettings : public QObject
++{
++    Q_OBJECT
++public:
++    explicit UpmGsettings(QObject *parent = nullptr);
++    ~UpmGsettings();
++    static UpmGsettings* self();
++
++    typedef void (UpmGsettings::*pSignalFun)(QVariant);
++private:
++    QGSettings *m_powerGsettings;
++    QStringList m_allPowerKey;
++
++    QGSettings *m_panelGsettings;
++    QStringList m_allPanelKey;
++
++    QGSettings *m_styleGsettings;
++    QStringList m_allStyleKey;
++
++    QGSettings *m_controlCenterGsettings;
++    QStringList m_allControlCenterKey;
++
++    QHash<QString, QVariant> m_qHashValue;
++    QHash<QString, pSignalFun> m_qHashSignalsFuns;
++
++    void initPowerGsettings();
++    void initPanelGsettings();
++    void initStyleGsettings();
++    void initControlCenterGsettings();
++
++    void addConfigMonitor(const QString &configName, pSignalFun signalFun);
++
++Q_SIGNALS:
++    void powerPolicyAcChanged(QVariant);
++    void powerPolicyBatteryChanged(QVariant);
++    void dispalyLeftTimeOfChargeAndDischargeChanged(QVariant);
++
++    void percentageActionChanged(QVariant);
++    void actionCriticalBatteryChanged(QVariant);
++
++    void panelsizeChanged(QVariant);
++    void panelpositionChanged(QVariant);
++
++    void systemFontSizeChanged(QVariant);
++    void styleNameChanged(QVariant);
++
++    void transparencyChanged(QVariant);
++
++private Q_SLOTS:
++    void dealGsettingsKeyChanged(const QString &key);
++
++public:
++    void setGsettingsConfig(const QString &configName, QVariant value);
++    bool getGsettingsConfig(const QString &configName, QVariant &value);
++};
++
++#endif // UPM_GSETTINGS_H
+diff --git a/ukui-power-manager-tray/upower-dbus/upm_upowerdbus.cpp b/ukui-power-manager-tray/upower-dbus/upm_upowerdbus.cpp
+new file mode 100644
+index 0000000..d57ca58
+--- /dev/null
++++ b/ukui-power-manager-tray/upower-dbus/upm_upowerdbus.cpp
+@@ -0,0 +1,195 @@
++/*
++ * Copyright 2023 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++#include <QDebug>
++
++#include "upm_upowerdbus.h"
++
++Q_GLOBAL_STATIC(UpmUpowerDBus, s_upowerDBus)
++
++UpmUpowerDBus::UpmUpowerDBus(QObject *parent) : QObject(parent)
++{
++    m_upowerDBus = new UPowerDBus(this);
++    connect(m_upowerDBus, &UPowerDBus::lidStateChanged, this, &UpmUpowerDBus::dealLidStateChanged);
++    connect(m_upowerDBus, &UPowerDBus::batteryOnlineStateChanged, this, &UpmUpowerDBus::dealBatteryOnlineStateChanged);
++
++    int index = 0;
++    QStringList batteryPathList = m_upowerDBus->getBatteryPathList();
++    for (index = 0; index < batteryPathList.size(); ++index) {
++        UpowerBatteryDBus *upowerBatteryDBus = new UpowerBatteryDBus(index, batteryPathList.at(index), this);
++        connect(upowerBatteryDBus, &UpowerBatteryDBus::batteryInfoChanged, this, &UpmUpowerDBus::dealBatteryInfoChanged);
++        m_batteryDBusVector << upowerBatteryDBus;
++    }
++
++    QStringList linePowerPathList = m_upowerDBus->getLinePowerPathList();
++    for (index = 0; index < linePowerPathList.size(); ++index) {
++        UpowerLinePowerDBus *upowerLinePowerDBus = new UpowerLinePowerDBus(index, linePowerPathList.at(index), this);
++        connect(upowerLinePowerDBus, &UpowerLinePowerDBus::acOnlineStateChanged, this, &UpmUpowerDBus::dealAcOnlineStateChanged);
++        m_linePowerDBusVector << upowerLinePowerDBus;
++    }
++
++    qDebug() << "Battery Num:" << m_batteryDBusVector.size();
++    qDebug() << "line power Num:" << m_linePowerDBusVector.size();
++}
++
++UpmUpowerDBus::~UpmUpowerDBus() {}
++
++UpmUpowerDBus *UpmUpowerDBus::self()
++{
++    return s_upowerDBus;
++}
++
++void UpmUpowerDBus::refreshBatteryInfo()
++{
++    for (int batteryNum = 0; batteryNum < m_batteryDBusVector.size(); ++batteryNum) {
++        m_batteryDBusVector.at(batteryNum)->refreshBatteryInfo();
++    }
++}
++
++void UpmUpowerDBus::dealLidStateChanged(bool value)
++{
++    qDebug() << "lid state changed:" << value;
++    Q_EMIT lidStateChanged(value);
++}
++
++void UpmUpowerDBus::dealBatteryOnlineStateChanged(bool value)
++{
++    Q_EMIT batteryOnlineStateChanged(value);
++}
++
++void UpmUpowerDBus::dealBatteryInfoChanged(int index, QStringList batteryInfoChangedList)
++{
++    qDebug() << "battery info changed";
++    Q_EMIT batteryInfoChanged(index, batteryInfoChangedList);
++}
++
++void UpmUpowerDBus::dealAcOnlineStateChanged(int index, bool value)
++{
++    qDebug() << "ac online changed:" << value;
++    Q_EMIT acOnlineStateChanged(index, value);
++}
++
++bool UpmUpowerDBus::getLidClosedState()
++{
++    return m_upowerDBus->getLidClosedState();
++}
++
++bool UpmUpowerDBus::getBatteryOnlineState()
++{
++    return m_upowerDBus->getBatteryOnlineState();
++}
++
++bool UpmUpowerDBus::hasBattery()
++{
++    if (0 == m_batteryDBusVector.size()) {
++        return false;
++    }
++
++    for (int batteryNum = 0; batteryNum < m_batteryDBusVector.size(); ++batteryNum) {
++        if (true == batteryIsPresent(batteryNum)) {
++            qInfo() << "Equipment has battery";
++            return true;
++        }
++    }
++    qInfo() << "Equipment no battery";
++    return false;
++}
++
++bool UpmUpowerDBus::batteryIsPresent(int index)
++{
++    if (0 == m_batteryDBusVector.size()) {
++        return false;
++    }
++    return m_batteryDBusVector.at(index)->batteryIsPresent();
++}
++
++int UpmUpowerDBus::getBatteryState(int index)
++{
++    if (0 == m_batteryDBusVector.size()) {
++        return 0;
++    }
++    return m_batteryDBusVector.at(index)->getBatteryState();
++}
++
++int UpmUpowerDBus::getBatteryNum()
++{
++    return m_batteryDBusVector.size();
++}
++
++int UpmUpowerDBus::getLinePowerNum()
++{
++    return m_linePowerDBusVector.size();
++}
++
++double UpmUpowerDBus::getBatteryPercentage()
++{
++    if (0 == m_batteryDBusVector.size()) {
++        return 0;
++    }
++
++    double percentage = 0.0;
++    for (int index = 0; index < m_batteryDBusVector.size(); ++index) {
++        percentage += m_batteryDBusVector.at(index)->getBatteryPercentage();
++    }
++
++    return percentage / m_batteryDBusVector.size();
++}
++
++qlonglong UpmUpowerDBus::getTimeToFull(int index)
++{
++    if (0 == m_batteryDBusVector.size()) {
++        return 0;
++    }
++    return m_batteryDBusVector.at(index)->getTimeToFull();
++}
++
++qlonglong UpmUpowerDBus::getTimeToEmpty(int index)
++{
++    if (0 == m_batteryDBusVector.size()) {
++        return 0;
++    }
++    return m_batteryDBusVector.at(index)->getTimeToEmpty();
++}
++
++QString UpmUpowerDBus::getBatteryIconName(int index)
++{
++    if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
++        return "battery-level-0-charging-symbolic";
++    }
++
++    double percentage = m_batteryDBusVector.at(index)->getBatteryPercentage();
++
++    if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
++        m_batteryIconName = QString("battery-level-%1-charging-symbolic").arg((int)percentage / 10 * 10);
++    } else {
++        m_batteryIconName = QString("battery-level-%1-symbolic").arg((int)percentage / 10 * 10);
++    }
++
++    return m_batteryIconName;
++}
++
++bool UpmUpowerDBus::getAcOnlineState()
++{
++    if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
++        return true;
++    }
++    for (int index = 0; index < m_linePowerDBusVector.size(); ++index) {
++        if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
++            return true;
++        }
++    }
++    return false;
++}
+diff --git a/ukui-power-manager-tray/upower-dbus/upm_upowerdbus.h b/ukui-power-manager-tray/upower-dbus/upm_upowerdbus.h
+new file mode 100644
+index 0000000..a91fc64
+--- /dev/null
++++ b/ukui-power-manager-tray/upower-dbus/upm_upowerdbus.h
+@@ -0,0 +1,90 @@
++/*
++ * Copyright 2023 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * (at your option) any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++#ifndef UPM_UPOWERDBUS_H
++#define UPM_UPOWERDBUS_H
++
++#include <QObject>
++
++#include "upowerdbus.h"
++#include "upowerbatterydbus.h"
++#include "upowerlinepowerdbus.h"
++
++class UpmUpowerDBus : public QObject
++{
++    Q_OBJECT
++
++public:
++    explicit UpmUpowerDBus(QObject *parent = nullptr);
++    ~UpmUpowerDBus();
++    static UpmUpowerDBus* self();
++
++    void refreshBatteryInfo();
++
++private:
++    UPowerDBus *m_upowerDBus;
++
++    QVector<UpowerBatteryDBus *> m_batteryDBusVector;
++
++    QVector<UpowerLinePowerDBus *> m_linePowerDBusVector;
++
++    QString m_batteryIconName;
++
++Q_SIGNALS:
++    void lidStateChanged(bool);
++
++    void batteryOnlineStateChanged(bool);
++
++    void batteryInfoChanged(int, QStringList);
++
++    void acOnlineStateChanged(int, bool);
++
++private:
++    void dealLidStateChanged(bool);
++
++    void dealBatteryOnlineStateChanged(bool);
++
++    void dealBatteryInfoChanged(int, QStringList);
++
++    void dealAcOnlineStateChanged(int, bool);
++
++public Q_SLOTS:
++    bool getLidClosedState();
++
++    bool getBatteryOnlineState();
++
++    bool hasBattery();
++
++    bool batteryIsPresent(int index = 0);
++
++    int getBatteryState(int index = 0);
++
++    int getBatteryNum();
++
++    int getLinePowerNum();
++
++    double getBatteryPercentage();
++
++    qlonglong getTimeToFull(int index = 0);
++
++    qlonglong getTimeToEmpty(int index = 0);
++
++    QString getBatteryIconName(int index = 0);
++
++    bool getAcOnlineState();
++};
++
++#endif // UPM_UPOWERDBUS_H
+diff --git a/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.cpp b/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.cpp
+index 139026d..82303b9 100644
+--- a/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.cpp
++++ b/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.cpp
+@@ -18,16 +18,16 @@
+ #include "upowerbatterydbus.h"
+ 
+ UpowerBatteryDBus::UpowerBatteryDBus(int batteryId, const QString &batteryDBusPath, QObject *parent)
+-    : QObject(parent), m_batteryId(batteryId)
++    : QObject(parent), m_batteryId(batteryId), m_batteryDBusPath(batteryDBusPath)
+ {
+     m_DBusInterface = new QDBusInterface("org.freedesktop.UPower",
+-                                         batteryDBusPath,
++                                         m_batteryDBusPath,
+                                          "org.freedesktop.DBus.Properties",
+                                          QDBusConnection::systemBus(),
+                                          this);
+ 
+     QDBusConnection::systemBus().connect("org.freedesktop.UPower",
+-                                         batteryDBusPath,
++                                         m_batteryDBusPath,
+                                          "org.freedesktop.DBus.Properties",
+                                          "PropertiesChanged",
+                                          this,
+@@ -113,3 +113,12 @@ qlonglong UpowerBatteryDBus::getTimeToEmpty()
+ {
+     return m_timeToEmpty;
+ }
++
++void UpowerBatteryDBus::refreshBatteryInfo()
++{
++    QDBusInterface dBusInterface("org.freedesktop.UPower",
++                                 m_batteryDBusPath,
++                                 "org.freedesktop.UPower.Device",
++                                 QDBusConnection::systemBus());
++    dBusInterface.call("Refresh");
++}
+diff --git a/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.h b/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.h
+index d5646e8..2ead36a 100644
+--- a/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.h
++++ b/ukui-power-manager-tray/upower-dbus/upowerbatterydbus.h
+@@ -22,6 +22,17 @@
+ #include <QtDBus>
+ #include <QDBusInterface>
+ 
++typedef enum {
++    battery_state_unknown = 0,
++    battery_state_charging,
++    battery_state_discharging,
++    battery_state_empty,
++    battery_state_fully,
++    battery_state_pending_charge,
++    battery_state_pending_discharge,
++    battery_state_last
++} BatteryState;
++
+ class UpowerBatteryDBus : public QObject
+ {
+     Q_OBJECT
+@@ -34,6 +45,8 @@ private:
+ 
+     int m_batteryId;
+ 
++    QString m_batteryDBusPath;
++
+     QDBusInterface *m_DBusInterface;
+ 
+     bool m_batteryPresent;
+@@ -54,6 +67,7 @@ public:
+     double getBatteryPercentage();
+     qlonglong getTimeToFull();
+     qlonglong getTimeToEmpty();
++    void refreshBatteryInfo();
+ };
+ 
+ #endif // UPOWERBATTERYDBUS_H
