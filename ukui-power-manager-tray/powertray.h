@@ -19,13 +19,14 @@
 #define POWERTRAY_H
 
 #include <QMainWindow>
-#include <QGSettings>
 #include <QSystemTrayIcon>
 #include <QMenu>
 #include <QTimer>
 
+#include "upm-gsettings/upm_gsettings.h"
+#include "upower-dbus/upm_upowerdbus.h"
+
 #include "powerwindow.h"
-#include "powersupplydev.h"
 #include "criticalpercentageaction.h"
 
 class PowerTray : public QObject
@@ -35,9 +36,8 @@ public:
     explicit PowerTray(QObject *parent = 0);
     ~PowerTray();
 
-    void initPowerTray();
-
 private:
+    void initPowerTray();
     void setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, double percentage);
     void setTrayIconToolTipForBatteryInfoChanged(double percentage);
     void setTrayIcon(QString strIconName);
@@ -48,13 +48,10 @@ private:
     void acOnlineStateChangedAction();
 
 private:
-    PowerSupplyDev  *m_powerSupplyDev;
-
     QTimer          *m_acChangeTimer;
     bool            m_isPowerSupplyChange;
 
-    QGSettings      *m_settings;
-    int             m_showBatteryLeftTime;
+    int             m_showBatteryLeftTime = 1;
     QMenu           *m_TrayMenu = nullptr;
 
     powerwindow     *m_powerWindow = nullptr;
@@ -64,13 +61,19 @@ private:
     int             m_batteryState;
     double          m_batteryPercentage;
     QString         m_trayIconName;
+
     CriticalPercentageAction *m_criticalPercentageAction;
     NotificationDialog *m_dialog;
+
+    qint64  m_timeToFull;
+    qint64  m_timeToEmpty;
+
 private Q_SLOTS:
     void onActivatedIcon(QSystemTrayIcon::ActivationReason reason);
 
     void dealAcOnlineStateChanged(int, bool);
     void dealBatteryInfoChanged(int, QStringList);
+    void dealWakeUpSignal(bool);
 };
 
 #endif // POWERTRAY_H

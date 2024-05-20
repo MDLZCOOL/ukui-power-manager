@@ -14,29 +14,30 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
 #include <QDebug>
 
-#include "powersupplydev.h"
+#include "upm_upowerdbus.h"
 
-PowerSupplyDev::PowerSupplyDev(QObject *parent) : QObject(parent)
+Q_GLOBAL_STATIC(UpmUpowerDBus, s_upowerDBus)
+
+UpmUpowerDBus::UpmUpowerDBus(QObject *parent) : QObject(parent)
 {
     m_upowerDBus = new UPowerDBus(this);
-    connect(m_upowerDBus, &UPowerDBus::lidStateChanged, this, &PowerSupplyDev::dealLidStateChanged);
-    connect(m_upowerDBus, &UPowerDBus::batteryOnlineStateChanged, this, &PowerSupplyDev::dealBatteryOnlineStateChanged);
+    connect(m_upowerDBus, &UPowerDBus::lidStateChanged, this, &UpmUpowerDBus::dealLidStateChanged);
+    connect(m_upowerDBus, &UPowerDBus::batteryOnlineStateChanged, this, &UpmUpowerDBus::dealBatteryOnlineStateChanged);
 
     int index = 0;
     QStringList batteryPathList = m_upowerDBus->getBatteryPathList();
     for (index = 0; index < batteryPathList.size(); ++index) {
         UpowerBatteryDBus *upowerBatteryDBus = new UpowerBatteryDBus(index, batteryPathList.at(index), this);
-        connect(upowerBatteryDBus, &UpowerBatteryDBus::batteryInfoChanged, this, &PowerSupplyDev::dealBatteryInfoChanged);
+        connect(upowerBatteryDBus, &UpowerBatteryDBus::batteryInfoChanged, this, &UpmUpowerDBus::dealBatteryInfoChanged);
         m_batteryDBusVector << upowerBatteryDBus;
     }
 
     QStringList linePowerPathList = m_upowerDBus->getLinePowerPathList();
     for (index = 0; index < linePowerPathList.size(); ++index) {
         UpowerLinePowerDBus *upowerLinePowerDBus = new UpowerLinePowerDBus(index, linePowerPathList.at(index), this);
-        connect(upowerLinePowerDBus, &UpowerLinePowerDBus::acOnlineStateChanged, this, &PowerSupplyDev::dealAcOnlineStateChanged);
+        connect(upowerLinePowerDBus, &UpowerLinePowerDBus::acOnlineStateChanged, this, &UpmUpowerDBus::dealAcOnlineStateChanged);
         m_linePowerDBusVector << upowerLinePowerDBus;
     }
 
@@ -44,47 +45,54 @@ PowerSupplyDev::PowerSupplyDev(QObject *parent) : QObject(parent)
     qDebug() << "line power Num:" << m_linePowerDBusVector.size();
 }
 
-PowerSupplyDev::~PowerSupplyDev() {}
+UpmUpowerDBus::~UpmUpowerDBus() {}
 
-void PowerSupplyDev::dealLidStateChanged(bool value)
+UpmUpowerDBus *UpmUpowerDBus::self()
 {
-    qDebug() << "dealLidStateChanged";
+    return s_upowerDBus;
+}
+
+void UpmUpowerDBus::refreshBatteryInfo()
+{
+    for (int batteryNum = 0; batteryNum < m_batteryDBusVector.size(); ++batteryNum) {
+        m_batteryDBusVector.at(batteryNum)->refreshBatteryInfo();
+    }
+}
+
+void UpmUpowerDBus::dealLidStateChanged(bool value)
+{
+    qDebug() << "lid state changed:" << value;
     Q_EMIT lidStateChanged(value);
 }
 
-void PowerSupplyDev::dealBatteryOnlineStateChanged(bool value)
+void UpmUpowerDBus::dealBatteryOnlineStateChanged(bool value)
 {
     Q_EMIT batteryOnlineStateChanged(value);
 }
 
-void PowerSupplyDev::dealBatteryInfoChanged(int index, QStringList batteryInfoChangedList)
+void UpmUpowerDBus::dealBatteryInfoChanged(int index, QStringList batteryInfoChangedList)
 {
-    qDebug() << "dealBatteryInfoChanged";
+    qDebug() << "battery info changed";
     Q_EMIT batteryInfoChanged(index, batteryInfoChangedList);
 }
 
-void PowerSupplyDev::dealAcOnlineStateChanged(int index, bool value)
+void UpmUpowerDBus::dealAcOnlineStateChanged(int index, bool value)
 {
-    qDebug() << "dealAcOnlineStateChanged";
+    qDebug() << "ac online changed:" << value;
     Q_EMIT acOnlineStateChanged(index, value);
 }
 
-bool PowerSupplyDev::getLidClosedState()
+bool UpmUpowerDBus::getLidClosedState()
 {
     return m_upowerDBus->getLidClosedState();
 }
 
-bool PowerSupplyDev::getBatteryOnlineState()
+bool UpmUpowerDBus::getBatteryOnlineState()
 {
     return m_upowerDBus->getBatteryOnlineState();
 }
 
-QString PowerSupplyDev::getUpowerDaemonVersion()
-{
-    return m_upowerDBus->getUpowerDaemonVersion();
-}
-
-bool PowerSupplyDev::hasBattery()
+bool UpmUpowerDBus::hasBattery()
 {
     if (0 == m_batteryDBusVector.size()) {
         return false;
@@ -92,23 +100,15 @@ bool PowerSupplyDev::hasBattery()
 
     for (int batteryNum = 0; batteryNum < m_batteryDBusVector.size(); ++batteryNum) {
         if (true == batteryIsPresent(batteryNum)) {
+            qInfo() << "Equipment has battery";
             return true;
         }
     }
+    qInfo() << "Equipment no battery";
     return false;
 }
 
-int PowerSupplyDev::getBatteryNum()
-{
-    return m_batteryDBusVector.size();
-}
-
-int PowerSupplyDev::getLinePowerNum()
-{
-    return m_linePowerDBusVector.size();
-}
-
-bool PowerSupplyDev::batteryIsPresent(int index)
+bool UpmUpowerDBus::batteryIsPresent(int index)
 {
     if (0 == m_batteryDBusVector.size()) {
         return false;
@@ -116,7 +116,7 @@ bool PowerSupplyDev::batteryIsPresent(int index)
     return m_batteryDBusVector.at(index)->batteryIsPresent();
 }
 
-int PowerSupplyDev::getBatteryState(int index)
+int UpmUpowerDBus::getBatteryState(int index)
 {
     if (0 == m_batteryDBusVector.size()) {
         return 0;
@@ -124,7 +124,17 @@ int PowerSupplyDev::getBatteryState(int index)
     return m_batteryDBusVector.at(index)->getBatteryState();
 }
 
-double PowerSupplyDev::getBatteryPercentage()
+int UpmUpowerDBus::getBatteryNum()
+{
+    return m_batteryDBusVector.size();
+}
+
+int UpmUpowerDBus::getLinePowerNum()
+{
+    return m_linePowerDBusVector.size();
+}
+
+double UpmUpowerDBus::getBatteryPercentage()
 {
     if (0 == m_batteryDBusVector.size()) {
         return 0;
@@ -138,7 +148,7 @@ double PowerSupplyDev::getBatteryPercentage()
     return percentage / m_batteryDBusVector.size();
 }
 
-qlonglong PowerSupplyDev::getTimeToFull(int index)
+qlonglong UpmUpowerDBus::getTimeToFull(int index)
 {
     if (0 == m_batteryDBusVector.size()) {
         return 0;
@@ -146,7 +156,7 @@ qlonglong PowerSupplyDev::getTimeToFull(int index)
     return m_batteryDBusVector.at(index)->getTimeToFull();
 }
 
-qlonglong PowerSupplyDev::getTimeToEmpty(int index)
+qlonglong UpmUpowerDBus::getTimeToEmpty(int index)
 {
     if (0 == m_batteryDBusVector.size()) {
         return 0;
@@ -154,14 +164,15 @@ qlonglong PowerSupplyDev::getTimeToEmpty(int index)
     return m_batteryDBusVector.at(index)->getTimeToEmpty();
 }
 
-QString PowerSupplyDev::getBatteryIconName()
+QString UpmUpowerDBus::getBatteryIconName(int index)
 {
     if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
         return "battery-level-0-charging-symbolic";
     }
 
-    double percentage = getBatteryPercentage();
-    if (true == getAcOnlineState()) {
+    double percentage = m_batteryDBusVector.at(index)->getBatteryPercentage();
+
+    if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
         m_batteryIconName = QString("battery-level-%1-charging-symbolic").arg((int)percentage / 10 * 10);
     } else {
         m_batteryIconName = QString("battery-level-%1-symbolic").arg((int)percentage / 10 * 10);
@@ -170,7 +181,7 @@ QString PowerSupplyDev::getBatteryIconName()
     return m_batteryIconName;
 }
 
-bool PowerSupplyDev::getAcOnlineState()
+bool UpmUpowerDBus::getAcOnlineState()
 {
     if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
         return true;

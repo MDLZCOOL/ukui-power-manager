@@ -18,16 +18,16 @@
 #include "upowerbatterydbus.h"
 
 UpowerBatteryDBus::UpowerBatteryDBus(int batteryId, const QString &batteryDBusPath, QObject *parent)
-    : QObject(parent), m_batteryId(batteryId)
+    : QObject(parent), m_batteryId(batteryId), m_batteryDBusPath(batteryDBusPath)
 {
     m_DBusInterface = new QDBusInterface("org.freedesktop.UPower",
-                                         batteryDBusPath,
+                                         m_batteryDBusPath,
                                          "org.freedesktop.DBus.Properties",
                                          QDBusConnection::systemBus(),
                                          this);
 
     QDBusConnection::systemBus().connect("org.freedesktop.UPower",
-                                         batteryDBusPath,
+                                         m_batteryDBusPath,
                                          "org.freedesktop.DBus.Properties",
                                          "PropertiesChanged",
                                          this,
@@ -112,4 +112,13 @@ qlonglong UpowerBatteryDBus::getTimeToFull()
 qlonglong UpowerBatteryDBus::getTimeToEmpty()
 {
     return m_timeToEmpty;
+}
+
+void UpowerBatteryDBus::refreshBatteryInfo()
+{
+    QDBusInterface dBusInterface("org.freedesktop.UPower",
+                                 m_batteryDBusPath,
+                                 "org.freedesktop.UPower.Device",
+                                 QDBusConnection::systemBus());
+    dBusInterface.call("Refresh");
 }

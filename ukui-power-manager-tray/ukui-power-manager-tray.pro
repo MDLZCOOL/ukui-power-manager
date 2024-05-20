@@ -71,10 +71,11 @@ SOURCES += \
     fullscreenmask.cpp \
     main.cpp \
     notificationdialog.cpp \
-    powersupplydev.cpp \
     powertray.cpp \
     powerwindow.cpp \
     kylable.cpp \
+    upm-gsettings/upm_gsettings.cpp \
+    upower-dbus/upm_upowerdbus.cpp \
     upower-dbus/upowerbatterydbus.cpp \
     upower-dbus/upowerdbus.cpp \
     upower-dbus/upowerlinepowerdbus.cpp \
@@ -87,10 +88,11 @@ HEADERS += \
     divider.h \
     fullscreenmask.h \
     notificationdialog.h \
-    powersupplydev.h \
     powertray.h \
     powerwindow.h \
     kylable.h \
+    upm-gsettings/upm_gsettings.h \
+    upower-dbus/upm_upowerdbus.h \
     upower-dbus/upowerbatterydbus.h \
     upower-dbus/upowerdbus.h \
     upower-dbus/upowerlinepowerdbus.h \

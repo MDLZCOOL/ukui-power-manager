@@ -19,9 +19,10 @@
 
 #include <QObject>
 #include <QTimer>
-#include <QGSettings>
 
-#include "powersupplydev.h"
+#include "upm-gsettings/upm_gsettings.h"
+#include "upower-dbus/upm_upowerdbus.h"
+
 #include "notificationdialog.h"
 #include "fullscreenmask.h"
 
@@ -29,21 +30,19 @@ class CriticalPercentageAction : public QObject
 {
     Q_OBJECT
 public:
-    explicit CriticalPercentageAction(PowerSupplyDev *powerSupplyDev, QObject *parent = nullptr);
+    explicit CriticalPercentageAction(QObject *parent = nullptr);
     ~CriticalPercentageAction();
 private:
-    PowerSupplyDev  *m_powerSupplyDev;
-    bool            m_acOnlineState;
-    double          m_batteryPercentage;
+    bool      m_acOnlineState;
+    double    m_batteryPercentage;
 
-    QGSettings      *m_settings;
-    QTimer          *m_timer;
-    int             m_criticalPercentage;
-    QString         m_action;
+    bool      m_criticalState;
+    int       m_criticalPercentage = 5;
+    QString   m_action;
+    QTimer    *m_timer;
 
-    NotificationDialog *m_notificationDialog;
-    FullScreenMask *m_fullScreenMask;
-    bool            m_criticalState;
+    NotificationDialog  *m_notificationDialog;
+    FullScreenMask      *m_fullScreenMask;
 
     void dealAction();
     void stopAction();
