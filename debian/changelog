@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.25) nile; urgency=medium
+
+  * 更新维文翻译
+
+ -- Kevin Duan <duankaiwen@kylinos.cn>  Tue, 26 Mar 2024 09:23:35 +0800
+
 ukui-power-manager (4.10.0.0-ok1.24) nile; urgency=medium
 
   * code-optimize:gsettings and upower-dbus interface
