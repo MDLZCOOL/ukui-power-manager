@@ -6,7 +6,7 @@
     <message>
         <location filename="../power.cpp" line="30"/>
         <source>Power</source>
-        <translation>توك مەنبەسىنى باشقۇرۇش</translation>
+        <translation>توك مەنبەسى</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="596"/>
@@ -85,7 +85,7 @@
     <message>
         <location filename="../power.cpp" line="672"/>
         <source>Run</source>
-        <translation>ئېچىش</translation>
+        <translation>ئىجرا قىلىش ۋاقتى</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="664"/>
@@ -108,7 +108,7 @@
     <message>
         <location filename="../power.cpp" line="257"/>
         <source>General</source>
-        <translation>ئادەتتىكى قائىدە</translation>
+        <translation>ئۇنىۋېرسال</translation>
         <extra-contents_path>/Power/General</extra-contents_path>
     </message>
     <message>
@@ -198,7 +198,7 @@
         <location filename="../power.cpp" line="691"/>
         <location filename="../power.cpp" line="700"/>
         <source>15min</source>
-        <translation>15 مىنۇت</translation>
+        <translation>ئون بەش مىنۇت</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="691"/>
@@ -222,7 +222,7 @@
         <location filename="../power.cpp" line="691"/>
         <location filename="../power.cpp" line="700"/>
         <source>never</source>
-        <translation>ئىزچىل  ياق دەپ تاللاش</translation>
+        <translation>ئەزەلدىن</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="700"/>
@@ -245,7 +245,7 @@
         <location filename="../power.cpp" line="720"/>
         <location filename="../power.cpp" line="725"/>
         <source>Performance</source>
-        <translation>ئىقتىدار ئەندىزىسى</translation>
+        <translation>ئەڭ ياخشى ئىقتىدار</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="1189"/>
