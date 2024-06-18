@@ -1,0 +1,34 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Tue, 18 Jun 2024 03:17:46 +0000
+Subject: Translated using Weblate (Uyghur)
+
+Currently translated at 100.0% (39 of 39 strings)
+
+Translation: openkylin-nile-new/ukui-power-manager-tray
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-power-manager-tray/ug/
+---
+ ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts
+index df65f38..82f5e87 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts
+@@ -21,7 +21,7 @@
+     <message>
+         <location filename="../notificationdialog.cpp" line="129"/>
+         <source>shutdown</source>
+-        <translation>ئېتىۋېتىش</translation>
++        <translation>ئىتىۋېتىش</translation>
+     </message>
+     <message>
+         <location filename="../notificationdialog.cpp" line="131"/>
+@@ -95,7 +95,7 @@
+     <message>
+         <location filename="../powerwindow.cpp" line="142"/>
+         <source>Performance</source>
+-        <translation>ئىقتىدار ئەندىزىسى</translation>
++        <translation>ئەڭ ياخشى ئىقتىدار</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="146"/>
