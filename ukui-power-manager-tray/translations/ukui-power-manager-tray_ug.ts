@@ -21,7 +21,7 @@
     <message>
         <location filename="../notificationdialog.cpp" line="129"/>
         <source>shutdown</source>
-        <translation>ئېتىۋېتىش</translation>
+        <translation>ئىتىۋېتىش</translation>
     </message>
     <message>
         <location filename="../notificationdialog.cpp" line="131"/>
@@ -95,7 +95,7 @@
     <message>
         <location filename="../powerwindow.cpp" line="142"/>
         <source>Performance</source>
-        <translation>ئىقتىدار ئەندىزىسى</translation>
+        <translation>ئەڭ ياخشى ئىقتىدار</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="146"/>
