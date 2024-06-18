@@ -1,0 +1,70 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Tue, 18 Jun 2024 02:55:46 +0000
+Subject: Translated using Weblate (Uyghur)
+
+Currently translated at 96.0% (49 of 51 strings)
+
+Translation: openkylin-nile-new/ukui-power-manager
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-power-manager/ug/
+---
+ plugin-power/translations/ug.ts | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/plugin-power/translations/ug.ts b/plugin-power/translations/ug.ts
+index f7105af..380dcfd 100644
+--- a/plugin-power/translations/ug.ts
++++ b/plugin-power/translations/ug.ts
+@@ -6,7 +6,7 @@
+     <message>
+         <location filename="../power.cpp" line="30"/>
+         <source>Power</source>
+-        <translation>توك مەنبەسىنى باشقۇرۇش</translation>
++        <translation>توك مەنبەسى</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="596"/>
+@@ -85,7 +85,7 @@
+     <message>
+         <location filename="../power.cpp" line="672"/>
+         <source>Run</source>
+-        <translation>ئېچىش</translation>
++        <translation>ئىجرا قىلىش ۋاقتى</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="664"/>
+@@ -108,7 +108,7 @@
+     <message>
+         <location filename="../power.cpp" line="257"/>
+         <source>General</source>
+-        <translation>ئادەتتىكى قائىدە</translation>
++        <translation>ئۇنىۋېرسال</translation>
+         <extra-contents_path>/Power/General</extra-contents_path>
+     </message>
+     <message>
+@@ -198,7 +198,7 @@
+         <location filename="../power.cpp" line="691"/>
+         <location filename="../power.cpp" line="700"/>
+         <source>15min</source>
+-        <translation>15 مىنۇت</translation>
++        <translation>ئون بەش مىنۇت</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="691"/>
+@@ -222,7 +222,7 @@
+         <location filename="../power.cpp" line="691"/>
+         <location filename="../power.cpp" line="700"/>
+         <source>never</source>
+-        <translation>ئىزچىل  ياق دەپ تاللاش</translation>
++        <translation>ئەزەلدىن</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="700"/>
+@@ -245,7 +245,7 @@
+         <location filename="../power.cpp" line="720"/>
+         <location filename="../power.cpp" line="725"/>
+         <source>Performance</source>
+-        <translation>ئىقتىدار ئەندىزىسى</translation>
++        <translation>ئەڭ ياخشى ئىقتىدار</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="1189"/>
