@@ -1,0 +1,113 @@
+From: =?utf-8?b?5rGf5bed5pyX5pyI?= <seolaeo@foxmail.com>
+Date: Tue, 25 Jun 2024 12:59:32 +0000
+Subject: =?utf-8?b?ITQ2IOe7tOWQvuWwlOe/u+ivkemXrumimCBNZXJnZSBwdWxsIHJlcXVl?=
+ =?utf-8?b?c3QgITQ2IGZyb20gaHl0ZXIvb3Blbmt5bGluL25pbGU=?=
+
+---
+ .../translations/ukui-power-manager-tray_ug.ts     | 24 +++++++++++-----------
+ 1 file changed, 12 insertions(+), 12 deletions(-)
+
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts
+index 8fda7a7..b61714e 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ug.ts
+@@ -16,7 +16,7 @@
+     <message>
+         <location filename="../notificationdialog.cpp" line="107"/>
+         <source>The system will %1 in %2 seconds as the battery is about to run out.</source>
+-        <translation>باتارىيە تۈگىگەندە سېستىما %1 نى %2 سېكۇنتتا ئىجرا قىلىدۇ.</translation>
++        <translation>باتارىيە تۈگىگەندە سېستىما %1 نى 2% سېكۇنتتا ئىجرا قىلىدۇ.</translation>
+     </message>
+     <message>
+         <location filename="../notificationdialog.cpp" line="129"/>
+@@ -67,17 +67,17 @@
+     <message>
+         <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+-        <translation>%1 تىن تولۇق توك قاچىلاش (%2%)</translation>
++        <translation>%1 تىن تولۇق توك قاچىلاش (%%2)</translation>
+     </message>
+     <message>
+         <location filename="../powertray.cpp" line="176"/>
+         <source>%1 hr %2 min to fully charge (%3%)</source>
+-        <translation>%1 hr %2 مىنۇت تولۇق زەرەتلىمەكچى (%3%)</translation>
++        <translation>%1 hr %2 مىنۇت تولۇق زەرەتلىمەكچى (%%3)</translation>
+     </message>
+     <message>
+         <location filename="../powertray.cpp" line="191"/>
+         <source>%1 min (%2%) remaining</source>
+-        <translation>%1 مىن (%2%) قېلىپ قالدى</translation>
++        <translation>%1 مىن (%%2) قېلىپ قالدى</translation>
+     </message>
+     <message>
+         <location filename="../powertray.cpp" line="197"/>
+@@ -145,7 +145,7 @@ until fully charged</source>
+         <location filename="../powerwindow.cpp" line="323"/>
+         <source>%1 hour %2 minute 
+ until fully charged</source>
+-        <translation>%1 سائەت 2% مىنۇت 
++        <translation>%1 سائەت %2 مىنۇت
+ تولۇق ھەق ئالغۇچە</translation>
+     </message>
+     <message>
+@@ -159,14 +159,14 @@ until fully charged</source>
+         <location filename="../powerwindow.cpp" line="328"/>
+         <source>%1 hour %2 minutes 
+ until fully charged</source>
+-        <translation>%1 سائەت 2% مىنۇت 
++        <translation>%1 سائەت %2 مىنۇت
+ تولۇق ھەق ئالغۇچە</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="333"/>
+         <source>%1 hours %2 minute 
+ until fully charged</source>
+-        <translation>%1 سائەت 2% مىنۇت 
++        <translation>%1 سائەت %2 مىنۇت
+ تولۇق ھەق ئالغۇچە</translation>
+     </message>
+     <message>
+@@ -180,7 +180,7 @@ until fully charged</source>
+         <location filename="../powerwindow.cpp" line="338"/>
+         <source>%1 hours %2 minutes 
+ until fully charged</source>
+-        <translation>%1 سائەت 2% مىنۇت 
++        <translation>%1 سائەت %2 مىنۇت
+ تولۇق ھەق ئالغۇچە</translation>
+     </message>
+     <message>
+@@ -194,7 +194,7 @@ remaining</source>
+         <location filename="../powerwindow.cpp" line="359"/>
+         <source>%1 hour %2 minute 
+ remaining</source>
+-        <translation>%1 سائەت 2% مىنۇت 
++        <translation>%1 سائەت %2 مىنۇت
+ قالغان</translation>
+     </message>
+     <message>
+@@ -208,14 +208,14 @@ remaining</source>
+         <location filename="../powerwindow.cpp" line="365"/>
+         <source>%1 hour %2 minutes 
+ remaining</source>
+-        <translation>%1 سائەت 2% مىنۇت 
++        <translation>%1 سائەت %2 مىنۇت
+ قالغان</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="370"/>
+         <source>%1 hours %2 minute 
+ remaining</source>
+-        <translation>%1 سائەت 2% مىنۇت 
++        <translation>%1 سائەت %2 مىنۇت
+ قالغان</translation>
+     </message>
+     <message>
+@@ -229,7 +229,7 @@ remaining</source>
+         <location filename="../powerwindow.cpp" line="376"/>
+         <source>%1 hours %2 minutes 
+ remaining</source>
+-        <translation>%1 سائەت 2% مىنۇت 
++        <translation>%1 سائەت %2 مىنۇت
+ قالغان</translation>
+     </message>
+     <message>
