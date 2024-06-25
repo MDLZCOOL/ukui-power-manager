@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.26) nile; urgency=medium
+
+  * close-cd #I9JSWV #I9S2Q0 #I9S3V6 维吾尔翻译问题
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Tue, 25 Jun 2024 17:15:52 +0800
+
 ukui-power-manager (4.10.0.0-ok1.25) nile; urgency=medium
 
   * 更新维文翻译
