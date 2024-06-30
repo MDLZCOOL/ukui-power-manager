@@ -1,0 +1,55 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Sun, 30 Jun 2024 09:21:24 +0000
+Subject: Translated using Weblate (Kyrgyz)
+
+Currently translated at 100.0% (39 of 39 strings)
+
+Translation: openkylin-nile-new/ukui-power-manager-tray
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-power-manager-tray/ky/
+---
+ ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts | 4 ++--
+ ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts | 4 ++--
+ 2 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts
+index 946ad4c..deb62fa 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts
+@@ -125,14 +125,14 @@
+         <location filename="../powerwindow.cpp" line="311"/>
+         <location filename="../powerwindow.cpp" line="319"/>
+         <source>Charging</source>
+-        <translation>Зарядтау</translation>
++        <translation>توك تۇسىرىلپ جاتىر</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="287"/>
+         <location filename="../powerwindow.cpp" line="348"/>
+         <location filename="../powerwindow.cpp" line="355"/>
+         <source>Discharging</source>
+-        <translation>Шығару</translation>
++        <translation>رازياد قٶيىپ جاتىر</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="317"/>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts
+index 12ae588..125a00f 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts
+@@ -125,14 +125,14 @@
+         <location filename="../powerwindow.cpp" line="311"/>
+         <location filename="../powerwindow.cpp" line="319"/>
+         <source>Charging</source>
+-        <translation>Заряддоо</translation>
++        <translation>تۅك قاچالانىپ جاتات</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="287"/>
+         <location filename="../powerwindow.cpp" line="348"/>
+         <location filename="../powerwindow.cpp" line="355"/>
+         <source>Discharging</source>
+-        <translation>Агып чыгуу</translation>
++        <translation>زارات قويۇپ جاتات</translation>
+     </message>
+     <message>
+         <location filename="../powerwindow.cpp" line="317"/>
