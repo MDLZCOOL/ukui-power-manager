@@ -125,14 +125,14 @@
         <location filename="../powerwindow.cpp" line="311"/>
         <location filename="../powerwindow.cpp" line="319"/>
         <source>Charging</source>
-        <translation>Зарядтау</translation>
+        <translation>توك تۇسىرىلپ جاتىر</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="287"/>
         <location filename="../powerwindow.cpp" line="348"/>
         <location filename="../powerwindow.cpp" line="355"/>
         <source>Discharging</source>
-        <translation>Шығару</translation>
+        <translation>رازياد قٶيىپ جاتىر</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="317"/>
