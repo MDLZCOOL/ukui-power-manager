@@ -6,51 +6,51 @@
     <message>
         <location filename="../power.cpp" line="30"/>
         <source>Power</source>
-        <translation type="unfinished"></translation>
+        <translation>تۅك قاينارى</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="596"/>
         <source>Require password when sleep/hibernate</source>
-        <translation type="unfinished"></translation>
+        <translation>ۇقتوو ابالىدان قوزعولتقوندو  جاشىرۇۇن  نومۇر كىرگىزۉۉ كەرەك</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="602"/>
         <source>Require password when sleep</source>
-        <translation type="unfinished"></translation>
+        <translation>ۇقتوو ابالىدان قوزعولتقوندو  جاشىرۇۇن  نومۇر كىرگىزۉۉ كەرەك</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="599"/>
         <source>Require password when hibernate</source>
-        <translation type="unfinished"></translation>
+        <translation>ۇقتوو ابالىدان قوزعولتقوندو  جاشىرۇۇن  نومۇر كىرگىزۉۉ كەرەك</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="610"/>
         <location filename="../power.cpp" line="611"/>
         <source>Password required when waking up the screen</source>
-        <translation type="unfinished"></translation>
+        <translation>ەكراندى قوزعولتقوندو  جاشىرۇۇن  نومۇر كىرگىزۉۉ كەرەك</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="614"/>
         <source>Press the power button</source>
-        <translation type="unfinished"></translation>
+        <translation>تۅك كەلۉۉ جەر جانى  كۇنۇپكاسىن جۉرگۅندۅ  اتقارماق  جاسالات</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="618"/>
         <location filename="../power.cpp" line="619"/>
         <source>Time to close display</source>
-        <translation type="unfinished"></translation>
+        <translation>بۇل ۇباقىتتان كىيىن ەكراندى ەتىپ جىبەرىڭ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="622"/>
         <location filename="../power.cpp" line="623"/>
         <source>Time to sleep</source>
-        <translation type="unfinished"></translation>
+        <translation>بۇل ۇباقىتتان كىيىن  سەستىما ئۇيقۇغا كىېىدۇ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="626"/>
         <location filename="../power.cpp" line="627"/>
         <source>Notebook cover</source>
-        <translation type="unfinished"></translation>
+        <translation>قاپقاقنى ياپقاندا اتقارماق  جاسالات</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="635"/>
@@ -63,12 +63,12 @@
         <location filename="../power.cpp" line="641"/>
         <location filename="../power.cpp" line="645"/>
         <source>Using power</source>
-        <translation type="unfinished"></translation>
+        <translation>تۅك كەلۉۉ قاينارىن   ىشتەتكەندە</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="644"/>
         <source>Using battery</source>
-        <translation type="unfinished"></translation>
+        <translation>باتارىيا  ىشتەتكەندە</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="660"/>
@@ -80,217 +80,217 @@
         <location filename="../power.cpp" line="668"/>
         <location filename="../power.cpp" line="669"/>
         <source>Battery level is lower than</source>
-        <translation type="unfinished"></translation>
+        <translation>تۅك ۅلچۅمۉ  تۅمۅن</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="672"/>
         <source>Run</source>
-        <translation type="unfinished"></translation>
+        <translation>اتقارماق  جاسوو ،اتقارۇۇ  ۇباقتى</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="664"/>
         <location filename="../power.cpp" line="665"/>
         <source>Low battery notification</source>
-        <translation type="unfinished"></translation>
+        <translation>تۅك ۅلچۅمۉ  تۅمۅن  ۇباقىتتا ۇقتۇرۇۇ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="652"/>
         <location filename="../power.cpp" line="653"/>
         <source>Automatically run saving mode when low battery</source>
-        <translation type="unfinished"></translation>
+        <translation>تۅك ۅلچۅمۉ  تۅمۅن  بولعوندو  ەنەرگىيا تەجۅۅ ابالى ئاپتوماتىڭ اچىلات</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="674"/>
         <location filename="../power.cpp" line="675"/>
         <source>Display remaining charging time and usage time</source>
-        <translation type="unfinished"></translation>
+        <translation>قالدىق تۅك قاچالوو ۇباقتى جانا قالدىق ىشتەتىش  ۇباقتىنى كۅرسۅتۅت</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="257"/>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translation>ۇنۋەرسال</translation>
         <extra-contents_path>/Power/General</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="268"/>
         <source>Select power plan</source>
-        <translation type="unfinished"></translation>
+        <translation>تۅك مەنەن قامدوو پىلانى</translation>
         <extra-contents_path>/Power/Select power plan</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="278"/>
         <source>Battery saving plan</source>
-        <translation type="unfinished"></translation>
+        <translation>باتارىيانىن تۅك تەجۅۅ پىلانى</translation>
         <extra-contents_path>/Power/Battery saving plan</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="709"/>
         <location filename="../power.cpp" line="740"/>
         <source>nothing</source>
-        <translation type="unfinished"></translation>
+        <translation>ماشقۇلدانۇۇ  جوق</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="709"/>
         <source>blank</source>
-        <translation type="unfinished"></translation>
+        <translation>ەكراندى بەكىتىش</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="681"/>
         <location filename="../power.cpp" line="709"/>
         <location filename="../power.cpp" line="740"/>
         <source>shutdown</source>
-        <translation type="unfinished"></translation>
+        <translation>ەتىپ جىبەرۉۉ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="630"/>
         <location filename="../power.cpp" line="631"/>
         <source>Fractional freezing</source>
-        <translation type="unfinished"></translation>
+        <translation>داراجاسىنا ايرۇۇ توڭدوتۇ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="633"/>
         <source>It can improve the smoothness of the system, and there may be stuttering after shutdown.</source>
-        <translation type="unfinished"></translation>
+        <translation>سەستىمانىن راۋانلىقىنى جوعورۇ كۅتۅرگۅلۉ بولوت ، ئېتىۋېتىلگەندىن كىيىن قېتىۋېلىش ابالى  كۅرۉلۉسۉ مۉمكۉن</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="648"/>
         <location filename="../power.cpp" line="649"/>
         <source>Open battery saving</source>
-        <translation type="unfinished"></translation>
+        <translation>تۅك تەجۅۅ پىلاندى اچۇۇ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="656"/>
         <location filename="../power.cpp" line="657"/>
         <source>Auto display brightness level</source>
-        <translation type="unfinished"></translation>
+        <translation>تۅك تەجۅۅ  ابالىندا ەكراندىن جارىقتىقتى اپتوماتتىك تۅمۅندۅتۅت</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="681"/>
         <location filename="../power.cpp" line="709"/>
         <location filename="../power.cpp" line="740"/>
         <source>suspend</source>
-        <translation type="unfinished"></translation>
+        <translation>ۇيقۇ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="681"/>
         <location filename="../power.cpp" line="709"/>
         <location filename="../power.cpp" line="740"/>
         <source>hibernate</source>
-        <translation type="unfinished"></translation>
+        <translation>ۇقتوو</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="681"/>
         <source>interactive</source>
-        <translation type="unfinished"></translation>
+        <translation>سۇراپ تەكشەرىش</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="691"/>
         <source>5min</source>
-        <translation type="unfinished"></translation>
+        <translation>بەش مىنۇت</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="691"/>
         <location filename="../power.cpp" line="700"/>
         <source>10min</source>
-        <translation type="unfinished"></translation>
+        <translation>ون مىنۇت</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="691"/>
         <location filename="../power.cpp" line="700"/>
         <source>15min</source>
-        <translation type="unfinished"></translation>
+        <translation>ون بەش مىنۇت</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="691"/>
         <location filename="../power.cpp" line="700"/>
         <source>30min</source>
-        <translation type="unfinished"></translation>
+        <translation>ئوتتۇز مىنۇت</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="691"/>
         <location filename="../power.cpp" line="700"/>
         <source>1h</source>
-        <translation type="unfinished"></translation>
+        <translation>بىر  ساات</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="691"/>
         <location filename="../power.cpp" line="700"/>
         <source>2h</source>
-        <translation type="unfinished"></translation>
+        <translation>ەكى  ساات</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="691"/>
         <location filename="../power.cpp" line="700"/>
         <source>never</source>
-        <translation type="unfinished"></translation>
+        <translation>مۇرداتان</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="700"/>
         <source>3h</source>
-        <translation type="unfinished"></translation>
+        <translation>ۉچ ساات</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="720"/>
         <location filename="../power.cpp" line="725"/>
         <source>Balance</source>
-        <translation type="unfinished"></translation>
+        <translation>تەپەتەڭدىك</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="720"/>
         <location filename="../power.cpp" line="725"/>
         <source>Energy Efficiency</source>
-        <translation type="unfinished"></translation>
+        <translation>ەڭ جاقشى ئىنېرگىيە   ۅنۉمۉ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="720"/>
         <location filename="../power.cpp" line="725"/>
         <source>Performance</source>
-        <translation type="unfinished"></translation>
+        <translation>ەڭ جاقشى قۇربات ، جۅندۅم</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="1189"/>
         <source>It can improve battery life, but it will freeze background apps.</source>
-        <translation type="unfinished"></translation>
+        <translation>توكىنىڭ جەتۉۉ ۇباقتىن ئۇزارتقىلى بولوت ، بىروق  ارقا سۇپىدىكى ئەپلەرنى توڭلىتىپ قويوت</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="1203"/>
         <source>When turned on, the battery life is increased by 1 minute</source>
-        <translation type="unfinished"></translation>
+        <translation>اچقاندان كىيىن باتارىيەنىڭ ۇدا ىشتەتىش  ۇباقتى بىر  مىنۇت اشات</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="1211"/>
         <source>When turned on, the battery life is increased by 1 hour</source>
-        <translation type="unfinished"></translation>
+        <translation>اچقاندان كىيىن باتارىيەنىڭ ۇدا ىشتەتىش  ۇباقتى بىر  ساات  اشات</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="1213"/>
         <source>When turned on, the battery life is increased by 1 hour 1 minute</source>
-        <translation type="unfinished"></translation>
+        <translation>اچقاندان كىيىن باتارىيەنىڭ ۇدا ىشتەتىش  ۇباقتى بىر   ساات  بىر   مىنۇت اشات</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="1215"/>
         <source>When turned on, the battery life is increased by 1 hour %1 minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>اچقاندان كىيىن باتارىيەنىڭ ۇدا ىشتەتىش  ۇباقتى بىر   ساات  بىر   مىنۇت اشات</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="1221"/>
         <source>When turned on, the battery life is increased by %1 hours 1 minute</source>
-        <translation type="unfinished"></translation>
+        <translation>اچقاندان كىيىن باتارىيەنىڭ ۇدا ىشتەتىش  ۇباقتى بىر   ساات  بىر   مىنۇت اشات</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="1205"/>
         <source>When turned on, the battery life is increased by %1 minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>اچقاندان كىيىن باتارىيەنىڭ ۇدا ىشتەتىش  ۇباقتى بىر  مىنۇت اشات</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="1219"/>
         <source>When turned on, the battery life is increased by %1 hours</source>
-        <translation type="unfinished"></translation>
+        <translation>اچقاندان كىيىن باتارىيەنىڭ ۇدا ىشتەتىش  ۇباقتى بىر  ساات  اشات</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="1223"/>
         <source>When turned on, the battery life is increased by %1 hours %2 minutes</source>
-        <translation type="unfinished"></translation>
+        <translation>اچقاندان كىيىن باتارىيەنىڭ ۇدا ىشتەتىش  ۇباقتى بىر  ساات  ەكى  مىنۇت اشات</translation>
     </message>
 </context>
 </TS>
