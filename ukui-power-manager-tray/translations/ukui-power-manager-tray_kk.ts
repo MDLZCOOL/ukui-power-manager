@@ -6,32 +6,32 @@
     <message>
         <location filename="../notificationdialog.cpp" line="58"/>
         <source>The system will %1 in 60 seconds as the battery is about to run out.</source>
-        <translation>Жүйе 60 секундта %1 болады, себебі аккумулятор батареясы іске қосылады.</translation>
+        <translation>باتارىيەنىڭ توگى بىتەيىن دوپ قالدى، سەستيما 60 سەكٶنىتتن كەيىن%1 بولادٸ</translation>
     </message>
     <message>
         <location filename="../notificationdialog.cpp" line="69"/>
         <source>I know</source>
-        <translation>Білемін</translation>
+        <translation>بەلگٸلەۋ</translation>
     </message>
     <message>
         <location filename="../notificationdialog.cpp" line="107"/>
         <source>The system will %1 in %2 seconds as the battery is about to run out.</source>
-        <translation>Жүйе %1 %2 секундта, себебі батареяның іске қосу мерзімі бітеді.</translation>
+        <translation>باتارىيەنىڭ توگى بىتەيىن دوپ قالدى، سەستيما 60 سەكٶنىتتن كەيىن%2 بولادٸ</translation>
     </message>
     <message>
         <location filename="../notificationdialog.cpp" line="129"/>
         <source>shutdown</source>
-        <translation>өшіру</translation>
+        <translation>جاۋىپ جىبەرۋ</translation>
     </message>
     <message>
         <location filename="../notificationdialog.cpp" line="131"/>
         <source>hibernate</source>
-        <translation>Хибернате</translation>
+        <translation>ۇيقتىاۋ</translation>
     </message>
     <message>
         <location filename="../notificationdialog.cpp" line="133"/>
         <source>suspend</source>
-        <translation>тоқтата тұру</translation>
+        <translation>ۇيقى</translation>
     </message>
 </context>
 <context>
@@ -39,21 +39,21 @@
     <message>
         <location filename="../powertray.cpp" line="104"/>
         <source>SetPower</source>
-        <translation>SetPower</translation>
+        <translation>توك قاينارى ۋا ئۇيقۇنى تەڭشەۋ</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="135"/>
         <location filename="../powertray.cpp" line="153"/>
         <location filename="../powertray.cpp" line="163"/>
         <source>fully charged (100%)</source>
-        <translation>толық зарядталған (100%)</translation>
+        <translation>(100%)    تولدٸ</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="137"/>
         <location filename="../powertray.cpp" line="165"/>
         <location filename="../powertray.cpp" line="174"/>
         <source>%1% available (plugged in)</source>
-        <translation>%1% қол жетімді (қосылды)</translation>
+        <translation>%1 ٸستەتكەلٸ بولادٸ (توككا شارپىلدى)</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="140"/>
@@ -62,27 +62,27 @@
         <location filename="../powertray.cpp" line="195"/>
         <location filename="../powertray.cpp" line="206"/>
         <source>%1% remaining</source>
-        <translation>%1% қалған</translation>
+        <translation>%1 ٸستەتكەلٸ بولادٸ</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="170"/>
         <source>%1 min to fully charge (%2%)</source>
-        <translation>%1 мин толық зарядтау үшін (%2%)</translation>
+        <translation>ٸشٸپ قالعان بٸر مينۋت تولدٸ</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="176"/>
         <source>%1 hr %2 min to fully charge (%3%)</source>
-        <translation>%1 hr %2 мин толық зарядтау үшін (%3%)</translation>
+        <translation>ٸشٸپ قالعان بٸر ساعات بٸر مينۋت تولدٸ</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="191"/>
         <source>%1 min (%2%) remaining</source>
-        <translation>%1 мин (%2%)</translation>
+        <translation>بٸر مينۋت ٸشٸپ قالدى</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="197"/>
         <source>%1 hr %2 min (%3%) remaining</source>
-        <translation>%1 hr %2 мин (%3%)</translation>
+        <translation>بٸر ساعات ەكٸ مينۋت ٸشٸپ   قالدى</translation>
     </message>
 </context>
 <context>
@@ -90,35 +90,35 @@
     <message>
         <location filename="../powerwindow.cpp" line="134"/>
         <source>Endurance</source>
-        <translation>Шыдамдылық</translation>
+        <translation>ەڭ جاقسى ەنەرگيا ٴونٸمٸ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="142"/>
         <source>Performance</source>
-        <translation>Өнімділік</translation>
+        <translation>ەڭ جاقسى رولٸ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="146"/>
         <source>PowerSettings</source>
-        <translation>PowerSettings</translation>
+        <translation>توك قاينارىنا تەڭشەۋ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="149"/>
         <location filename="../powerwindow.cpp" line="243"/>
         <source>PowerMode</source>
-        <translation>PowerMode</translation>
+        <translation>توك مەنەن قامداعٸش فورماسى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="245"/>
         <source>BatteryMode</source>
-        <translation>Батарея</translation>
+        <translation>باتەريە كۇيى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="282"/>
         <location filename="../powerwindow.cpp" line="302"/>
         <location filename="../powerwindow.cpp" line="309"/>
         <source>fully charged</source>
-        <translation>толық зарядталған</translation>
+        <translation>تولدٸ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="284"/>
@@ -138,120 +138,106 @@
         <location filename="../powerwindow.cpp" line="317"/>
         <source>%1 minutes 
 until fully charged</source>
-        <translation>%1 минут 
-толық зарядталғанға дейін</translation>
+        <translation>بٸر مينوتتىن كەيىن باتارىيەگە توك تۇسىرىلدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="323"/>
         <source>%1 hour %2 minute 
 until fully charged</source>
-        <translation>%1 сағат %2 минут 
-толық зарядталғанға дейін</translation>
+        <translation>بٸر ساعات ەكٸ مينوتتىن كەيىن باتارىيەگە توك تۇسىرىلدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="326"/>
         <source>%1 hour 
 until fully charged</source>
-        <translation>%1 сағат 
-толық зарядталғанға дейін</translation>
+        <translation>بٸر ساعاتتان كەيىن باتارىيەگە توك تۇسىرىلدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="328"/>
         <source>%1 hour %2 minutes 
 until fully charged</source>
-        <translation>%1 сағат %2 минут 
-толық зарядталғанға дейін</translation>
+        <translation>بٸر ساعات ەكٸ مينوتتىن كەيىن باتارىيەگە توك تۇسىرىلدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="333"/>
         <source>%1 hours %2 minute 
 until fully charged</source>
-        <translation>%1 сағат %2 минут 
-толық зарядталғанға дейін</translation>
+        <translation>بٸر ساعات ەكٸ مينوتتىن كەيىن باتارىيەگە توك تۇسىرىلدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="336"/>
         <source>%1 hours 
 until fully charged</source>
-        <translation>%1 сағат 
-толық зарядталғанға дейін</translation>
+        <translation>بٸر ساعاتتان كەيىن باتارىيەگە توك تۇسىرىلدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="338"/>
         <source>%1 hours %2 minutes 
 until fully charged</source>
-        <translation>%1 сағат %2 минут 
-толық зарядталғанға дейін</translation>
+        <translation>بٸر ساعات ەكٸ مينوتتىن كەيىن باتارىيەگە توك تۇسىرىلدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="353"/>
         <source>%1 minutes 
 remaining</source>
-        <translation>%1 минут 
-қалғаны</translation>
+        <translation>بٸر مينۋت قالدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="359"/>
         <source>%1 hour %2 minute 
 remaining</source>
-        <translation>%1 сағат %2 минут 
-қалғаны</translation>
+        <translation>بٸر ساعات ەكٸ مينۋت قالدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="362"/>
         <source>%1 hour 
 remaining</source>
-        <translation>%1 сағат 
-қалғаны</translation>
+        <translation>بٸر ساعات قالدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="365"/>
         <source>%1 hour %2 minutes 
 remaining</source>
-        <translation>%1 сағат %2 минут 
-қалғаны</translation>
+        <translation>بٸر ساعات ەكٸ مينۋت قالدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="370"/>
         <source>%1 hours %2 minute 
 remaining</source>
-        <translation>%1 сағат %2 минут 
-қалғаны</translation>
+        <translation>بٸر ساعات ەكٸ مينۋت قالدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="373"/>
         <source>%1 hours 
 remaining</source>
-        <translation>%1 сағат 
-қалғаны</translation>
+        <translation>بٸر ساعات  قالدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="376"/>
         <source>%1 hours %2 minutes 
 remaining</source>
-        <translation>%1 сағат %2 минут 
-қалғаны</translation>
+        <translation>بٸر ساعات ەكٸ مينۋت قالدى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="463"/>
         <location filename="../powerwindow.cpp" line="480"/>
         <location filename="../powerwindow.cpp" line="517"/>
         <source>Better endurance</source>
-        <translation>Жақсы шыдамдылық</translation>
+        <translation>توك ٸستەتۋ ۋاقىتى الٸدە جاقسى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="467"/>
         <location filename="../powerwindow.cpp" line="484"/>
         <location filename="../powerwindow.cpp" line="513"/>
         <source>Better performance</source>
-        <translation>Өнімділікті жақсарту</translation>
+        <translation>رولدارٸ الٸدە جاقسى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="471"/>
         <location filename="../powerwindow.cpp" line="488"/>
         <location filename="../powerwindow.cpp" line="509"/>
         <source>Best performance</source>
-        <translation>Үздік қойылым</translation>
+        <translation>ەڭ جاقسى رولٸ</translation>
     </message>
 </context>
 </TS>
