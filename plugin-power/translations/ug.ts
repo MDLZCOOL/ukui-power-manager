@@ -56,7 +56,7 @@
         <location filename="../power.cpp" line="635"/>
         <location filename="../power.cpp" line="636"/>
         <source>Ice freeze mode</source>
-        <translation type="unfinished"></translation>
+        <translation>توڭلاش ئەندىزىسى</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="640"/>
@@ -74,7 +74,7 @@
         <location filename="../power.cpp" line="660"/>
         <location filename="../power.cpp" line="661"/>
         <source>Automatically run ice freeze mode when low battery</source>
-        <translation type="unfinished"></translation>
+        <translation>تۆۋەن توك مىقدارى بولغاندا ئاپتوماتىك ئېچىش توڭلىتىش ئەندىزىسى</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="668"/>
