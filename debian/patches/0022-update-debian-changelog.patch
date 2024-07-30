@@ -1,0 +1,77 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Tue, 30 Jul 2024 13:32:45 +0000
+Subject: update debian/changelog.
+
+Signed-off-by: KevinDuan <duankaiwen@kylinos.cn>
+---
+ plugin-power/translations/kk.ts | 4 ++--
+ plugin-power/translations/ky.ts | 4 ++--
+ plugin-power/translations/ug.ts | 4 ++--
+ 3 files changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/plugin-power/translations/kk.ts b/plugin-power/translations/kk.ts
+index 36e7183..9d5c7ef 100644
+--- a/plugin-power/translations/kk.ts
++++ b/plugin-power/translations/kk.ts
+@@ -56,7 +56,7 @@
+         <location filename="../power.cpp" line="635"/>
+         <location filename="../power.cpp" line="636"/>
+         <source>Ice freeze mode</source>
+-        <translation type="unfinished"></translation>
++        <translation>قاتىرۋ ٴادىسى</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="640"/>
+@@ -74,7 +74,7 @@
+         <location filename="../power.cpp" line="660"/>
+         <location filename="../power.cpp" line="661"/>
+         <source>Automatically run ice freeze mode when low battery</source>
+-        <translation type="unfinished"></translation>
++        <translation>تومەن كەرنەۋلى توك تاراتۋ</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="668"/>
+diff --git a/plugin-power/translations/ky.ts b/plugin-power/translations/ky.ts
+index d8b143f..db8b91b 100644
+--- a/plugin-power/translations/ky.ts
++++ b/plugin-power/translations/ky.ts
+@@ -56,7 +56,7 @@
+         <location filename="../power.cpp" line="635"/>
+         <location filename="../power.cpp" line="636"/>
+         <source>Ice freeze mode</source>
+-        <translation type="unfinished"></translation>
++        <translation>قاتىرۋ ٴادىسى</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="640"/>
+@@ -74,7 +74,7 @@
+         <location filename="../power.cpp" line="660"/>
+         <location filename="../power.cpp" line="661"/>
+         <source>Automatically run ice freeze mode when low battery</source>
+-        <translation type="unfinished"></translation>
++        <translation>تومەن كەرنەۋلى توك تاراتۋ</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="668"/>
+diff --git a/plugin-power/translations/ug.ts b/plugin-power/translations/ug.ts
+index 380dcfd..d99dfa1 100644
+--- a/plugin-power/translations/ug.ts
++++ b/plugin-power/translations/ug.ts
+@@ -56,7 +56,7 @@
+         <location filename="../power.cpp" line="635"/>
+         <location filename="../power.cpp" line="636"/>
+         <source>Ice freeze mode</source>
+-        <translation type="unfinished"></translation>
++        <translation>توڭلاش ئەندىزىسى</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="640"/>
+@@ -74,7 +74,7 @@
+         <location filename="../power.cpp" line="660"/>
+         <location filename="../power.cpp" line="661"/>
+         <source>Automatically run ice freeze mode when low battery</source>
+-        <translation type="unfinished"></translation>
++        <translation>تۆۋەن توك مىقدارى بولغاندا ئاپتوماتىك ئېچىش توڭلىتىش ئەندىزىسى</translation>
+     </message>
+     <message>
+         <location filename="../power.cpp" line="668"/>
