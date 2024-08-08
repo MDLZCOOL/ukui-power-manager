@@ -71,6 +71,7 @@ void UpmCommonDBus::dealSystemStatusChanged(quint32 status)
 
 void UpmCommonDBus::dealUserActiveSignal(bool active)
 {
+    qInfo() << "usd user active signal:" << active;
     emit userActiveSignal(active);
 }
 
@@ -117,7 +118,7 @@ void UpmCommonDBus::controlLogin1Manager(QString action)
                                  "/org/freedesktop/login1",
                                  "org.freedesktop.login1.Manager",
                                  QDBusConnection::systemBus());
-    dbusInterface.call(action, true);
+    dbusInterface.call(action, false);
     qInfo() << "system will" << action;
 }
 
