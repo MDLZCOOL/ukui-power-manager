@@ -182,9 +182,8 @@ void SysdbusRegister::SetAspmPolicy(const int policy)
 void SysdbusRegister::SetSystemConfig(const QString userName, const QString key, const QString value)
 {
     m_powerConfig->updatePowerConfig(key, value);
-    if (m_userMap.size() > 1) {
-        emit SystemConfigChanged(userName, key, value);
-    }
+
+    emit SystemConfigChanged(userName, key, value);
 }
 
 QString SysdbusRegister::GetSystemConfig(const QString key)

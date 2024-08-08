@@ -91,12 +91,7 @@ void UpmDaemon::dealSystemConfigChanged(const QString userName, const QString ke
         return ;
     }
 
-    QVariant currentValue;
-    if (false == UpmGsettings::self()->getGsettingsConfig(key, currentValue)) {
-        qInfo() << "without this system config";
-        return ;
-    }
-    QVariant::Type type = currentValue.type();
+    QVariant::Type type = UpmGsettings::self()->getValueType(key);
     switch (type) {
     case QVariant::Int:
         UpmGsettings::self()->setGsettingsConfig(key, value.toInt());
