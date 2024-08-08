@@ -93,9 +93,10 @@ private:
     QStringList m_allSoftFreezeModeKey;
     QHash<QString, QVariant> m_qHashValue;
     QHash<QString, pSignalFun> m_qHashSignalsFuns;
+    QHash<QString, QVariant::Type> m_qHashValueType;
 
     void initGsettingsConfig();
-    void addConfigMonitor(const QString &configName, pSignalFun signalFun);
+    void addConfigMonitor(const QString &configName, pSignalFun signalFun, QVariant::Type type);
 
 signals:
     void powerPolicyAcChanged(QVariant);
@@ -134,6 +135,7 @@ private slots:
 public:
     void setGsettingsConfig(const QString &configName, QVariant value);
     bool getGsettingsConfig(const QString &configName, QVariant &value);
+    QVariant::Type getValueType(const QString &configName);
 };
 
 #endif // UPM_GSETTINGS_H
