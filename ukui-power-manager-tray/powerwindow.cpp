@@ -440,8 +440,13 @@ void powerwindow::resetWindowPosition()
 
     switch (panelPosition) {
         case PanelPosition::panel_top:
-            x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
-            y = availableGeometry.y() + panelSize + margin;
+            if (true == specialLanguage()) {
+                x = availableGeometry.x() + margin;
+                y = availableGeometry.y() + panelSize + margin;
+            } else {
+                x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
+                y = availableGeometry.y() + panelSize + margin;
+            }
             break;
 
         case PanelPosition::panel_left:
@@ -455,8 +460,13 @@ void powerwindow::resetWindowPosition()
             break;
 
         default:
-            x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
-            y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
+            if (true == specialLanguage()) {
+                x = availableGeometry.x() + margin;
+                y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
+            } else {
+                x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
+                y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
+            }
             break;
     }
 
@@ -533,4 +543,12 @@ void powerwindow::keyPressEvent(QKeyEvent *event)
         hide();
     }
     QWidget::keyPressEvent(event);
+}
+
+bool powerwindow::specialLanguage()
+{
+    if (qgetenv("LANGUAGE") == "ug_CN" || qgetenv("LANGUAGE") == "kk_KZ" || qgetenv("LANGUAGE") == "ky_KG") {
+        return true;
+    }
+    return false;
 }

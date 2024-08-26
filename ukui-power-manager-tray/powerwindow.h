@@ -124,8 +124,6 @@ private :
         panel_right
     };
 
-
-
     void initUI();
     void initPlatformType();
     void resetWindowPosition();
@@ -134,6 +132,8 @@ private :
 
     bool eventFilter(QObject *watched, QEvent *event);
     void keyPressEvent(QKeyEvent *event);
+
+    bool specialLanguage();
 
 private Q_SLOTS:
     void sliderValueChanged(int);
