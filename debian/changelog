@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.30) nile; urgency=medium
+
+  * close-cd #IALGI4【电源管理】维哈柯语言点击托盘电源管理位置错误，应到左下角
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Mon, 26 Aug 2024 16:27:54 +0800
+
 ukui-power-manager (4.10.0.0-ok1.29) nile; urgency=medium
 
   * 恢复UpmGsettings接口获取key值类型的方法getValueType，已解决配置同步问题
