@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.30) nile; urgency=medium
+
+  * 更新mn翻译
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Thu, 08 Aug 2024 14:03:01 +0800
+
 ukui-power-manager (4.10.0.0-ok1.29) nile; urgency=medium
 
   * 恢复UpmGsettings接口获取key值类型的方法getValueType，已解决配置同步问题
