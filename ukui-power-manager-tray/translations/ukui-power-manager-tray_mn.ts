@@ -6,7 +6,7 @@
     <message>
         <location filename="../notificationdialog.cpp" line="58"/>
         <source>The system will %1 in 60 seconds as the battery is about to run out.</source>
-        <translation>ᠰᠢᠰᠲ᠋ᠧᠮ ᠨᠢ 60 ᠰᠧᠺᠦᠢᠨᠳ᠋ ᠦᠨ ᠳᠣᠲᠣᠷ᠎ᠠ %1 ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠤᠳᠠᠯ ᠦᠭᠡᠢ ᠬᠣᠷᠣᠭᠳᠠᠭᠤᠯᠬᠤ ᠭᠡᠵᠦ ᠪᠠᠶᠢᠨ᠎ᠠ ᠃.</translation>
+        <translation>ᠰᠢᠰᠲ᠋ᠧᠮ ᠨᠢ 60 ᠰᠧᠺᠦᠢᠨᠳ᠋ ᠦᠨ ᠳᠣᠲᠣᠷ᠎ᠠ %1 ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠤᠳᠠᠯ ᠦᠭᠡᠢ ᠬᠣᠷᠣᠭᠳᠠᠭᠤᠯᠬᠤ ᠭᠡᠵᠦ ᠪᠠᠶᠢᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../notificationdialog.cpp" line="69"/>
@@ -26,12 +26,12 @@
     <message>
         <location filename="../notificationdialog.cpp" line="131"/>
         <source>hibernate</source>
-        <translation>ᠡᠪᠦᠯ ᠦᠨ ᠨᠣᠶᠢᠷ᠃</translation>
+        <translation>ᠡᠪᠦᠯ ᠦᠨ ᠨᠣᠶᠢᠷ</translation>
     </message>
     <message>
         <location filename="../notificationdialog.cpp" line="133"/>
         <source>suspend</source>
-        <translation>ᠲᠦᠷ ᠵᠣᠭᠰᠣᠨ᠎ᠠ ᠃</translation>
+        <translation>ᠲᠦᠷ ᠵᠣᠭᠰᠣᠨ᠎ᠠ</translation>
     </message>
 </context>
 <context>
@@ -39,7 +39,7 @@
     <message>
         <location filename="../powertray.cpp" line="104"/>
         <source>SetPower</source>
-        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠪᠠ ᠤᠨᠲᠠᠭ᠎ᠠ ᠲᠣᠬᠢᠷᠠᠭᠤᠯᠤᠨ᠎ᠠ ᠃</translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠪᠠ ᠤᠨᠲᠠᠭ᠎ᠠ ᠲᠣᠬᠢᠷᠠᠭᠤᠯᠤᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="135"/>
@@ -62,7 +62,7 @@
         <location filename="../powertray.cpp" line="195"/>
         <location filename="../powertray.cpp" line="206"/>
         <source>%1% remaining</source>
-        <translation>%1 ᠶᠢ ᠬᠡᠷᠡᠭᠯᠡᠵᠦ ᠪᠣᠯᠤᠨ᠎ᠠ᠃</translation>
+        <translation>%1 ᠶᠢ ᠬᠡᠷᠡᠭᠯᠡᠵᠦ ᠪᠣᠯᠤᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="170"/>
@@ -90,168 +90,168 @@
     <message>
         <location filename="../powerwindow.cpp" line="134"/>
         <source>Endurance</source>
-        <translation>ᠬᠠᠮᠤᠭ ᠤᠨ ᠰᠠᠢ᠌ᠨ ᠦᠢᠯᠡᠳᠦᠯ ᠲᠡᠢ ᠃</translation>
+        <translation>ᠬᠠᠮᠤᠭ ᠤᠨ ᠰᠠᠢ᠌ᠨ ᠦᠢᠯᠡᠳᠦᠯ ᠲᠡᠢ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="142"/>
         <source>Performance</source>
-        <translation>ᠬᠠᠮᠤᠭ ᠰᠠᠢ᠌ᠨ ᠴᠢᠳᠠᠪᠬᠢ ᠃</translation>
+        <translation>ᠬᠠᠮᠤᠭ ᠰᠠᠢ᠌ᠨ ᠴᠢᠳᠠᠪᠬᠢ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="146"/>
         <source>PowerSettings</source>
-        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠶᠢᠨ ᠪᠠᠶᠢᠷᠢᠯᠠᠭᠤᠯᠤᠯᠲᠠ᠃</translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠶᠢᠨ ᠪᠠᠶᠢᠷᠢᠯᠠᠭᠤᠯᠤᠯᠲᠠ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="149"/>
         <location filename="../powerwindow.cpp" line="243"/>
         <source>PowerMode</source>
-        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠶᠢᠨ ᠵᠠᠭᠪᠤᠷ ᠃</translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠶᠢᠨ ᠵᠠᠭᠪᠤᠷ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="245"/>
         <source>BatteryMode</source>
-        <translation>ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠶᠢᠨ ᠵᠠᠭᠪᠤᠷ ᠃</translation>
+        <translation>ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠶᠢᠨ ᠵᠠᠭᠪᠤᠷ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="282"/>
         <location filename="../powerwindow.cpp" line="302"/>
         <location filename="../powerwindow.cpp" line="309"/>
         <source>fully charged</source>
-        <translation>ᠨᠢᠭᠡᠨᠲᠡ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠵᠠᠢ ᠃</translation>
+        <translation>ᠨᠢᠭᠡᠨᠲᠡ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠵᠠᠢ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="284"/>
         <location filename="../powerwindow.cpp" line="311"/>
         <location filename="../powerwindow.cpp" line="319"/>
         <source>Charging</source>
-        <translation>ᠶᠠᠭ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠨᠡᠮᠡᠵᠦ ᠪᠠᠢ᠌ᠨ᠎ᠠ ᠃</translation>
+        <translation>ᠶᠠᠭ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠨᠡᠮᠡᠵᠦ ᠪᠠᠢ᠌ᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="287"/>
         <location filename="../powerwindow.cpp" line="348"/>
         <location filename="../powerwindow.cpp" line="355"/>
         <source>Discharging</source>
-        <translation>ᠶᠠᠭ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠭᠠᠷᠭᠠᠵᠤ ᠪᠠᠢ᠌ᠨ᠎ᠠ ᠃</translation>
+        <translation>ᠶᠠᠭ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠭᠠᠷᠭᠠᠵᠤ ᠪᠠᠢ᠌ᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="317"/>
         <source>%1 minutes 
 until fully charged</source>
-        <translation>%1 ᠮᠢᠨᠦᠢᠲ᠋ ᠦᠨ ᠳᠠᠷᠠᠭ᠎ᠠ ᠃
-ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ ᠃</translation>
+        <translation>%1 ᠮᠢᠨᠦᠢᠲ᠋ ᠦᠨ ᠳᠠᠷᠠᠭ᠎ᠠ
+ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="323"/>
         <source>%1 hour %2 minute 
 until fully charged</source>
-        <translation>%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ᠋ ᠃
-ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ ᠃</translation>
+        <translation>%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ
+ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="326"/>
         <source>%1 hour 
 until fully charged</source>
-        <translation>%1 ᠴᠠᠭ᠃
-ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ ᠃</translation>
+        <translation>%1 ᠴᠠᠭ
+ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="328"/>
         <source>%1 hour %2 minutes 
 until fully charged</source>
-        <translation>%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ᠋ ᠃
-ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ ᠃</translation>
+        <translation>%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ
+ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="333"/>
         <source>%1 hours %2 minute 
 until fully charged</source>
-        <translation>%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ᠋ ᠃
-ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ ᠃</translation>
+        <translation>%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ
+ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="336"/>
         <source>%1 hours 
 until fully charged</source>
-        <translation>%1 ᠴᠠᠭ᠃
-ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ ᠃</translation>
+        <translation>%1 ᠴᠠᠭ
+ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="338"/>
         <source>%1 hours %2 minutes 
 until fully charged</source>
-        <translation>%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ᠋ ᠃
-ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ ᠃</translation>
+        <translation>%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ
+ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠳᠦᠭᠦᠷᠡᠩ ᠪᠣᠯᠣᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="353"/>
         <source>%1 minutes 
 remaining</source>
-        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ᠃
-%1 ᠮᠢᠨᠦᠢᠲ᠋ ᠃</translation>
+        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ
+%1 ᠮᠢᠨᠦᠢᠲ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="359"/>
         <source>%1 hour %2 minute 
 remaining</source>
-        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ᠃
-%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ᠋ ᠃</translation>
+        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ
+%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="362"/>
         <source>%1 hour 
 remaining</source>
-        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ᠃
-%1 ᠴᠠᠭ᠃</translation>
+        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ
+%1 ᠴᠠᠭ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="365"/>
         <source>%1 hour %2 minutes 
 remaining</source>
-        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ᠃
-%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ᠋ ᠃</translation>
+        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ
+%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="370"/>
         <source>%1 hours %2 minute 
 remaining</source>
-        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ᠃
-%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ᠋ ᠃</translation>
+        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ
+%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="373"/>
         <source>%1 hours 
 remaining</source>
-        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ᠃
-%1 ᠴᠠᠭ᠃</translation>
+        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ
+%1 ᠴᠠᠭ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="376"/>
         <source>%1 hours %2 minutes 
 remaining</source>
-        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ᠃
-%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ᠋ ᠃</translation>
+        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ
+%1 ᠴᠠᠭ ᠤᠨ ᠬᠣᠭᠣᠴᠠᠭ᠎ᠠ %2 ᠮᠢᠨᠦᠢᠲ᠋</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="463"/>
         <location filename="../powerwindow.cpp" line="480"/>
         <location filename="../powerwindow.cpp" line="517"/>
         <source>Better endurance</source>
-        <translation>ᠨᠡᠩ ᠰᠠᠶᠢᠨ ᠦᠷᠭᠦᠯᠵᠢᠯᠡᠨ ᠠᠶᠠᠯᠠᠨ᠎ᠠ ᠃</translation>
+        <translation>ᠨᠡᠩ ᠰᠠᠶᠢᠨ ᠦᠷᠭᠦᠯᠵᠢᠯᠡᠨ ᠠᠶᠠᠯᠠᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="467"/>
         <location filename="../powerwindow.cpp" line="484"/>
         <location filename="../powerwindow.cpp" line="513"/>
         <source>Better performance</source>
-        <translation>ᠨᠡᠩ ᠰᠠᠶᠢᠨ ᠴᠢᠳᠠᠪᠬᠢ ᠃</translation>
+        <translation>ᠨᠡᠩ ᠰᠠᠶᠢᠨ ᠴᠢᠳᠠᠪᠬᠢ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="471"/>
         <location filename="../powerwindow.cpp" line="488"/>
         <location filename="../powerwindow.cpp" line="509"/>
         <source>Best performance</source>
-        <translation>ᠬᠠᠮᠤᠭ ᠰᠠᠢ᠌ᠨ ᠴᠢᠳᠠᠪᠬᠢ ᠃</translation>
+        <translation>ᠬᠠᠮᠤᠭ ᠰᠠᠢ᠌ᠨ ᠴᠢᠳᠠᠪᠬᠢ</translation>
     </message>
 </context>
 </TS>
