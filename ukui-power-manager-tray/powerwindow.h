@@ -110,6 +110,8 @@ private :
     KSlider      *m_StateSlider;
     KyLable      *m_settingLabel;
 
+    bool m_specialLanguage;
+
     enum powerPolicy
     {
         Performance = 0,

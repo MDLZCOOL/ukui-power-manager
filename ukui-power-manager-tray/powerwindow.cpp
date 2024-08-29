@@ -28,6 +28,7 @@
 powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
 {
     qDebug() << " power window init start";
+    m_specialLanguage = specialLanguage();
     initPlatformType();
     setWindowProperty(); //设置窗口属性
     installEventFilter(this);
@@ -440,7 +441,7 @@ void powerwindow::resetWindowPosition()
 
     switch (panelPosition) {
         case PanelPosition::panel_top:
-            if (true == specialLanguage()) {
+            if (true == m_specialLanguage) {
                 x = availableGeometry.x() + margin;
                 y = availableGeometry.y() + panelSize + margin;
             } else {
@@ -460,7 +461,7 @@ void powerwindow::resetWindowPosition()
             break;
 
         default:
-            if (true == specialLanguage()) {
+            if (true == m_specialLanguage) {
                 x = availableGeometry.x() + margin;
                 y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
             } else {
