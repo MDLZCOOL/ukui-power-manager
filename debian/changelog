@@ -1,3 +1,15 @@
+ukui-power-manager (4.10.0.0-ok1.32) nile; urgency=medium
+
+  * 语言类型仅获取一次
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Thu, 29 Aug 2024 18:04:23 +0800
+
+ukui-power-manager (4.10.0.0-ok1.31) nile; urgency=medium
+
+  * close-cd #IALGI4 维哈柯语言点击托盘电源管理位置错误
+
+ -- hanhongliang <hanhongliang@kylinos.cn>  Thu, 29 Aug 2024 15:32:34 +0800
+
 ukui-power-manager (4.10.0.0-ok1.30) nile; urgency=medium
 
   * 更新mn翻译

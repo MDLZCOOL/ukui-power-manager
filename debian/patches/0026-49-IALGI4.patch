@@ -1,0 +1,98 @@
+From: =?utf-8?b?5rGf5bed5pyX5pyI?= <seolaeo@foxmail.com>
+Date: Thu, 29 Aug 2024 10:07:50 +0000
+Subject: =?utf-8?b?ITQ5ICNJQUxHSTQg57u05ZOI5p+v6K+t6KiA54K55Ye75omY55uY55S1?=
+ =?utf-8?b?5rqQ566h55CG5L2N572u6ZSZ6K+vIE1lcmdlIHB1bGwgcmVxdWVzdCAhNDkgZnJv?=
+ =?utf-8?b?bSBoeXRlci9vcGVua3lsaW4vbmlsZQ==?=
+
+---
+ ukui-power-manager-tray/powerwindow.cpp | 27 +++++++++++++++++++++++----
+ ukui-power-manager-tray/powerwindow.h   |  6 ++++--
+ 2 files changed, 27 insertions(+), 6 deletions(-)
+
+diff --git a/ukui-power-manager-tray/powerwindow.cpp b/ukui-power-manager-tray/powerwindow.cpp
+index 8d829db..ffa768d 100644
+--- a/ukui-power-manager-tray/powerwindow.cpp
++++ b/ukui-power-manager-tray/powerwindow.cpp
+@@ -28,6 +28,7 @@
+ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
+ {
+     qDebug() << " power window init start";
++    m_specialLanguage = specialLanguage();
+     initPlatformType();
+     setWindowProperty(); //设置窗口属性
+     installEventFilter(this);
+@@ -440,8 +441,13 @@ void powerwindow::resetWindowPosition()
+ 
+     switch (panelPosition) {
+         case PanelPosition::panel_top:
+-            x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
+-            y = availableGeometry.y() + panelSize + margin;
++            if (true == m_specialLanguage) {
++                x = availableGeometry.x() + margin;
++                y = availableGeometry.y() + panelSize + margin;
++            } else {
++                x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
++                y = availableGeometry.y() + panelSize + margin;
++            }
+             break;
+ 
+         case PanelPosition::panel_left:
+@@ -455,8 +461,13 @@ void powerwindow::resetWindowPosition()
+             break;
+ 
+         default:
+-            x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
+-            y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
++            if (true == m_specialLanguage) {
++                x = availableGeometry.x() + margin;
++                y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
++            } else {
++                x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
++                y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
++            }
+             break;
+     }
+ 
+@@ -534,3 +545,11 @@ void powerwindow::keyPressEvent(QKeyEvent *event)
+     }
+     QWidget::keyPressEvent(event);
+ }
++
++bool powerwindow::specialLanguage()
++{
++    if (qgetenv("LANGUAGE") == "ug_CN" || qgetenv("LANGUAGE") == "kk_KZ" || qgetenv("LANGUAGE") == "ky_KG") {
++        return true;
++    }
++    return false;
++}
+diff --git a/ukui-power-manager-tray/powerwindow.h b/ukui-power-manager-tray/powerwindow.h
+index 0ff988f..b23e9a5 100644
+--- a/ukui-power-manager-tray/powerwindow.h
++++ b/ukui-power-manager-tray/powerwindow.h
+@@ -110,6 +110,8 @@ private :
+     KSlider      *m_StateSlider;
+     KyLable      *m_settingLabel;
+ 
++    bool m_specialLanguage;
++
+     enum powerPolicy
+     {
+         Performance = 0,
+@@ -124,8 +126,6 @@ private :
+         panel_right
+     };
+ 
+-
+-
+     void initUI();
+     void initPlatformType();
+     void resetWindowPosition();
+@@ -135,6 +135,8 @@ private :
+     bool eventFilter(QObject *watched, QEvent *event);
+     void keyPressEvent(QKeyEvent *event);
+ 
++    bool specialLanguage();
++
+ private Q_SLOTS:
+     void sliderValueChanged(int);
+ 
