@@ -1,0 +1,45 @@
+From: KevinDuan <duankaiwen@kylinos.cn>
+Date: Sun, 29 Sep 2024 15:50:58 +0000
+Subject: Translated using Weblate (Kyrgyz)
+
+Currently translated at 100.0% (39 of 39 strings)
+
+Translation: openkylin-nile-new/ukui-power-manager-tray
+Translate-URL: http://weblate.openkylin.top/projects/openkylin-nile-new/ukui-power-manager-tray/ky/
+---
+ ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts | 4 ++--
+ ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts
+index 8dee013..b34f0bc 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_kk.ts
+@@ -67,12 +67,12 @@
+     <message>
+         <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+-        <translation>%1 تىن تولٸق توك تۇسىرۋ (%%2)</translation>
++        <translation>%1 تىن تولٸق توك تۇسىرۋ (%2%)</translation>
+     </message>
+     <message>
+         <location filename="../powertray.cpp" line="176"/>
+         <source>%1 hr %2 min to fully charge (%3%)</source>
+-        <translation>%1 hr %2 مينۋت تولٸق زەرەتلىمەكچى (%%3)</translation>
++        <translation>%1 hr %2 مينۋت تولٸق زەرەتلىمەكچى (%3%)</translation>
+     </message>
+     <message>
+         <location filename="../powertray.cpp" line="191"/>
+diff --git a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts
+index 58e8bd7..2507f3c 100644
+--- a/ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts
++++ b/ukui-power-manager-tray/translations/ukui-power-manager-tray_ky.ts
+@@ -67,7 +67,7 @@
+     <message>
+         <location filename="../powertray.cpp" line="170"/>
+         <source>%1 min to fully charge (%2%)</source>
+-        <translation>%1 تىن  تولۇق  تۅك قاچالوو (%%2)</translation>
++        <translation>%1 تىن  تولۇق  تۅك قاچالوو (%2%)</translation>
+     </message>
+     <message>
+         <location filename="../powertray.cpp" line="176"/>
