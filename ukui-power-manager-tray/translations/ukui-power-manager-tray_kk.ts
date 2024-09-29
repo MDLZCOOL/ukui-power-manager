@@ -67,12 +67,12 @@
     <message>
         <location filename="../powertray.cpp" line="170"/>
         <source>%1 min to fully charge (%2%)</source>
-        <translation>%1 تىن تولٸق توك تۇسىرۋ (%%2)</translation>
+        <translation>%1 تىن تولٸق توك تۇسىرۋ (%2%)</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="176"/>
         <source>%1 hr %2 min to fully charge (%3%)</source>
-        <translation>%1 hr %2 مينۋت تولٸق زەرەتلىمەكچى (%%3)</translation>
+        <translation>%1 hr %2 مينۋت تولٸق زەرەتلىمەكچى (%3%)</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="191"/>
