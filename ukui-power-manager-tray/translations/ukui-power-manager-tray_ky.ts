@@ -67,7 +67,7 @@
     <message>
         <location filename="../powertray.cpp" line="170"/>
         <source>%1 min to fully charge (%2%)</source>
-        <translation>%1 تىن  تولۇق  تۅك قاچالوو (%%2)</translation>
+        <translation>%1 تىن  تولۇق  تۅك قاچالوو (%2%)</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="176"/>
