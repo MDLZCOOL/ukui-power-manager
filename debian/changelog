@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok1.33) nile; urgency=medium
+
+  * 更新0920维哈克翻译
+
+ -- Kevin Duan <duankaiwen@kylinos.cn>  Thu, 29 Aug 2024 18:04:23 +0800
+
 ukui-power-manager (4.10.0.0-ok1.32) nile; urgency=medium
 
   * 语言类型仅获取一次
