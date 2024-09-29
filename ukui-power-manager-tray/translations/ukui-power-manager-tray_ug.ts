@@ -6,7 +6,7 @@
     <message>
         <location filename="../notificationdialog.cpp" line="58"/>
         <source>The system will %1 in 60 seconds as the battery is about to run out.</source>
-        <translation>باتارىيە تۈگىگەندە سېستىما %1 نى 60 سېكۇنتتا ئىجرا قىلىدۇ.</translation>
+        <translation>باتارېيە تۈگىگەندە سېسىتما %1 نى 60 سېكۇنتتا ئىجرا قىلىدۇ.</translation>
     </message>
     <message>
         <location filename="../notificationdialog.cpp" line="69"/>
@@ -16,7 +16,7 @@
     <message>
         <location filename="../notificationdialog.cpp" line="107"/>
         <source>The system will %1 in %2 seconds as the battery is about to run out.</source>
-        <translation>باتارىيە تۈگىگەندە سېستىما %1 نى 2% سېكۇنتتا ئىجرا قىلىدۇ.</translation>
+        <translation>باتارېيە تۈگىگەندە سېسىتما %1 نى 2% سېكۇنتتا ئىجرا قىلىدۇ.</translation>
     </message>
     <message>
         <location filename="../notificationdialog.cpp" line="129"/>
@@ -111,7 +111,7 @@
     <message>
         <location filename="../powerwindow.cpp" line="245"/>
         <source>BatteryMode</source>
-        <translation>باتارىيە ھالىتى</translation>
+        <translation>باتارېيە ھالىتى</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="282"/>
