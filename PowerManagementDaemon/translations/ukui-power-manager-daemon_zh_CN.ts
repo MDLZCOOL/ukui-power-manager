@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="zh_CN">
+<context>
+    <name>UpmCommonDBus</name>
+    <message>
+        <location filename="../upm-common-dbus/upm_commondbus.cpp" line="93"/>
+        <source>Power Manager</source>
+        <translation>电源管理器</translation>
+    </message>
+</context>
+<context>
+    <name>UpmLowPower</name>
+    <message>
+        <location filename="../upm_lowpower.cpp" line="112"/>
+        <location filename="../upm_lowpower.cpp" line="213"/>
+        <source>Low battery notification</source>
+        <translation>低电量消息通知</translation>
+    </message>
+    <message>
+        <location filename="../upm_lowpower.cpp" line="113"/>
+        <location filename="../upm_lowpower.cpp" line="214"/>
+        <source>The system enters a low battery state</source>
+        <translation>系统进入低电量状态</translation>
+    </message>
+</context>
+</TS>
