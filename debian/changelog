@@ -1,3 +1,9 @@
+ukui-power-manager (4.10.0.0-ok2.0) huanghe; urgency=medium
+
+  * 托盘面板交互动效调整为滑动
+
+ -- dongyu <dongyu@kylinos.cn>  Wed, 13 Nov 2024 15:00:36 +0800
+
 ukui-power-manager (4.10.0.0-ok1.33) nile; urgency=medium
 
   * 更新0920维哈克翻译
