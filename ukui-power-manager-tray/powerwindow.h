@@ -64,6 +64,7 @@ public:
     void setPowerStateLabelForBatteryInfoChanged();
     void setPercentageLabelFontsize();
     void showPowerWindow();
+    void slideWindowByPanelPosition(int panelPosition);
 
 private :
     bool         m_isWayland = false;
