@@ -411,6 +411,7 @@ void powerwindow::showPowerWindow()
         resetWindowPosition();
         KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
         this->show();
+        powerwindow::slideWindowByPanelPosition(m_panelPosition);
         this->activateWindow();
     } else {
         this->show();
@@ -418,6 +419,27 @@ void powerwindow::showPowerWindow()
         kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
         kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
         resetWindowPosition();
+        powerwindow::slideWindowByPanelPosition(m_panelPosition);
+    }
+}
+
+void powerwindow::slideWindowByPanelPosition(int panelPosition)
+{
+    if(panelPosition == 0)
+    {
+        KWindowEffects::slideWindow(this->winId(), KWindowEffects::BottomEdge);
+    }
+    else if (panelPosition == 1)
+    {
+        KWindowEffects::slideWindow(this->winId(), KWindowEffects::TopEdge);
+    }
+    else if(panelPosition == 2)
+    {
+        KWindowEffects::slideWindow(this->winId(), KWindowEffects::LeftEdge);
+    }
+    else
+    {
+        KWindowEffects::slideWindow(this->winId(), KWindowEffects::RightEdge);
     }
 }
 
@@ -425,13 +447,13 @@ void powerwindow::resetWindowPosition()
 {
     QVariant value;
     int panelSize = 46;
-    int panelPosition = panel_bottom;
+    m_panelPosition = panel_bottom;
 
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_SIZE, value)) {
         panelSize = value.toInt();
     }
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_POSITION, value)) {
-        panelPosition = value.toInt();
+        m_panelPosition = value.toInt();
     }
 
     QRect availableGeometry = QGuiApplication::screenAt(QCursor::pos())->geometry();
@@ -439,7 +461,7 @@ void powerwindow::resetWindowPosition()
     int y = 0;
     int margin = 8;
 
-    switch (panelPosition) {
+    switch (m_panelPosition) {
         case PanelPosition::panel_top:
             if (true == m_specialLanguage) {
                 x = availableGeometry.x() + margin;
