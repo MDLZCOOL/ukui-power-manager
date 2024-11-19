@@ -3,12 +3,12 @@ QT       -= gui
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
 TARGET = ukui-powermanagement-service
-TEMPLATE = app
+TEMPLATE = lib
 
-CONFIG += console c++11 link_pkgconfig
+CONFIG += console c++11 link_pkgconfig plugin
 CONFIG -= app_bundle
-
-LIBS += -lukui-log4qt -lpci
+ 
+LIBS += -lukui-log4qt -lpci -lukuiserviceinterface
 
 DESTDIR = .
 INCLUDEPATH += .
@@ -19,7 +19,7 @@ inst2.files += conf/org.ukui.powermanagement.conf
 inst2.path = /etc/dbus-1/system.d/
 
 target.source += $$TARGET
-target.path = /usr/bin
+target.path = /usr/libexec/ukui-services/system
 INSTALLS += \
     target \
     inst1 \
@@ -33,6 +33,9 @@ upmHardwareExtendConf.files += conf/extend-config/bxc.config
 upmHardwareExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/
 
 INSTALLS += upmHardwareGlobalConf upmHardwareExtendConf
+
+DISTFILES += \
+    metadata.json
 
 HEADERS += \
     brightness-control/brightnessnode.h \
@@ -49,7 +52,8 @@ HEADERS += \
     dev-power-control/pcidevice.h \
     dev-power-control/satadevice.h \
     upmcommonfile.h \
-    upmcustomhardwareconfig.h
+    upmcustomhardwareconfig.h\
+    powerservice.h
 
 SOURCES += \
     brightness-control/brightnessnode.cpp \
@@ -58,7 +62,6 @@ SOURCES += \
     cpu-control/upmcpuoccupy.cpp \
     dev-power-control/devpowercontrol.cpp \
     hardware-power-control/hardwarepowercontrol.cpp \
-    main.cpp \
     powerconfig.cpp \
     sysdbusregister.cpp \
     dev-power-control/devicepowerinfo.cpp \
@@ -66,5 +69,6 @@ SOURCES += \
     dev-power-control/pcidevice.cpp \
     dev-power-control/satadevice.cpp \
     upmcommonfile.cpp \
-    upmcustomhardwareconfig.cpp
+    upmcustomhardwareconfig.cpp\
+    powerservice.cpp
 

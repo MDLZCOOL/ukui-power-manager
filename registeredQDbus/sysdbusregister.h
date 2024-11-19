@@ -18,6 +18,7 @@
 #define SYSDBUSREGISTER_H
 
 #include <QObject>
+#include <ukui-service-interface/serviceobject.h>
 #include <QCoreApplication>
 #include <QProcess>
 #include <QFile>
@@ -39,7 +40,7 @@
 
 #define DEFAULE_BRIGHTNESS_PERCNET      66
 
-class SysdbusRegister : public QObject
+class SysdbusRegister : public UKUI::ServiceObject
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.ukui.powermanagement.interface")
