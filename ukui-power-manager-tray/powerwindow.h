@@ -40,9 +40,20 @@
 #include "divider.h"
 #include "kwindowsystem.h"
 #include "customstyle.h"
-
+#include "UKUIGSettings/ukui-qgsettings.h"
 #include "upm-gsettings/upm_gsettings.h"
 #include "upower-dbus/upm_upowerdbus.h"
+
+#define PT_PANEL_GSETTINGS              "org.ukui.panel.settings"
+#define PT_PANEL_TYPE                   "paneltype"
+#define PT_PANEL_DATA_POSITION          "dataislandposition"
+#define PT_PANEL_SETTINGS_POSITION      "settingsislandposition"
+#define PT_PANEL_TOP_BAR_SIZE           "topbarsize"
+#define PT_PANEL_SIZE                   "panelsize"
+#define PT_PANEL_LENGTH                 "panellength"
+#define PT_PANEL_LAYOUT_DIRECTION       "layoutDirection"
+#define PT_PANEL_POSITION               "panelposition"
+
 
 using namespace kdk;
 
@@ -81,8 +92,6 @@ private :
     int          m_powerPolicyAc;
     int          m_powerPolicyBattery;
 
-    int          m_panelSize;
-    int          m_panelPosition;
     QRect        m_windowPositionRect;
     double       m_sysFontSize = 10;
     double       m_transparency = 0.75;
@@ -111,6 +120,8 @@ private :
     KSlider      *m_StateSlider;
     KyLable      *m_settingLabel;
 
+    UKUIGSettings *m_pPanelGsetings = nullptr;
+    QMap<QString, uint> m_panelSettings;
     bool m_specialLanguage;
 
     enum powerPolicy
@@ -126,20 +137,24 @@ private :
         panel_left,
         panel_right
     };
-
+    const uint MARGIN = 8;
+private:
     void initUI();
     void initPlatformType();
     void resetWindowPosition();
     void setWindowProperty();
     void setSliderValue();
-
+    QRect getCurrentOutputRect();
     bool eventFilter(QObject *watched, QEvent *event);
     void keyPressEvent(QKeyEvent *event);
 
     bool specialLanguage();
+    void initPanelSettings(QString key = "");
+    QString getCurrentQScreenName();
 
 private Q_SLOTS:
     void sliderValueChanged(int);
+    void onPanelGsettingsChanged(QString key);
 
 protected:
     void paintEvent(QPaintEvent *event);

@@ -37,7 +37,7 @@ TRANSLATIONS+=\
     translations/ukui-power-manager-tray_fr.ts
 
 QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/tray/translations/
-
+include(../common/common.pri)
 # CONFIG += lrelase not work for qt5.6, add those from lrelease.prf for compatibility
 qtPrepareTool(QMAKE_LRELEASE, lrelease)
 lrelease.name = lrelease
@@ -62,7 +62,7 @@ DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
 
 LIBS += -lukui-log4qt
 
-CONFIG += c++11 no_keywords link_pkgconfig
+CONFIG += c++11 no_keywords link_pkgconfig ukui-quick
 PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets kysdk-waylandhelper
 
 SOURCES += \
