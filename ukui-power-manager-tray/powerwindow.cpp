@@ -56,6 +56,7 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
             setPowerStateLabelForBatteryInfoChanged();
         }
     });
+
     connect(UpmGsettings::self(), &UpmGsettings::styleNameChanged, this, [=](QVariant value) {
         m_iconButton->setIcon(QIcon::fromTheme(m_iconName));
     });
@@ -86,18 +87,23 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
         this->update();
     });
 
+    m_pPanelGsetings = new UKUIGSettings(PT_PANEL_GSETTINGS);
+    connect(m_pPanelGsetings, SIGNAL(changed(QString)), this , SLOT(onPanelGsettingsChanged(QString)));
+    initPanelSettings();
+
+
     //监听屏幕改变的信号
-    connect(QApplication::desktop(), &QDesktopWidget::resized, this, [=]() {
-        QTimer::singleShot(1000, this, [=]() {
-            resetWindowPosition();
-        });
-    });
-    connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, [=]() {
-        resetWindowPosition();
-    });
-    connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() {
-        resetWindowPosition();
-    });
+    //    connect(QApplication::desktop(), &QDesktopWidget::resized, this, [=]() {
+    //        QTimer::singleShot(1000, this, [=]() {
+    //            resetWindowPosition();
+    //        });
+    //    });
+    //    connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, [=]() {
+    //        resetWindowPosition();
+    //    });
+    //    connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() {
+    //        resetWindowPosition();
+    //    });
 }
 
 powerwindow::~powerwindow() {}
@@ -124,7 +130,8 @@ void powerwindow::setWindowProperty()
 void powerwindow::initUI()
 {
     this->setFixedSize(420, 265);
-
+    m_windowPositionRect.setWidth(this->width());
+    m_windowPositionRect.setHeight(this->height());
     m_firstwidget = new QWidget(this);
     m_topwidget   = new QWidget(this);
     m_lastWidget  = new QWidget(this);
@@ -411,7 +418,7 @@ void powerwindow::showPowerWindow()
         resetWindowPosition();
         KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
         this->show();
-        powerwindow::slideWindowByPanelPosition(m_panelPosition);
+        powerwindow::slideWindowByPanelPosition(m_panelSettings[PT_PANEL_POSITION]);
         this->activateWindow();
     } else {
         this->show();
@@ -419,7 +426,7 @@ void powerwindow::showPowerWindow()
         kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
         kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
         resetWindowPosition();
-        powerwindow::slideWindowByPanelPosition(m_panelPosition);
+        powerwindow::slideWindowByPanelPosition(m_panelSettings[PT_PANEL_POSITION]);
     }
 }
 
@@ -445,56 +452,61 @@ void powerwindow::slideWindowByPanelPosition(int panelPosition)
 
 void powerwindow::resetWindowPosition()
 {
-    QVariant value;
-    int panelSize = 46;
-    m_panelPosition = panel_bottom;
-
-    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_SIZE, value)) {
-        panelSize = value.toInt();
-    }
-    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_POSITION, value)) {
-        m_panelPosition = value.toInt();
-    }
-
-    QRect availableGeometry = QGuiApplication::screenAt(QCursor::pos())->geometry();
-    int x = 0;
-    int y = 0;
-    int margin = 8;
-
-    switch (m_panelPosition) {
-        case PanelPosition::panel_top:
-            if (true == m_specialLanguage) {
-                x = availableGeometry.x() + margin;
-                y = availableGeometry.y() + panelSize + margin;
+    QRect deskRect = getCurrentOutputRect();//screen()->geometry();//QApplication::desktop()->screenGeometry(QApplication::desktop()->screenNumber(QCursor::pos()));
+    qDebug()<<"deskRect"<<deskRect;
+    m_windowPositionRect.setWidth(this->width());
+    m_windowPositionRect.setHeight(this->height());
+    if (m_panelSettings[PT_PANEL_TYPE] == 1) {
+        if (m_panelSettings[PT_PANEL_SETTINGS_POSITION] == 0) {
+            if (QGuiApplication::layoutDirection() == Qt::LayoutDirection::RightToLeft) {
+                m_windowPositionRect.setX(deskRect.left() + (deskRect.width() -
+                                                   m_panelSettings[getCurrentQScreenName()])/2);
             } else {
-                x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
-                y = availableGeometry.y() + panelSize + margin;
+                m_windowPositionRect.setX(deskRect.right() - (deskRect.width() -
+                                                    m_panelSettings[getCurrentQScreenName()])/2 - width());
             }
-            break;
+            m_windowPositionRect.setY(deskRect.bottom() - height() - MARGIN - m_panelSettings[PT_PANEL_SIZE]);
 
-        case PanelPosition::panel_left:
-            x = availableGeometry.x() + panelSize + margin;
-            y = availableGeometry.y() + availableGeometry.height() - this->height() - margin;
-            break;
+        } else if (m_panelSettings[PT_PANEL_SETTINGS_POSITION] == 1)  {
+            if (QGuiApplication::layoutDirection() == Qt::LayoutDirection::RightToLeft) {
+                m_windowPositionRect.setX(deskRect.left() + MARGIN);
+            } else {
+                m_windowPositionRect.setX(deskRect.right() - width() - MARGIN);
+            }
+            m_windowPositionRect.setY(deskRect.top() + MARGIN + m_panelSettings[PT_PANEL_TOP_BAR_SIZE]);
 
-        case PanelPosition::panel_right:
-            x = availableGeometry.x() + availableGeometry.width() - panelSize - this->width() - margin;
-            y = availableGeometry.y() + availableGeometry.height() - this->height() - margin;
-            break;
-
+        }
+    } else {
+        switch (m_panelSettings[PT_PANEL_POSITION]) {
         default:
-            if (true == m_specialLanguage) {
-                x = availableGeometry.x() + margin;
-                y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
+        case 0:
+            if (QGuiApplication::layoutDirection() == Qt::LayoutDirection::RightToLeft) {
+                 m_windowPositionRect.setX(deskRect.left() + MARGIN);
             } else {
-                x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
-                y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
+                 m_windowPositionRect.setX(deskRect.right() - width() - MARGIN);
             }
+            m_windowPositionRect.setY(deskRect.bottom() - height() - MARGIN - m_panelSettings[PT_PANEL_SIZE]);
+
             break;
+        case 1:
+            if (QGuiApplication::layoutDirection() == Qt::LayoutDirection::RightToLeft) {
+                 m_windowPositionRect.setX(deskRect.left() + MARGIN);
+            } else {
+                 m_windowPositionRect.setX(deskRect.right() - width() - MARGIN);
+            }
+            m_windowPositionRect.setY(deskRect.top() + MARGIN + m_panelSettings[PT_PANEL_SIZE]);
+            break;
+        case 2:
+             m_windowPositionRect.setX(deskRect.left() + MARGIN + m_panelSettings[PT_PANEL_SIZE]);
+             m_windowPositionRect.setY(deskRect.bottom() - height() - MARGIN);
+            break;
+        case 3:
+            m_windowPositionRect.setX(deskRect.right() - width() - MARGIN - m_panelSettings[PT_PANEL_SIZE]);
+            m_windowPositionRect.setY(deskRect.bottom() - height() - MARGIN);
+            break;
+        }
     }
-
-    m_windowPositionRect = QRect(x, y, this->width(), this->height());
-
+    qDebug()<<"m_panelPosition::"<<m_windowPositionRect.x()<<m_windowPositionRect.y()<<m_windowPositionRect.width()<<m_windowPositionRect.height();
     if (false == m_isWayland) {
         this->setGeometry(m_windowPositionRect);
     } else {
@@ -518,6 +530,11 @@ void powerwindow::sliderValueChanged(int value)
     }
 }
 
+void powerwindow::onPanelGsettingsChanged(QString key)
+{
+    initPanelSettings(key);
+}
+
 void powerwindow::setSliderValue()
 {
     qDebug() << "ac online state:" << m_acOnlineState;
@@ -529,6 +546,19 @@ void powerwindow::setSliderValue()
     } else {
         m_StateSlider->setValue(sliderPosition[m_powerPolicyBattery]);
     }
+}
+
+QRect powerwindow::getCurrentOutputRect()
+{
+    QString currentName = kdk::WindowManager::currentOutputName();
+
+    for(auto &tempScreen: QGuiApplication::screens()) {
+        if (currentName == tempScreen->name()) {
+            return tempScreen->geometry();
+        }
+    }
+
+    return QRect();
 }
 
 void powerwindow::paintEvent(QPaintEvent *event)
@@ -574,4 +604,54 @@ bool powerwindow::specialLanguage()
         return true;
     }
     return false;
+}
+
+void powerwindow::initPanelSettings(QString key)
+{
+    if (m_pPanelGsetings == nullptr) {
+        return;
+    }
+
+    if (key.isEmpty()) {
+        m_panelSettings.insert(PT_PANEL_LAYOUT_DIRECTION,
+                               QGuiApplication::layoutDirection());
+        m_panelSettings.insert(PT_PANEL_TYPE,
+                               m_pPanelGsetings->get(PT_PANEL_TYPE).toInt());
+        m_panelSettings.insert(PT_PANEL_DATA_POSITION,
+                               m_pPanelGsetings->get(PT_PANEL_DATA_POSITION).toInt());
+        m_panelSettings.insert(PT_PANEL_SETTINGS_POSITION,
+                               m_pPanelGsetings->get(PT_PANEL_SETTINGS_POSITION).toInt());
+        m_panelSettings.insert(PT_PANEL_TOP_BAR_SIZE,
+                               m_pPanelGsetings->get(PT_PANEL_TOP_BAR_SIZE).toInt());
+        m_panelSettings.insert(PT_PANEL_SIZE,
+                               m_pPanelGsetings->get(PT_PANEL_SIZE).toInt());
+
+        m_panelSettings.insert(PT_PANEL_POSITION,
+                             m_pPanelGsetings->get(PT_PANEL_POSITION).toInt());
+        QMap<QString,QVariant> qmapStr = m_pPanelGsetings->get(PT_PANEL_LENGTH).value<QMap<QString,QVariant>>();
+
+        QMap<QString, QVariant>::const_iterator it;
+        for (it = qmapStr.constBegin(); it != qmapStr.constEnd(); ++it) {
+            m_panelSettings.insert(it.key(), it.value().toInt());
+        }
+
+    } else {
+        if (!key.compare(PT_PANEL_LENGTH)) {
+            QMap<QString,QVariant> qmapStr = m_pPanelGsetings->get(PT_PANEL_LENGTH).value<QMap<QString,QVariant>>();
+            QMap<QString, QVariant>::const_iterator it;
+            for (it = qmapStr.constBegin(); it != qmapStr.constEnd(); ++it) {
+                m_panelSettings.insert(it.key(), it.value().toInt());
+            }
+        } else {
+            m_panelSettings.insert(key,
+                                   m_pPanelGsetings->get(key).toInt());
+            qDebug()<<"get key.."<<key<< m_pPanelGsetings->get(key);
+        }
+    }
+    qWarning() << m_panelSettings;
+}
+
+QString powerwindow::getCurrentQScreenName()
+{
+    return kdk::WindowManager::currentOutputName();
 }
