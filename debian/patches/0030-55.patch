@@ -1,0 +1,1298 @@
+From: static_assert <sundagao@kylinos.cn>
+Date: Tue, 17 Dec 2024 08:58:21 +0000
+Subject: =?utf-8?b?ITU1IOmAgumFjeS7u+WKoeagj+S4ieWym+aooeW8jyBNZXJnZSBwdWxs?=
+ =?utf-8?b?IHJlcXVlc3QgITU1IGZyb20g5rGf5bed5pyX5pyIL2ZlYXRfaXNsYW5k?=
+
+---
+ .gitignore                                         |  22 ++
+ common/UKUIGSettings/qconftype.cpp                 | 365 +++++++++++++++++++++
+ common/UKUIGSettings/qconftype.h                   |  36 ++
+ common/UKUIGSettings/ukui-qgsettings.cpp           | 306 +++++++++++++++++
+ common/UKUIGSettings/ukui-qgsettings.h             | 148 +++++++++
+ common/common.pri                                  |  14 +
+ ukui-power-manager-tray/powerwindow.cpp            | 188 ++++++++---
+ ukui-power-manager-tray/powerwindow.h              |  25 +-
+ .../ukui-power-manager-tray.pro                    |   2 +-
+ 9 files changed, 1046 insertions(+), 60 deletions(-)
+ create mode 100644 .gitignore
+ create mode 100644 common/UKUIGSettings/qconftype.cpp
+ create mode 100644 common/UKUIGSettings/qconftype.h
+ create mode 100644 common/UKUIGSettings/ukui-qgsettings.cpp
+ create mode 100644 common/UKUIGSettings/ukui-qgsettings.h
+ create mode 100644 common/common.pri
+
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..6e8d34e
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,22 @@
++moc_*
++*.o
++*.so
++*.qm
++*.mo
++*.pro.user
++qrc_*
++ui_*
++Makefile
++.vscode
++.idea
++build/
++.qmake.stash
++debian/.debhelper/
++debian/debhelper-build-stamp
++debian/files
++debian/tmp/
++debian/source/format
++registeredQDbus/ukui-powermanagement-service
++ukui-power-manager-tray/ukui-power-manager-tray
++PowerManagementDaemon/ukui-powermanagement
++
+diff --git a/common/UKUIGSettings/qconftype.cpp b/common/UKUIGSettings/qconftype.cpp
+new file mode 100644
+index 0000000..1e1d1cb
+--- /dev/null
++++ b/common/UKUIGSettings/qconftype.cpp
+@@ -0,0 +1,365 @@
++/* -*- Mode: C++; indent-tabs-mode: nil; tab-width: 4 -*-
++ * -*- coding: utf-8 -*-
++ *
++ * Copyright (C) 2020 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++#include "qconftype.h"
++
++#include <QStringList>
++/**
++ *  GVariant Type Name/Code      C++ Type Name          QVariant Type Name
++ *  --------------------------------------------------------------------------
++ *  boolean            b         bool                   QVariant::Bool
++ *  byte               y         char                   QVariant::Char
++ *  int16              n         int                    QVariant::Int
++ *  uint16             q         unsigned int           QVariant::UInt
++ *  int32              i         int                    QVariant::Int
++ *  uint32             u         unsigned int           QVariant::UInt
++ *  int64              x         long long              QVariant::LongLong
++ *  uint64             t         unsigned long long     QVariant::ULongLong
++ *  double             d         double                 QVariant::Double
++ *  string             s         QString                QVariant::String
++ *  string array*      as        QStringList            QVariant::StringList
++ *  byte array         ay        QByteArray             QVariant::ByteArray
++ *  dictionary         a{ss}     QVariantMap            QVariant::Map
++ */
++
++QVariant::Type qconf_types_convert(const GVariantType *gtype)
++{
++    switch (g_variant_type_peek_string(gtype)[0]) {
++        case G_VARIANT_CLASS_BOOLEAN:
++            return QVariant::Bool;
++
++        case G_VARIANT_CLASS_BYTE:
++            return QVariant::Char;
++
++        case G_VARIANT_CLASS_INT16:
++            return QVariant::Int;
++
++        case G_VARIANT_CLASS_UINT16:
++            return QVariant::UInt;
++
++        case G_VARIANT_CLASS_INT32:
++            return QVariant::Int;
++
++        case G_VARIANT_CLASS_UINT32:
++            return QVariant::UInt;
++
++        case G_VARIANT_CLASS_INT64:
++            return QVariant::LongLong;
++
++        case G_VARIANT_CLASS_UINT64:
++            return QVariant::ULongLong;
++
++        case G_VARIANT_CLASS_DOUBLE:
++            return QVariant::Double;
++
++        case G_VARIANT_CLASS_STRING:
++            return QVariant::String;
++
++        case G_VARIANT_CLASS_ARRAY:
++            if (g_variant_type_equal(gtype, G_VARIANT_TYPE_STRING_ARRAY))
++                return QVariant::StringList;
++
++            else if (g_variant_type_equal(gtype, G_VARIANT_TYPE_BYTESTRING))
++                return QVariant::ByteArray;
++
++            else if (g_variant_type_equal(gtype, G_VARIANT_TYPE ("a{ss}")))
++                return QVariant::Map;
++
++            // fall through
++        default:
++            qWarning() << "invalid type";
++            return QVariant::Invalid;
++        }
++}
++
++GVariant *qconf_types_collect_from_variant(const GVariantType *gtype, const QVariant &v)
++{
++    switch (g_variant_type_peek_string(gtype)[0]) {
++    case G_VARIANT_CLASS_BOOLEAN:
++        return g_variant_new_boolean(v.toBool());
++
++    case G_VARIANT_CLASS_BYTE:
++        return g_variant_new_byte(v.toChar().cell());
++
++    case G_VARIANT_CLASS_INT16:
++        return g_variant_new_int16(v.toInt());
++
++    case G_VARIANT_CLASS_UINT16:
++        return g_variant_new_uint16(v.toUInt());
++
++    case G_VARIANT_CLASS_INT32:
++        return g_variant_new_int32(v.toInt());
++
++    case G_VARIANT_CLASS_UINT32:
++        return g_variant_new_uint32(v.toUInt());
++
++    case G_VARIANT_CLASS_INT64:
++        return g_variant_new_int64(v.toLongLong());
++
++    case G_VARIANT_CLASS_UINT64:
++        return g_variant_new_int64(v.toULongLong());
++
++    case G_VARIANT_CLASS_DOUBLE:
++        return g_variant_new_double(v.toDouble());
++
++    case G_VARIANT_CLASS_STRING:
++        return g_variant_new_string(v.toString().toUtf8());
++
++    case G_VARIANT_CLASS_ARRAY:
++        if (g_variant_type_equal(gtype, G_VARIANT_TYPE_STRING_ARRAY)) {
++            const QStringList list = v.toStringList();
++            GVariantBuilder builder;
++
++            g_variant_builder_init(&builder, G_VARIANT_TYPE_STRING_ARRAY);
++
++            Q_FOREACH(const QString& string, list)
++                g_variant_builder_add(&builder, "s", string.toUtf8().constData());
++
++            return g_variant_builder_end(&builder);
++        } else if (g_variant_type_equal(gtype, G_VARIANT_TYPE_BYTESTRING)) {
++            const QByteArray array = v.toByteArray();
++            gsize size = array.size();
++            gpointer data;
++
++            data = g_memdup(array.data(), size);
++
++            return g_variant_new_from_data(G_VARIANT_TYPE_BYTESTRING,
++                                           data, size, TRUE, g_free, data);
++        } else if (g_variant_type_equal(gtype, G_VARIANT_TYPE("a{ss}"))) {
++            GVariantBuilder builder;
++            g_variant_builder_init(&builder, G_VARIANT_TYPE ("a{ss}"));
++            QMapIterator<QString, QVariant> it(v.toMap());
++            while (it.hasNext()) {
++                it.next();
++                QByteArray key = it.key().toUtf8();
++                QByteArray val = it.value().toByteArray();
++                g_variant_builder_add (&builder, "{ss}", key.constData(), val.constData());
++            }
++            return g_variant_builder_end (&builder);
++        } else  if (g_variant_type_equal(gtype, G_VARIANT_TYPE_VARDICT)) {
++            GVariantBuilder builder;
++            QMapIterator<QString, QVariant> it(v.toMap());
++
++            g_variant_builder_init(&builder, G_VARIANT_TYPE_VARDICT);
++
++            while (it.hasNext()) {
++                it.next();
++                GVariant *gvar;
++                QByteArray key = it.key().toUtf8();
++                if (it.value().canConvert(QVariant::String)) {
++                    gvar = g_variant_new_string(it.value().toString().toLatin1().data());
++                } else if (it.value().canConvert(QVariant::UInt)) {
++                    gvar = g_variant_new_uint32(it.value().toUInt());
++                }
++
++                g_variant_builder_add (&builder, "{sv}", key.constData(), gvar);
++
++            }
++            return g_variant_builder_end (&builder);
++        } else if (g_variant_type_equal(gtype, G_VARIANT_TYPE("a{sd}"))) {
++            GVariantBuilder builder;
++            g_variant_builder_init(&builder, G_VARIANT_TYPE ("a{sd}"));
++            QMapIterator<QString, QVariant> it(v.toMap());
++            while (it.hasNext()) {
++                it.next();
++                QByteArray key = it.key().toUtf8();
++                double val = it.value().toDouble();
++                g_variant_builder_add (&builder, "{sd}", key.constData(), val);
++            }
++            return g_variant_builder_end (&builder);
++        }
++
++        // fall through
++    case G_VARIANT_CLASS_TUPLE:
++        if (g_variant_type_equal(gtype, "(dd)")) {
++            QVariantList doubleList = v.value<QVariantList>();
++            if (doubleList.count() == 2)
++            {
++                return g_variant_new ("(dd)", doubleList[0].toDouble(), doubleList[1].toDouble());
++            } else {
++                return NULL;
++            }
++        }
++        break;
++    default:
++        return NULL;
++    }
++}
++
++QVariant qconf_types_to_qvariant(GVariant *value)
++{
++    switch (g_variant_classify(value)) {
++    case G_VARIANT_CLASS_BOOLEAN:
++        return QVariant((bool) g_variant_get_boolean(value));
++
++    case G_VARIANT_CLASS_BYTE:
++        return QVariant((char) g_variant_get_byte(value));
++
++    case G_VARIANT_CLASS_INT16:
++        return QVariant((int) g_variant_get_int16(value));
++
++    case G_VARIANT_CLASS_UINT16:
++        return QVariant((unsigned int) g_variant_get_uint16(value));
++
++    case G_VARIANT_CLASS_INT32:
++        return QVariant((int) g_variant_get_int32(value));
++
++    case G_VARIANT_CLASS_UINT32:
++        return QVariant((unsigned int) g_variant_get_uint32(value));
++
++    case G_VARIANT_CLASS_INT64:
++        return QVariant((long long) g_variant_get_int64(value));
++
++    case G_VARIANT_CLASS_UINT64:
++        return QVariant((unsigned long long) g_variant_get_uint64(value));
++
++    case G_VARIANT_CLASS_DOUBLE:
++        return QVariant(g_variant_get_double(value));
++
++    case G_VARIANT_CLASS_STRING:
++        return QVariant(g_variant_get_string(value, NULL));
++
++    case G_VARIANT_CLASS_ARRAY:
++        if (g_variant_is_of_type(value, G_VARIANT_TYPE_STRING_ARRAY)) {
++            GVariantIter iter;
++            QStringList list;
++            const gchar *str;
++
++            g_variant_iter_init (&iter, value);
++            while (g_variant_iter_next (&iter, "&s", &str))
++                list.append (str);
++
++            return QVariant(list);
++        } else if (g_variant_is_of_type(value, G_VARIANT_TYPE_BYTESTRING)) {
++            return QVariant(QByteArray(g_variant_get_bytestring(value)));
++        } else if (g_variant_is_of_type(value, G_VARIANT_TYPE("a{ss}"))) {
++            GVariantIter iter;
++            QMap<QString, QVariant> map;
++            const gchar *key;
++            const gchar *val;
++
++            g_variant_iter_init (&iter, value);
++            while (g_variant_iter_next (&iter, "{&s&s}", &key, &val))
++                map.insert(key, QVariant(val));
++
++            return map;
++        } else if (g_variant_is_of_type(value, G_VARIANT_TYPE_VARDICT)) {
++            GVariantIter iter;
++            QMap<QString, QVariant> map;
++            const gchar *key;
++            size_t str_len;
++            GVariant *val = NULL;
++            g_variant_iter_init (&iter, value);
++
++            while (g_variant_iter_next (&iter, "{&sv}", &key, &val)) {
++                QVariant qvar;
++
++                if(g_variant_is_of_type(val, G_VARIANT_TYPE_BOOLEAN)) {
++                    qvar = g_variant_get_boolean(val);
++                } else if(g_variant_is_of_type(val, G_VARIANT_TYPE_STRING)) {
++                    qvar = g_variant_get_string(val, &str_len);
++                } else if(g_variant_is_of_type(val, G_VARIANT_TYPE_STRING)) {
++                    qvar = g_variant_get_string(val, &str_len);
++                } else if(g_variant_is_of_type(val, G_VARIANT_TYPE_UINT32)) {
++                    qvar = g_variant_get_uint32(val);
++                }
++                map.insert(key, qvar);
++            }
++
++            return map;
++         } else if (g_variant_is_of_type(value, G_VARIANT_TYPE("a{sd}"))) {
++            GVariantIter iter;
++            QMap<QString, QVariant> map;
++            const gchar *key;
++            gdouble val;
++
++            g_variant_iter_init (&iter, value);
++            while (g_variant_iter_next (&iter, "{&sd}", &key, &val)) {
++                map.insert(key, QVariant(val));
++            }
++            return map;
++        } else {
++             qWarning() << "parse error.";
++        }
++
++        return QVariant();
++        // fall throughsudo apt install qtbase5-dev qt5-qmake qtchooser qtscript5-dev qttools5-dev-tools qtbase5-dev-tools libgsettings-qt-dev
++    case G_VARIANT_CLASS_TUPLE:
++         if (g_variant_is_of_type(value, G_VARIANT_TYPE("(dd)"))) {
++             QVariantList varList;
++             QVariant var;
++             double latitude,longitude;
++
++             g_variant_get(value, "(dd)", &latitude, &longitude);
++             varList.append(latitude);
++             varList.append(longitude);
++             var = varList;
++             return var;
++         }
++    default:
++        g_assert_not_reached();
++        break;
++    }
++    g_assert_not_reached();
++    //    return QVariant((bool) g_variant_get_boolean(value));
++}
++
++// trans 'aa-bb' to 'aaBb'
++QString qtify_name(const char *name)
++{
++    bool next_cap = false;
++    QString result;
++
++    while (*name) {
++        if (*name == '-') {
++            next_cap = true;
++        } else if (next_cap) {
++            result.append(QChar(*name).toUpper().toLatin1());
++            next_cap = false;
++        } else {
++            result.append(*name);
++        }
++
++        name++;
++    }
++
++    return result;
++}
++
++gchar * unqtify_name(const QString &name)
++{
++    const gchar *p;
++    QByteArray bytes;
++    GString *str;
++
++    bytes = name.toUtf8();
++    str = g_string_new (NULL);
++
++    for (p = bytes.constData(); *p; p++) {
++        const QChar c(*p);
++        if (c.isUpper()) {
++            g_string_append_c (str, '-');
++            g_string_append_c (str, c.toLower().toLatin1());
++        }
++        else {
++            g_string_append_c (str, *p);
++        }
++    }
++
++    return g_string_free(str, FALSE);
++}
+diff --git a/common/UKUIGSettings/qconftype.h b/common/UKUIGSettings/qconftype.h
+new file mode 100644
+index 0000000..c8fc808
+--- /dev/null
++++ b/common/UKUIGSettings/qconftype.h
+@@ -0,0 +1,36 @@
++/* -*- Mode: C++; indent-tabs-mode: nil; tab-width: 4 -*-
++ * -*- coding: utf-8 -*-
++ *
++ * Copyright (C) 2020 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++#ifndef QCONFTYPE_H
++#define QCONFTYPE_H
++
++#include <glib.h>
++#include <QDebug>
++#include <QVariant>
++
++QVariant::Type qconf_types_convert (const GVariantType* gtype);
++GVariant* qconf_types_collect (const GVariantType* gtype, const void* argument);
++GVariant* qconf_types_collect_from_variant(const GVariantType* gtype, const QVariant& v);
++QVariant qconf_types_to_qvariant (GVariant* value);
++void qconf_types_unpack (GVariant* value, void* argument);
++
++QString qtify_name(const char *name);
++gchar * unqtify_name(const QString &name);
++
++#endif // QCONFTYPE_H
+diff --git a/common/UKUIGSettings/ukui-qgsettings.cpp b/common/UKUIGSettings/ukui-qgsettings.cpp
+new file mode 100644
+index 0000000..1faf3d9
+--- /dev/null
++++ b/common/UKUIGSettings/ukui-qgsettings.cpp
+@@ -0,0 +1,306 @@
++/* -*- Mode: C++; indent-tabs-mode: nil; tab-width: 4 -*-
++ * -*- coding: utf-8 -*-
++ *
++ * Copyright (C) 2020 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++
++
++#include <glib.h>
++#include <gio/gio.h>
++
++#include <QDebug>
++#include <QString>
++#include "qconftype.h"
++#include "ukui-qgsettings.h"
++
++struct QGSettingsPrivate
++{
++    QByteArray          path;
++    GSettingsSchema     *schema;
++    QByteArray          schemaId;
++    GSettings           *settings;
++    gulong              signalHandlerId;
++
++    static void settingChanged(GSettings *settings, const gchar *key, gpointer userData);
++};
++
++void QGSettingsPrivate::settingChanged(GSettings *, const gchar *key, gpointer userData)
++{
++    UKUIGSettings *self = (UKUIGSettings *)userData;
++
++    /**
++     * 这里不属于 QObject的子类，只能通过此方法强制调用 QObject 子类的方法或信号
++     *
++     * Qt::QueuedConnection         发送一个QEvent，并在应用程序进入主事件循环后立即调用该成员。
++     * Qt::DirectConnection         立即调用
++     * Qt::BlockingQueuedConnection 则将以与Qt::QueuedConnection相同的方式调用该方法，除了当前线程将阻塞直到事件被传递。使用此连接类型在同一线程中的对象之间进行通信将导致死锁
++     * Qt::AutoConnection           则如果obj与调用者位于同一个线程中，则会同步调用该成员; 否则它将异步调用该成员
++     *
++     */
++    QMetaObject::invokeMethod(self, "changed", Qt::AutoConnection, Q_ARG(QString, key));
++}
++
++static bool is_item_in_schema (const gchar* const* items, const QByteArray & item)
++{
++    while (*items) {
++       if (g_strcmp0 (*items++, item) == 0) {
++           return true;
++       }
++    }
++    return false;
++}
++
++UKUIGSettings::UKUIGSettings(const QByteArray &schemaId, const QByteArray &path, QObject *parent) : QObject(parent)
++{
++    mPriv = new QGSettingsPrivate;
++    mPriv->schemaId = schemaId;
++    mPriv->path = path;
++
++    if (false == is_item_in_schema (g_settings_list_schemas(), schemaId)){
++        mPriv->settings = nullptr;
++        return;
++    }
++
++    if (mPriv->path.isEmpty()) {
++        mPriv->settings = g_settings_new(mPriv->schemaId.constData());
++    } else {
++        mPriv->settings = g_settings_new_with_path(mPriv->schemaId.constData(), mPriv->path.constData());
++    }
++    g_object_get(mPriv->settings, "settings-schema", &mPriv->schema, NULL);
++    mPriv->signalHandlerId = g_signal_connect(mPriv->settings, "changed", G_CALLBACK(QGSettingsPrivate::settingChanged), this);
++}
++
++UKUIGSettings::~UKUIGSettings()
++{
++    if (mPriv->schema) {
++        g_settings_sync ();
++        g_signal_handler_disconnect(mPriv->settings, mPriv->signalHandlerId);
++        g_object_unref (mPriv->settings);
++        g_settings_schema_unref (mPriv->schema);
++    }
++    delete mPriv;
++}
++
++QVariant UKUIGSettings::get(const QString &key) const
++{
++    gchar *gkey = unqtify_name(key);
++    if (mPriv->settings == nullptr) {
++        return -1;
++    }
++
++    if (!keys().contains(gkey)) {
++        qWarning() << QString("can't find int key:%1 in %2" ).arg(key).arg(mPriv->schemaId.data());
++        return QVariant(0);
++    }
++
++    GVariant *value = g_settings_get_value(mPriv->settings, gkey);
++    if( NULL == value) {
++        qWarning() << "g_settings_get_value is faild";
++        return QVariant(0);
++    }
++    QVariant qvalue = qconf_types_to_qvariant(value);
++    g_variant_unref(value);
++    g_free(gkey);
++
++    return qvalue;
++}
++
++void UKUIGSettings::set(const QString &key, const QVariant &value)
++{
++    if (mPriv->settings == nullptr) {
++        return;
++    }
++    gchar *gkey = unqtify_name(key);
++    if (keys().contains(gkey)) {
++        if (!trySet(key, value)) {
++
++        }
++//            qWarning() << QString("can't find int key:%1 in %2" ).arg(key).arg(value);
++    } else {
++//        qWarning() << QString("can't find int key:%1 in %2" ).arg(key).arg(mPriv->schemaId.data());
++    }
++}
++
++bool UKUIGSettings::trySet(const QString &key, const QVariant &value)
++{
++    gchar *gkey = unqtify_name(key);
++    bool success = false;
++
++
++    /* fetch current value to find out the exact type */
++    GVariant *cur = g_settings_get_value(mPriv->settings, gkey);
++    GVariant *new_value = qconf_types_collect_from_variant(g_variant_get_type (cur), value);
++    if (new_value)
++        success = g_settings_set_value(mPriv->settings, gkey, new_value);
++
++    g_free(gkey);
++    g_variant_unref (cur);
++
++    return success;
++}
++
++void UKUIGSettings::setEnum(const QString& key,int value)
++{
++    if (mPriv->settings == nullptr) {
++        return ;
++    }
++    g_settings_set_enum (mPriv->settings,key.toLatin1().data(),value);
++}
++
++int UKUIGSettings::getEnum(const QString& key)
++{
++    int enumNum;
++    if (mPriv->settings == nullptr) {
++        return -1;
++    }
++    enumNum = g_settings_get_enum (mPriv->settings,key.toLatin1().data());
++    return enumNum;
++}
++
++char **UKUIGSettings::getStrv(const QString& key)
++{
++    return g_settings_get_strv(mPriv->settings,key.toLatin1().data());
++}
++
++void UKUIGSettings::delay()
++{
++    g_settings_delay(mPriv->settings);
++}
++
++void UKUIGSettings::apply()
++{
++    g_settings_apply(mPriv->settings);
++}
++
++QStringList UKUIGSettings::keys() const
++{
++    QStringList list;
++    //gchar **keys = g_settings_list_keys(mPriv->settings);
++    gchar **keys = g_settings_schema_list_keys(mPriv->schema);
++    for (int i = 0; keys[i]; i++)
++        list.append(keys[i]);
++//    list.append(qtify_name(keys[i]));
++
++    g_strfreev(keys);
++
++    return list;
++}
++
++QVariantList UKUIGSettings::choices(const QString &qkey) const
++{
++    gchar *key = unqtify_name (qkey);
++    GSettingsSchemaKey *schema_key = g_settings_schema_get_key (mPriv->schema, key);
++    GVariant *range = g_settings_schema_key_get_range(schema_key);
++    g_settings_schema_key_unref (schema_key);
++    g_free(key);
++
++    if (range == NULL)
++        return QVariantList();
++
++    const gchar *type;
++    GVariant *value;
++    g_variant_get(range, "(&sv)", &type, &value);
++
++    QVariantList choices;
++    if (g_str_equal(type, "enum")) {
++        GVariantIter iter;
++        GVariant *child;
++
++        g_variant_iter_init (&iter, value);
++        while ((child = g_variant_iter_next_value(&iter))) {
++            choices.append(qconf_types_to_qvariant(child));
++            g_variant_unref(child);
++        }
++    }
++
++    g_variant_unref (value);
++    g_variant_unref (range);
++
++    return choices;
++}
++
++void UKUIGSettings::reset(const QString &qkey)
++{
++    gchar *key = unqtify_name(qkey);
++    g_settings_reset(mPriv->settings, key);
++    g_free(key);
++}
++
++bool UKUIGSettings::isSchemaInstalled(const QByteArray &schemaId)
++{
++    GSettingsSchemaSource *source = g_settings_schema_source_get_default ();
++    GSettingsSchema *schema = g_settings_schema_source_lookup (source, schemaId.constData(), TRUE);
++    if (schema) {
++        g_settings_schema_unref (schema);
++        return true;
++    } else {
++        return false;
++    }
++}
++
++QStringList UKUIGSettings::getAllSchemaWithFilter(const QByteArray &filter)
++{
++    QStringList ret;
++    const gchar* const* items = g_settings_list_schemas();
++
++    while (*items) {
++       if (strncmp (*items, filter, filter.count()) == 0) {
++           ret.append(QString(*items));
++       }
++       *items++;
++    }
++
++    return ret;
++}
++
++QString UKUIGSettings::getSummary(const QString &key) const
++{
++    gchar* gKey = unqtify_name(key);
++    if (!keys().contains(gKey)) {
++        qWarning() << QString("can't find int key:%1 in %2" ).arg(key).arg(mPriv->schemaId.data());
++        g_free(gKey);
++        return QString();
++    }
++
++    GSettingsSchemaKey *schemaKey = nullptr;
++    schemaKey = g_settings_schema_get_key(mPriv->schema, gKey);
++
++    if (!schemaKey) {
++        qWarning() << QString("can't find int key:%1 in %2" ).arg(key).arg(mPriv->schemaId.data());
++        g_free(gKey);
++        return QString();
++    }
++    g_free(gKey);
++
++    const gchar* gSummary = g_settings_schema_key_get_summary(schemaKey);
++    g_settings_schema_key_unref(schemaKey);
++    return QString(gSummary);
++}
++
++QString UKUIGSettings::getKeyType(const QString &key) const
++{
++    QString ret = "";
++    gchar* gKey = unqtify_name(key);
++    if (!keys().contains(gKey)) {
++        qWarning() << QString("can't find int key:%1 in %2" ).arg(key).arg(mPriv->schemaId.data());
++        g_free(gKey);
++        return QString();
++    }
++    GVariant *cur = g_settings_get_value(mPriv->settings, gKey);
++    ret = g_variant_get_type_string(cur);
++    g_free(gKey);
++    return ret;
++}
+diff --git a/common/UKUIGSettings/ukui-qgsettings.h b/common/UKUIGSettings/ukui-qgsettings.h
+new file mode 100644
+index 0000000..ab048f2
+--- /dev/null
++++ b/common/UKUIGSettings/ukui-qgsettings.h
+@@ -0,0 +1,148 @@
++/* -*- Mode: C++; indent-tabs-mode: nil; tab-width: 4 -*-
++ * -*- coding: utf-8 -*-
++ *
++ * Copyright (C) 2020 KylinSoft Co., Ltd.
++ *
++ * This program is free software: you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License as published by
++ * the Free Software Foundation, either version 3 of the License, or
++ * any later version.
++ *
++ * This program is distributed in the hope that it will be useful,
++ * but WITHOUT ANY WARRANTY; without even the implied warranty of
++ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
++ * GNU General Public License for more details.
++ *
++ * You should have received a copy of the GNU General Public License
++ * along with this program.  If not, see <http://www.gnu.org/licenses/>.
++ */
++#ifndef QGSETTINGS_H
++#define QGSETTINGS_H
++
++#include <QObject>
++#include <QStringList>
++
++/**
++ * gsettings 的 key 必须是小写字符和下划线组成
++ * 此类将所有key转为驼峰方式
++ */
++
++class UKUIGSettings : public QObject
++{
++    Q_OBJECT
++public:
++    /* 根据 schemaId 和 path 创建QGSettings对象 */
++    explicit UKUIGSettings(const QByteArray& schemaId, const QByteArray& path=QByteArray(), QObject *parent = nullptr);
++    ~UKUIGSettings();
++
++    /**
++     * 根据key获取值, key不存在则报错
++     *
++     */
++    QVariant get (const QString& key) const;
++
++    /**
++     * 根据 key 设定值
++     */
++    void set (const QString& key, const QVariant& value);
++
++    /**
++     * 将QGSettings对象更改为'delay-apply'模式。
++     * 在此模式下，对设置的更改不会立即传播到后端，
++     * 而是在本地保存，直到调用apply()。
++     */
++    void delay();
++
++    /**
++     * 应用对设置所做的任何更改。
++     * 这个函数什么都不做，除非设置是在“延迟-应用”模式;
++     * 看到delay ()。在正常情况下，总是立即应用设置。
++     */
++    void apply();
++
++    /**
++     * @brief setEnum
++     * @param key
++     * @param value
++     * 在设置中查找枚举类型的nick以获取值并将其写入键。
++     * 给出一个不包含在架构中的键来进行设置或未将其标记为枚举类型，
++     * 或者将值设为不是该命名类型的有效值是程序员的错误。
++     * 执行写操作后，直接使用g_settings_get_string（）
++     * 访问密钥将返回与值关联的'nick'。
++     */
++    void setEnum(const QString& key,int value);
++
++    /**
++      * 获取存储在key设置中的值，并将其转换为它表示的枚举值。
++      * 为了使用此函数，值的类型必须为字符串，并且必须在模式文件中将其标记为枚举类型。
++      * 给出不包含在设置模式中或未标记为枚举类型的密钥是程序员的错误。
++      * 如果配置数据库中存储的值不是该枚举类型的有效值，则此函数将返回默认值。
++      */
++    int getEnum(const QString& key);
++
++    /**
++     * g_settings_get()字符串数组的便捷变体。
++     * 给出一个key 未指定为的架构中的字符串类型数组是程序员的错误settings 。
++     * return: 一个新分配的，NULL终止的字符串数组，该值存储在key 中settings
++     */
++    char **getStrv(const QString& key);
++
++    /**
++     *
++     */
++    bool trySet (const QString& key, const QVariant& value);
++
++    /**
++     * 获取 key 的列表
++     */
++    QStringList keys() const;
++
++    /**
++     *
++     */
++    QVariantList choices (const QString& key) const;
++
++    /**
++     * 将 key 设为默认值
++     */
++    void reset (const QString& key);
++
++    /**
++     * 根据给定 id 检查是否存在schema
++     */
++    static bool isSchemaInstalled (const QByteArray& schemaId);
++
++    /**
++     * @brief getAllSchemaWithFilter 过滤出所有含关键字的主题
++     * @param filter
++     * @return
++     */
++    static QStringList getAllSchemaWithFilter(const QByteArray & filter);
++    /**
++     * @brief getSummary
++     * @param key
++     * @return 获取 key 对应的 summary
++     */
++
++    QString getSummary(const QString& key) const;
++
++    /**
++     * @brief getKeyType
++     * @param key
++     * @return 获取key的类型，判断类型合适后再设置值。
++     */
++    QString getKeyType(const QString &key) const;
++Q_SIGNALS:
++    /**
++     * key 的值改变时发射信号
++     *
++     */
++    void changed (const QString& key);
++
++private:
++    struct QGSettingsPrivate* mPriv;
++    friend struct QGSettingsPrivate;
++
++};
++
++#endif // QGSETTINGS_H
+diff --git a/common/common.pri b/common/common.pri
+new file mode 100644
+index 0000000..7338074
+--- /dev/null
++++ b/common/common.pri
+@@ -0,0 +1,14 @@
++INCLUDEPATH += -I $$PWD/
++
++HEADERS += \
++    $$PWD/UKUIGSettings/ukui-qgsettings.h   \
++    $$PWD/UKUIGSettings/qconftype.h
++
++
++SOURCES += \
++    $$PWD/UKUIGSettings/ukui-qgsettings.cpp   \
++    $$PWD/UKUIGSettings/qconftype.cpp
++
++PKGCONFIG += gsettings-qt   \
++             glib-2.0 \
++             gio-2.0
+diff --git a/ukui-power-manager-tray/powerwindow.cpp b/ukui-power-manager-tray/powerwindow.cpp
+index e6c981e..9f1494b 100644
+--- a/ukui-power-manager-tray/powerwindow.cpp
++++ b/ukui-power-manager-tray/powerwindow.cpp
+@@ -56,6 +56,7 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
+             setPowerStateLabelForBatteryInfoChanged();
+         }
+     });
++
+     connect(UpmGsettings::self(), &UpmGsettings::styleNameChanged, this, [=](QVariant value) {
+         m_iconButton->setIcon(QIcon::fromTheme(m_iconName));
+     });
+@@ -86,18 +87,23 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
+         this->update();
+     });
+ 
++    m_pPanelGsetings = new UKUIGSettings(PT_PANEL_GSETTINGS);
++    connect(m_pPanelGsetings, SIGNAL(changed(QString)), this , SLOT(onPanelGsettingsChanged(QString)));
++    initPanelSettings();
++
++
+     //监听屏幕改变的信号
+-    connect(QApplication::desktop(), &QDesktopWidget::resized, this, [=]() {
+-        QTimer::singleShot(1000, this, [=]() {
+-            resetWindowPosition();
+-        });
+-    });
+-    connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, [=]() {
+-        resetWindowPosition();
+-    });
+-    connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() {
+-        resetWindowPosition();
+-    });
++    //    connect(QApplication::desktop(), &QDesktopWidget::resized, this, [=]() {
++    //        QTimer::singleShot(1000, this, [=]() {
++    //            resetWindowPosition();
++    //        });
++    //    });
++    //    connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, [=]() {
++    //        resetWindowPosition();
++    //    });
++    //    connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() {
++    //        resetWindowPosition();
++    //    });
+ }
+ 
+ powerwindow::~powerwindow() {}
+@@ -124,7 +130,8 @@ void powerwindow::setWindowProperty()
+ void powerwindow::initUI()
+ {
+     this->setFixedSize(420, 265);
+-
++    m_windowPositionRect.setWidth(this->width());
++    m_windowPositionRect.setHeight(this->height());
+     m_firstwidget = new QWidget(this);
+     m_topwidget   = new QWidget(this);
+     m_lastWidget  = new QWidget(this);
+@@ -411,7 +418,7 @@ void powerwindow::showPowerWindow()
+         resetWindowPosition();
+         KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
+         this->show();
+-        powerwindow::slideWindowByPanelPosition(m_panelPosition);
++        powerwindow::slideWindowByPanelPosition(m_panelSettings[PT_PANEL_POSITION]);
+         this->activateWindow();
+     } else {
+         this->show();
+@@ -419,7 +426,7 @@ void powerwindow::showPowerWindow()
+         kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
+         kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
+         resetWindowPosition();
+-        powerwindow::slideWindowByPanelPosition(m_panelPosition);
++        powerwindow::slideWindowByPanelPosition(m_panelSettings[PT_PANEL_POSITION]);
+     }
+ }
+ 
+@@ -445,56 +452,61 @@ void powerwindow::slideWindowByPanelPosition(int panelPosition)
+ 
+ void powerwindow::resetWindowPosition()
+ {
+-    QVariant value;
+-    int panelSize = 46;
+-    m_panelPosition = panel_bottom;
+-
+-    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_SIZE, value)) {
+-        panelSize = value.toInt();
+-    }
+-    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_POSITION, value)) {
+-        m_panelPosition = value.toInt();
+-    }
+-
+-    QRect availableGeometry = QGuiApplication::screenAt(QCursor::pos())->geometry();
+-    int x = 0;
+-    int y = 0;
+-    int margin = 8;
++    QRect deskRect = getCurrentOutputRect();//screen()->geometry();//QApplication::desktop()->screenGeometry(QApplication::desktop()->screenNumber(QCursor::pos()));
++    qDebug()<<"deskRect"<<deskRect;
++    m_windowPositionRect.setWidth(this->width());
++    m_windowPositionRect.setHeight(this->height());
++    if (m_panelSettings[PT_PANEL_TYPE] == 1) {
++        if (m_panelSettings[PT_PANEL_SETTINGS_POSITION] == 0) {
++            if (QGuiApplication::layoutDirection() == Qt::LayoutDirection::RightToLeft) {
++                m_windowPositionRect.setX(deskRect.left() + (deskRect.width() -
++                                                   m_panelSettings[getCurrentQScreenName()])/2);
++            } else {
++                m_windowPositionRect.setX(deskRect.right() - (deskRect.width() -
++                                                    m_panelSettings[getCurrentQScreenName()])/2 - width());
++            }
++            m_windowPositionRect.setY(deskRect.bottom() - height() - MARGIN - m_panelSettings[PT_PANEL_SIZE]);
+ 
+-    switch (m_panelPosition) {
+-        case PanelPosition::panel_top:
+-            if (true == m_specialLanguage) {
+-                x = availableGeometry.x() + margin;
+-                y = availableGeometry.y() + panelSize + margin;
++        } else if (m_panelSettings[PT_PANEL_SETTINGS_POSITION] == 1)  {
++            if (QGuiApplication::layoutDirection() == Qt::LayoutDirection::RightToLeft) {
++                m_windowPositionRect.setX(deskRect.left() + MARGIN);
+             } else {
+-                x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
+-                y = availableGeometry.y() + panelSize + margin;
++                m_windowPositionRect.setX(deskRect.right() - width() - MARGIN);
+             }
+-            break;
++            m_windowPositionRect.setY(deskRect.top() + MARGIN + m_panelSettings[PT_PANEL_TOP_BAR_SIZE]);
+ 
+-        case PanelPosition::panel_left:
+-            x = availableGeometry.x() + panelSize + margin;
+-            y = availableGeometry.y() + availableGeometry.height() - this->height() - margin;
+-            break;
++        }
++    } else {
++        switch (m_panelSettings[PT_PANEL_POSITION]) {
++        default:
++        case 0:
++            if (QGuiApplication::layoutDirection() == Qt::LayoutDirection::RightToLeft) {
++                 m_windowPositionRect.setX(deskRect.left() + MARGIN);
++            } else {
++                 m_windowPositionRect.setX(deskRect.right() - width() - MARGIN);
++            }
++            m_windowPositionRect.setY(deskRect.bottom() - height() - MARGIN - m_panelSettings[PT_PANEL_SIZE]);
+ 
+-        case PanelPosition::panel_right:
+-            x = availableGeometry.x() + availableGeometry.width() - panelSize - this->width() - margin;
+-            y = availableGeometry.y() + availableGeometry.height() - this->height() - margin;
+             break;
+-
+-        default:
+-            if (true == m_specialLanguage) {
+-                x = availableGeometry.x() + margin;
+-                y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
++        case 1:
++            if (QGuiApplication::layoutDirection() == Qt::LayoutDirection::RightToLeft) {
++                 m_windowPositionRect.setX(deskRect.left() + MARGIN);
+             } else {
+-                x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
+-                y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
++                 m_windowPositionRect.setX(deskRect.right() - width() - MARGIN);
+             }
++            m_windowPositionRect.setY(deskRect.top() + MARGIN + m_panelSettings[PT_PANEL_SIZE]);
+             break;
++        case 2:
++             m_windowPositionRect.setX(deskRect.left() + MARGIN + m_panelSettings[PT_PANEL_SIZE]);
++             m_windowPositionRect.setY(deskRect.bottom() - height() - MARGIN);
++            break;
++        case 3:
++            m_windowPositionRect.setX(deskRect.right() - width() - MARGIN - m_panelSettings[PT_PANEL_SIZE]);
++            m_windowPositionRect.setY(deskRect.bottom() - height() - MARGIN);
++            break;
++        }
+     }
+-
+-    m_windowPositionRect = QRect(x, y, this->width(), this->height());
+-
++    qDebug()<<"m_panelPosition::"<<m_windowPositionRect.x()<<m_windowPositionRect.y()<<m_windowPositionRect.width()<<m_windowPositionRect.height();
+     if (false == m_isWayland) {
+         this->setGeometry(m_windowPositionRect);
+     } else {
+@@ -518,6 +530,11 @@ void powerwindow::sliderValueChanged(int value)
+     }
+ }
+ 
++void powerwindow::onPanelGsettingsChanged(QString key)
++{
++    initPanelSettings(key);
++}
++
+ void powerwindow::setSliderValue()
+ {
+     qDebug() << "ac online state:" << m_acOnlineState;
+@@ -531,6 +548,19 @@ void powerwindow::setSliderValue()
+     }
+ }
+ 
++QRect powerwindow::getCurrentOutputRect()
++{
++    QString currentName = kdk::WindowManager::currentOutputName();
++
++    for(auto &tempScreen: QGuiApplication::screens()) {
++        if (currentName == tempScreen->name()) {
++            return tempScreen->geometry();
++        }
++    }
++
++    return QRect();
++}
++
+ void powerwindow::paintEvent(QPaintEvent *event)
+ {
+     QStyleOption styleOption;
+@@ -575,3 +605,53 @@ bool powerwindow::specialLanguage()
+     }
+     return false;
+ }
++
++void powerwindow::initPanelSettings(QString key)
++{
++    if (m_pPanelGsetings == nullptr) {
++        return;
++    }
++
++    if (key.isEmpty()) {
++        m_panelSettings.insert(PT_PANEL_LAYOUT_DIRECTION,
++                               QGuiApplication::layoutDirection());
++        m_panelSettings.insert(PT_PANEL_TYPE,
++                               m_pPanelGsetings->get(PT_PANEL_TYPE).toInt());
++        m_panelSettings.insert(PT_PANEL_DATA_POSITION,
++                               m_pPanelGsetings->get(PT_PANEL_DATA_POSITION).toInt());
++        m_panelSettings.insert(PT_PANEL_SETTINGS_POSITION,
++                               m_pPanelGsetings->get(PT_PANEL_SETTINGS_POSITION).toInt());
++        m_panelSettings.insert(PT_PANEL_TOP_BAR_SIZE,
++                               m_pPanelGsetings->get(PT_PANEL_TOP_BAR_SIZE).toInt());
++        m_panelSettings.insert(PT_PANEL_SIZE,
++                               m_pPanelGsetings->get(PT_PANEL_SIZE).toInt());
++
++        m_panelSettings.insert(PT_PANEL_POSITION,
++                             m_pPanelGsetings->get(PT_PANEL_POSITION).toInt());
++        QMap<QString,QVariant> qmapStr = m_pPanelGsetings->get(PT_PANEL_LENGTH).value<QMap<QString,QVariant>>();
++
++        QMap<QString, QVariant>::const_iterator it;
++        for (it = qmapStr.constBegin(); it != qmapStr.constEnd(); ++it) {
++            m_panelSettings.insert(it.key(), it.value().toInt());
++        }
++
++    } else {
++        if (!key.compare(PT_PANEL_LENGTH)) {
++            QMap<QString,QVariant> qmapStr = m_pPanelGsetings->get(PT_PANEL_LENGTH).value<QMap<QString,QVariant>>();
++            QMap<QString, QVariant>::const_iterator it;
++            for (it = qmapStr.constBegin(); it != qmapStr.constEnd(); ++it) {
++                m_panelSettings.insert(it.key(), it.value().toInt());
++            }
++        } else {
++            m_panelSettings.insert(key,
++                                   m_pPanelGsetings->get(key).toInt());
++            qDebug()<<"get key.."<<key<< m_pPanelGsetings->get(key);
++        }
++    }
++    qWarning() << m_panelSettings;
++}
++
++QString powerwindow::getCurrentQScreenName()
++{
++    return kdk::WindowManager::currentOutputName();
++}
+diff --git a/ukui-power-manager-tray/powerwindow.h b/ukui-power-manager-tray/powerwindow.h
+index cdaa032..28657fc 100644
+--- a/ukui-power-manager-tray/powerwindow.h
++++ b/ukui-power-manager-tray/powerwindow.h
+@@ -40,10 +40,21 @@
+ #include "divider.h"
+ #include "kwindowsystem.h"
+ #include "customstyle.h"
+-
++#include "UKUIGSettings/ukui-qgsettings.h"
+ #include "upm-gsettings/upm_gsettings.h"
+ #include "upower-dbus/upm_upowerdbus.h"
+ 
++#define PT_PANEL_GSETTINGS              "org.ukui.panel.settings"
++#define PT_PANEL_TYPE                   "paneltype"
++#define PT_PANEL_DATA_POSITION          "dataislandposition"
++#define PT_PANEL_SETTINGS_POSITION      "settingsislandposition"
++#define PT_PANEL_TOP_BAR_SIZE           "topbarsize"
++#define PT_PANEL_SIZE                   "panelsize"
++#define PT_PANEL_LENGTH                 "panellength"
++#define PT_PANEL_LAYOUT_DIRECTION       "layoutDirection"
++#define PT_PANEL_POSITION               "panelposition"
++
++
+ using namespace kdk;
+ 
+ class powerwindow : public QWidget
+@@ -81,8 +92,6 @@ private :
+     int          m_powerPolicyAc;
+     int          m_powerPolicyBattery;
+ 
+-    int          m_panelSize;
+-    int          m_panelPosition;
+     QRect        m_windowPositionRect;
+     double       m_sysFontSize = 10;
+     double       m_transparency = 0.75;
+@@ -111,6 +120,8 @@ private :
+     KSlider      *m_StateSlider;
+     KyLable      *m_settingLabel;
+ 
++    UKUIGSettings *m_pPanelGsetings = nullptr;
++    QMap<QString, uint> m_panelSettings;
+     bool m_specialLanguage;
+ 
+     enum powerPolicy
+@@ -126,20 +137,24 @@ private :
+         panel_left,
+         panel_right
+     };
+-
++    const uint MARGIN = 8;
++private:
+     void initUI();
+     void initPlatformType();
+     void resetWindowPosition();
+     void setWindowProperty();
+     void setSliderValue();
+-
++    QRect getCurrentOutputRect();
+     bool eventFilter(QObject *watched, QEvent *event);
+     void keyPressEvent(QKeyEvent *event);
+ 
+     bool specialLanguage();
++    void initPanelSettings(QString key = "");
++    QString getCurrentQScreenName();
+ 
+ private Q_SLOTS:
+     void sliderValueChanged(int);
++    void onPanelGsettingsChanged(QString key);
+ 
+ protected:
+     void paintEvent(QPaintEvent *event);
+diff --git a/ukui-power-manager-tray/ukui-power-manager-tray.pro b/ukui-power-manager-tray/ukui-power-manager-tray.pro
+index 7b2d9d6..24ad379 100644
+--- a/ukui-power-manager-tray/ukui-power-manager-tray.pro
++++ b/ukui-power-manager-tray/ukui-power-manager-tray.pro
+@@ -37,7 +37,7 @@ TRANSLATIONS+=\
+     translations/ukui-power-manager-tray_fr.ts
+ 
+ QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/tray/translations/
+-
++include(../common/common.pri)
+ # CONFIG += lrelase not work for qt5.6, add those from lrelease.prf for compatibility
+ qtPrepareTool(QMAKE_LRELEASE, lrelease)
+ lrelease.name = lrelease
