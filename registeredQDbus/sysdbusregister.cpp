@@ -20,6 +20,7 @@
 #include <QDebug>
 
 SysdbusRegister::SysdbusRegister()
+: UKUI::ServiceObject(nullptr)
 {
     m_powerConfig = new PowerConfig(this);
 

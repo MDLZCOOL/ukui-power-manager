@@ -1,0 +1,11 @@
+{
+    "services" : [
+        {
+            "name" : "org.ukui.powermanagement",
+            "path" : "/power",
+            "interface" : "org.ukui.powermanagement.interface",
+            "resident" : false,
+            "namespace" : "default"
+        }
+    ]
+}
