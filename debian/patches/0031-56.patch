@@ -1,0 +1,213 @@
+From: =?utf-8?b?5rGf5bed5pyX5pyI?= <seolaeo@foxmail.com>
+Date: Wed, 25 Dec 2024 09:44:52 +0000
+Subject: =?utf-8?b?ITU2IOWinuWKoOacjeWKoeaPkuS7tuWMlumAgumFjeWKn+iDvSBNZXJn?=
+ =?utf-8?b?ZSBwdWxsIHJlcXVlc3QgITU2IGZyb20gZG9uZ3l1L2h1YW5naGUxMTE=?=
+
+---
+ registeredQDbus/conf/org.ukui.powermanagement.conf   |  7 +++++++
+ .../conf/org.ukui.powermanagement.service            |  2 +-
+ registeredQDbus/metadata.json                        | 11 +++++++++++
+ registeredQDbus/powerservice.cpp                     | 17 +++++++++++++++++
+ registeredQDbus/powerservice.h                       | 17 +++++++++++++++++
+ registeredQDbus/registeredQDbus.pro                  | 20 ++++++++++++--------
+ registeredQDbus/sysdbusregister.cpp                  |  1 +
+ registeredQDbus/sysdbusregister.h                    |  3 ++-
+ 8 files changed, 68 insertions(+), 10 deletions(-)
+ create mode 100644 registeredQDbus/metadata.json
+ create mode 100644 registeredQDbus/powerservice.cpp
+ create mode 100644 registeredQDbus/powerservice.h
+
+diff --git a/registeredQDbus/conf/org.ukui.powermanagement.conf b/registeredQDbus/conf/org.ukui.powermanagement.conf
+index 80e2c92..ccdbb66 100644
+--- a/registeredQDbus/conf/org.ukui.powermanagement.conf
++++ b/registeredQDbus/conf/org.ukui.powermanagement.conf
+@@ -7,9 +7,16 @@
+     <!-- Only root can own the service -->
+     <policy user="root">
+         <allow own="org.ukui.powermanagement"/>
++        <allow send_destination="org.ukui.powermanagement"/>
+         <allow send_interface="org.ukui.powermanagement.interface"/>
+     </policy>
+     
++    <!-- Power group permissions -->
++    <policy group="power">
++        <allow own="org.ukui.powermanagement"/>
++        <allow send_destination="org.ukui.powermanagement"/>
++        <allow send_interface="org.ukui.powermanagement.interface"/>
++    </policy>
+     <!-- Allow anyone to invoke methods on the interfaces -->
+     <policy context="default">
+         <allow send_destination="org.ukui.powermanagement" 
+diff --git a/registeredQDbus/conf/org.ukui.powermanagement.service b/registeredQDbus/conf/org.ukui.powermanagement.service
+index 011d100..5f10817 100644
+--- a/registeredQDbus/conf/org.ukui.powermanagement.service
++++ b/registeredQDbus/conf/org.ukui.powermanagement.service
+@@ -1,4 +1,4 @@
+ [D-BUS Service]
+ Name=org.ukui.powermanagement
+-Exec=/usr/bin/ukui-powermanagement-service
++Exec=/usr/bin/register-ukui-system-service /usr/libexec/ukui-services/system/libukui-powermanagement-service.so
+ User=root
+diff --git a/registeredQDbus/metadata.json b/registeredQDbus/metadata.json
+new file mode 100644
+index 0000000..9006474
+--- /dev/null
++++ b/registeredQDbus/metadata.json
+@@ -0,0 +1,11 @@
++{
++    "services" : [
++        {
++            "name" : "org.ukui.powermanagement",
++            "path" : "/power",
++            "interface" : "org.ukui.powermanagement.interface",
++            "resident" : false,
++            "namespace" : "default"
++        }
++    ]
++}
+\ No newline at end of file
+diff --git a/registeredQDbus/powerservice.cpp b/registeredQDbus/powerservice.cpp
+new file mode 100644
+index 0000000..919b830
+--- /dev/null
++++ b/registeredQDbus/powerservice.cpp
+@@ -0,0 +1,17 @@
++#include "powerservice.h" 
++#include "sysdbusregister.h"
++#include <ukui-service-interface/serviceobject.h>
++
++PowerService::PowerService(QObject *parent) 
++    : UKUI::ServiceInterface(), QObject{parent}
++{
++}
++
++QList<UKUI::ServiceObject *> PowerService::getServiceObjects()
++{
++    auto instance = new SysdbusRegister;
++    QList<UKUI::ServiceObject *> services;
++    
++    services << instance;
++    return services;
++}
+diff --git a/registeredQDbus/powerservice.h b/registeredQDbus/powerservice.h
+new file mode 100644
+index 0000000..37b4ef4
+--- /dev/null
++++ b/registeredQDbus/powerservice.h
+@@ -0,0 +1,17 @@
++#ifndef POWERSERVICE_H
++#define POWERSERVICE_H
++
++#include <QObject>
++#include <ukui-service-interface/serviceinterface.h>
++
++class PowerService : public QObject, public UKUI::ServiceInterface
++{
++    Q_OBJECT
++    Q_PLUGIN_METADATA(IID UKUIServicePluginInterface_iid FILE "metadata.json")
++    Q_INTERFACES(UKUI::ServiceInterface)
++public:
++    explicit PowerService(QObject *parent = nullptr);
++    QList<UKUI::ServiceObject *> getServiceObjects();
++};
++
++#endif // POWERSERVICE_H
+diff --git a/registeredQDbus/registeredQDbus.pro b/registeredQDbus/registeredQDbus.pro
+index c321d5d..da776b8 100644
+--- a/registeredQDbus/registeredQDbus.pro
++++ b/registeredQDbus/registeredQDbus.pro
+@@ -3,12 +3,12 @@ QT       -= gui
+ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
+ 
+ TARGET = ukui-powermanagement-service
+-TEMPLATE = app
++TEMPLATE = lib
+ 
+-CONFIG += console c++11 link_pkgconfig
++CONFIG += console c++11 link_pkgconfig plugin
+ CONFIG -= app_bundle
+-
+-LIBS += -lukui-log4qt -lpci
++ 
++LIBS += -lukui-log4qt -lpci -lukuiserviceinterface
+ 
+ DESTDIR = .
+ INCLUDEPATH += .
+@@ -19,7 +19,7 @@ inst2.files += conf/org.ukui.powermanagement.conf
+ inst2.path = /etc/dbus-1/system.d/
+ 
+ target.source += $$TARGET
+-target.path = /usr/bin
++target.path = /usr/libexec/ukui-services/system
+ INSTALLS += \
+     target \
+     inst1 \
+@@ -34,6 +34,9 @@ upmHardwareExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-hardware-ext
+ 
+ INSTALLS += upmHardwareGlobalConf upmHardwareExtendConf
+ 
++DISTFILES += \
++    metadata.json
++
+ HEADERS += \
+     brightness-control/brightnessnode.h \
+     common.h \
+@@ -49,7 +52,8 @@ HEADERS += \
+     dev-power-control/pcidevice.h \
+     dev-power-control/satadevice.h \
+     upmcommonfile.h \
+-    upmcustomhardwareconfig.h
++    upmcustomhardwareconfig.h\
++    powerservice.h
+ 
+ SOURCES += \
+     brightness-control/brightnessnode.cpp \
+@@ -58,7 +62,6 @@ SOURCES += \
+     cpu-control/upmcpuoccupy.cpp \
+     dev-power-control/devpowercontrol.cpp \
+     hardware-power-control/hardwarepowercontrol.cpp \
+-    main.cpp \
+     powerconfig.cpp \
+     sysdbusregister.cpp \
+     dev-power-control/devicepowerinfo.cpp \
+@@ -66,5 +69,6 @@ SOURCES += \
+     dev-power-control/pcidevice.cpp \
+     dev-power-control/satadevice.cpp \
+     upmcommonfile.cpp \
+-    upmcustomhardwareconfig.cpp
++    upmcustomhardwareconfig.cpp\
++    powerservice.cpp
+ 
+diff --git a/registeredQDbus/sysdbusregister.cpp b/registeredQDbus/sysdbusregister.cpp
+index c58341d..353a1ff 100644
+--- a/registeredQDbus/sysdbusregister.cpp
++++ b/registeredQDbus/sysdbusregister.cpp
+@@ -20,6 +20,7 @@
+ #include <QDebug>
+ 
+ SysdbusRegister::SysdbusRegister()
++: UKUI::ServiceObject(nullptr)
+ {
+     m_powerConfig = new PowerConfig(this);
+ 
+diff --git a/registeredQDbus/sysdbusregister.h b/registeredQDbus/sysdbusregister.h
+index 2c58e5c..ec9deb4 100644
+--- a/registeredQDbus/sysdbusregister.h
++++ b/registeredQDbus/sysdbusregister.h
+@@ -18,6 +18,7 @@
+ #define SYSDBUSREGISTER_H
+ 
+ #include <QObject>
++#include <ukui-service-interface/serviceobject.h>
+ #include <QCoreApplication>
+ #include <QProcess>
+ #include <QFile>
+@@ -39,7 +40,7 @@
+ 
+ #define DEFAULE_BRIGHTNESS_PERCNET      66
+ 
+-class SysdbusRegister : public QObject
++class SysdbusRegister : public UKUI::ServiceObject
+ {
+     Q_OBJECT
+     Q_CLASSINFO("D-Bus Interface", "org.ukui.powermanagement.interface")
