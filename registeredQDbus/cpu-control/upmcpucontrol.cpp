@@ -173,10 +173,9 @@ void UpmCpuControl::setCustomedMode(int cpuPolicy)
 
     for (int cpuCoreNum = 0; cpuCoreNum < m_cpuCoreNum; ++cpuCoreNum) {
         setCpuCoreOnlineState(cpuCoreNum, cpu_core_online);
-        m_allCpuCoreInfo[cpuCoreNum]->setCorePolicy(cpuPolicy);//先设置模式然后再设置频率，否则频率会被模式修改。
+        m_allCpuCoreInfo[cpuCoreNum]->setCorePolicy(mode);//先设置模式然后再设置频率，否则频率会被模式修改。
         setCoreMaxFreq(cpuCoreNum,maxFreq.toInt());
         setCoreMinFreq(cpuCoreNum,minFreq.toInt());
-
     }
 }
 

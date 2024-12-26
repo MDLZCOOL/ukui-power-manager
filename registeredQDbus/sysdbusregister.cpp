@@ -117,6 +117,11 @@ void SysdbusRegister::SetBrightnessPercent(const int percent)
     m_brightnessNode->setBrightnessPercent(percent);
 }
 
+QString SysdbusRegister::resetBrightness()
+{
+    m_brightnessNode->resetBrightness();
+}
+
 int SysdbusRegister::GetBrightnessPercent()
 {
     return m_brightnessNode->getBrightnessPercent();

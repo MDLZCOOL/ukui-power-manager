@@ -114,6 +114,7 @@ int UpmCustomDefaultGsettings::getCustomDefaultCpuPolicyBattery()
                                           UPM_KEY_BALANCE_MODE_BOARD_NAME)) {
         return power_policy_balance;
     }
+
     if (true == getGlobalCpuDefaultPolicy(UPM_GROUP_DEFAULT_POLICY_BATTERY,
                                           UPM_KEY_POWERSAVE_MODE_BOARD_NAME)) {
         return power_policy_powersave;
