@@ -80,18 +80,36 @@ void UpmCpuControl::initBalanceModeLimitCpuFreq()
 void UpmCpuControl::initCustomedModeCpuFreq()
 {
     QString config;
+    bool ret = false;
     if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
                 UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ, config)) {
-        if (1 == config.toInt()) {
-            this->setProperty(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data(),true);
-        } else {
-            qDebug()<<"customed config error!...";
+        m_customedFreqMode = config.toInt();
+        if (m_customedFreqMode < 0 || m_customedFreqMode > 2) {
+            qDebug()<<"read error config  of custmoed...";
+            m_customedFreqMode = 0;
             return;
         }
     } else {
-        qDebug()<<"need config custmoed...";
+        qDebug()<<"need't config custmoed...";
         return;
     }
+
+    if (m_customedFreqMode == 1) {
+        ret = initCustomedMaxMinModeCpuFreq();
+    } else {
+        ret = initCustomedSetSpeedModeCpuFreq();
+    }
+
+    if (false == ret) {
+        m_customedFreqMode = 0;
+    }
+
+    initAcWatcher();
+}
+
+bool UpmCpuControl::initCustomedMaxMinModeCpuFreq()
+{
+    QString config;
 
     for (int i = 0; i < m_customedCpuFreqList.size(); ++i) {
         for (int j = 0; j < m_customedCpuFreqList[i].size(); ++j) {
@@ -103,13 +121,15 @@ void UpmCpuControl::initCustomedModeCpuFreq()
                             if(!m_allCpuCoreInfo[0]->getAllAvailableFreq().contains(config)) {
                                 this->setProperty(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data(),false);
                                 qDebug()<<"can;t find" << config << "in" << m_allCpuCoreInfo[0]->getAllAvailableFreq();
-                                return;
+                                m_customedFreqMode = 0;
+                                return false;
                             }
                        } else {
                            if(!m_allCpuCoreInfo[0]->getAllAvailableGovernors().contains(config)) {
                                this->setProperty(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data(),false);
                                qDebug()<<"can;t find" << config << "in" << m_allCpuCoreInfo[0]->getAllAvailableGovernors();
-                               return;
+                               m_customedFreqMode = 0;
+                               return false;
                            }
                        }
                 } else {
@@ -118,8 +138,41 @@ void UpmCpuControl::initCustomedModeCpuFreq()
             }
         }
     }
+    return true;
+}
 
-    initAcWatcher();
+bool UpmCpuControl::initCustomedSetSpeedModeCpuFreq()
+{
+    QString config;
+    qDebug() << __FUNCTION__;
+    for (int i = 0; i < m_customedSetSpeedCpuFreqList.size(); ++i) {
+        for (int j = 0; j < m_customedSetSpeedCpuFreqList[i].size(); ++j) {
+            for (const QString &str : m_customedSetSpeedCpuFreqList[i][j]) {
+                if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
+                            str, config)) {
+                        this->setProperty(str.toLatin1().data(), config);
+                         qDebug() << "get" << str << ":" << config;
+                       if (str.contains("freq",Qt::CaseInsensitive)) {
+                            if(!m_allCpuCoreInfo[0]->getAllAvailableFreq().contains(config)) {
+                                this->setProperty(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data(),false);
+                                qDebug()<<"can;t find" << config << "in" << m_allCpuCoreInfo[0]->getAllAvailableFreq();
+                                m_customedFreqMode = 0;
+                                return false;
+                            }
+                       } else {
+                           if(!m_allCpuCoreInfo[0]->getAllAvailableGovernors().contains(config)) {
+                               this->setProperty(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data(),false);
+                               qDebug()<<"can;t find" << config << "in" << m_allCpuCoreInfo[0]->getAllAvailableGovernors();
+                               return false;
+                           }
+                       }
+                } else {
+                    qDebug()<<i<<j<<"--read error--"<<str<<config;
+                }
+            }
+        }
+    }
+    return true;
 }
 
 void UpmCpuControl::initAutoSwitchCpuCore()
@@ -184,9 +237,7 @@ void UpmCpuControl::setCustomedMode(int cpuPolicy)
 {
     static int lastacState = -1;
     static int lastPolicy = -1;
-    QString maxFreq;
-    QString minFreq;
-    QString mode;
+
 
     if (lastacState == m_onBattery && lastPolicy == cpuPolicy) {
         return;
@@ -195,10 +246,26 @@ void UpmCpuControl::setCustomedMode(int cpuPolicy)
     lastacState = m_onBattery;
     lastPolicy = cpuPolicy;
 
+    if (m_customedFreqMode == 1) {
+        setCustomedModeMaxMin(cpuPolicy);
+    } else {
+        setCustomedModeSetSpeed(cpuPolicy);
+    }
+
+}
+
+void UpmCpuControl::setCustomedModeMaxMin(int cpuPolicy)
+{
+    QString minFreq;
+    QString mode;
+    QString maxFreq;
+
+    //取出string
     maxFreq = m_customedCpuFreqList[m_onBattery][cpuPolicy][0];
     minFreq = m_customedCpuFreqList[m_onBattery][cpuPolicy][1];
     mode = m_customedCpuFreqList[m_onBattery][cpuPolicy][2];
 
+    //通过strings取出对应的值，值已经写入到property中
     maxFreq = this->property(maxFreq.toLatin1().data()).toString();
     minFreq = this->property(minFreq.toLatin1().data()).toString();
     mode = this->property(mode.toLatin1().data()).toString();
@@ -208,6 +275,26 @@ void UpmCpuControl::setCustomedMode(int cpuPolicy)
         m_allCpuCoreInfo[cpuCoreNum]->setCorePolicy(mode);//先设置模式然后再设置频率，否则频率会被模式修改。
         setCoreMaxFreq(cpuCoreNum,maxFreq.toInt());
         setCoreMinFreq(cpuCoreNum,minFreq.toInt());
+    }
+}
+
+void UpmCpuControl::setCustomedModeSetSpeed(int cpuPolicy)
+{
+    QString setFreq;
+    QString mode;
+
+    //取出string
+    setFreq = m_customedCpuFreqList[m_onBattery][cpuPolicy][0];
+    mode = m_customedCpuFreqList[m_onBattery][cpuPolicy][1];
+
+    //通过strings取出对应的值，值已经写入到property中
+    setFreq = this->property(setFreq.toLatin1().data()).toString();
+    mode = this->property(mode.toLatin1().data()).toString();
+
+    for (int cpuCoreNum = 0; cpuCoreNum < m_cpuCoreNum; ++cpuCoreNum) {
+        setCpuCoreOnlineState(cpuCoreNum, cpu_core_online);
+        m_allCpuCoreInfo[cpuCoreNum]->setCorePolicy(mode);//先设置模式然后再设置频率，否则频率会被模式修改。
+        setUserSetSpeed(cpuCoreNum, setFreq.toInt());
     }
 }
 
@@ -248,6 +335,14 @@ void UpmCpuControl::setCoreMinFreq(int cpuCoreId, int cpuFrequency)
     m_allCpuCoreInfo[cpuCoreId]->setCoreMaxFreq(cpuFrequency);
 }
 
+void UpmCpuControl::setUserSetSpeed(int cpuCoreId, int cpuFrequency)
+{
+    if (cpuCoreId >= m_cpuCoreNum) {
+        return ;
+    }
+    m_allCpuCoreInfo[cpuCoreId]->setUserSetSpeed(cpuFrequency);
+}
+
 int UpmCpuControl::getDefaultCoreMaxFreq(int cpuCoreId)
 {
     return m_allCpuCoreInfo[cpuCoreId]->getDefaultCoreMaxFreq();
@@ -270,7 +365,7 @@ void UpmCpuControl::setAllCorePolicy(int cpuPolicy)
     m_cpuPolicy = cpuPolicy;
     m_cpuOccupy->stopCalcCpuOccupy();
 
-    if (this->property(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data()).toBool()) {
+    if (m_customedFreqMode > 0) {
         setCustomedMode(cpuPolicy);
         qDebug() << "use customed config.";
         return;
