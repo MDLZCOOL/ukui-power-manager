@@ -7,4 +7,5 @@ SUBDIRS = \
     PowerManagementDaemon  \
     ukui-power-manager-tray \
     plugin-power \
+    tests
 
