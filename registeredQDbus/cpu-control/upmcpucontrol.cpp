@@ -93,7 +93,7 @@ void UpmCpuControl::initCustomedModeCpuFreq()
         qDebug()<<"need't config custmoed...";
         return;
     }
-
+    qDebug()<<"m_customedFreqMode"<<m_customedFreqMode;
     if (m_customedFreqMode == 1) {
         ret = initCustomedMaxMinModeCpuFreq();
     } else {
@@ -116,22 +116,17 @@ bool UpmCpuControl::initCustomedMaxMinModeCpuFreq()
             for (const QString &str : m_customedCpuFreqList[i][j]) {
                 if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
                             str, config)) {
-                        this->setProperty(str.toLatin1().data(), config);
                        if (str.contains("freq",Qt::CaseInsensitive)) {
                             if(!m_allCpuCoreInfo[0]->getAllAvailableFreq().contains(config)) {
-                                this->setProperty(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data(),false);
                                 qDebug()<<"can;t find" << config << "in" << m_allCpuCoreInfo[0]->getAllAvailableFreq();
-                                m_customedFreqMode = 0;
-                                return false;
                             }
                        } else {
                            if(!m_allCpuCoreInfo[0]->getAllAvailableGovernors().contains(config)) {
-                               this->setProperty(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data(),false);
-                               qDebug()<<"can;t find" << config << "in" << m_allCpuCoreInfo[0]->getAllAvailableGovernors();
-                               m_customedFreqMode = 0;
+                               qDebug()<<"can't find" << config << "in" << m_allCpuCoreInfo[0]->getAllAvailableGovernors();
                                return false;
                            }
                        }
+                       this->setProperty(str.toLatin1().data(), config);
                 } else {
                     qDebug()<<i<<j<<"--read error--"<<str<<config;
                 }
@@ -150,22 +145,18 @@ bool UpmCpuControl::initCustomedSetSpeedModeCpuFreq()
             for (const QString &str : m_customedSetSpeedCpuFreqList[i][j]) {
                 if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
                             str, config)) {
-                        this->setProperty(str.toLatin1().data(), config);
                          qDebug() << "get" << str << ":" << config;
                        if (str.contains("freq",Qt::CaseInsensitive)) {
                             if(!m_allCpuCoreInfo[0]->getAllAvailableFreq().contains(config)) {
-                                this->setProperty(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data(),false);
                                 qDebug()<<"can;t find" << config << "in" << m_allCpuCoreInfo[0]->getAllAvailableFreq();
-                                m_customedFreqMode = 0;
-                                return false;
                             }
                        } else {
                            if(!m_allCpuCoreInfo[0]->getAllAvailableGovernors().contains(config)) {
                                this->setProperty(QString(UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ).toLatin1().data(),false);
-                               qDebug()<<"can;t find" << config << "in" << m_allCpuCoreInfo[0]->getAllAvailableGovernors();
                                return false;
                            }
                        }
+                       this->setProperty(str.toLatin1().data(), config);
                 } else {
                     qDebug()<<i<<j<<"--read error--"<<str<<config;
                 }
@@ -284,8 +275,8 @@ void UpmCpuControl::setCustomedModeSetSpeed(int cpuPolicy)
     QString mode;
 
     //取出string
-    setFreq = m_customedCpuFreqList[m_onBattery][cpuPolicy][0];
-    mode = m_customedCpuFreqList[m_onBattery][cpuPolicy][1];
+    setFreq = m_customedSetSpeedCpuFreqList[m_onBattery][cpuPolicy][0];
+    mode = m_customedSetSpeedCpuFreqList[m_onBattery][cpuPolicy][1];
 
     //通过strings取出对应的值，值已经写入到property中
     setFreq = this->property(setFreq.toLatin1().data()).toString();

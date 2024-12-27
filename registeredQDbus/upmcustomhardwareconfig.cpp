@@ -209,7 +209,7 @@ bool UpmCustomHardwareConfig::readConfig(QSettings *settings,
     settings->beginGroup(group);
     value = settings->value(key, UPM_NO_THIS_KEY);
     settings->endGroup();
-
+    qDebug() << "READ" << key << group << value;
     if (UPM_NO_THIS_KEY == value.toString()) {
         return false;
     }
