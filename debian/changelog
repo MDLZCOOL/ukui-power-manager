@@ -1,3 +1,12 @@
+ukui-power-manager (4.10.0.0-ok1.34k1.0) v11-2503; urgency=medium
+
+  * BUG： 无
+  * 需求号：#382641 完成ukui-power-manager单元测试工作
+  * 其他改动说明：添加test目录，完成单元测试工作
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Fri, 27 Dec 2024 14:44:03 +0800
+
 ukui-power-manager (4.10.0.0-ok1.34k0.2) v11-2503; urgency=medium
 
   * BUG： #292437 【电源管理】插入电源，不显示电池节电计划
