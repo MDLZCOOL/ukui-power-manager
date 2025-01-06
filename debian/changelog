@@ -1,3 +1,12 @@
+ukui-power-manager (4.10.0.0-ok1.34k1.1) v11-2503; urgency=medium
+
+  * BUG： #292171 去除冰冻模式
+  * 需求号：无
+  * 其他改动说明：
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Mon, 06 Jan 2025 16:36:29 +0800
+
 ukui-power-manager (4.10.0.0-ok1.34k1.0) v11-2503; urgency=medium
 
   * BUG： 无
