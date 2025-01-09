@@ -24,7 +24,8 @@ Build-Depends: debhelper-compat (= 12),
                libukcc-dev,
                libkysdk-waylandhelper-dev(>= 1.2.0kylin2),
                libpci-dev,
-               libkysdk-soundeffects-dev
+               libkysdk-soundeffects-dev,
+	       libukui-service-interface-dev
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
 Homepage: http://www.ukui.org/
