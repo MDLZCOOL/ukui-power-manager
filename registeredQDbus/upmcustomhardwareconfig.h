@@ -42,10 +42,27 @@
 #define UPM_KEY_EXTEND_POWERSAVE_IDEL_RESERVE_CPU0        QStringLiteral("powersaveIdleReserveCpu0")
 
 
-/*定制状态 AC start*/
+/*定制状态*/
 //AC start
 //是否定制频率
 #define UPM_KEY_EXTEND_CUSTOMED_CPU_FREQ         QStringLiteral("CustomedCpuFreq")
+
+
+//电源定制性能设置值
+#define UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_FREQ_AC         QStringLiteral("customedPerformanceFreqAc")
+//电源定制平衡设置值
+#define UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_FREQ_AC         QStringLiteral("customedBalanceFreqAc")
+//电源定制节能设置值
+#define UPM_KEY_EXTEND_CUSTOMED_SAVE_MODE_FREQ_AC         QStringLiteral("customedPowerSaveFreqAc")
+
+//电池定制性能设置值
+#define UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_FREQ_DC         QStringLiteral("customedPerformanceFreqDc")
+//电池定制平衡设置值
+#define UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_FREQ_DC         QStringLiteral("customedBalanceFreqDc")
+//电池定制节能设置值
+#define UPM_KEY_EXTEND_CUSTOMED_SAVE_MODE_FREQ_DC         QStringLiteral("customedPowerSaveFreqDc")
+
+
 //定制平衡最大值
 #define UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_MAX_FREQ_AC         QStringLiteral("customedBalanceMaxFreqAc")
 //定制平衡最小值

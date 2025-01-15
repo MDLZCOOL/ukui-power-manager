@@ -28,6 +28,8 @@
 #define CPU_SCALING_MAX_FREQ               "scaling_max_freq"
 #define CPU_SCALING_MIN_FREQ               "scaling_min_freq"
 
+#define CPU_SCALING_SETSPEED               "scaling_setspeed"
+
 #define CPU_AVAILABLE_FREQ                  "scaling_available_frequencies"
 #define CPU_AVAILABLE_GOVERNORS             "scaling_available_governors"
 enum cpu_core_online_state
@@ -53,7 +55,7 @@ public:
     int getDefaultCoreMaxFreq();
     void setDefaultCoreMaxFreq();
 
-
+    void setUserSetSpeed(int cpuFrequency);
     QString getCpuCorePolicy();
 
     QStringList getAllAvailableFreq();

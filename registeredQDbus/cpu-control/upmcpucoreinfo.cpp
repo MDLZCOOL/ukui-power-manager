@@ -142,6 +142,20 @@ void UpmCpuCoreInfo::setDefaultCoreMaxFreq()
                          CPU_SCALING_MAX_FREQ, QString::number(m_defaultMaxFreq));
 }
 
+void UpmCpuCoreInfo::setUserSetSpeed(int cpuFrequency)
+{
+    if (cpuFrequency > m_defaultMaxFreq) {
+        UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
+                             CPU_SCALING_SETSPEED, QString::number(m_defaultMaxFreq));
+    } else if (cpuFrequency < m_defaultMinFreq) {
+        UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
+                             CPU_SCALING_SETSPEED, QString::number(m_defaultMinFreq));
+    } else {
+        UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
+                             CPU_SCALING_SETSPEED, QString::number(cpuFrequency));
+    }
+}
+
 QString UpmCpuCoreInfo::getCpuCorePolicy()
 {
     QString result;
