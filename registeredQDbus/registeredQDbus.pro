@@ -24,12 +24,14 @@ target.path = /usr/libexec/ukui-services/system
 INSTALLS += \
     target \
     inst1 \
-    inst2 \
+    inst2
 
 upmHardwareGlobalConf.files += conf/upm-hardware-global.conf
 upmHardwareGlobalConf.path = /usr/share/ukui/ukui-power-manager/
 
 upmHardwareExtendConf.files += conf/extend-config/Lenovo.config
+upmHardwareExtendConf.files += conf/extend-config/hp.config
+upmHardwareExtendConf.files += conf/extend-config/Inspur.config
 upmHardwareExtendConf.files += conf/extend-config/bxc.config
 upmHardwareExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/
 
