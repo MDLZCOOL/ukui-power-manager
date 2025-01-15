@@ -75,7 +75,7 @@ public slots:
     Q_SCRIPTABLE int GetBrightnessPercent();
     Q_SCRIPTABLE int GetMaxBrightness();
     Q_SCRIPTABLE void SetReduceBacklightSwitch(const bool);
-
+    Q_SCRIPTABLE QString resetBrightness();
     Q_SCRIPTABLE int GetCpuPolicy();
     Q_SCRIPTABLE void SetPcPolicy(const int);
     Q_SCRIPTABLE void SetCpuPolicy(const int);

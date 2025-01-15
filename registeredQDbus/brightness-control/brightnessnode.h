@@ -22,7 +22,7 @@
 #include "../upmcustomhardwareconfig.h"
 
 #define BRIGHTNESS_NODE_PATH "/sys/class/backlight/"
-#define RESERVE_BRIGHTNESS_PERCENT    3
+#define RESERVE_BRIGHTNESS_PERCENT    0.1
 
 class BrightnessNode : public QObject
 {
@@ -36,7 +36,6 @@ private:
     int m_maxbrightness;
     int m_effectiveMaxbrightness;
     int m_brightnessPercent = 0;
-
     QStringList m_nodeDirs;
     QString m_effectiveNodePath;
 
@@ -50,10 +49,11 @@ private:
 
 public:
     bool canSetBrightness();
-    void setBrightnessPercent(int);
+    void setBrightnessPercent(uint);
     int getBrightnessPercent();
     int getMaxBrightness();
     void setReduceMaxBrightness(bool);
+    void resetBrightness();
 };
 
 #endif // BRIGHTNESSNODE_H
