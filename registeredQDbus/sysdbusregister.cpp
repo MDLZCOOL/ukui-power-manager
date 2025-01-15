@@ -145,9 +145,7 @@ int SysdbusRegister::GetCpuPolicy()
 void SysdbusRegister::SetPcPolicy(const int policy)
 {
     m_cpuPolicy = policy;
-    if (false == m_isPanguM900) {
-        m_upmCpuControl->setAllCorePolicy(policy);
-    }
+    m_upmCpuControl->setAllCorePolicy(policy);
 
     m_hardwarePowerControl->setGpuFrequencyMode(policy);
     m_hardwarePowerControl->setAudioMode(policy);
