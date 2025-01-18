@@ -283,7 +283,7 @@ void UpmCpuControl::setCoreMinFreq(int cpuCoreId, int cpuFrequency)
     if (cpuCoreId >= m_cpuCoreNum) {
         return ;
     }
-    m_allCpuCoreInfo[cpuCoreId]->setCoreMaxFreq(cpuFrequency);
+    m_allCpuCoreInfo[cpuCoreId]->setCoreMinFreq(cpuFrequency);
 }
 
 void UpmCpuControl::setUserSetSpeed(int cpuCoreId, int cpuFrequency)
