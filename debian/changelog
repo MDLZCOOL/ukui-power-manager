@@ -1,3 +1,12 @@
+ukui-power-manager (4.10.0.0-ok1.34k1.2) v11-2503; urgency=medium
+
+  * BUG： 无
+  * 需求号：无
+  * 其他改动说明：将单元测试从主项目中剔除
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Tue, 14 Jan 2025 15:57:41 +0800
+
 ukui-power-manager (4.10.0.0-ok1.34k1.1) v11-2503; urgency=medium
 
   * BUG： #292171 去除冰冻模式
