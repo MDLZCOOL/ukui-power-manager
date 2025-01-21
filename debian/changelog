@@ -1,3 +1,12 @@
+ukui-power-manager (4.10.0.0-ok1.34k1.3) v11-2503; urgency=medium
+
+  * BUG： #292819 电量即将耗尽弹窗提示位置和格式不正确
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Tue, 21 Jan 2025 16:23:39 +0800
+
 ukui-power-manager (4.10.0.0-ok1.34k1.2) v11-2503; urgency=medium
 
   * BUG： 无
