@@ -1,3 +1,12 @@
+ukui-power-manager (4.10.0.0-ok1.34k1.4) v11-2503; urgency=medium
+
+  * BUG： 无
+  * 需求号：无
+  * 其他改动说明：添加test目录，完成单元测试工作,将单元测试覆盖率提升到70%，feat:电源管理白盒测试->70%（task:382641）
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Wed, 22 Jan 2025 15:55:07 +0800
+
 ukui-power-manager (4.10.0.0-ok1.34k1.3) v11-2503; urgency=medium
 
   * BUG： #292819 电量即将耗尽弹窗提示位置和格式不正确
