@@ -1,3 +1,12 @@
+ukui-power-manager (4.10.0.0-ok1.34k2.0) v11-2503; urgency=medium
+
+  * BUG： 无
+  * 需求号：#419601 使用SDK提供的ui控件替换控制面板提供的ui控件
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Mon, 10 Feb 2025 11:45:15 +0800
+
 ukui-power-manager (4.10.0.0-ok1.34k1.4) v11-2503; urgency=medium
 
   * BUG： 无
