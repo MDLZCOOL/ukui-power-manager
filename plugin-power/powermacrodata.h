@@ -27,8 +27,6 @@
 
 #define FIXES 60
 
-#define STYLE_FONT_SCHEMA     "org.ukui.style"
-
 #define PROC_MANAGER             "org.ukui.process-manager"
 #define RESOURCE_LIMIT_ENABLED   "resourceLimitEnabled"
 
