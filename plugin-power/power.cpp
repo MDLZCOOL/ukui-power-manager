@@ -49,37 +49,42 @@ QWidget * Power::pluginUi()
         m_pluginWidget = new QWidget;
         m_pluginWidget->setAttribute(Qt::WA_DeleteOnClose);
 
-        const QByteArray styleID(STYLE_FONT_SCHEMA);
+        //检查电源管理的基本功能
         const QByteArray powerManagerID(POWER_MANAGER_SETTINGS);
+        if(!QGSettings::isSchemaInstalled(powerManagerID)) {
+            qWarning() << "Power managerment schema not  installed";
+            return m_pluginWidget;
+        }
+        m_powerManagerSettings = new QGSettings(powerManagerID, QByteArray(), this);
+
+        //检查锁屏功能
         const QByteArray sessionID(SCREENSAVER_SCHEMA);
-        const QByteArray procID(PROC_MANAGER);
-        const QByteArray softFreezeModeID(SOFT_FREEZE_MODE);
-        if (QGSettings::isSchemaInstalled(powerManagerID) && QGSettings::isSchemaInstalled(styleID)
-        && QGSettings::isSchemaInstalled(sessionID) && QGSettings::isSchemaInstalled(procID)
-        && QGSettings::isSchemaInstalled(softFreezeModeID)) {
-            m_powerManagerSettings = new QGSettings(powerManagerID, QByteArray(), this);
-            m_styleSettings = new QGSettings(styleID, QByteArray(), this);
+        bool hasSessionSchema = QGSettings::isSchemaInstalled(sessionID);
+        if(hasSessionSchema) {
             m_screenSettings = new QGSettings(sessionID, QByteArray(), this);
+        }
+
+        //检查资源调度功能
+        const QByteArray procID(PROC_MANAGER);
+        bool hasProcSchema = QGSettings::isSchemaInstalled(procID);
+        if(hasProcSchema) {
             m_procManagerSettings = new QGSettings(procID, QByteArray(), this);
-            m_softFreezeModeSettings = new QGSettings(softFreezeModeID, QByteArray(), this);
+        }
 
-            checkMachineType();
-            initLogin1DBus();
-            initUpowerDBus();
+        checkMachineType();
+        initLogin1DBus();
+        initUpowerDBus();
+        initPluginWidget(m_pluginWidget);
+        setupLableText();
+        setupComboBoxText();
+        initWidgetValue();
+        connectWidgetSignals();
 
-            initPluginWidget(m_pluginWidget);
-            setupLableText();
-            setupComboBoxText();
-            initWidgetValue();
-            connectWidgetSignals();
-
+        if(m_screenSettings) {
             setVisibleBySecurity();
             QDBusConnection::sessionBus().connect(
                         QString(), QString("/"), "org.ukui.ukcc.session.interface",
                         "configChanged", this, SLOT(setVisibleBySecurity()));
-
-            connect(m_powerManagerSettings, &QGSettings::changed,
-                    this, &Power::dealUPMSettingsChanged);
 
             connect(m_screenSettings, &QGSettings::changed, [=](QString key) {
                 if (SLEEP_ACTIVATION_ENABLED == key) {
@@ -88,44 +93,27 @@ QWidget * Power::pluginUi()
                     m_wakeUpDisplayNeedPwdBtn->setChecked(m_screenSettings->get(key).toBool());
                 }
             });
+        }
 
+        if(m_procManagerSettings) {
             connect(m_procManagerSettings, &QGSettings::changed, [=](QString key) {
                 qDebug() << "m_procManagerSettings key:" << key;
                 if (RESOURCE_LIMIT_ENABLED == key) {
                     bool resourceLimitEnabled = m_procManagerSettings->get(RESOURCE_LIMIT_ENABLED).toBool();
-                    m_fractionalFreezingBtn->setChecked(resourceLimitEnabled);
-                    if (false == resourceLimitEnabled) {
-                        m_softFreezeModeSettings->set(SOFT_FREEZE_MODE_ENABLED, false);
-                        m_softFreezeModeFrame->hide();
-                    } 
+                    m_resourceButton->setChecked(resourceLimitEnabled);
                 }
             });
-
-            connect(m_softFreezeModeSettings, &QGSettings::changed, [=](QString key) {
-                qDebug() << "m_softFreezeModeSettings key:" << key;
-                bool resourceLimitEnabled = m_procManagerSettings->get(RESOURCE_LIMIT_ENABLED).toBool();
-                bool softFreezeModeEnable = m_softFreezeModeSettings->get(SOFT_FREEZE_MODE_ENABLED).toBool();
-                if (SOFT_FREEZE_MODE_ENABLED == key) {
-                    if (true == resourceLimitEnabled) {
-                        m_softFreezeModeBtn->setChecked(softFreezeModeEnable);
-                    } else {
-                        m_softFreezeModeBtn->setChecked(false);
-                    }
-                }
-                setSoftFreezeModeHintText();
-            });
-
-            connect(m_styleSettings, &QGSettings::changed, [=](QString key) {
-                if("systemFont" == key || "systemFontSize" == key) {
-                    setupLableText();
-                }
-            });
-            m_firstLoad = false;
         }
-    }
+
+        connect(m_powerManagerSettings, &QGSettings::changed,
+            this, &Power::dealUPMSettingsChanged);
+
+        m_firstLoad = false;
+        }
 
     return m_pluginWidget;
 }
+
 
 const QString Power::name() const {
 
@@ -276,6 +264,14 @@ void Power::initPluginWidget(QWidget *widget)
     generalPowerSettingsFrame(widget);
     verticalLayout->addWidget(m_generalPowerFrame);
 
+    if(m_procManagerSettings) {
+        qDebug() << "init resource dynamic scheduling";
+        dynamicResourceSchedulingFrame(widget, &m_resourceFrame,
+                            &m_resourceLabel, &m_resourceButton,
+                            &m_resourceDetailLabel, "dynamicResourceScheduling");
+        verticalLayout->addWidget(m_resourceFrame);
+    }
+
     m_spacerItem = new QSpacerItem(20, 24, QSizePolicy::Fixed);
     verticalLayout->addSpacerItem(m_spacerItem);
 
@@ -310,21 +306,23 @@ void Power::generalPowerSettingsFrame(QWidget *widget)
 {
     initMainFrame(widget, &m_generalPowerFrame, &m_generalPowerLayout);
 
-    qDebug() << "init UI: wake up computer need pwd";
-    addButtonSubFrame(m_generalPowerFrame, &m_wakeUpComputerNeedPwdFrame,
-                      m_generalPowerLayout, &m_wakeUpComputerNeedPwdLine,
-                      &m_wakeUpComputerNeedPwdLabel, &m_wakeUpComputerNeedPwdBtn,
-                      "sleepwaken");
-    if (false == m_canSuspend && false == m_canHibernate) {
-        m_wakeUpComputerNeedPwdFrame->hide();
-        m_wakeUpComputerNeedPwdLine->hide();
-    }
+    if(m_screenSettings) {
+        qDebug() << "init UI: wake up computer need pwd";
+        addButtonSubFrame(m_generalPowerFrame, &m_wakeUpComputerNeedPwdFrame,
+                        m_generalPowerLayout, &m_wakeUpComputerNeedPwdLine,
+                        &m_wakeUpComputerNeedPwdLabel, &m_wakeUpComputerNeedPwdBtn,
+                        "sleepwaken");
+        if (false == m_canSuspend && false == m_canHibernate) {
+            m_wakeUpComputerNeedPwdFrame->hide();
+            m_wakeUpComputerNeedPwdLine->hide();
+        }
 
-    qDebug() << "init UI: wake up display need pwd";
-    addButtonSubFrame(m_generalPowerFrame, &m_wakeUpDisplayNeedPwdFrame,
-                      m_generalPowerLayout, &m_wakeUpDisplayNeedPwdLine,
-                      &m_wakeUpDisplayNeedPwdLabel, &m_wakeUpDisplayNeedPwdBtn,
-                      "lockwaken");
+        qDebug() << "init UI: wake up display need pwd";
+        addButtonSubFrame(m_generalPowerFrame, &m_wakeUpDisplayNeedPwdFrame,
+                        m_generalPowerLayout, &m_wakeUpDisplayNeedPwdLine,
+                        &m_wakeUpDisplayNeedPwdLabel, &m_wakeUpDisplayNeedPwdBtn,
+                        "lockwaken");
+    }
 
     qDebug() << "init UI: power key action";
     addComboBoxSubFrame(m_generalPowerFrame, &m_powerKeyActionFrame,
@@ -361,19 +359,6 @@ void Power::generalPowerSettingsFrame(QWidget *widget)
         m_closeLidActionFrame->hide();
         m_closeLidActionLine->hide();
     }
-
-    qDebug() << "init UI: fractional freezing";
-    addButtonWithHintSubFrame(m_generalPowerFrame, &m_fractionalFreezingFrame,
-                              m_generalPowerLayout, &m_fractionalFreezingLine,
-                              &m_fractionalFreezingLabel, &m_fractionalFreezingBtn,
-                              &m_fractionalFreezingHintLabel, "fractionalFreezing");
-
-    qDebug() << "init UI: soft freeze mode";
-    addButtonWithHintSubFrame(m_generalPowerFrame, &m_softFreezeModeFrame,
-                              m_generalPowerLayout, &m_softFreezeModeLine,
-                              &m_softFreezeModeLabel, &m_softFreezeModeBtn,
-                              &m_softFreezeModeHintLabel, "softFreezeMode");
-    m_softFreezeModeFrame->hide();
 }
 
 void Power::powerPlanSettingsFrame(QWidget *widget)
@@ -418,12 +403,6 @@ void Power::batterySavePlanSettingsFrame(QWidget *widget)
                       m_batterySavePlanLayout, &m_reduceBrightnessSwitchLine,
                       &m_reduceBrightnessSwitchLabel, &m_reduceBrightnessSwitchBtn,
                       "reduceBrightnessSwitch");
-
-    qDebug() << "init UI: low power auto soft freeze mode switch";
-    addButtonSubFrame(m_batterySavePlanFrame, &m_lowPowerAutoSoftFreezeModeSwitchFrame,
-                      m_batterySavePlanLayout, &m_lowPowerAutoSoftFreezeModeSwitchLine,
-                      &m_lowPowerAutoSoftFreezeModeSwitchLabel, &m_lowPowerAutoSoftFreezeModeSwitchBtn,
-                      "lowPowerAutoSoftFreezeModeSwitch");
 
     qDebug() << "init UI: low power notification";
     addComboBoxSubFrame(m_batterySavePlanFrame, &m_lowPowerNotificationFrame,
@@ -518,42 +497,39 @@ void Power::addButtonSubFrame(
     vBoxLayout->addWidget(*lineBetween);
 }
 
-void Power::addButtonWithHintSubFrame(
-        QFrame *fatherFrame, QFrame **subFrame,
-        QVBoxLayout *vBoxLayout, QFrame **lineBetween,
+void Power::dynamicResourceSchedulingFrame(
+        QWidget *widget, QFrame **subFrame,
         QLabel **subFrameLabel, KSwitchButton **button,
         LightLabel **hintLabel, const QString &buttonName)
 {
-    (*subFrame) = new QFrame(fatherFrame);
-    setFrame_Noframe(*subFrame);
+    (*subFrame) = new QFrame(widget);
+    (*subFrame)->setMinimumSize(QSize(550, 80));
+    (*subFrame)->setMaximumSize(QSize(16777215, 80));
+    (*subFrame)->setFrameShape(QFrame::Box);
 
     QHBoxLayout *hintFrameLayout = new QHBoxLayout(*subFrame);
-    QVBoxLayout *hintLabelLayout = new QVBoxLayout(*subFrame);
     hintFrameLayout->setContentsMargins(16, 0, 16, 0);
 
-    (*subFrameLabel) = new QLabel(*subFrame);
-    (*subFrameLabel)->setFixedWidth(550);
-    (*subFrameLabel)->setAlignment(Qt::AlignBottom);
-
-    (*hintLabel) = new LightLabel(*subFrame);
-    (*hintLabel)->setFixedWidth(550);
-    (*hintLabel)->setAlignment(Qt::AlignTop);
-
+    QWidget *labelContainer = new QWidget(*subFrame);
+    QVBoxLayout *hintLabelLayout = new QVBoxLayout(labelContainer);
     hintLabelLayout->setSpacing(0);
     hintLabelLayout->setContentsMargins(0, 0, 0, 0);
+
+    (*subFrameLabel) = new QLabel(labelContainer);
+    (*subFrameLabel)->setAlignment(Qt::AlignBottom);
+
+    (*hintLabel) = new LightLabel(labelContainer);
+    (*hintLabel)->setAlignment(Qt::AlignTop);
+
     hintLabelLayout->addWidget(*subFrameLabel);
     hintLabelLayout->addWidget(*hintLabel);
 
     (*button) = new KSwitchButton(*subFrame);
     (*button)->setObjectName(buttonName);
 
-    hintFrameLayout->addLayout(hintLabelLayout);
+    hintFrameLayout->addWidget(labelContainer,1);
     hintFrameLayout->addStretch();
     hintFrameLayout->addWidget(*button);
-
-    vBoxLayout->addWidget(*subFrame);
-    (*lineBetween) = setLine(fatherFrame);
-    vBoxLayout->addWidget(*lineBetween);
 }
 
 void Power::addComboBoxSubFrame(
@@ -652,15 +628,8 @@ void Power::setupLableText()
         m_closeLidActionLabel->setToolTip(tr("Notebook cover"));
     }
 
-    if (QLabelSetText(m_fractionalFreezingLabel, tr("Fractional freezing"))) {
-        m_fractionalFreezingLabel->setToolTip(tr("Fractional freezing"));
-    }
-    m_fractionalFreezingHintLabel->setText(tr("It can improve the smoothness of the system, and there may be stuttering after shutdown."));
-
-    if (QLabelSetText(m_softFreezeModeLabel, tr("Ice freeze mode"))) {
-        m_softFreezeModeLabel->setToolTip(tr("Ice freeze mode"));
-    }
-    setSoftFreezeModeHintText();
+    m_resourceLabel->setText(tr("Dynamic resource scheduling"));
+    m_resourceDetailLabel->setText(tr("Reduce the resource consumption of backend running programs and ensure smooth operation of critical and focused applications."));
 
     if (QLabelSetText(m_acPolicyLabel, tr("Using power"))) {
         m_acPolicyLabel->setToolTip(tr("Using power"));
@@ -680,10 +649,6 @@ void Power::setupLableText()
 
     if (QLabelSetText(m_reduceBrightnessSwitchLabel, tr("Auto display brightness level"))) {
         m_lowPowerAutoBatterySaveSwitchLabel->setToolTip(tr("Auto display brightness level"));
-    }
-
-    if (QLabelSetText(m_lowPowerAutoSoftFreezeModeSwitchLabel, tr("Automatically run ice freeze mode when low battery"))) {
-        m_lowPowerAutoSoftFreezeModeSwitchLabel->setToolTip(tr("Automatically run ice freeze mode when low battery"));
     }
 
     if (QLabelSetText(m_lowPowerNotificationLabel, tr("Low battery notification"))) {
@@ -775,11 +740,13 @@ void Power::setupComboBoxText()
 
 void Power::initWidgetValue()
 {
-    m_wakeUpComputerNeedPwdBtn->setChecked(
-                m_screenSettings->get(SLEEP_ACTIVATION_ENABLED).toBool());
+    if(m_screenSettings){
+        m_wakeUpComputerNeedPwdBtn->setChecked(
+            m_screenSettings->get(SLEEP_ACTIVATION_ENABLED).toBool());
 
-    m_wakeUpDisplayNeedPwdBtn->setChecked(
-                m_screenSettings->get(CLOSE_ACTIVATION_ENABLED).toBool());
+        m_wakeUpDisplayNeedPwdBtn->setChecked(
+            m_screenSettings->get(CLOSE_ACTIVATION_ENABLED).toBool());
+    }
 
     m_powerKeyActionComboBox->setCurrentIndex(
                 m_powerKeyActionComboBox->findData(
@@ -803,17 +770,10 @@ void Power::initWidgetValue()
                 m_closeLidActionComboBox->findData(
                     m_powerManagerSettings->get(GSETTINGS_KEY_BUTTON_LID_AC).toString()));
 
-    bool resourceLimitEnabled = m_procManagerSettings->get(RESOURCE_LIMIT_ENABLED).toBool();
-    m_fractionalFreezingBtn->setChecked(resourceLimitEnabled);
-
-    if (true == resourceLimitEnabled) {
-        m_softFreezeModeBtn->setChecked(
-                    m_softFreezeModeSettings->get(SOFT_FREEZE_MODE_ENABLED).toBool());
-        // m_softFreezeModeFrame->show();
-    } else {
-        m_softFreezeModeBtn->setChecked(false);
-        m_softFreezeModeFrame->hide();
-    }
+    if(m_procManagerSettings) {
+        bool resourceLimitEnabled = m_procManagerSettings->get(RESOURCE_LIMIT_ENABLED).toBool();
+        m_resourceButton->setChecked(resourceLimitEnabled);
+    }                
 
     int policy = m_powerManagerSettings->get(GSETTINGS_KEY_POWER_POLICY_AC).toInt();
     switch (policy) {
@@ -854,9 +814,6 @@ void Power::initWidgetValue()
     m_reduceBrightnessSwitchBtn->setChecked(
                 m_powerManagerSettings->get(GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS).toBool());
 
-    m_lowPowerAutoSoftFreezeModeSwitchBtn->setChecked(
-                m_powerManagerSettings->get(GSETTINGS_KEY_LOW_BATTERY_AUTO_SOFT_FREEZE_MODE).toBool());
-
     m_lowPowerNotificationComboBox->setCurrentIndex(
                 m_powerManagerSettings->get(GSETTINGS_KEY_PERCENTAGE_LOW).toInt() / 10 - 1);
 
@@ -870,16 +827,19 @@ void Power::initWidgetValue()
 
 void Power::connectWidgetSignals()
 {
-    connect(m_wakeUpComputerNeedPwdBtn, &KSwitchButton::stateChanged, [=](bool checked){
-        Power::buriedSettings(name(), "whether password is required for wake-up after sleep", QString("settings"), checked ? "true" : "false");
-        m_screenSettings->set(SLEEP_ACTIVATION_ENABLED, checked);
-    });
-
-    if (m_screenSettings->keys().contains("closeActivationEnabled")) {
-        connect(m_wakeUpDisplayNeedPwdBtn, &KSwitchButton::stateChanged, [=](bool checked){
-            Power::buriedSettings(name(), "whether password is required for wake-up screen", QString("settings"), checked ? "true" : "false");
-            m_screenSettings->set(CLOSE_ACTIVATION_ENABLED, checked);
+    if(m_screenSettings){
+        connect(m_wakeUpComputerNeedPwdBtn, &KSwitchButton::stateChanged, [=](bool checked){
+            Power::buriedSettings(name(), "whether password is required for wake-up after sleep", QString("settings"), checked ? "true" : "false");
+            m_screenSettings->set(SLEEP_ACTIVATION_ENABLED, checked);
         });
+    
+        if (m_screenSettings->keys().contains("closeActivationEnabled")) {
+            connect(m_wakeUpDisplayNeedPwdBtn, &KSwitchButton::stateChanged, [=](bool checked){
+                Power::buriedSettings(name(), "whether password is required for wake-up screen", QString("settings"), checked ? "true" : "false");
+                m_screenSettings->set(CLOSE_ACTIVATION_ENABLED, checked);
+            });
+        }
+
     }
 
     connect(m_powerKeyActionComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
@@ -936,15 +896,12 @@ void Power::connectWidgetSignals()
         m_powerManagerSettings->set(GSETTINGS_KEY_BUTTON_LID_BATTERY, m_closeLidActionComboBox->itemData(index));
     });
 
-    connect(m_fractionalFreezingBtn, &KSwitchButton::clicked, this, [=](bool checked){
-        Power::buriedSettings(name(), "whether to enable fractional freezing", QString("select"), checked ? "true" : "false");
-        m_procManagerSettings->set(RESOURCE_LIMIT_ENABLED, checked);
-    });
-
-    connect(m_softFreezeModeBtn, &KSwitchButton::clicked, this, [=](bool checked){
-        Power::buriedSettings(name(), "whether to enable ice freeze mode", QString("select"), checked ? "true" : "false");
-        m_softFreezeModeSettings->set(SOFT_FREEZE_MODE_ENABLED, checked);
-    });
+    if(m_procManagerSettings) {
+        connect(m_resourceButton, &KSwitchButton::clicked, this, [=](bool checked){
+            Power::buriedSettings(name(), "whether to enable dynamic resource scheduling", QString("select"), checked ? "true" : "false");
+            m_procManagerSettings->set(RESOURCE_LIMIT_ENABLED, checked);
+        });
+    }
 
     connect(m_acPolicyComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
         Power::buriedSettings(name(), "mode when using power supply", QString("select"), m_acPolicyComboBox->currentData().toString());
@@ -978,18 +935,13 @@ void Power::connectWidgetSignals()
         m_powerManagerSettings->set(GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE, checked);
     });
 
-    connect(m_lowPowerAutoSoftFreezeModeSwitchBtn, &KSwitchButton::clicked, this, [=](bool checked){
-        Power::buriedSettings(name(), "whether to enable ice freeze mode is autoturned on when the battery is low", QString("select"), checked ? "true" : "false");
-        m_powerManagerSettings->set(GSETTINGS_KEY_LOW_BATTERY_AUTO_SOFT_FREEZE_MODE, checked);
-    });
-
     connect(m_reduceBrightnessSwitchBtn, &KSwitchButton::clicked, this, [=](bool checked){
         Power::buriedSettings(name(), "whether to reduce brightness when battery save mode is enabled", QString("select"), checked ? "true" : "false");
         m_powerManagerSettings->set(GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS, checked);
     });
 
     connect(m_lowPowerNotificationComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
-        Power::buriedSettings(name(), "notify when the power is lower than thifractional freezings value", QString("select"), m_lowPowerNotificationComboBox->currentData().toString());
+        Power::buriedSettings(name(), "notify when the power is lower than this value", QString("select"), m_lowPowerNotificationComboBox->currentData().toString());
         m_powerManagerSettings->set(GSETTINGS_KEY_PERCENTAGE_LOW, (index + 1) * 10);
     });
 
@@ -1084,11 +1036,6 @@ void Power::dealUPMSettingsChanged(const QString &key)
         m_lowPowerAutoBatterySaveSwitchBtn->setChecked(
                     m_powerManagerSettings->get(key).toBool());
         m_lowPowerAutoBatterySaveSwitchBtn->blockSignals(false);
-    } else if (GSETTINGS_KEY_LOW_BATTERY_AUTO_SOFT_FREEZE_MODE == key) {
-        m_lowPowerAutoSoftFreezeModeSwitchBtn->blockSignals(true);
-        m_lowPowerAutoSoftFreezeModeSwitchBtn->setChecked(
-                    m_powerManagerSettings->get(key).toBool());
-        m_lowPowerAutoSoftFreezeModeSwitchBtn->blockSignals(false);
     } else if (GSETTINGS_KEY_BATTERY_SAVE_REDUCE_BRIGHTNESS == key) {
         m_reduceBrightnessSwitchBtn->blockSignals(true);
         m_reduceBrightnessSwitchBtn->setChecked(
@@ -1199,52 +1146,5 @@ int Power::getDeviceType(const QString &dBusPath)
         qDebug() << "Get device type failed";
         return 0;
     }
-}
-
-void Power::setSoftFreezeModeHintText()
-{
-    QString softFreezeModeHintText = QString(tr("It can improve battery life, but it will freeze background apps."));
-
-    if (true == m_softFreezeModeSettings->get(SOFT_FREEZE_MODE_ENABLED).toBool()) {
-        m_softFreezeModeHintLabel->setText(softFreezeModeHintText);
-        return ;
-    }
-
-    int increasedBatteryRemainingTime = m_softFreezeModeSettings->get(INCREASED_BATTERY_REMAINING_TIME).toInt();
-    int hour = increasedBatteryRemainingTime / 3600;
-    int minute = (increasedBatteryRemainingTime % 3600) / 60;
-    QString increasedTimeText("");
-    if (0 == hour) {
-        if (0 != minute) {
-            if (1 == minute) {
-                increasedTimeText = QString(tr("When turned on, the battery life is increased by 1 minute"));
-            } else {
-                increasedTimeText = QString(tr("When turned on, the battery life is increased by %1 minutes")).arg(minute);
-            }
-        }
-    } else {
-        if (1 == hour) {
-            if (0 == minute) {
-                increasedTimeText = QString(tr("When turned on, the battery life is increased by 1 hour"));
-            } else if (1 == minute) {
-                increasedTimeText = QString(tr("When turned on, the battery life is increased by 1 hour 1 minute"));
-            } else {
-                increasedTimeText = QString(tr("When turned on, the battery life is increased by 1 hour %1 minutes")).arg(minute);
-            }
-        } else {
-            if (0 == minute) {
-                increasedTimeText = QString(tr("When turned on, the battery life is increased by %1 hours")).arg(hour);
-            } else if (1 == minute) {
-                increasedTimeText = QString(tr("When turned on, the battery life is increased by %1 hours 1 minute")).arg(hour);
-            } else {
-                increasedTimeText = QString(tr("When turned on, the battery life is increased by %1 hours %2 minutes")).arg(hour).arg(minute);
-            }
-        }
-    }
-    if (0 != hour || 0 != minute) {
-        softFreezeModeHintText.append(increasedTimeText);
-    }
-
-    m_softFreezeModeHintLabel->setText(softFreezeModeHintText);
 }
 
