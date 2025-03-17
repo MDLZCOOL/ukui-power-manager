@@ -1,3 +1,13 @@
+ukui-power-manager (4.10.0.0-ok1.34k3.0) v11-2503; urgency=medium
+
+  * BUG： 无
+  * 需求号：#407397 V11、ok2删除分级冻结快捷面板按钮和控制面板电源模块分级冻结配置和描述
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Wed, 12 Mar 2025 20:06:06 +0800
+
+
 ukui-power-manager (4.10.0.0-ok1.34k2.0) v11-2503; urgency=medium
 
   * BUG： 无
