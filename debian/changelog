@@ -1,3 +1,12 @@
+ukui-power-manager (4.0.0.1-3) unstable; urgency=medium
+
+  * BUG号:无
+  * 需求号:无
+  * 其他改动说明：【电源管理】系统安装完成登录默认为最低亮度,导致屏幕很暗，修改方案。
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Thu, 20 Mar 2025 17:08:49 +0800
+
 ukui-power-manager (4.0.0.1-2) unstable; urgency=medium
 
   * Add missing depends: libglib2.0-bin. (Closes: #1070426)
