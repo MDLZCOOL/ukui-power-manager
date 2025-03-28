@@ -1,0 +1,67 @@
+From: dongyu <dongyu@kylinos.cn>
+Date: Fri, 28 Mar 2025 14:45:09 +0800
+Subject: udate changelog
+
+---
+ plugin-power/power.cpp | 9 ++++++---
+ plugin-power/power.h   | 4 ++--
+ 2 files changed, 8 insertions(+), 5 deletions(-)
+
+diff --git a/plugin-power/power.cpp b/plugin-power/power.cpp
+index bf5f506..36ab469 100644
+--- a/plugin-power/power.cpp
++++ b/plugin-power/power.cpp
+@@ -270,7 +270,8 @@ void Power::initPluginWidget(QWidget *widget)
+     verticalLayout->setContentsMargins(0, 0, 0, 0);
+ 
+     qDebug() << "init general power main page";
+-    m_generalPowerTitleLabel = new TitleLabel(widget);
++    m_generalPowerTitleLabel = new KLabel(widget);
++    m_generalPowerTitleLabel->setContentsMargins(16,0,0,0);
+     //~ contents_path /Power/General
+     m_generalPowerTitleLabel->setText(tr("General"));
+     verticalLayout->addWidget(m_generalPowerTitleLabel);
+@@ -281,7 +282,8 @@ void Power::initPluginWidget(QWidget *widget)
+     verticalLayout->addSpacerItem(m_spacerItem);
+ 
+     qDebug() << "init power plan main page";
+-    m_powerPlanTitleLabel = new TitleLabel(widget);
++    m_powerPlanTitleLabel = new KLabel(widget);
++    m_powerPlanTitleLabel->setContentsMargins(16,0,0,0);
+     //~ contents_path /Power/Select power plan
+     m_powerPlanTitleLabel->setText(tr("Select power plan"));
+     verticalLayout->addWidget(m_powerPlanTitleLabel);
+@@ -291,7 +293,8 @@ void Power::initPluginWidget(QWidget *widget)
+     verticalLayout->addSpacing(24);
+ 
+     qDebug() << "init battery save plan main page";
+-    m_batterySavePlanTitleLabel = new TitleLabel(widget);
++    m_batterySavePlanTitleLabel = new KLabel(widget);
++    m_batterySavePlanTitleLabel->setContentsMargins(16,0,0,0);
+     //~ contents_path /Power/Battery saving plan
+     m_batterySavePlanTitleLabel->setText(tr("Battery saving plan"));
+     verticalLayout->addWidget(m_batterySavePlanTitleLabel);
+diff --git a/plugin-power/power.h b/plugin-power/power.h
+index 9e20671..043db10 100644
+--- a/plugin-power/power.h
++++ b/plugin-power/power.h
+@@ -29,9 +29,9 @@
+ #include <QApplication>
+ 
+ #include <ukcc/interface/interface.h>
+-#include <ukcc/widgets/titlelabel.h>
+ #include <ukcc/widgets/comboxframe.h>
+ #include <ukcc/widgets/lightlabel.h>
++#include <kysdk/applications/klabel.h>
+ #include <kysdk/kysdk-system/libkysysinfo.h>
+ #include <kysdk/kysdk-base/libkydiagnostics.h>
+ #include "kswitchbutton.h"
+@@ -91,7 +91,7 @@ private:
+     QWidget *m_pluginWidget;
+ 
+ #define defineMainWidgetFrame(frameName)   \
+-    TitleLabel *m_##frameName##TitleLabel; \
++    KLabel *m_##frameName##TitleLabel; \
+     QFrame *m_##frameName##Frame;          \
+     QVBoxLayout *m_##frameName##Layout;    \
+     void frameName##SettingsFrame(QWidget *)

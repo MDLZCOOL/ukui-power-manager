@@ -1,3 +1,12 @@
+ukui-power-manager (4.10.0.0-ok2.0) nile; urgency=medium
+
+  * BUG号： 无
+  * 需求号：#419601 使用SDK提供的ui控件替换控制面板提供的ui控件
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Fri, 28 Mar 2025 14:43:05 +0800
+
 ukui-power-manager (4.10.0.0-ok1.34) nile; urgency=medium
 
   * 更新增加阿越翻译
