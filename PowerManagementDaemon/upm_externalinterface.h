@@ -19,33 +19,59 @@
 #define UPM_EXTERNALINTERFACE_H
 
 #include <QObject>
+#include "upm_lowpower.h"
 
 #include "common.h"
 
-enum batterySaverState
+enum class batterySaverState
 {
     batterySaverOff = 0,
     batterySaverOn,
     batterySaverUnavailable
 };
 
+
+enum class powersave_level
+{
+    powersave_level_normal = 0,
+    powersave_level_low,
+    powersave_level_medium,
+    powersave_level_high
+};
+
+
 class UpmExternalInterface : public QObject, protected QDBusContext
 {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "org.ukui.powerManager")
 public:
-    explicit UpmExternalInterface(QObject *parent = nullptr);
+    explicit UpmExternalInterface(QObject *parent = nullptr, UpmLowPower *plowerPower);
 
 private slots:
     void dealBatterySaveSwitchChanged(QVariant);
     void dealAcOnlineStateChanged(int, bool);
 
+    void dealUPowerDBusMessage(QDBusMessage msg);
+    void dealPercentageLowMessage(bool state);
 public slots:
     void SetBatterySaver(const int);
     int GetBatterySaver();
+    int getPowersaveLevel();
 
 signals:
     void PowerConfigChanged(QStringList);
+    void powersaveLevelChanged(int);
+
+private:
+    int m_powersaveLevel;
+    int m_currentPowerPolicy;
+    bool m_batteryOnline;
+    bool m_percentageLowState;
+    UpmLowPower *m_plowerPower;
+    QGSettings *m_powerGsettings;
+
+    bool isOnBattery();
+    void updatePowersaveLevel();
 };
 
 #endif // UPM_EXTERNALINTERFACE_H

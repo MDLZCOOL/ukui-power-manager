@@ -12,6 +12,7 @@ LIBS += -lukui-log4qt -lpci -lukuiserviceinterface
 
 DESTDIR = .
 INCLUDEPATH += .
+
 DEFINES += MODULE_NAME=\\\"pm\\\"
 inst1.files += conf/org.ukui.powermanagement.service
 inst1.path = /usr/share/dbus-1/system-services/
@@ -23,12 +24,14 @@ target.path = /usr/libexec/ukui-services/system
 INSTALLS += \
     target \
     inst1 \
-    inst2 \
+    inst2
 
 upmHardwareGlobalConf.files += conf/upm-hardware-global.conf
 upmHardwareGlobalConf.path = /usr/share/ukui/ukui-power-manager/
 
 upmHardwareExtendConf.files += conf/extend-config/Lenovo.config
+upmHardwareExtendConf.files += conf/extend-config/hp.config
+upmHardwareExtendConf.files += conf/extend-config/Inspur.config
 upmHardwareExtendConf.files += conf/extend-config/bxc.config
 upmHardwareExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/
 

@@ -130,17 +130,18 @@ void UpmDaemon::initAcpiSocket()
 
 void UpmDaemon::registerExternalInterface()
 {
-    m_externalInterface = new UpmExternalInterface(this);
+    m_externalInterface = new UpmExternalInterface(this, m_lowPower);
     QDBusConnection connection = QDBusConnection::sessionBus();
     if (!connection.registerService("org.ukui.upower")) {
         qWarning() << "QDbus register service failed reason:" << connection.lastError();
-        return;
+        exit(0);
     }
 
     if (!connection.registerObject("/upower/PowerManager", m_externalInterface,
                                    QDBusConnection::ExportAllSlots |
                                    QDBusConnection::ExportAllSignals)) {
         qWarning() << "QDbus register object failed reason:" << connection.lastError();
+        exit(0);
     }
 }
 
@@ -149,9 +150,9 @@ void UpmDaemon::dealPowerPolicyAcChanged(QVariant value)
     int policy = value.toInt();
 
     switch (policy) {
-    case power_policy_performance:
-    case power_policy_balance:
-    case power_policy_powersave:
+    case power_policy::power_policy_performance:
+    case power_policy::power_policy_balance:
+    case power_policy::power_policy_powersave:
         UpmControlDBus::self()->setUpmSystemConfig(GSETTINGS_KEY_POWER_POLICY_AC,
                                                    QString::number(policy));
         if (true == UpmUpowerDBus::self()->getAcOnlineState()) {
@@ -170,16 +171,16 @@ void UpmDaemon::dealPowerPolicyBatteryChanged(QVariant value)
     int policy = value.toInt();
 
     switch (policy) {
-    case power_policy_performance:
-    case power_policy_balance:
-    case power_policy_powersave:
+    case power_policy::power_policy_performance:
+    case power_policy::power_policy_balance:
+    case power_policy::power_policy_powersave:
         UpmControlDBus::self()->setUpmSystemConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY,
                                                    QString::number(policy));
         if (false == UpmUpowerDBus::self()->getAcOnlineState()) {
             UpmControlDBus::self()->controlPowerManagement(UPM_DBUS_METHOD_SET_PC_POLICY, policy);
         }
         qDebug() << "power policy on battery:" << g_policyList[policy];
-        if (true == m_lowPower->getBatterySaveSwitch() && policy != power_policy_powersave) {
+        if (true == m_lowPower->getBatterySaveSwitch() && policy != power_policy::power_policy_powersave) {
             UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, false);
             if (true == m_lowPower->getBatteryLowState()) {
                 UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_LOW_BATTERY_AUTO_SAVE, false);
@@ -197,9 +198,9 @@ void UpmDaemon::dealPowerPolicyBatteryBackupChanged(QVariant value)
     int policy = value.toInt();
 
     switch (policy) {
-    case power_policy_performance:
-    case power_policy_balance:
-    case power_policy_powersave:
+    case power_policy::power_policy_performance:
+    case power_policy::power_policy_balance:
+    case power_policy::power_policy_powersave:
         UpmControlDBus::self()->setUpmSystemConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY_BACKUP,
                                                    QString::number(policy));
         qDebug() << "backup power policy on battery:" << g_policyList[policy];

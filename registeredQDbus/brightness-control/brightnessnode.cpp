@@ -140,27 +140,15 @@ void BrightnessNode::setCurrentBrightness(int brightness)
     brightnessFile.close();
 }
 
-void BrightnessNode::setBrightnessPercent(int percent)
+void BrightnessNode::setBrightnessPercent(uint percent)
 {
-    if (m_brightnessPercent == percent) {
-        return;
-    }
+    int userBrightnessPercent = qMin(percent , (uint)100);//最大值为20，则20%应该对应4，10%对应3,25%:对应5，80%对应16。
+                                                                //最大值为200，则20%应该对应40，10%对应30,25%:50，80%对应160。
+                                                                //最大值为255，则20%应该对应50.5，10%对应37.75,25%:63.75，80%对应20。
+    int mUserBrightness = (userBrightnessPercent <= 20 ? (userBrightnessPercent * 0.5 + RESERVE_BRIGHTNESS_PERCENT * 100.0) : userBrightnessPercent)*m_effectiveMaxbrightness/100;
 
-    if (percent < RESERVE_BRIGHTNESS_PERCENT) {
-        setCurrentBrightness(m_effectiveMaxbrightness * 0.02);
-        m_brightnessPercent = percent;
-        qDebug() << "BrightnessNode percent < 2:" << percent;
-    } else {
-        if (percent > 100) {
-            setCurrentBrightness(m_effectiveMaxbrightness);
-            m_brightnessPercent = 100;
-            qDebug() << "BrightnessNode percent > 100:" << percent;
-        } else {
-            setCurrentBrightness(m_effectiveMaxbrightness * percent * 0.01);
-            m_brightnessPercent = percent;
-            qDebug() << "BrightnessNode  0 < percent < 100:" << percent;
-        }
-    }
+    setCurrentBrightness(mUserBrightness);
+    m_brightnessPercent = percent;
 }
 
 int BrightnessNode::getBrightnessPercent()
@@ -183,3 +171,9 @@ void BrightnessNode::setReduceMaxBrightness(bool value)
 
     setBrightnessPercent(m_brightnessPercent);
 }
+
+void BrightnessNode::resetBrightness()
+{
+    setBrightnessPercent(m_brightnessPercent);
+}
+
