@@ -270,7 +270,8 @@ void Power::initPluginWidget(QWidget *widget)
     verticalLayout->setContentsMargins(0, 0, 0, 0);
 
     qDebug() << "init general power main page";
-    m_generalPowerTitleLabel = new TitleLabel(widget);
+    m_generalPowerTitleLabel = new KLabel(widget);
+    m_generalPowerTitleLabel->setContentsMargins(16,0,0,0);
     //~ contents_path /Power/General
     m_generalPowerTitleLabel->setText(tr("General"));
     verticalLayout->addWidget(m_generalPowerTitleLabel);
@@ -281,7 +282,8 @@ void Power::initPluginWidget(QWidget *widget)
     verticalLayout->addSpacerItem(m_spacerItem);
 
     qDebug() << "init power plan main page";
-    m_powerPlanTitleLabel = new TitleLabel(widget);
+    m_powerPlanTitleLabel = new KLabel(widget);
+    m_powerPlanTitleLabel->setContentsMargins(16,0,0,0);
     //~ contents_path /Power/Select power plan
     m_powerPlanTitleLabel->setText(tr("Select power plan"));
     verticalLayout->addWidget(m_powerPlanTitleLabel);
@@ -291,7 +293,8 @@ void Power::initPluginWidget(QWidget *widget)
     verticalLayout->addSpacing(24);
 
     qDebug() << "init battery save plan main page";
-    m_batterySavePlanTitleLabel = new TitleLabel(widget);
+    m_batterySavePlanTitleLabel = new KLabel(widget);
+    m_batterySavePlanTitleLabel->setContentsMargins(16,0,0,0);
     //~ contents_path /Power/Battery saving plan
     m_batterySavePlanTitleLabel->setText(tr("Battery saving plan"));
     verticalLayout->addWidget(m_batterySavePlanTitleLabel);

@@ -29,9 +29,9 @@
 #include <QApplication>
 
 #include <ukcc/interface/interface.h>
-#include <ukcc/widgets/titlelabel.h>
 #include <ukcc/widgets/comboxframe.h>
 #include <ukcc/widgets/lightlabel.h>
+#include <kysdk/applications/klabel.h>
 #include <kysdk/kysdk-system/libkysysinfo.h>
 #include <kysdk/kysdk-base/libkydiagnostics.h>
 #include "kswitchbutton.h"
@@ -91,7 +91,7 @@ private:
     QWidget *m_pluginWidget;
 
 #define defineMainWidgetFrame(frameName)   \
-    TitleLabel *m_##frameName##TitleLabel; \
+    KLabel *m_##frameName##TitleLabel; \
     QFrame *m_##frameName##Frame;          \
     QVBoxLayout *m_##frameName##Layout;    \
     void frameName##SettingsFrame(QWidget *)
