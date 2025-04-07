@@ -19,6 +19,9 @@
 #include <QDebug>
 #include <QToolTip>
 #include <QEvent>
+#include <QGuiApplication>
+#include <QScreen>
+
 
 NotificationDialog::NotificationDialog(QWidget *parent) : QDialog(parent)
 {
@@ -50,6 +53,34 @@ void NotificationDialog::uiInit()
     m_closeButton->setIcon(QIcon::fromTheme("window-close-symbolic"));
     m_closeButton->setFlat(true);
 
+    //初始化确认按钮
+    m_confirmBtn = new QPushButton(this);
+    m_confirmBtn->setFixedSize(100, 36);
+    m_confirmBtn->setProperty("isImportant", true);
+    m_confirmBtn->setText(tr("I know"));
+
+    connect(m_closeButton, &QPushButton::clicked, this, &NotificationDialog::confirmBtnClicked);
+    connect(m_confirmBtn, &QPushButton::clicked, this, &NotificationDialog::confirmBtnClicked);
+
+    m_topLayout->addWidget(m_closeButton, 0, Qt::AlignRight);
+
+    m_warningLayout = initWarningSection();
+    m_verLayout->addLayout(m_warningLayout, 0);
+    m_verLayout->addWidget(m_confirmBtn, 0, Qt::AlignRight | Qt::AlignCenter);
+
+    m_layout->addLayout(m_topLayout);
+    m_layout->addLayout(m_verLayout);
+    this->setLayout(m_layout);
+}
+
+QHBoxLayout* NotificationDialog::initWarningSection()
+{
+    //初始化警告的图标
+    QLabel *warningIcon = new QLabel(this);
+    QIcon icon = QIcon::fromTheme("dialog-warning");
+    warningIcon->setPixmap(icon.pixmap(16,16));
+    warningIcon->setAlignment(Qt::AlignVCenter);
+
     //初始化消息提示
     m_tipsLabel = new QLabel(this);
     m_tipsLabel->setAlignment(Qt::AlignVCenter);
@@ -62,23 +93,13 @@ void NotificationDialog::uiInit()
     m_tipsLabel->setText(elidedText);
     m_tipsLabel->installEventFilter(this);
 
-    //初始化确认按钮
-    m_confirmBtn = new QPushButton(this);
-    m_confirmBtn->setFixedSize(100, 36);
-    m_confirmBtn->setProperty("isImportant", true);
-    m_confirmBtn->setText(tr("I know"));
+    QHBoxLayout * warningLayout = new QHBoxLayout();
+    warningLayout->addWidget(warningIcon);
+    warningLayout->addWidget(m_tipsLabel);
+    warningLayout->setSpacing(4);
+    warningLayout->setAlignment(Qt::AlignLeft);
 
-    connect(m_closeButton, &QPushButton::clicked, this, &NotificationDialog::confirmBtnClicked);
-    connect(m_confirmBtn, &QPushButton::clicked, this, &NotificationDialog::confirmBtnClicked);
-
-    m_topLayout->addWidget(m_closeButton, 0, Qt::AlignRight);
-
-    m_verLayout->addWidget(m_tipsLabel, 0, Qt::AlignLeft | Qt::AlignCenter);
-    m_verLayout->addWidget(m_confirmBtn, 0, Qt::AlignRight | Qt::AlignCenter);
-
-    m_layout->addLayout(m_topLayout);
-    m_layout->addLayout(m_verLayout);
-    this->setLayout(m_layout);
+    return warningLayout;
 }
 
 void NotificationDialog::timerInit()
@@ -160,4 +181,22 @@ bool NotificationDialog::eventFilter(QObject *watched, QEvent *event)
         }
     }
     return false;
+}
+
+void NotificationDialog::showEvent(QShowEvent *event)
+{
+    QDialog::showEvent(event);
+
+    QScreen *primaryScreen = QGuiApplication::primaryScreen();
+    if (!primaryScreen) {
+        return;
+    }
+    
+    // Get screen geometry
+    QRect screenRect = primaryScreen->geometry();
+
+    int x = screenRect.x() + (screenRect.width() - this->width()) / 2 ;
+    int y = screenRect.y() + (screenRect.height() - this->height()) / 2;
+    
+    kdk::WindowManager::setGeometry(this->windowHandle(), QRect(x, y, this->width(), this->height()));
 }
