@@ -13,6 +13,69 @@ ukui-power-manager (4.10.0.0-ok1.34) nile; urgency=medium
 
  -- Kevin Duan <duankaiwen@kylinos.cn>  Thu, 29 Aug 2024 18:04:23 +0800
 
+ukui-power-manager (4.10.0.0-ok1.34k1.4) v11-2503; urgency=medium
+
+  * BUG： 无
+  * 需求号：无
+  * 其他改动说明：添加test目录，完成单元测试工作,将单元测试覆盖率提升到70%，feat:电源管理白盒测试->70%（task:382641）
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Wed, 22 Jan 2025 15:55:07 +0800
+
+ukui-power-manager (4.10.0.0-ok1.34k1.3) v11-2503; urgency=medium
+
+  * BUG： #292819 电量即将耗尽弹窗提示位置和格式不正确
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Tue, 21 Jan 2025 16:23:39 +0800
+
+ukui-power-manager (4.10.0.0-ok1.34k1.2) v11-2503; urgency=medium
+
+  * BUG： 无
+  * 需求号：无
+  * 其他改动说明：将单元测试从主项目中剔除
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Tue, 14 Jan 2025 15:57:41 +0800
+
+ukui-power-manager (4.10.0.0-ok1.34k1.1) v11-2503; urgency=medium
+
+  * BUG： #292171 去除冰冻模式
+  * 需求号：无
+  * 其他改动说明：
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Mon, 06 Jan 2025 16:36:29 +0800
+
+ukui-power-manager (4.10.0.0-ok1.34k1.0) v11-2503; urgency=medium
+
+  * BUG： 无
+  * 需求号：#382641 完成ukui-power-manager单元测试工作
+  * 其他改动说明：添加test目录，完成单元测试工作
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Fri, 27 Dec 2024 14:44:03 +0800
+
+ukui-power-manager (4.10.0.0-ok1.34k0.2) v11-2503; urgency=medium
+
+  * BUG： #292437 【电源管理】插入电源，不显示电池节电计划
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Tue, 03 Dec 2024 17:36:39 +0800
+
+ukui-power-manager (4.10.0.0-ok1.34k0.1) v11-2501; urgency=medium
+
+  * BUG：无
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- sunjunhao <sunjunhao@kylinos.cn>  Mon, 21 Oct 2024 11:08:37 +0800
+
 ukui-power-manager (4.10.0.0-ok1.33) nile; urgency=medium
 
   * 更新0920维哈克翻译

@@ -27,6 +27,10 @@
 #include <QPainter>
 #include <QPainterPath>
 
+#include <windowmanager/windowmanager.h>
+
+using namespace kdk;
+
 class NotificationDialog : public QDialog
 {
     Q_OBJECT
@@ -34,6 +38,7 @@ private:
     QVBoxLayout *m_layout = nullptr;
     QHBoxLayout *m_topLayout = nullptr;
     QVBoxLayout *m_verLayout = nullptr;
+    QHBoxLayout *m_warningLayout = nullptr;
     QPushButton *m_confirmBtn = nullptr;
     QPushButton *m_closeButton = nullptr;
     QLabel *m_tipsLabel = nullptr;
@@ -55,10 +60,13 @@ protected Q_SLOTS:
 protected:
     void paintEvent(QPaintEvent *);
     bool eventFilter(QObject *watched, QEvent *event);
+    void showEvent(QShowEvent *event) override;
 
 public:
     void start();
     void setShowMsg(QString str);
+    QHBoxLayout* initWarningSection();
+    QRect getCurrentOutputRect();
     NotificationDialog(QWidget *parent = nullptr);
     ~NotificationDialog();
 
