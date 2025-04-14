@@ -1091,11 +1091,11 @@ void Power::setVisibleBySecurity()
     foreach (const QString &setItem, setItems) {
         QStringList item = setItem.split(":");
         qDebug() << "set item Name: " << item.at(0);
-        if (item.at(0) == "CloseDisplayFrame") {
+        if (item.at(0) == "mWakenPwdFrame") {
             m_wakeUpDisplayNeedPwdFrame->setVisible(item.at(1) == "true");
             m_wakeUpDisplayNeedPwdLine->setVisible(item.at(1) == "true");
         }
-        if (item.at(0) == "SleepFrame") {
+        if (item.at(0) == "mSleepPwdFrame") {
             m_wakeUpComputerNeedPwdFrame->setVisible(item.at(1) == "true");
             m_wakeUpComputerNeedPwdLine->setVisible(item.at(1) == "true");
         }
