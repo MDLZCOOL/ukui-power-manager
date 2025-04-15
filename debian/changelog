@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.2) v11-2603-preview; urgency=medium
+
+  * BUG： 无
+  * 需求号：无
+  * 其他改动说明：更新版本号 -> 4.20.0.0-ok0.1k0.2
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Tue, 15 Apr 2025 10:21:01 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.1) v11-2603-preview; urgency=medium
 
   * BUG： #334760 【电源管理】设置睡眠休眠唤醒需要密码和唤醒屏幕需要密码隐藏无效
