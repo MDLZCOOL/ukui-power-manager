@@ -1,4 +1,14 @@
-ukui-power-manager (4.20.0.0-ok0.1k0.3) 11-2603-preview; urgency=medium
+ukui-power-manager (4.20.0.0-ok0.1k0.4) v11-2603-preview; urgency=medium
+
+  * BUG： #292859 【电源管理】低电量侧边栏提醒为系统进入低电量系统
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Tue, 15 Apr 2025 16:26:44 +0800
+
+
+ukui-power-manager (4.20.0.0-ok0.1k0.3) v11-2603-preview; urgency=medium
 
   * BUG： #293227 【电源管理】默认配置情况下，电池节电计划‘节电模式下自动降低屏幕亮度’开关状态和‘低电量时自动开启节能模式’开关状态均为关闭状态
   * 需求号：无
