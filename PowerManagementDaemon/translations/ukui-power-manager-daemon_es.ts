@@ -4,7 +4,7 @@
 <context>
     <name>UpmCommonDBus</name>
     <message>
-        <location filename="../upm-common-dbus/upm_commondbus.cpp" line="93"/>
+        <location filename="../upm-common-dbus/upm_commondbus.cpp" line="95"/>
         <source>Power Manager</source>
         <translation>Administrador de energía</translation>
     </message>
@@ -12,16 +12,18 @@
 <context>
     <name>UpmLowPower</name>
     <message>
-        <location filename="../upm_lowpower.cpp" line="112"/>
-        <location filename="../upm_lowpower.cpp" line="213"/>
+        <location filename="../upm_lowpower.cpp" line="200"/>
         <source>Low battery notification</source>
         <translation>Notificación de batería baja</translation>
     </message>
     <message>
-        <location filename="../upm_lowpower.cpp" line="113"/>
-        <location filename="../upm_lowpower.cpp" line="214"/>
+        <location filename="../upm_lowpower.cpp" line="201"/>
+        <source>The battery level is only %1%，please connect to the power source as soon as possible</source>
+        <translation>El nivel de batería es solo %1%, por favor conecte a una fuente de alimentación lo antes posible</translation>
+    </message>
+    <message>
         <source>The system enters a low battery state</source>
-        <translation>El sistema entra en un estado de batería baja</translation>
+        <translation type="vanished">El sistema entra en un estado de batería baja</translation>
     </message>
 </context>
 </TS>
