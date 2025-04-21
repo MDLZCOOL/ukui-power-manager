@@ -24,6 +24,20 @@ UpmDaemon::UpmDaemon(QObject *parent) : QObject(parent)
     UpmCustomDefaultGsettings upmCustomDefaultGsettings;
     upmCustomDefaultGsettings.setUpmCustomDefaultGsettings();
 
+    QStringList boolValueRange = {"false", "true"};
+    bool defaultSleepActivation = true;
+    bool defaultCloseActivation = true;
+
+    UpmCheckConfig::checkConfig(
+        GSETTINGS_KEY_SLEEP_ACTIVATION_ENABLED,
+        defaultSleepActivation, QVariant::Bool,
+        boolValueRange, false);
+
+    UpmCheckConfig::checkConfig(
+        GSETTINGS_KEY_CLOSE_ACTIVATION_ENABLED,
+        defaultCloseActivation, QVariant::Bool,
+        boolValueRange, false);
+        
     QStringList valueRange = {QString::number(0), QString::number(3)};
     m_powerPolicyAc = UpmCheckConfig::checkConfig(
                 GSETTINGS_KEY_POWER_POLICY_AC,
@@ -74,6 +88,12 @@ UpmDaemon::UpmDaemon(QObject *parent) : QObject(parent)
         connect(m_lowPower, &UpmLowPower::percentageLowSignal,
                 m_fractionalFreezing, &UpmFractionalFreezing::dealBatteryLowState);
     }
+
+    connect(UpmGsettings::self(), &UpmGsettings::sleepActivationEnabledChanged,
+        this, &UpmDaemon::dealSleepActivationEnabledChanged);
+        
+    connect(UpmGsettings::self(), &UpmGsettings::closeActivationEnabledChanged,
+        this, &UpmDaemon::dealCloseActivationEnabledChanged);
 
     connect(UpmControlDBus::self(), &UpmControlDBus::systemConfigChangedSignal,
             this, &UpmDaemon::dealSystemConfigChanged);
@@ -208,4 +228,24 @@ void UpmDaemon::dealPowerPolicyBatteryBackupChanged(QVariant value)
         qInfo() << "backup battery policy index error:" << policy;
         break;
     }
+}
+
+void UpmDaemon::dealSleepActivationEnabledChanged(QVariant value)
+{
+    handleScreenSaverSetting(GSETTINGS_KEY_SLEEP_ACTIVATION_ENABLED, value);
+}
+
+void UpmDaemon::dealCloseActivationEnabledChanged(QVariant value)
+{
+    handleScreenSaverSetting(GSETTINGS_KEY_CLOSE_ACTIVATION_ENABLED, value);
+}
+
+void UpmDaemon::handleScreenSaverSetting(const QString &key, QVariant value)
+{
+    bool enabled = value.toBool();
+    QString strValue = enabled ? "true" : "false";
+    
+    UpmControlDBus::self()->setUpmSystemConfig(key, strValue);
+    
+    qDebug() << "Screen saver setting changed:" << key << "=" << enabled;
 }

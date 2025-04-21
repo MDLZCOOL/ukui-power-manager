@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.5) v11-2603-preview; urgency=medium
+
+  * BUG： #293309 【电源管理】多用户情况下，睡眠休眠唤醒密码和唤醒屏幕需要密码均未同步
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Mon, 21 Apr 2025 15:40:19 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.4) v11-2603-preview; urgency=medium
 
   * BUG： #292859 【电源管理】低电量侧边栏提醒为系统进入低电量系统
