@@ -35,11 +35,18 @@ UpmGsettings::UpmGsettings(QObject *parent) : QObject(parent)
     m_softFreezeModeGsettings = new QGSettings(softFreezeModeGsettingsID);
     m_allSoftFreezeModeKey = m_softFreezeModeGsettings->keys();
 
+    const QByteArray screenSaverSettingsId(SCREEN_SAVER_SETTINGS);
+    m_screenSaverGsettings = new QGSettings(screenSaverSettingsId);
+    m_allScreenSaverKey.clear();
+    m_allScreenSaverKey << GSETTINGS_KEY_SLEEP_ACTIVATION_ENABLED
+                        << GSETTINGS_KEY_CLOSE_ACTIVATION_ENABLED;
+
     initGsettingsConfig();
 
     connect(m_powerGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
     connect(m_processGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
     connect(m_softFreezeModeGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
+    connect(m_screenSaverGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
 }
 
 UpmGsettings::~UpmGsettings()
@@ -47,6 +54,7 @@ UpmGsettings::~UpmGsettings()
     delete m_powerGsettings;
     delete m_processGsettings;
     delete m_softFreezeModeGsettings;
+    delete m_screenSaverGsettings;
 }
 
 UpmGsettings *UpmGsettings::self()
@@ -63,6 +71,8 @@ void UpmGsettings::dealGsettingsKeyChanged(const QString &key)
             m_qHashValue[key] = m_processGsettings->get(key);
         } else if (m_allSoftFreezeModeKey.contains(key)) {
             m_qHashValue[key] = m_softFreezeModeGsettings->get(key);
+        } else if (m_allScreenSaverKey.contains(key)) {
+            m_qHashValue[key] = m_screenSaverGsettings->get(key);
         }
         emit (this->*m_qHashSignalsFuns[key])(m_qHashValue[key]);
         qDebug() << "key" << key << "changed";
@@ -81,6 +91,8 @@ void UpmGsettings::setGsettingsConfig(const QString &configName, QVariant value)
             m_processGsettings->set(configName, value);
         } else if (m_allSoftFreezeModeKey.contains(configName)) {
             m_softFreezeModeGsettings->set(configName, value);
+        } else if (m_allScreenSaverKey.contains(configName)) {
+            m_screenSaverGsettings->set(configName, value);
         }
         qDebug() << "set key:" << configName << "value:" << value;
     } else {
@@ -124,6 +136,11 @@ void UpmGsettings::addConfigMonitor(const QString &configName, pSignalFun signal
         m_qHashSignalsFuns[configName] = signalFun;
         m_qHashValueType[configName] = type;
         qDebug() << "soft freeze mode gsetting:" << configName << "to be monitored!";
+    } else if (m_allScreenSaverKey.contains(configName)) {
+        m_qHashValue[configName] = m_screenSaverGsettings->get(configName);
+        m_qHashSignalsFuns[configName] = signalFun;
+        m_qHashValueType[configName] = type;
+        qDebug() << "screen saver gsetting:" << configName << "to be monitored!";
     } else {
         qInfo() << "without this key:" << configName;
     }
@@ -204,5 +221,12 @@ void UpmGsettings::initGsettingsConfig()
 
     addConfigMonitor(GSETTINGS_KEY_SOFT_FREEZE_MODE_ENABLED,
                      &UpmGsettings::softFreezeModeEnabledChanged,
+                     QVariant::Bool);
+
+    addConfigMonitor(GSETTINGS_KEY_SLEEP_ACTIVATION_ENABLED,
+                     &UpmGsettings::sleepActivationEnabledChanged,
+                     QVariant::Bool);
+    addConfigMonitor(GSETTINGS_KEY_CLOSE_ACTIVATION_ENABLED,
+                     &UpmGsettings::closeActivationEnabledChanged,
                      QVariant::Bool);
 }

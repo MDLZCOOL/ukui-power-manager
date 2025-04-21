@@ -56,11 +56,15 @@ private:
 
     UpmExternalInterface *m_externalInterface;
     void registerExternalInterface();
+    void handleScreenSaverSetting(const QString &key, QVariant value);
 
 private slots:
     void dealPowerPolicyAcChanged(QVariant value);
     void dealPowerPolicyBatteryChanged(QVariant value);
     void dealPowerPolicyBatteryBackupChanged(QVariant value);
+
+    void dealSleepActivationEnabledChanged(QVariant value);
+    void dealCloseActivationEnabledChanged(QVariant value);
 
     void dealSystemConfigChanged(const QString, const QString, const QString);
 };
