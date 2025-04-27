@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.6) v11-2603-preview; urgency=medium
+
+  * BUG： 无
+  * 需求号：无
+  * 其他改动说明：#456156 控制面板-电源管理模块息屏选项中增加一分钟息屏选项
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Sun, 27 Apr 2025 11:31:07 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.5) v11-2603-preview; urgency=medium
 
   * BUG： #293309 【电源管理】多用户情况下，睡眠休眠唤醒密码和唤醒屏幕需要密码均未同步
