@@ -300,7 +300,7 @@ void Power::initPluginWidget(QWidget *widget)
     verticalLayout->addWidget(m_batterySavePlanTitleLabel);
     batterySavePlanSettingsFrame(widget);
     verticalLayout->addWidget(m_batterySavePlanFrame);
-    if (false == m_hasBattery || false == m_batteryOnline) {
+    if (false == m_hasBattery) {
         m_batterySavePlanTitleLabel->hide();
         m_batterySavePlanFrame->hide();
     }
@@ -1120,17 +1120,9 @@ void Power::dealUPowerDBusMessage(QDBusMessage msg)
     dbusArgs >> map;
 
     if (m_hasBattery) {
-        if (map.contains("OnBattery")) {
-            m_batteryOnline = map.value(QString("OnBattery")).toBool();
-            if (m_batteryOnline) {
-                m_batterySavePlanTitleLabel->show();
-                m_batterySavePlanFrame->show();
-            } else {
-                m_batterySavePlanTitleLabel->hide();
-                m_batterySavePlanFrame->hide();
-            }
+            m_batterySavePlanTitleLabel->show();
+            m_batterySavePlanFrame->show();
         }
-    }
 }
 
 void Power::setVisibleBySecurity()
