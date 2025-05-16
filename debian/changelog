@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1) huanghe; urgency=medium
+
+  * BUG号： 无
+  * 需求号：无
+  * 其他改动说明：修改版本号->4.20.0.0-ok0.1
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Fri, 16 May 2025 16:32:03 +0800
+
 ukui-power-manager (5.0.0.0-ok4.0) huanghe; urgency=medium
 
   * BUG号： 无
