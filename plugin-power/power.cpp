@@ -97,9 +97,7 @@ QWidget * Power::pluginUi()
                     if (false == resourceLimitEnabled) {
                         m_softFreezeModeSettings->set(SOFT_FREEZE_MODE_ENABLED, false);
                         m_softFreezeModeFrame->hide();
-                    } else {
-                        m_softFreezeModeFrame->show();
-                    }
+                    } 
                 }
             });
 
@@ -375,6 +373,7 @@ void Power::generalPowerSettingsFrame(QWidget *widget)
                               m_generalPowerLayout, &m_softFreezeModeLine,
                               &m_softFreezeModeLabel, &m_softFreezeModeBtn,
                               &m_softFreezeModeHintLabel, "softFreezeMode");
+    m_softFreezeModeFrame->hide();
 }
 
 void Power::powerPlanSettingsFrame(QWidget *widget)
@@ -440,6 +439,7 @@ void Power::batterySavePlanSettingsFrame(QWidget *widget)
                       m_batterySavePlanLayout, &m_showBatteryTimeLine,
                       &m_showBatteryTimeLabel, &m_showBatteryTimeBtn,
                       "showBatteryTime");
+
     m_showBatteryTimeFrame->hide();
     m_showBatteryTimeLine->hide();
 }
@@ -809,7 +809,7 @@ void Power::initWidgetValue()
     if (true == resourceLimitEnabled) {
         m_softFreezeModeBtn->setChecked(
                     m_softFreezeModeSettings->get(SOFT_FREEZE_MODE_ENABLED).toBool());
-        m_softFreezeModeFrame->show();
+        // m_softFreezeModeFrame->show();
     } else {
         m_softFreezeModeBtn->setChecked(false);
         m_softFreezeModeFrame->hide();
