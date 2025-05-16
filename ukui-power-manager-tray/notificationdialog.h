@@ -29,7 +29,6 @@
 
 #include <windowmanager/windowmanager.h>
 
-using namespace kdk;
 
 class NotificationDialog : public QDialog
 {

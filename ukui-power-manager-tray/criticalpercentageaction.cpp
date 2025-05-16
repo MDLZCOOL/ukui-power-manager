@@ -111,6 +111,8 @@ void CriticalPercentageAction::dealAction()
             m_fullScreenMask, &FullScreenMask::hide);
     m_notificationDialog->setShowMsg(m_action);
     m_notificationDialog->show();
+    kdk::WindowManager::setSkipTaskBar(m_notificationDialog->windowHandle(), true);
+    kdk::WindowManager::setSkipSwitcher(m_notificationDialog->windowHandle(), true);
     m_notificationDialog->move(
         (QApplication::desktop()->width() - m_notificationDialog->width()) / 2,
         (QApplication::desktop()->height() - m_notificationDialog->height()) / 2);
