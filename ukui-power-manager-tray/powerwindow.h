@@ -44,7 +44,6 @@
 #include "upm-gsettings/upm_gsettings.h"
 #include "upower-dbus/upm_upowerdbus.h"
 
-using namespace kdk;
 
 class powerwindow : public QWidget
 {
