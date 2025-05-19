@@ -106,6 +106,8 @@ void CriticalPercentageAction::dealAction()
 
     m_fullScreenMask = new FullScreenMask();
     m_fullScreenMask->show();
+    kdk::WindowManager::setSkipTaskBar(m_fullScreenMask->windowHandle(), true);
+    kdk::WindowManager::setSkipSwitcher(m_fullScreenMask->windowHandle(), true);
     m_notificationDialog = new NotificationDialog();
     connect(m_notificationDialog, &NotificationDialog::dialogClosed,
             m_fullScreenMask, &FullScreenMask::hide);

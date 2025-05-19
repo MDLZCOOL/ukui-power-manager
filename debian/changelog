@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.7) v11-2603-preview; urgency=medium
+
+  * BUG： #293059 【电源管理】极低电量通知弹窗会在任务栏上显示图标且缩略图显示异常
+  * 需求号：无
+  * 其他改动说明：在所有使用kdk命名空间类的地方添加显式kdk::前缀
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Mon, 19 May 2025 15:29:53 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.6) v11-2603-preview; urgency=medium
 
   * BUG： 无

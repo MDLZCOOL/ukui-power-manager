@@ -152,16 +152,16 @@ void powerwindow::initUI()
     m_segmentationLine_1 = new Divider(this);
     m_segmentationLine_2 = new Divider(this);
 
-    m_StateSlider = new KSlider(this);
+    m_StateSlider = new kdk::KSlider(this);
     m_StateSlider->setOrientation(Qt::Orientation::Horizontal);
-    m_StateSlider->setSliderType(KSliderType::SingleSelectSlider);
+    m_StateSlider->setSliderType(kdk::KSliderType::SingleSelectSlider);
     m_StateSlider->setMaximum(2);
     m_StateSlider->setSingleStep(1);
     m_StateSlider->setPageStep(1);
     m_StateSlider->setFixedWidth(372);
     m_StateSlider->setProperty("needTranslucent", true);
     m_StateSlider->setTranslucent(true);
-    connect(m_StateSlider, &KSlider::valueChanged, this, &powerwindow::sliderValueChanged);
+    connect(m_StateSlider, &kdk::KSlider::valueChanged, this, &powerwindow::sliderValueChanged);
 
     m_enduranceIconButtun = new QToolButton(this);
     m_enduranceIconButtun->setIconSize(QSize(16, 16));
