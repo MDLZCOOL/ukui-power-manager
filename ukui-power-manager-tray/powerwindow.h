@@ -106,7 +106,7 @@ private :
     Divider      *m_segmentationLine_1;
     Divider      *m_segmentationLine_2;
 
-    KSlider      *m_StateSlider;
+    kdk::KSlider      *m_StateSlider;
     KyLable      *m_settingLabel;
 
     bool m_specialLanguage;
