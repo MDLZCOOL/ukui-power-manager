@@ -75,6 +75,11 @@
 
 #define GSETTINGS_KEY_FRACTIONAL_FREEZING_BACKUP  "fractionalFreezingBackup"
 
+//屏保设置
+#define SCREEN_SAVER_SETTINGS   "org.ukui.screensaver"
+
+#define GSETTINGS_KEY_SLEEP_ACTIVATION_ENABLED   "sleepActivationEnabled"
+#define GSETTINGS_KEY_CLOSE_ACTIVATION_ENABLED   "closeActivationEnabled"
 class UpmGsettings : public QObject
 {
     Q_OBJECT
@@ -91,6 +96,8 @@ private:
     QStringList m_allProcessKey;
     QGSettings *m_softFreezeModeGsettings;
     QStringList m_allSoftFreezeModeKey;
+    QGSettings *m_screenSaverGsettings;
+    QStringList m_allScreenSaverKey;
     QHash<QString, QVariant> m_qHashValue;
     QHash<QString, pSignalFun> m_qHashSignalsFuns;
     QHash<QString, QVariant::Type> m_qHashValueType;
@@ -128,6 +135,9 @@ signals:
 
     void resourceLimitEnabledChanged(QVariant);
     void softFreezeModeEnabledChanged(QVariant);
+
+    void sleepActivationEnabledChanged (QVariant);
+    void closeActivationEnabledChanged (QVariant);
 
 private slots:
     void dealGsettingsKeyChanged(const QString &key);
