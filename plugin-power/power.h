@@ -20,7 +20,6 @@
 
 #include <QObject>
 #include <QtPlugin>
-#include <QStyledItemDelegate>
 #include <QGSettings>
 #include <QDBusInterface>
 #include <QDBusReply>
@@ -29,7 +28,7 @@
 #include <QApplication>
 
 #include <ukcc/interface/interface.h>
-#include <ukcc/widgets/titlelabel.h>
+#include <kysdk/applications/klabel.h>
 #include <ukcc/widgets/comboxframe.h>
 #include <ukcc/widgets/lightlabel.h>
 #include <kysdk/kysdk-system/libkysysinfo.h>
@@ -74,10 +73,8 @@ private:
     bool m_firstLoad;
 
     QGSettings *m_powerManagerSettings = nullptr;
-    QGSettings *m_styleSettings = nullptr;
     QGSettings *m_screenSettings = nullptr;
     QGSettings *m_procManagerSettings = nullptr;
-    QGSettings *m_softFreezeModeSettings = nullptr;
 
     bool m_isWayland = false;
     bool m_isTablet = false;
@@ -91,7 +88,7 @@ private:
     QWidget *m_pluginWidget;
 
 #define defineMainWidgetFrame(frameName)   \
-    TitleLabel *m_##frameName##TitleLabel; \
+    KLabel *m_##frameName##TitleLabel; \
     QFrame *m_##frameName##Frame;          \
     QVBoxLayout *m_##frameName##Layout;    \
     void frameName##SettingsFrame(QWidget *)
@@ -109,6 +106,13 @@ private:
     QFrame *m_##frameName##Line;                \
     QStringList m_##frameName##Options
 
+#define defineResourceWidget(frameName)    \
+    QFrame *m_##frameName##Frame = nullptr;     \
+    QLabel *m_##frameName##Label = nullptr;     \
+    LightLabel *m_##frameName##DetailLabel = nullptr; \
+    KSwitchButton *m_##frameName##Button = nullptr; \
+    QFrame *m_##frameName##Line = nullptr
+
     defineMainWidgetFrame(generalPower);
     defineButtonWidgetFrame(wakeUpComputerNeedPwd);
     defineButtonWidgetFrame(wakeUpDisplayNeedPwd);
@@ -116,12 +120,6 @@ private:
     defineComboBoxWidgetFrame(idleTurnOffDisplay);
     defineComboBoxWidgetFrame(idleSuspend);
     defineComboBoxWidgetFrame(closeLidAction);
-
-    // Fractional freezing
-    defineButtonWidgetFrame(fractionalFreezing);
-    LightLabel *m_fractionalFreezingHintLabel;
-    defineButtonWidgetFrame(softFreezeMode);
-    LightLabel *m_softFreezeModeHintLabel;
 
     QSpacerItem *m_spacerItem;
 
@@ -133,7 +131,6 @@ private:
     defineButtonWidgetFrame(batterySaveSwitch);
     defineButtonWidgetFrame(lowPowerAutoBatterySaveSwitch);
     defineButtonWidgetFrame(reduceBrightnessSwitch);
-    defineButtonWidgetFrame(lowPowerAutoSoftFreezeModeSwitch);
     defineComboBoxWidgetFrame(lowPowerNotification);
 
     defineComboBoxWidgetFrame(criticalPercentageAction);
@@ -143,6 +140,7 @@ private:
     void criticalPercentageActionFrame();
 
     defineButtonWidgetFrame(showBatteryTime);
+    defineResourceWidget(resource);
 
     void checkMachineType();
     void initLogin1DBus();
@@ -162,11 +160,12 @@ private:
             QVBoxLayout *vBoxLayout, QFrame **lineBetween,
             QLabel **subFrameLabel, KSwitchButton **button,
             const QString &buttonName);
-    void addButtonWithHintSubFrame(
-            QFrame *fatherFrame, QFrame **subFrame,
-            QVBoxLayout *vBoxLayout, QFrame **lineBetween,
+
+    void dynamicResourceSchedulingFrame(
+            QWidget *widget, QFrame **subFrame,
             QLabel **subFrameLabel, KSwitchButton **button,
             LightLabel **hintLabel, const QString &buttonName);
+
     void addComboBoxSubFrame(
             QFrame *fatherFrame, QFrame **subFrame,
             QVBoxLayout *vBoxLayout, QFrame **lineBetween,
@@ -178,7 +177,6 @@ private:
 
     bool buriedSettings(QString, QString, QString, QString);
     int getDeviceType(const QString &);
-    void setSoftFreezeModeHintText();
 
 private slots:
     void setVisibleBySecurity();

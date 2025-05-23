@@ -106,11 +106,15 @@ void CriticalPercentageAction::dealAction()
 
     m_fullScreenMask = new FullScreenMask();
     m_fullScreenMask->show();
+    kdk::WindowManager::setSkipTaskBar(m_fullScreenMask->windowHandle(), true);
+    kdk::WindowManager::setSkipSwitcher(m_fullScreenMask->windowHandle(), true);
     m_notificationDialog = new NotificationDialog();
     connect(m_notificationDialog, &NotificationDialog::dialogClosed,
             m_fullScreenMask, &FullScreenMask::hide);
     m_notificationDialog->setShowMsg(m_action);
     m_notificationDialog->show();
+    kdk::WindowManager::setSkipTaskBar(m_notificationDialog->windowHandle(), true);
+    kdk::WindowManager::setSkipSwitcher(m_notificationDialog->windowHandle(), true);
     m_notificationDialog->move(
         (QApplication::desktop()->width() - m_notificationDialog->width()) / 2,
         (QApplication::desktop()->height() - m_notificationDialog->height()) / 2);

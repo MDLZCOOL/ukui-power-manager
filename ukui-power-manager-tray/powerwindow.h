@@ -44,7 +44,6 @@
 #include "upm-gsettings/upm_gsettings.h"
 #include "upower-dbus/upm_upowerdbus.h"
 
-using namespace kdk;
 
 class powerwindow : public QWidget
 {
@@ -107,7 +106,7 @@ private :
     Divider      *m_segmentationLine_1;
     Divider      *m_segmentationLine_2;
 
-    KSlider      *m_StateSlider;
+    kdk::KSlider      *m_StateSlider;
     KyLable      *m_settingLabel;
 
     bool m_specialLanguage;
