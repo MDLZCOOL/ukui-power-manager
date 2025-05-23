@@ -19,10 +19,17 @@ SOURCES += \
     ../registeredQDbus/dev-power-control/satadevice.cpp \	
     ../registeredQDbus/upmcommonfile.cpp \	
     ../registeredQDbus/upmcustomhardwareconfig.cpp \	
-    main.cpp 
-	
+    pciDeviceTest.cpp \
+    upmCpuControlTest.cpp \
+    sysDbusRegisterTest.cpp \
+    upmCustomHardwareConfigTest.cpp \
+    hardWarePowerControlTest.cpp \
+    devicePowerInfoTest.cpp \
+    i2cDeviceTest.cpp \
+    sataDeviceTest.cpp \
+    brightnessNodeTest.cpp \
+    main.cpp
 
-	
 HEADERS += \
     ../registeredQDbus/sysdbusregister.h\
     ../registeredQDbus/brightness-control/brightnessnode.h \
@@ -44,3 +51,11 @@ HEADERS += \
 LIBS += -L/usr/lib -lgtest -lgtest_main -pthread -lpci
 	
 INCLUDEPATH += /usr/include/gtest
+
+QMAKE_LFLAGS +=-fprofile-arcs -ftest-coverage -fno-access-control
+QMAKE_CFLAGS += -fprofile-arcs -ftest-coverage -fno-access-control
+QMAKE_LFLAGS += -fprofile-arcs -ftest-coverage -fno-access-control
+QMAKE_CXXFLAGS += --coverage
+
+CONFIG += link_pkgconfig
+LIBS += -lgcov     
