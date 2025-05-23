@@ -6,5 +6,11 @@ SUBDIRS = \
     registeredQDbus \
     PowerManagementDaemon  \
     ukui-power-manager-tray \
-    plugin-power \
+    plugin-power 
+
+
+
+
+
+    
 
