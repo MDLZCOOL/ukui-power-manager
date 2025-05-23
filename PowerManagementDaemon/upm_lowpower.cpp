@@ -198,7 +198,7 @@ void UpmLowPower::batteryPercentageLowAction()
             m_batteryLowState = true;
             m_notificationId = UpmCommonDBus::self()->sendNotification(
                         tr("Low battery notification"),
-                        tr("The system enters a low battery state"), true);
+                        QString(tr("The battery level is only %1%，please connect to the power source as soon as possible")).arg(percentage), true);
             UpmCommonDBus::self()->playSystemSound(BATTERY_LOW);
             if (true == m_autoEnableBatterySaver) {
                 UpmGsettings::self()->setGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, true);
