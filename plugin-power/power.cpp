@@ -628,9 +628,11 @@ void Power::setupLableText()
         m_closeLidActionLabel->setToolTip(tr("Notebook cover"));
     }
 
-    m_resourceLabel->setText(tr("Dynamic resource scheduling"));
-    m_resourceDetailLabel->setText(tr("Reduce the resource consumption of backend running programs and ensure smooth operation of critical and focused applications."));
-
+    if (m_procManagerSettings != nullptr) {
+        m_resourceLabel->setText(tr("Dynamic resource scheduling"));
+        m_resourceDetailLabel->setText(tr("Reduce the resource consumption of backend running programs and ensure smooth operation of critical and focused applications."));
+    }
+    
     if (QLabelSetText(m_acPolicyLabel, tr("Using power"))) {
         m_acPolicyLabel->setToolTip(tr("Using power"));
     }
