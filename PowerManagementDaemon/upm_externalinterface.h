@@ -26,7 +26,8 @@ enum batterySaverState
 {
     batterySaverOff = 0,
     batterySaverOn,
-    batterySaverUnavailable
+    batterySaverUnavailable,
+    batterySaverUnknow
 };
 
 class UpmExternalInterface : public QObject, protected QDBusContext

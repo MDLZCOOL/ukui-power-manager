@@ -50,16 +50,20 @@ void UpmExternalInterface::SetBatterySaver(const int value)
 
 int UpmExternalInterface::GetBatterySaver()
 {
+    // 首先检查是否有电池
+    if (!UpmUpowerDBus::self()->hasBattery()) {
+        return batterySaverUnknow;  // 没有电池（台式机）返回未知状态，UI不显示
+    }
+
     if (true == UpmUpowerDBus::self()->getAcOnlineState()) {
-        return batterySaverUnavailable;
+        return batterySaverUnavailable; // 插电时置灰不可用
     }
 
     QVariant value;
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, value)) {
-        if (true == value.toBool()) {
-            return batterySaverOn;
-        }
+        return value.toBool() ? batterySaverOn : batterySaverOff;  
     }
+    qWarning() << "Failed to get battery saver config, using default OFF state";   
     return batterySaverOff;
 }
 

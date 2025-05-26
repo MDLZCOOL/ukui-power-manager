@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.9) v11-2603-preview; urgency=medium
+
+  * BUG： #354083 【快捷菜单】台式机快捷菜单未屏蔽节电计划
+  * 需求号：无
+  * 其他改动说明：修改获取节能模式配置
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Mon, 26 May 2025 16:06:48 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.8) v11-2603-preview; urgency=medium
 
   * BUG： #345179 【电源管理】卸载分级冻结相关包后，打开控制面板-电源后，控制面板闪退
