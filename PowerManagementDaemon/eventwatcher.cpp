@@ -59,9 +59,9 @@ void EventWatcher::initEventWatcher()
         } 
         m_powerManagerGsettings->set(BRIGHTNESS_AC, userBrightnessPercent);
         qDebug() << "init user brightness ac is :" << userBrightnessPercent;
-        getUserBrightness();
-        setBrightness();
     }
+    getUserBrightness();
+    setBrightness();
 
     if (true == m_powerManagerGsettings->get(PERCENT_LOW_REDUCE_BRIGHTNESS).toBool()) {
         percentageLowRegulateBrightness(false);
