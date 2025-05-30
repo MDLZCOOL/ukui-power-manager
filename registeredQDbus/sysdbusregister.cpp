@@ -110,6 +110,11 @@ QString SysdbusRegister::resetBrightness()
     return m_brightnessNode->setCurrentBrightness(m_currentBrightness);
 }
 
+bool SysdbusRegister::IsBrightnessEnhancementSupported()
+{
+    return m_brightnessNode->isBrightnessEnhancementSupported();
+}
+
 void SysdbusRegister::CpuFreqencyModulation(int strategy)
 {
     m_cpuPolicy = strategy;

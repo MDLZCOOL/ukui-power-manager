@@ -120,6 +120,14 @@ public slots:
 
     Q_SCRIPTABLE qulonglong GetBrightness();
 
+    /**
+     * @brief IsBrightnessEnhancement‌
+     * 是否支持亮度增强
+     * false 不支持（默认）；true 支持
+     * @return
+     */
+    Q_SCRIPTABLE bool IsBrightnessEnhancementSupported();
+
     Q_SCRIPTABLE void SetAudioMode(const int);
 
     Q_SCRIPTABLE void SetPcieAspmMode(const int);
@@ -147,6 +155,8 @@ public slots:
     Q_SCRIPTABLE bool FirstRunDonotSuspend();
 
     Q_SCRIPTABLE bool isFlemingXModel();
+private:
+    Q_PROPERTY(QString IsBrightnessEnhancementSupported READ IsBrightnessEnhancementSupported)
 };
 
 #endif // SYSDBUSREGISTER_H

@@ -164,6 +164,12 @@ public:
     bool m_isFlemingX = false;
     
     FlemingX *m_flx = nullptr;
+    /**
+     * @brief m_isBrightnessEnhancement‌Supported
+     * 是否支持亮度增强
+     */
+    bool m_isBrightnessEnhancementSupported = false;
+
     enum policy
     {
         Performance = 0,
