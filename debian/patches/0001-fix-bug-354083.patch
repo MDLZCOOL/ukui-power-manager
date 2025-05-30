@@ -1,0 +1,54 @@
+From: dongyu <dongyu@kylinos.cn>
+Date: Fri, 30 May 2025 14:21:21 +0800
+Subject: =?utf-8?b?Zml4KOS/ruaUueiOt+WPluiKguiDveaooeW8j+mFjee9rik644CQ5b+r?=
+ =?utf-8?b?5o236I+c5Y2V44CR5Y+w5byP5py65b+r5o236I+c5Y2V5pyq5bGP6JS96IqC55S1?=
+ =?utf-8?b?6K6h5YiSKGJ1ZzozNTQwODMp?=
+
+---
+ PowerManagementDaemon/upm_externalinterface.cpp | 12 ++++++++----
+ PowerManagementDaemon/upm_externalinterface.h   |  3 ++-
+ 2 files changed, 10 insertions(+), 5 deletions(-)
+
+diff --git a/PowerManagementDaemon/upm_externalinterface.cpp b/PowerManagementDaemon/upm_externalinterface.cpp
+index 24dc11c..422a96c 100644
+--- a/PowerManagementDaemon/upm_externalinterface.cpp
++++ b/PowerManagementDaemon/upm_externalinterface.cpp
+@@ -50,16 +50,20 @@ void UpmExternalInterface::SetBatterySaver(const int value)
+ 
+ int UpmExternalInterface::GetBatterySaver()
+ {
++    // 首先检查是否有电池
++    if (!UpmUpowerDBus::self()->hasBattery()) {
++        return batterySaverUnknow;  // 没有电池（台式机）返回未知状态，UI不显示
++    }
++
+     if (true == UpmUpowerDBus::self()->getAcOnlineState()) {
+-        return batterySaverUnavailable;
++        return batterySaverUnavailable; // 插电时置灰不可用
+     }
+ 
+     QVariant value;
+     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_BATTERY_SAVE_SWITCH, value)) {
+-        if (true == value.toBool()) {
+-            return batterySaverOn;
+-        }
++        return value.toBool() ? batterySaverOn : batterySaverOff;  
+     }
++    qWarning() << "Failed to get battery saver config, using default OFF state";   
+     return batterySaverOff;
+ }
+ 
+diff --git a/PowerManagementDaemon/upm_externalinterface.h b/PowerManagementDaemon/upm_externalinterface.h
+index 538506b..6b2065d 100644
+--- a/PowerManagementDaemon/upm_externalinterface.h
++++ b/PowerManagementDaemon/upm_externalinterface.h
+@@ -26,7 +26,8 @@ enum batterySaverState
+ {
+     batterySaverOff = 0,
+     batterySaverOn,
+-    batterySaverUnavailable
++    batterySaverUnavailable,
++    batterySaverUnknow
+ };
+ 
+ class UpmExternalInterface : public QObject, protected QDBusContext
