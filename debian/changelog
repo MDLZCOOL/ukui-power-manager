@@ -1,3 +1,13 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.10) v11-2603-preview; urgency=medium
+
+  * BUG: 无
+  * 需求号：无
+  * 其他改动说明：task#369471
+    【交互动效】【电源管理】托盘面板交互动效调整，任务同步到v11
+  * 其他改动影响域：无
+
+ -- zhaikangning <zhaikangning@kylinos.cn>  Wed, 04 Jun 2025 09:50:39 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.9) v11-2603-preview; urgency=medium
 
   * BUG： #354083 【快捷菜单】台式机快捷菜单未屏蔽节电计划
