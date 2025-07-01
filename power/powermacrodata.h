@@ -27,7 +27,7 @@
 #define BRIGHTNESS_AC "brightness-ac"
 #define PROC_MANAGER "org.ukui.process-manager"
 
-#define RESOURCE_LIMIT_ENABLE "resource-limit-enable"
+#define RESOURCE_LIMIT_ENABLED "resource-limit-enabled"
 
 #define POWERMANAGER_SCHEMA     "org.ukui.power-manager"
 #define ICONPOLICY              "icon-policy"
