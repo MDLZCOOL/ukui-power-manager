@@ -32,7 +32,6 @@ Vcs-Browser: https://github.com/ukui/ukui-power-manager
 Package: ukui-power-manager
 Architecture: any
 Depends: dbus-x11,
-         acpid,
          systemd,
          upower,
          ${misc:Depends},
