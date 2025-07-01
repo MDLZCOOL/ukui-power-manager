@@ -162,7 +162,7 @@ QIcon Power::icon() const
 
 bool Power::isEnable() const
 {
-    return UkccCommon::isPowerEnable();
+    return true;
 }
 
 void Power::initUI(QWidget *widget)
