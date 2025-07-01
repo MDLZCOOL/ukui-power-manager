@@ -6,9 +6,7 @@ TARGET = ukui-powermanagement
 
 CONFIG += c++11 link_pkgconfig
 
-PKGCONFIG += gsettings-qt
-PKGCONFIG += kysdk-soundeffects
-PKGCONFIG += kysdk-sysinfo
+PKGCONFIG += gsettings-qt kysdk-soundeffects kysdk-sysinfo
 
 LIBS += -lukui-log4qt
 
@@ -25,14 +23,10 @@ DEFINES += QT_DEPRECATED_WARNINGS
 TRANSLATIONS+=\
     translations/ukui-power-manager-daemon_bo_CN.ts \
     translations/ukui-power-manager-daemon_zh_CN.ts \
-    translations/ukui-power-manager-daemon_zh_HK.ts \
-    translations/ukui-power-manager-daemon_ug.ts \
-    translations/ukui-power-manager-daemon_ky.ts \
-    translations/ukui-power-manager-daemon_kk.ts \
+    translations/ukui-power-manager-daemon_tr.ts \
     translations/ukui-power-manager-daemon_mn.ts \
-    translations/ukui-power-manager-daemon_de.ts \
-    translations/ukui-power-manager-daemon_es.ts \
-    translations/ukui-power-manager-daemon_fr.ts
+    translations/ukui-power-manager-daemon_mn_MN.ts \
+    translations/ukui-power-manager-daemon_zh_HK.ts
 
 QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/daemon/translations/
 
@@ -58,45 +52,55 @@ INSTALLS += qm_files
 DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
 
 SOURCES += \
+    acwatcher/acwatcher.cpp \
+    cloudplatform.cpp \
+    eventwatcher.cpp \
+    globalconfig.cpp \
+    gsettingwatcher/gsettingwatcher.cpp \
+    hardware/huawei/flemingx.cpp \
+    lowpowerwatcher/lowpowerwatcher.cpp \
     main.cpp \
-    upm-common-dbus/upm_commondbus.cpp \
-    upm-control-dbus/upm_controldbus.cpp \
-    upm-gsettings/upm_customdefaultgsettings.cpp \
-    upm-gsettings/upm_gsettings.cpp \
-    upm-upower-dbus/upm_upowerdbus.cpp \
-    upm-upower-dbus/upowerbatterydbus.cpp \
-    upm-upower-dbus/upowerdbus.cpp \
-    upm-upower-dbus/upowerlinepowerdbus.cpp \
-    upm_brightness.cpp \
-    upm_checkconfig.cpp \
-    upm_daemon.cpp \
-    upm_externalinterface.cpp \
-    upm_fractionalfreezing.cpp \
-    upm_lid.cpp \
-    upm_lowpower.cpp \
-    upm_powerchanged.cpp \
-    upm_systemidle.cpp
+    powermanagementdamon.cpp \
+    idle/idlenesswatcher.cpp \
+    lidwatcher/lidwatcher.cpp \
+    ukui-power-test-tool/upower-dbus/upm_upowerdbus.cpp \
+    ukui-power-test-tool/upower-dbus/upowerbatterydbus.cpp \
+    ukui-power-test-tool/upower-dbus/upowerdbus.cpp \
+    ukui-power-test-tool/upower-dbus/upowerlinepowerdbus.cpp \
+    ukui-power-test-tool/uptt-gsettings/upm_gsettings.cpp \
+    ukui-power-test-tool/upttbatterydate.cpp \
+    ukui-power-test-tool/upttbrightnessconfig.cpp \
+    ukui-power-test-tool/upttcpupolicyconfig.cpp \
+    ukui-power-test-tool/upttruntestbutton.cpp \
+    ukui-power-test-tool/uptttestconfigpage.cpp \
+    upmcustomdefaultgsettings.cpp \
+    upmexternalinterface.cpp
+
 
 HEADERS += \
+    acwatcher/acwatcher.h \
+    cloudplatform.h \
+    eventwatcher.h \
+    globalconfig.h \
+    gsettingwatcher/gsettingwatcher.h \
+    hardware/huawei/flemingx.h \
+    lowpowerwatcher/lowpowerwatcher.h \
+    powermanagementdamon.h \
+    idle/idlenesswatcher.h \
+    lidwatcher/lidwatcher.h \
     common.h \
-    upm-common-dbus/upm_commondbus.h \
-    upm-control-dbus/upm_controldbus.h \
-    upm-gsettings/upm_customdefaultgsettings.h \
-    upm-gsettings/upm_gsettings.h \
-    upm-upower-dbus/upm_upowerdbus.h \
-    upm-upower-dbus/upowerbatterydbus.h \
-    upm-upower-dbus/upowerdbus.h \
-    upm-upower-dbus/upowerlinepowerdbus.h \
-    upm_brightness.h \
-    upm_checkconfig.h \
-    upm_daemon.h \
-    upm_externalinterface.h \
-    upm_fractionalfreezing.h \
-    upm_lid.h \
-    upm_lowpower.h \
-    upm_powerchanged.h \
-    upm_systemidle.h
-
+    ukui-power-test-tool/upower-dbus/upm_upowerdbus.h \
+    ukui-power-test-tool/upower-dbus/upowerbatterydbus.h \
+    ukui-power-test-tool/upower-dbus/upowerdbus.h \
+    ukui-power-test-tool/upower-dbus/upowerlinepowerdbus.h \
+    ukui-power-test-tool/uptt-gsettings/upm_gsettings.h \
+    ukui-power-test-tool/upttbatterydate.h \
+    ukui-power-test-tool/upttbrightnessconfig.h \
+    ukui-power-test-tool/upttcpupolicyconfig.h \
+    ukui-power-test-tool/upttruntestbutton.h \
+    ukui-power-test-tool/uptttestconfigpage.h \
+    upmcustomdefaultgsettings.h \
+    upmexternalinterface.h
 
 # Default rules for deployment.
 qnx: target.path = /tmp/usr/bin
@@ -105,22 +109,18 @@ else: unix:!android: target.path = /usr/bin
 
 desktop.files += resources/ukui-powermanagement-daemon.desktop
 desktop.path = /etc/xdg/autostart/
-INSTALLS += desktop
-
-conf.files += resources/org.ukui.power-manager.gschema.xml
-conf.path=/usr/share/glib-2.0/schemas/
-INSTALLS += conf
 
 upmGsettingsGlobalConf.files += resources/upm-gsettings-global.conf
 upmGsettingsGlobalConf.path = /usr/share/ukui/ukui-power-manager/
 
 upmGsettingsExtendConf.files += resources/extend-config/Inspur.config
 upmGsettingsExtendConf.files += resources/extend-config/GreatWall.config
+upmGsettingsExtendConf.files += resources/extend-config/suma.config
+upmGsettingsExtendConf.files += resources/extend-config/Haier.config
+upmGsettingsExtendConf.files += resources/extend-config/Lenovo.config
+upmGsettingsExtendConf.files += resources/extend-config/KaiTian.config
 upmGsettingsExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-gsettings-extend.d/
 
-INSTALLS += upmGsettingsGlobalConf upmGsettingsExtendConf
+INSTALLS += desktop upmGsettingsGlobalConf upmGsettingsExtendConf
 
-xorg.files += resources/10-monitor.conf
-xorg.path = /usr/share/X11/xorg.conf.d/
-INSTALLS += xorg
 

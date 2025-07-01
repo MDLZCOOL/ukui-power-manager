@@ -19,11 +19,12 @@
 
 #include "powertray.h"
 #include "powerwindow.h"
+#include "kwindowsystem.h"
 
 PowerTray::PowerTray(QObject *parent) : QObject(parent)
 {
-    if (false == UpmUpowerDBus::self()->hasBattery()) {
-        qDebug() << "No battery, Program exit";
+    if (!UpmUpowerDBus::self()->hasBattery() && !UpmUpowerDBus::self()->getAcOnlineState()) {
+        qDebug() << "No battery and no AC adapter, Program exit";
         exit(0);
     }
 
@@ -34,7 +35,6 @@ PowerTray::PowerTray(QObject *parent) : QObject(parent)
                                          "PrepareForSleep",
                                          this,
                                          SLOT(dealWakeUpSignal(bool)));
-    m_criticalPercentageAction = new CriticalPercentageAction(this);
 }
 
 PowerTray::~PowerTray()
@@ -61,6 +61,10 @@ void PowerTray::initPowerTray()
         m_showBatteryLeftTime = value.toInt();
     });
 
+    if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
+        m_oldPolicy = value.toInt();
+    }
+
     m_acChangeTimer = new QTimer(this);
     m_isPowerSupplyChange = false;
     connect(m_acChangeTimer, &QTimer::timeout, this, [=](){
@@ -85,6 +89,12 @@ void PowerTray::initPowerTray()
             this, &PowerTray::dealAcOnlineStateChanged);
     connect(UpmUpowerDBus::self(), &UpmUpowerDBus::batteryInfoChanged,
             this, &PowerTray::dealBatteryInfoChanged);
+
+    connect(UpmGsettings::self(), &UpmGsettings::powerPolicyBatteryChanged,
+            this, &PowerTray::dealPowerPolicyBatteryChanged);
+
+    connect(UpmUpowerDBus::self(), &UpmUpowerDBus::deviceChanged,
+            this, &PowerTray::dealDeviceChanged);
 }
 
 void PowerTray::initTrayMenuUI()
@@ -123,9 +133,17 @@ void PowerTray::setPowerWindowProperties()
 
 void PowerTray::setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, double percentage)
 {
+    //添加无电池情况的处理
+    if(!UpmUpowerDBus::self()->hasBattery()) {
+        if (true == acOnlineState) {
+            m_trayIcon->setToolTip(tr("No battery detected"));
+        }
+        return;
+    }
+
     if (true == acOnlineState) {
         if (100 == percentage) {
-            m_trayIcon->setToolTip(tr("fully charged (100%)"));
+            m_trayIcon->setToolTip(tr("Fully Charged (100%)"));
         } else {
             m_trayIcon->setToolTip(tr("%1% available (plugged in)").arg(percentage));
         }
@@ -136,6 +154,14 @@ void PowerTray::setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, double 
 
 void PowerTray::setTrayIconToolTipForBatteryInfoChanged(double percentage)
 {
+    //添加无电池情况的处理
+    if(!UpmUpowerDBus::self()->hasBattery()) {
+        if (true == m_acOnlineState) {
+            m_trayIcon->setToolTip(tr("No battery detected"));
+        }
+        return;
+    }
+
     qint64 batteryLeftTime = 0;
     int hour = 0;
 
@@ -143,7 +169,7 @@ void PowerTray::setTrayIconToolTipForBatteryInfoChanged(double percentage)
         case battery_state_unknown:
         case battery_state_fully:
             if (100 == percentage) {
-                m_trayIcon->setToolTip(tr("fully charged (100%)"));
+                m_trayIcon->setToolTip(tr("Fully Charged (100%)"));
             } else {
                 m_trayIcon->setToolTip(tr("%1% remaining").arg(percentage));
             }
@@ -153,7 +179,7 @@ void PowerTray::setTrayIconToolTipForBatteryInfoChanged(double percentage)
             batteryLeftTime = m_timeToFull;
             if (0 == m_showBatteryLeftTime || 0 == batteryLeftTime || percentage > 95 ) {
                 if (100 == percentage) {
-                    m_trayIcon->setToolTip(tr("fully charged (100%)"));
+                    m_trayIcon->setToolTip(tr("Fully Charged (100%)"));
                 } else {
                     m_trayIcon->setToolTip(tr("%1% available (plugged in)").arg(percentage));
                 }
@@ -282,6 +308,54 @@ void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChanged
     m_powerWindow->setPowerStateLabelForBatteryInfoChanged();
 }
 
+void PowerTray::dealPowerPolicyBatteryChanged(QVariant value)
+{
+    if (true == m_isPowerSupplyChange) {
+        return;
+    }
+
+    if (false == UpmUpowerDBus::self()->getAcOnlineState()) {
+        m_policyChanged = true;
+
+        QVector<double> timeCoefficientVector;
+        timeCoefficientVector << 0.03 << 0.04 << 0.05 << 0.06;
+        double timeCoefficient = 0.07;
+        int timeCoefficientIndex = m_batteryPercentage / 10;
+
+        if (timeCoefficientIndex < timeCoefficientVector.size()) {
+            timeCoefficient = timeCoefficientVector[timeCoefficientIndex];
+        }
+
+        int newPolicy = value.toInt();
+        if (1 == m_oldPolicy - newPolicy) {
+            m_timeToEmpty -= (m_timeToEmpty * timeCoefficient);
+        } else if (2 == m_oldPolicy - newPolicy) {
+            m_timeToEmpty -= (m_timeToEmpty * timeCoefficient * 2);
+        } else if (-1 == m_oldPolicy - newPolicy) {
+            m_timeToEmpty += (m_timeToEmpty * timeCoefficient);
+        } else if (-2 == m_oldPolicy - newPolicy) {
+            m_timeToEmpty += (m_timeToEmpty * timeCoefficient * 2);
+        } else {
+            ;
+        }
+        m_oldPolicy = newPolicy;
+
+        //deal tray icon
+        setTrayIconToolTipForBatteryInfoChanged(m_batteryPercentage);
+
+        QString trayIconName = UpmUpowerDBus::self()->getBatteryIconName();
+        if (m_trayIconName != trayIconName) {
+            m_trayIconName = trayIconName;
+            setTrayIcon(m_trayIconName);
+        }
+
+        //deal power window
+        setPowerWindowProperties();
+        m_powerWindow->setPowerStateLabelForBatteryInfoChanged();
+        m_policyChanged = false;
+    }
+}
+
 void PowerTray::dealWakeUpSignal(bool isSleepState)
 {
     if (true == isSleepState) {
@@ -295,12 +369,29 @@ void PowerTray::dealWakeUpSignal(bool isSleepState)
     }
 }
 
+void PowerTray::dealDeviceChanged()
+{
+    qDebug() << "Device changed, refresh battery info";
+    updateBatteryInfo();
+
+    //deal tray icon
+    setTrayIconToolTipForBatteryInfoChanged(m_batteryPercentage);
+    m_trayIconName = UpmUpowerDBus::self()->getBatteryIconName();
+    setTrayIcon(m_trayIconName);
+
+    //deal power window
+    setPowerWindowProperties();
+    m_powerWindow->setPowerStateLabelForBatteryInfoChanged();
+}
+
+
 void PowerTray::updateBatteryInfo()
 {
     m_acOnlineState = UpmUpowerDBus::self()->getAcOnlineState();
     m_batteryState = UpmUpowerDBus::self()->getBatteryState();
     m_batteryPercentage = UpmUpowerDBus::self()->getBatteryPercentage();
     m_timeToFull = UpmUpowerDBus::self()->getTimeToFull();
-    m_timeToEmpty = UpmUpowerDBus::self()->getTimeToEmpty();
+    if (false == m_policyChanged) {
+        m_timeToEmpty = UpmUpowerDBus::self()->getTimeToEmpty();
+    }
 }
-

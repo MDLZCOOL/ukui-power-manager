@@ -22,21 +22,18 @@
 #include <QApplication>
 #include <QTimer>
 #include <KWindowEffects>
-#include <ukuistylehelper/ukuistylehelper.h>
-#include <windowmanager/windowmanager.h>
 
-powerwindow::powerwindow(QWidget *parent) : QWidget(parent),
-    m_panelPosition(PanelPosition::panel_bottom)
+powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
 {
     qDebug() << " power window init start";
-    m_specialLanguage = specialLanguage();
-    initPlatformType();
     setWindowProperty(); //设置窗口属性
     installEventFilter(this);
 
     QVariant value;
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_SYSTEM_FONT_SIZE, value)) {
         m_sysFontSize = value.toDouble();
+    } else {
+        m_sysFontSize = 10;
     }
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_AC, value)) {
         m_powerPolicyAc = value.toInt();
@@ -46,7 +43,7 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent),
     }
 
     initUI();            //初始化UI
-    setSliderValue();
+
 
     connect(UpmGsettings::self(), &UpmGsettings::systemFontSizeChanged, this, [=](QVariant value) {
         m_sysFontSize = value.toDouble();
@@ -60,13 +57,6 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent),
     connect(UpmGsettings::self(), &UpmGsettings::styleNameChanged, this, [=](QVariant value) {
         m_iconButton->setIcon(QIcon::fromTheme(m_iconName));
     });
-
-    if (true == m_isWayland) {
-        kdk::UkuiStyleHelper::self()->removeHeader(this);
-        kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
-        kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
-        resetWindowPosition();
-    }
 
     connect(UpmGsettings::self(), &UpmGsettings::powerPolicyAcChanged, this, [=](QVariant value) {
         m_powerPolicyAc = value.toInt();
@@ -111,15 +101,13 @@ void powerwindow::setWindowProperty()
     setProperty("useSystemStyleBlur", true);    //设置毛玻璃效果
     setProperty("useStyleWindowManager", false);
 
-    if (false == m_isWayland) {
-        KWindowEffects::enableBlurBehind(this->winId(), true);
-        // 添加窗管协议
-        MotifWmHints hints;
-        hints.flags = MWM_HINTS_FUNCTIONS | MWM_HINTS_DECORATIONS;
-        hints.functions = MWM_FUNC_ALL;
-        hints.decorations = MWM_DECOR_BORDER;
-        XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
-    }
+    KWindowEffects::enableBlurBehind(this->winId(), true);
+    // 添加窗管协议
+    MotifWmHints hints;
+    hints.flags = MWM_HINTS_FUNCTIONS | MWM_HINTS_DECORATIONS;
+    hints.functions = MWM_FUNC_ALL;
+    hints.decorations = MWM_DECOR_BORDER;
+    XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
 }
 
 void powerwindow::initUI()
@@ -153,16 +141,17 @@ void powerwindow::initUI()
     m_segmentationLine_1 = new Divider(this);
     m_segmentationLine_2 = new Divider(this);
 
-    m_StateSlider = new kdk::KSlider(this);
+    m_StateSlider = new KSlider(this);
     m_StateSlider->setOrientation(Qt::Orientation::Horizontal);
-    m_StateSlider->setSliderType(kdk::KSliderType::SingleSelectSlider);
+    m_StateSlider->setSliderType(KSliderType::SingleSelectSlider);
     m_StateSlider->setMaximum(2);
     m_StateSlider->setSingleStep(1);
     m_StateSlider->setPageStep(1);
     m_StateSlider->setFixedWidth(372);
     m_StateSlider->setProperty("needTranslucent", true);
     m_StateSlider->setTranslucent(true);
-    connect(m_StateSlider, &kdk::KSlider::valueChanged, this, &powerwindow::sliderValueChanged);
+    setSliderValue();
+    connect(m_StateSlider, &KSlider::valueChanged, this, &powerwindow::sliderValueChanged);
 
     m_enduranceIconButtun = new QToolButton(this);
     m_enduranceIconButtun->setIconSize(QSize(16, 16));
@@ -272,7 +261,13 @@ void powerwindow::setBatteryState(int iBatteryState)
 void powerwindow::setBatteryPercentage(int iBatteryPercentage)
 {
     m_batteryPercentage = iBatteryPercentage;
-    m_percentageLabel->setText(QString("%1%").arg(m_batteryPercentage));
+    if (UpmUpowerDBus::self()->hasBattery()) {
+        m_percentageLabel->setText(QString("%1%").arg(m_batteryPercentage));
+        m_percentageLabel->show();
+    } else {
+        m_percentageLabel->hide();
+    }
+
 }
 
 void powerwindow::setShowPowerLeftTime(int iShowPowerLeftTime)
@@ -288,9 +283,16 @@ void powerwindow::setBatteryLeftTime(qlonglong timeToFull, qlonglong timeToEmpty
 
 void powerwindow::setPowerStateLabelForAcOnlineChanged()
 {
+    // 添加无电池情况的处理
+    if (!UpmUpowerDBus::self()->hasBattery()) {
+        m_powerStateLabel->setText(tr("No Battery detected"));
+        m_acOnlineChange = true;
+        return;
+    }
+
     if (true == m_acOnlineState) {
         if (100 == m_batteryPercentage) {
-            m_powerStateLabel->setText(tr("fully charged"));
+            m_powerStateLabel->setText(tr("Fully Charged"));
         } else {
             m_powerStateLabel->setText(tr("Charging"));
         }
@@ -302,6 +304,15 @@ void powerwindow::setPowerStateLabelForAcOnlineChanged()
 
 void powerwindow::setPowerStateLabelForBatteryInfoChanged()
 {
+    // 添加无电池情况的处理
+    if (!UpmUpowerDBus::self()->hasBattery()) {
+        if (m_acOnlineState) {
+            m_powerStateLabel->setText(tr("No Battery detected"));
+        }
+        m_acOnlineChange = true;
+        return;
+    }
+
     QString power_state_text("");
     int hour = 0;
     int minute = 0;
@@ -311,7 +322,7 @@ void powerwindow::setPowerStateLabelForBatteryInfoChanged()
         case battery_state_unknown:
         case battery_state_fully:
             if (100 == m_batteryPercentage) {
-                power_state_text = QString(tr("fully charged"));
+                power_state_text = QString(tr("Fully Charged"));
             }
             break;
         case battery_state_charging:
@@ -319,7 +330,7 @@ void powerwindow::setPowerStateLabelForBatteryInfoChanged()
             if (false == m_showBatteryLeftTime || 0 == batteryLeftTime
             || true == m_batteryStateChanged || m_batteryPercentage > 95) {
                 if (100 == m_batteryPercentage) {
-                    power_state_text = QString(tr("fully charged"));
+                    power_state_text = QString(tr("Fully Charged"));
                 } else {
                     power_state_text = QString(tr("Charging"));
                 }
@@ -408,32 +419,35 @@ void powerwindow::setPercentageLabelFontsize()
 
 void powerwindow::showPowerWindow()
 {
-    if (false == m_isWayland) {
-        resetWindowPosition();
-        KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
-        this->show();
-        powerwindow::slideWindowByPanelPosition(m_panelPosition);
-        this->activateWindow();
-    } else {
-        this->show();
-        kdk::UkuiStyleHelper::self()->removeHeader(this);
-        kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
-        kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
-        resetWindowPosition();
-        powerwindow::slideWindowByPanelPosition(m_panelPosition);
-    }
+    resetWindowPosition();
+    KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
+    this->show();
+    this->activateWindow();
+
+//    if (false == m_isWayland) {
+//        resetWindowPosition();
+//        KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
+//        this->show();
+//    } else {
+//        this->show();
+//        kdk::UkuiStyleHelper::self()->removeHeader(this);
+//        kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
+//        kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
+//        resetWindowPosition();
+//    }
 }
 
 void powerwindow::resetWindowPosition()
 {
     QVariant value;
     int panelSize = 46;
+    int panelPosition = panel_bottom;
 
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_SIZE, value)) {
         panelSize = value.toInt();
     }
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_POSITION, value)) {
-        m_panelPosition = value.toInt();
+        panelPosition = value.toInt();
     }
 
     QRect availableGeometry = QGuiApplication::screenAt(QCursor::pos())->geometry();
@@ -441,15 +455,10 @@ void powerwindow::resetWindowPosition()
     int y = 0;
     int margin = 8;
 
-    switch (m_panelPosition) {
+    switch (panelPosition) {
         case PanelPosition::panel_top:
-            if (true == m_specialLanguage) {
-                x = availableGeometry.x() + margin;
-                y = availableGeometry.y() + panelSize + margin;
-            } else {
-                x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
-                y = availableGeometry.y() + panelSize + margin;
-            }
+            x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
+            y = availableGeometry.y() + panelSize + margin;
             break;
 
         case PanelPosition::panel_left:
@@ -463,43 +472,20 @@ void powerwindow::resetWindowPosition()
             break;
 
         default:
-            if (true == m_specialLanguage) {
-                x = availableGeometry.x() + margin;
-                y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
-            } else {
-                x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
-                y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
-            }
+            x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
+            y = availableGeometry.y() + availableGeometry.height() - panelSize - this->height() - margin;
             break;
     }
 
     m_windowPositionRect = QRect(x, y, this->width(), this->height());
 
-    if (false == m_isWayland) {
-        this->setGeometry(m_windowPositionRect);
-    } else {
-        kdk::WindowManager::setGeometry(this->windowHandle(), m_windowPositionRect);
-    }
-}
+    this->setGeometry(m_windowPositionRect);
 
-void powerwindow::slideWindowByPanelPosition(int panelPosition)
-{
-    if(panelPosition == 0)
-    {
-        KWindowEffects::slideWindow(this->winId(), KWindowEffects::BottomEdge);
-    }
-    else if (panelPosition == 1)
-    {
-        KWindowEffects::slideWindow(this->winId(), KWindowEffects::TopEdge);
-    }
-    else if(panelPosition == 2)
-    {
-        KWindowEffects::slideWindow(this->winId(), KWindowEffects::LeftEdge);
-    }
-    else
-    {
-        KWindowEffects::slideWindow(this->winId(), KWindowEffects::RightEdge);
-    }
+//    if (false == m_isWayland) {
+//        this->setGeometry(m_windowPositionRect);
+//    } else {
+//        kdk::WindowManager::setGeometry(this->windowHandle(), m_windowPositionRect);
+//    }
 }
 
 void powerwindow::sliderValueChanged(int value)
@@ -566,12 +552,4 @@ void powerwindow::keyPressEvent(QKeyEvent *event)
         hide();
     }
     QWidget::keyPressEvent(event);
-}
-
-bool powerwindow::specialLanguage()
-{
-    if (qgetenv("LANGUAGE") == "ug_CN" || qgetenv("LANGUAGE") == "kk_KZ" || qgetenv("LANGUAGE") == "ky_KG") {
-        return true;
-    }
-    return false;
 }

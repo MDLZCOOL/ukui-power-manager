@@ -31,18 +31,44 @@ UpmCpuControl::UpmCpuControl(QObject *parent) : QObject(parent)
         m_allCpuCoreInfo.push_back(new UpmCpuCoreInfo(cpuCoreNum, this));
     }
 
+    initSystemIdleReserveCpu0();
+
     initBalanceModeLimitCpuFreq();
 
     initAutoSwitchCpuCore();
 }
 
+void UpmCpuControl::initSystemIdleReserveCpu0()
+{
+    m_idleReserveCpu0[Performance] = false;
+    m_idleReserveCpu0[Balance] = false;
+    m_idleReserveCpu0[Powersave] = false;
+
+    QStringList configKeys = {UPM_KEY_EXTEND_PERFORMANCE_IDEL_RESERVE_CPU0,
+                              UPM_KEY_EXTEND_BALANCE_IDEL_RESERVE_CPU0,
+                              UPM_KEY_EXTEND_POWERSAVE_IDEL_RESERVE_CPU0};
+    QString config;
+    for (int policy = Performance; policy < max_policy; ++policy) {
+        if (true == UpmCustomHardwareConfig::self()->getExtendConfig(configKeys[policy], config)) {
+            if (1 == config.toInt()) {
+                m_idleReserveCpu0[policy] = true;
+            }
+        }
+    }
+}
+
 void UpmCpuControl::initBalanceModeLimitCpuFreq()
 {
     QString config;
-    m_balanceModeSetMaxFreq =
-            UpmCustomHardwareConfig::self()->getExtendConfig(
-                UPM_KEY_EXTEND_BALANCE_MODE_MAX_FREQUENCY, config);
-    if (true == m_balanceModeSetMaxFreq) {
+    if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
+                UPM_KEY_EXTEND_BALANCE_MODE_REDUCE_FREQUENCY, config)) {
+        if (1 == config.toInt()) {
+            m_balanceModeSetMaxFreq = true;
+        }
+    }
+
+    if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
+                UPM_KEY_EXTEND_BALANCE_MODE_MAX_FREQUENCY, config)) {
         m_balanceMaxCpuFrequency = config.toInt();
     }
 }
@@ -53,21 +79,27 @@ void UpmCpuControl::initAutoSwitchCpuCore()
     connect(m_cpuOccupy, &UpmCpuOccupy::cpuCoreSwitchSignal,
             this, &UpmCpuControl::dealCpuSwitchSignal);
 
-    for (int policy = system_policy_performance; policy < system_policy_max; ++policy) {
+    for (int policy = Performance; policy < max_policy; ++policy) {
         initAutoSwitchCpuCoreConfig(policy);
     }
 }
 
 void UpmCpuControl::initAutoSwitchCpuCoreConfig(int cpuPolicy)
 {
-    if (cpuPolicy < system_policy_performance
-     || cpuPolicy > system_policy_powersave) {
+    if (cpuPolicy < Performance || cpuPolicy > Powersave) {
         return ;
     }
 
     QStringList configKeys = {UPM_KEY_EXTEND_PERFORMANCE_AUTO_SWITCH_CPU_CORE,
                               UPM_KEY_EXTEND_BALANCE_AUTO_SWITCH_CPU_CORE,
                               UPM_KEY_EXTEND_POWERSAVE_AUTO_SWITCH_CPU_CORE};
+
+    m_configs[cpuPolicy].configActive = false;
+    m_configs[cpuPolicy].cpuSamplingInterval = 30000;
+    m_configs[cpuPolicy].offlineCpuOccupy = 50;
+    m_configs[cpuPolicy].onlineCpuOccupy = 70;
+    m_configs[cpuPolicy].reserveCoreNum = m_cpuCoreNum / 2;
+
     QString config;
     m_configs[cpuPolicy].configActive =
             UpmCustomHardwareConfig::self()->getExtendConfig(configKeys[cpuPolicy], config);
@@ -100,6 +132,14 @@ void UpmCpuControl::setCorePolicy(int cpuCoreId, int cpuPolicy)
     m_allCpuCoreInfo[cpuCoreId]->setCorePolicy(cpuPolicy);
 }
 
+QString UpmCpuControl::getCpuCorePolicy(int cpuCoreId)
+{
+    if (cpuCoreId >= m_cpuCoreNum) {
+        return "cpu core id failed";
+    }
+    return m_allCpuCoreInfo[cpuCoreId]->getCpuCorePolicy();
+}
+
 void UpmCpuControl::setCoreMaxFreq(int cpuCoreId, int cpuFrequency)
 {
     if (cpuCoreId >= m_cpuCoreNum) {
@@ -123,8 +163,7 @@ void UpmCpuControl::setCoreDefaultMaxFreq(int cpuCoreId)
 
 void UpmCpuControl::setAllCorePolicy(int cpuPolicy)
 {
-    if (cpuPolicy < system_policy_performance
-     || cpuPolicy > system_policy_powersave) {
+    if (cpuPolicy < Performance || cpuPolicy > Powersave) {
         return ;
     }
 
@@ -135,8 +174,12 @@ void UpmCpuControl::setAllCorePolicy(int cpuPolicy)
     for (int cpuCoreNum = 0; cpuCoreNum < m_cpuCoreNum; ++cpuCoreNum) {
         setCpuCoreOnlineState(cpuCoreNum, cpu_core_online);
         if (true == m_balanceModeSetMaxFreq) {
-            if (system_policy_balance == m_cpuPolicy) {
-                setCoreMaxFreq(cpuCoreNum, m_balanceMaxCpuFrequency);
+            if (Balance == m_cpuPolicy) {
+                if (0 == m_balanceMaxCpuFrequency) {
+                    setCoreMaxFreq(cpuCoreNum, getDefaultCoreMaxFreq(cpuCoreNum) * 0.8);
+                } else {
+                    setCoreMaxFreq(cpuCoreNum, m_balanceMaxCpuFrequency);
+                }
             } else {
                 setCoreDefaultMaxFreq(cpuCoreNum);
             }
@@ -186,16 +229,65 @@ void UpmCpuControl::setCpuCoreOnlineState(int cpuCoreId, int online)
     m_allCpuCoreInfo[cpuCoreId]->setCpuCoreOnlineState(online);
 }
 
-void UpmCpuControl::configCpuOccupyParameter(
-        int cpuPolicy,
-        int cpuSamplingInterval, int offlineCpuOccupy,
-        int onlineCpuOccupy, int reserveCoreNum)
+void UpmCpuControl::systemIdleReserveCpu0(bool systmIdle)
 {
-    m_configs[cpuPolicy].cpuSamplingInterval = cpuSamplingInterval;
-    m_configs[cpuPolicy].offlineCpuOccupy = offlineCpuOccupy;
-    m_configs[cpuPolicy].onlineCpuOccupy = onlineCpuOccupy;
-    m_configs[cpuPolicy].reserveCoreNum = reserveCoreNum;
-    m_configs[cpuPolicy].configActive = true;
+    qDebug() << "systemIdleReserveCpu0 :" << systmIdle;
+    if (true == systmIdle) {
+        //系统进入空闲，不在通过计算cpu占用率控制开关核心，停止用于计算cpu占用率的定时器
+        m_cpuOccupy->stopCalcCpuOccupy();
+        qDebug() << "m_cpuPolicy :" << m_cpuPolicy << "idleReserveCpu0 :" << m_idleReserveCpu0[m_cpuPolicy];
+        if (true == m_idleReserveCpu0[m_cpuPolicy]) {
+            qDebug() << "1 m_cpuOnlineCore :" << m_cpuOnlineCore;
+            //空闲时，仅保留一个cpu核心的功能enable，关闭其他核心
+            while (m_cpuOnlineCore > 0) {
+                qDebug() << "cpu core offline :" << m_cpuOnlineCore;
+                setCpuCoreOnlineState(m_cpuOnlineCore, cpu_core_offline);
+                m_cpuOnlineCore--;
+            }
+        } else {
+            qDebug() << "2 m_cpuOnlineCore :" << m_cpuOnlineCore;
+            //空闲时，仅保留一个cpu核心的功能disable，开启以关闭的核心
+            while (m_cpuOnlineCore < m_maxCpuOnlineCore) {
+                m_cpuOnlineCore++;
+                qDebug() << "cpu core online :" << m_cpuOnlineCore;
+                setCpuCoreOnlineState(m_cpuOnlineCore, cpu_core_online);
+            }
+        }
+    } else {
+        //非空闲状态，开启所有的cpu核心
+        qDebug() << "3 m_cpuOnlineCore :" << m_cpuOnlineCore;
+        while (m_cpuOnlineCore < m_maxCpuOnlineCore) {
+            m_cpuOnlineCore++;
+            qDebug() << "cpu core online :" << m_cpuOnlineCore;
+            setCpuCoreOnlineState(m_cpuOnlineCore, cpu_core_online);
+        }
+
+        if (true == m_configs[m_cpuPolicy].configActive) {
+            qDebug() << "cpu policy :" << m_cpuPolicy << "start calc cpu occupy";
+            //非空闲状态，动态开关核心功能enable，重新打开计算cpu占用率的定时器
+            m_cpuOccupy->startCalcCpuOccupy(m_configs[m_cpuPolicy].cpuSamplingInterval,
+                                            m_configs[m_cpuPolicy].offlineCpuOccupy,
+                                            m_configs[m_cpuPolicy].onlineCpuOccupy);
+        }
+    }
+}
+
+void UpmCpuControl::enableBalanceModeFrequency(bool enable)
+{
+    m_balanceModeSetMaxFreq = enable;
+}
+
+void UpmCpuControl::enableSystemIdleReserveCpu0(bool enable, int cpuPolicy)
+{
+    m_idleReserveCpu0[cpuPolicy] = enable;
+}
+
+void UpmCpuControl::enableAutoSwitchCpuCore(bool enable, int cpuPolicy)
+{
+    if (cpuPolicy < Performance || cpuPolicy > Powersave) {
+            return ;
+        }
+    m_configs[cpuPolicy].configActive = enable;
 }
 
 void UpmCpuControl::dealCpuSwitchSignal(bool coreOnline)

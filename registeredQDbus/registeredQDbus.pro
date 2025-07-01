@@ -12,7 +12,14 @@ LIBS += -lukui-log4qt -lpci
 
 DESTDIR = .
 INCLUDEPATH += .
+DEFINES += QT_NO_DEBUG_OUTPUT
 DEFINES += MODULE_NAME=\\\"pm\\\"
+
+upmDbusAuthorityControlEtc.files += conf/org.ukui.powermanagement.yaml
+upmDbusAuthorityControlEtc.path = /usr/share/ukui/ukui-power-manager/
+INSTALLS += upmDbusAuthorityControlEtc
+
+
 inst1.files += conf/org.ukui.powermanagement.service
 inst1.path = /usr/share/dbus-1/system-services/
 inst2.files += conf/org.ukui.powermanagement.conf
@@ -20,23 +27,23 @@ inst2.path = /etc/dbus-1/system.d/
 
 target.source += $$TARGET
 target.path = /usr/bin
-INSTALLS += \
-    target \
-    inst1 \
-    inst2 \
+INSTALLS += target inst1 inst2
 
 upmHardwareGlobalConf.files += conf/upm-hardware-global.conf
 upmHardwareGlobalConf.path = /usr/share/ukui/ukui-power-manager/
 
 upmHardwareExtendConf.files += conf/extend-config/Lenovo.config
+upmHardwareExtendConf.files += conf/extend-config/KaiTian.config
 upmHardwareExtendConf.files += conf/extend-config/bxc.config
+upmHardwareExtendConf.files += conf/extend-config/hp.config
+upmHardwareExtendConf.files += conf/extend-config/GreatWall.config
+
 upmHardwareExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/
 
 INSTALLS += upmHardwareGlobalConf upmHardwareExtendConf
 
 HEADERS += \
     brightness-control/brightnessnode.h \
-    common.h \
     cpu-control/upmcpucontrol.h \
     cpu-control/upmcpucoreinfo.h \
     cpu-control/upmcpuoccupy.h \
@@ -48,8 +55,10 @@ HEADERS += \
     dev-power-control/i2cdevice.h \
     dev-power-control/pcidevice.h \
     dev-power-control/satadevice.h \
+    syslog-handler.hpp \
     upmcommonfile.h \
-    upmcustomhardwareconfig.h
+    upmcustomhardwareconfig.h \
+    hardware-reader/hardwarereader.h
 
 SOURCES += \
     brightness-control/brightnessnode.cpp \
@@ -66,5 +75,6 @@ SOURCES += \
     dev-power-control/pcidevice.cpp \
     dev-power-control/satadevice.cpp \
     upmcommonfile.cpp \
-    upmcustomhardwareconfig.cpp
+    upmcustomhardwareconfig.cpp \
+    hardware-reader/hardwarereader.cpp
 

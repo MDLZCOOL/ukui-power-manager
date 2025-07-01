@@ -34,6 +34,14 @@ enum cpu_core_online_state
     cpu_core_error,
 };
 
+enum policy
+{
+    Performance = 0,
+    Balance,
+    Powersave,
+    max_policy
+};
+
 class UpmCpuCoreInfo : public QObject
 {
     Q_OBJECT
@@ -47,6 +55,8 @@ public:
     void setCoreMaxFreq(int cpuFrequency);
     int getDefaultCoreMaxFreq();
     void setDefaultCoreMaxFreq();
+
+    QString getCpuCorePolicy();
 
 private:
     int m_cpuCoreId = -1;

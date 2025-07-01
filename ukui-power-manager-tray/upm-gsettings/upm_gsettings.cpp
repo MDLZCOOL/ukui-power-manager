@@ -128,10 +128,6 @@ void UpmGsettings::initPowerGsettings()
                      &UpmGsettings::powerPolicyBatteryChanged);
     addConfigMonitor(GSETTINGS_KEY_DISPLAY_LEFT_TIME,
                      &UpmGsettings::dispalyLeftTimeOfChargeAndDischargeChanged);
-    addConfigMonitor(GSETTINGS_KEY_PERCENTAGE_ACTION,
-                     &UpmGsettings::percentageActionChanged);
-    addConfigMonitor(GSETTINGS_KEY_ACTION_CRITICAL_BATTERY,
-                     &UpmGsettings::actionCriticalBatteryChanged);
 
     connect(m_powerGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
 }

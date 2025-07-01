@@ -31,10 +31,22 @@ UPowerDBus::UPowerDBus(QObject *parent) : QObject(parent)
                                          this,
                                          SLOT(dealUPowerDBusMessage(QDBusMessage)));
 
+    refreshDevicePathLists();
+    initDeviceInfo();
+}
+
+UPowerDBus::~UPowerDBus()
+{
+    delete m_DBusInterface;
+}
+
+void UPowerDBus::refreshDevicePathLists()
+{
+    m_batteryPathList.clear();
     QDBusInterface dBusInterface("org.freedesktop.UPower",
-                                 "/org/freedesktop/UPower",
-                                 "org.freedesktop.UPower",
-                                 QDBusConnection::systemBus());
+                                "/org/freedesktop/UPower",
+                                "org.freedesktop.UPower",
+                                QDBusConnection::systemBus());
 
     QDBusReply<QList<QDBusObjectPath>> reply = dBusInterface.call("EnumerateDevices");
     if (dBusInterface.isValid()) {
@@ -50,18 +62,25 @@ UPowerDBus::UPowerDBus(QObject *parent) : QObject(parent)
             }
         }
     }
-
-    initDeviceInfo();
-}
-
-UPowerDBus::~UPowerDBus()
-{
-    delete m_DBusInterface;
 }
 
 int UPowerDBus::getDeviceType(const QString &dBusPath)
 {
     qDebug() << "device dBus object path:" << dBusPath;
+
+    // upower dbus device path /org/freedesktop/UPower/devices/keyboard_hidpp_battery_0
+    QString deviceName = dBusPath.split('/').last();
+    QString deviceType = deviceName.split('_').first();
+    qInfo() << "device name:" << deviceName
+            << "device type:" << deviceType;
+
+    if ("keyboard" == deviceType) {
+        return up_device_type_keyboard;
+    }
+
+    if ("mouse" == deviceType) {
+        return up_device_type_mouse;
+    }
 
     QDBusInterface dBusInterface("org.freedesktop.UPower",
                                  dBusPath,

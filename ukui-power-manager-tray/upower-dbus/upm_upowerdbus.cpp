@@ -26,16 +26,10 @@ UpmUpowerDBus::UpmUpowerDBus(QObject *parent) : QObject(parent)
     connect(m_upowerDBus, &UPowerDBus::lidStateChanged, this, &UpmUpowerDBus::dealLidStateChanged);
     connect(m_upowerDBus, &UPowerDBus::batteryOnlineStateChanged, this, &UpmUpowerDBus::dealBatteryOnlineStateChanged);
 
-    int index = 0;
-    QStringList batteryPathList = m_upowerDBus->getBatteryPathList();
-    for (index = 0; index < batteryPathList.size(); ++index) {
-        UpowerBatteryDBus *upowerBatteryDBus = new UpowerBatteryDBus(index, batteryPathList.at(index), this);
-        connect(upowerBatteryDBus, &UpowerBatteryDBus::batteryInfoChanged, this, &UpmUpowerDBus::dealBatteryInfoChanged);
-        m_batteryDBusVector << upowerBatteryDBus;
-    }
+    initializeBatteryObjects();
 
     QStringList linePowerPathList = m_upowerDBus->getLinePowerPathList();
-    for (index = 0; index < linePowerPathList.size(); ++index) {
+    for (int index = 0; index < linePowerPathList.size(); ++index) {
         UpowerLinePowerDBus *upowerLinePowerDBus = new UpowerLinePowerDBus(index, linePowerPathList.at(index), this);
         connect(upowerLinePowerDBus, &UpowerLinePowerDBus::acOnlineStateChanged, this, &UpmUpowerDBus::dealAcOnlineStateChanged);
         m_linePowerDBusVector << upowerLinePowerDBus;
@@ -43,6 +37,21 @@ UpmUpowerDBus::UpmUpowerDBus(QObject *parent) : QObject(parent)
 
     qDebug() << "Battery Num:" << m_batteryDBusVector.size();
     qDebug() << "line power Num:" << m_linePowerDBusVector.size();
+
+    QDBusConnection::systemBus().connect("org.freedesktop.UPower",
+                                          "/org/freedesktop/UPower",
+                                          "org.freedesktop.UPower",
+                                          "DeviceAdded",
+                                          this,
+                                          SLOT(onDeviceAdded(QDBusObjectPath)));
+
+    QDBusConnection::systemBus().connect("org.freedesktop.UPower",
+                                          "/org/freedesktop/UPower",
+                                          "org.freedesktop.UPower",
+                                          "DeviceRemoved",
+                                          this,
+                                          SLOT(onDeviceRemoved(QDBusObjectPath)));
+
 }
 
 UpmUpowerDBus::~UpmUpowerDBus() {}
@@ -110,9 +119,6 @@ bool UpmUpowerDBus::hasBattery()
 
 bool UpmUpowerDBus::batteryIsPresent(int index)
 {
-    if (0 == m_batteryDBusVector.size()) {
-        return false;
-    }
     return m_batteryDBusVector.at(index)->batteryIsPresent();
 }
 
@@ -166,6 +172,16 @@ qlonglong UpmUpowerDBus::getTimeToEmpty(int index)
 
 QString UpmUpowerDBus::getBatteryIconName(int index)
 {
+    //处理没有电池的情况
+    if(0 == m_batteryDBusVector.size()) {
+        if(m_linePowerDBusVector.size() > 0) {
+            if(true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
+                qDebug() << "Laptop with no battery detected, showing special battery icon";
+                return "battery-missing-symbolic";
+            }
+        }
+    }
+
     if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
         return "battery-level-0-charging-symbolic";
     }
@@ -183,13 +199,61 @@ QString UpmUpowerDBus::getBatteryIconName(int index)
 
 bool UpmUpowerDBus::getAcOnlineState()
 {
-    if (0 == m_batteryDBusVector.size() || 0 == m_linePowerDBusVector.size()) {
-        return true;
+    if (0 == m_linePowerDBusVector.size()) {
+        return false;
     }
+
     for (int index = 0; index < m_linePowerDBusVector.size(); ++index) {
         if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
             return true;
         }
     }
     return false;
+}
+
+void UpmUpowerDBus::onDeviceAdded(QDBusObjectPath devicePath)
+{
+    const QString path = devicePath.path();
+    qInfo() << "Device added:" << path;
+    if(m_upowerDBus->getDeviceType(path) == up_device_type_battery) {
+        rebuildBatteryObjects();
+        Q_EMIT deviceChanged();
+    }
+}
+
+void UpmUpowerDBus::onDeviceRemoved(QDBusObjectPath devicePath)
+{
+    const QString path = devicePath.path();
+    qInfo() << "Device removed:" << path;
+    if(path.contains("BAT")) {
+        rebuildBatteryObjects();
+        Q_EMIT deviceChanged();
+    }
+}
+
+void UpmUpowerDBus::clearBatteryObjects()
+{
+    for (auto* battery : m_batteryDBusVector) {
+        delete battery;
+    }
+    m_batteryDBusVector.clear();
+}
+
+void UpmUpowerDBus::initializeBatteryObjects()
+{
+    QStringList batteryPathList = m_upowerDBus->getBatteryPathList();
+    for (int index = 0; index < batteryPathList.size(); ++index) {
+        UpowerBatteryDBus *upowerBatteryDBus = new UpowerBatteryDBus(index, batteryPathList.at(index), this);
+        connect(upowerBatteryDBus, &UpowerBatteryDBus::batteryInfoChanged,
+               this, &UpmUpowerDBus::dealBatteryInfoChanged);
+        m_batteryDBusVector << upowerBatteryDBus;
+    }
+    qDebug() << "Initialized" << m_batteryDBusVector.size() << "battery objects";
+}
+
+void UpmUpowerDBus::rebuildBatteryObjects()
+{
+    clearBatteryObjects();
+    m_upowerDBus->refreshDevicePathLists();
+    initializeBatteryObjects();
 }

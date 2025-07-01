@@ -22,8 +22,6 @@
 
 #include "upmcpucoreinfo.h"
 #include "upmcpuoccupy.h"
-
-#include "../common.h"
 #include "../upmcustomhardwareconfig.h"
 
 enum em_auto_switch_cpu_core_config
@@ -52,6 +50,7 @@ public:
 
     int getCpuCoreNum();
     void setCorePolicy(int cpuCoreId, int cpuPolicy);
+    QString getCpuCorePolicy(int cpuCoreId);
     void setCoreMaxFreq(int cpuCoreId, int cpuFrequency);
     int getDefaultCoreMaxFreq(int cpuCoreId);
     void setCoreDefaultMaxFreq(int cpuCoreId);
@@ -63,9 +62,10 @@ public:
     int getCpuCoreOnlineState(int cpuCoreId);
     void setCpuCoreOnlineState(int cpuCoreId, int online);
 
-    void configCpuOccupyParameter(int cpuPolicy,
-                                  int cpuSamplingInterval, int offlineCpuOccupy,
-                                  int onlineCpuOccupy, int reserveCoreNum);
+    void systemIdleReserveCpu0(bool systmIdle);
+    void enableBalanceModeFrequency(bool enable);
+    void enableSystemIdleReserveCpu0(bool enable, int cpuPolicy);
+    void enableAutoSwitchCpuCore(bool enable, int cpuPolicy);
 
 private:
     int m_cpuCoreNum;
@@ -74,11 +74,14 @@ private:
     int m_balanceMaxCpuFrequency = 0;
     bool m_balanceModeSetMaxFreq = false;
 
+    bool m_idleReserveCpu0[max_policy];
+
     UpmCpuOccupy *m_cpuOccupy;
-    AutoSwitchCpuCoreConfig m_configs[system_policy_max];
+    AutoSwitchCpuCoreConfig m_configs[max_policy];
     int m_maxCpuOnlineCore;
     int m_cpuOnlineCore;
 
+    void initSystemIdleReserveCpu0();
     void initBalanceModeLimitCpuFreq();
     void initAutoSwitchCpuCore();
     void initAutoSwitchCpuCoreConfig(int cpuPolicy);

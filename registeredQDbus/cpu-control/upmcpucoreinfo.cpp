@@ -16,7 +16,6 @@
  */
 #include "upmcpucoreinfo.h"
 
-#include "../common.h"
 #include "../upmcommonfile.h"
 
 UpmCpuCoreInfo::UpmCpuCoreInfo(int cpuCoreId, QObject *parent) : QObject(parent)
@@ -27,9 +26,9 @@ UpmCpuCoreInfo::UpmCpuCoreInfo(int cpuCoreId, QObject *parent) : QObject(parent)
     if (true == UpmCommonFile::read(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
                                     CPU_SCALING_AVAILABLE_GOVERNORS, result)) {
         if (result.contains("ondemand")) {
-            m_coreFreqMode[system_policy_balance] = "ondemand";
+            m_coreFreqMode[Balance] = "ondemand";
         } else if (result.contains("schedutil")) {
-            m_coreFreqMode[system_policy_balance] = "schedutil";
+            m_coreFreqMode[Balance] = "schedutil";
         }
     }
 
@@ -64,8 +63,7 @@ void UpmCpuCoreInfo::setCpuCoreOnlineState(int online)
 
 void UpmCpuCoreInfo::setCorePolicy(int cpuPolicy)
 {
-    if (cpuPolicy < system_policy_performance
-     || cpuPolicy > system_policy_powersave) {
+    if (cpuPolicy < Performance || cpuPolicy > Powersave) {
         return ;
     }
     UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
@@ -96,4 +94,12 @@ void UpmCpuCoreInfo::setDefaultCoreMaxFreq()
 {
     UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
                          CPU_SCALING_MAX_FREQ, QString::number(m_defaultMaxFreq));
+}
+
+QString UpmCpuCoreInfo::getCpuCorePolicy()
+{
+    QString result;
+    UpmCommonFile::read(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
+                        CPU_SCALING_GOVERNORS, result);
+    return result;
 }

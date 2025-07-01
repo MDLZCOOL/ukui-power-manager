@@ -18,30 +18,45 @@
 #define SYSDBUSREGISTER_H
 
 #include <QObject>
-#include <QCoreApplication>
-#include <QProcess>
-#include <QFile>
-#include <QDir>
-#include <QSettings>
-#include <QDBusMessage>
-#include <QtDBus/QDBusInterface>
-#include <QDBusConnection>
-#include <QDBusReply>
-#include <QDBusUnixFileDescriptor>
+#include <QtDBus/QtDBus>
+
+
+#define TLP_ORIGIN_CONF             "/usr/share/ukui-power-manager/tlp/origin.conf"
+#define TLP_ORIGIN_DEFAULT_CONFIG   "/usr/share/ukui-power-manager/tlp/upm_origin.conf"
+#define TLP_ORIGIN_GET_PATH_SH      "/usr/share/ukui-power-manager/tlp/get_tlp_bat_paths.sh"
+
+#define TLP_SET_WHITE_LIST            "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/tlp"
+#define TLP_SET_WHITE_LIST1           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/05-tlp-func-pm"
+#define TLP_SET_WHITE_LIST2           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/10-tlp-func-cpu"
+#define TLP_SET_WHITE_LIST3           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/15-tlp-func-disk"
+#define TLP_SET_WHITE_LIST4           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/20-tlp-func-usb"
+#define TLP_SET_WHITE_LIST5           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/25-tlp-func-rf"
+#define TLP_SET_WHITE_LIST6           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/30-tlp-func-rf-sw"
+#define TLP_SET_WHITE_LIST7           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/35-tlp-func-batt"
+#define TLP_SET_WHITE_LIST8           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/40-tlp-func-bay"
+#define TLP_SET_WHITE_LIST9           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/45-tlp-func-gpu"
+#define TLP_SET_WHITE_LIST10          "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/tlp-func-stat"
+
 
 #include "dev-power-control/devpowercontrol.h"
 #include "brightness-control/brightnessnode.h"
 #include "cpu-control/upmcpucontrol.h"
 #include "hardware-power-control/hardwarepowercontrol.h"
+#include "upmcustomhardwareconfig.h"
+#include "hardware-reader/hardwarereader.h"
 
+
+#define TLP_BAT_CMD                  "/usr/share/ukui-power-manager/tlp/tlp bat"
 #include "powerconfig.h"
 #include "upmcustomhardwareconfig.h"
 
-#define DEFAULE_BRIGHTNESS_PERCNET      66
+#include <stdio.h>
 
 class SysdbusRegister : public QObject
+
 {
     Q_OBJECT
+
     Q_CLASSINFO("D-Bus Interface", "org.ukui.powermanagement.interface")
 
 public:
@@ -49,45 +64,89 @@ public:
     ~SysdbusRegister();
 
 private:
-    PowerConfig *m_powerConfig;
-    BrightnessNode *m_brightnessNode;
-    UpmCpuControl *m_upmCpuControl;
-    DevPowerControl *m_devPowerControl;
-    HardwarePowerControl *m_hardwarePowerControl;
+    /**
+     * @brief controlLogin1Connection
+     * 创建与login1的dbus连接
+     */
+    void controlLogin1Connection(QString );
 
+    QString canControl(const QString );
+
+    PowerConfig *m_powerConfig;
+
+    BrightnessNode *m_brightnessNode;
+    qint64 m_currentBrightness = -1;
+
+    UpmCpuControl *m_upmCpuControl;
     bool m_isPanguM900 = false;
     int m_cpuPolicy;
 
-    QMap<QString, bool> m_userMap;
-    QDBusUnixFileDescriptor m_login1Lock;
-    bool m_blockLidAction = false;
+    DevPowerControl *m_devPowerControl;
 
-    void blockLidAction();
-    void releaseLidAction();
+    HardwarePowerControl *m_hardwarePowerControl;
+
+    QProcess *m_progress;
+    QMap<QString, QString> m_tlpMap;
+
+    bool checkEnviron(int pid);
+
+    /** 检查tlp默认配置是否存在
+     * @brief checkTlpOrigin
+     */
+    void checkTlpOrigin();
+
+    /** 读取所有的默认节点写入到配置文件内。
+     * @brief genDefaultConfig
+     */
+    bool genDefaultConfig();
+
+    /** 读取缺省值到map内。
+     * @brief readAllNodeToMap
+     */
+    bool readAllNodeToMap();
 
 public slots:
-    Q_SCRIPTABLE void UserLogin(const QString);
-    Q_SCRIPTABLE void UserLogout(const QString);
-    Q_SCRIPTABLE void UserActive(const QString);
     Q_SCRIPTABLE bool CanSetBrightness();
-    Q_SCRIPTABLE void SetBrightnessPercent(const int);
-    Q_SCRIPTABLE int GetBrightnessPercent();
-    Q_SCRIPTABLE int GetMaxBrightness();
-    Q_SCRIPTABLE void SetReduceBacklightSwitch(const bool);
+
+    Q_SCRIPTABLE QString RegulateBrightness(qulonglong);
+
+    Q_SCRIPTABLE QString resetBrightness();
+
+    Q_SCRIPTABLE void CpuFreqencyModulation(int);
+
+    Q_SCRIPTABLE void GpuFreqencyModulation(const int);
+
+    Q_SCRIPTABLE qulonglong GetMaxBrightness();
+
+    Q_SCRIPTABLE qulonglong GetBrightness();
+
+    Q_SCRIPTABLE void SetAudioMode(const int);
+
+    Q_SCRIPTABLE void SetPcieAspmMode(const int);
 
     Q_SCRIPTABLE int GetCpuPolicy();
-    Q_SCRIPTABLE void SetPcPolicy(const int);
-    Q_SCRIPTABLE void SetCpuPolicy(const int);
-    Q_SCRIPTABLE void SetGpuPolicy(const int);
-    Q_SCRIPTABLE void SetAudioPolicy(const int);
-    Q_SCRIPTABLE void SetAspmPolicy(const int);
 
-    Q_SCRIPTABLE void SetSystemConfig(const QString, const QString, const QString);
-    Q_SCRIPTABLE QString GetSystemConfig(const QString);
+    Q_SCRIPTABLE void SystemIdleReserveCpu0(bool);
 
-signals:
-    Q_SCRIPTABLE void SystemConfigChanged(const QString, const QString, const QString);
-    Q_SCRIPTABLE void ActiveUserChanged(const QString);
+    Q_SCRIPTABLE void EnableReduceCpuFrequency(bool);
+
+    Q_SCRIPTABLE void EnableSystemIdleReserveCpu0(bool, int);
+
+    Q_SCRIPTABLE void EnableAutoSwitchCpuCore(bool, int);
+
+    Q_SCRIPTABLE void enterTlp();
+
+    Q_SCRIPTABLE void exitTlp();
+
+    Q_SCRIPTABLE QString printfTlpNodeValue();
+
+    Q_SCRIPTABLE int GetCpuCoreNum();
+
+    Q_SCRIPTABLE QString GetCpuCorePolicy(int);
+
+    Q_SCRIPTABLE bool FirstRunDonotSuspend();
+
+    Q_SCRIPTABLE bool isFlemingXModel();
 };
 
 #endif // SYSDBUSREGISTER_H

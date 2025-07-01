@@ -19,41 +19,36 @@
 #define BRIGHTNESSNODE_H
 
 #include <QObject>
+#include <QTimer>
+
 #include "../upmcustomhardwareconfig.h"
 
 #define BRIGHTNESS_NODE_PATH "/sys/class/backlight/"
-#define RESERVE_BRIGHTNESS_PERCENT    3
 
 class BrightnessNode : public QObject
 {
     Q_OBJECT
 public:
-    explicit BrightnessNode(int percent, QObject *parent = nullptr);
+    explicit BrightnessNode(QObject *parent = nullptr);
     ~BrightnessNode();
 
 private:
     bool m_hasEffectiveNode;
     int m_maxbrightness;
-    int m_effectiveMaxbrightness;
-    int m_brightnessPercent = 0;
-
+    bool m_isCanAdjustBright;
     QStringList m_nodeDirs;
     QString m_effectiveNodePath;
-
-    void initBrightnessNodeInfo();
+    QTimer *m_BrightnessTimer = nullptr;
+    void initBrightnessNodeInfo(QString &brightnessNode);
     QString getBrightnessNodeFileContent(const QString &strNodePath, const QString &strNodeFile);
-    bool getEffectiveBrightnessNode(const QStringList &nodesType, const QString &type);
-    bool compatibleBrightnessNode();
-
-    void setCurrentBrightness(int brightness);
-    int getCurrentBrightness();
-
+    bool isSupportAdjustBrightness();
 public:
     bool canSetBrightness();
-    void setBrightnessPercent(int);
-    int getBrightnessPercent();
     int getMaxBrightness();
-    void setReduceMaxBrightness(bool);
+    int getCurrentBrightness();
+    QString setCurrentBrightness(int iBrightness);
+private Q_SLOTS:
+    void onBrightnessTimeOut();
 };
 
 #endif // BRIGHTNESSNODE_H
