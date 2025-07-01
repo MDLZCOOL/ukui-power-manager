@@ -30,9 +30,6 @@
 #define PCIE_ASPM_PATH       "/sys/module/pcie_aspm/parameters/"
 #define PCIE_ASPM_FILE       "policy"
 
-#define INTEL_AUDIO_MODE_POWERSAVE_OFF    "0"
-#define INTEL_AUDIO_MODE_POWERSAVE_ON     "1"
-
 class HardwarePowerControl : public QObject
 {
     Q_OBJECT
@@ -47,9 +44,11 @@ public:
 private:
     QStringList m_gpuPowerDpmState = {"performance", "balanced", "battery"};
     QStringList m_gpuPowerDpmLevel = {"high", "auto", "low"};
+    QStringList m_intelAudioMode = {"0", "1", "1"};
 
     void initGpuFrequencyState();
     void initGpuFrequencyLevel();
+    void initIntelAudioMode();
 
 signals:
 

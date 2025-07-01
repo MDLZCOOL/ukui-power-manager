@@ -47,8 +47,6 @@ public:
     ~UPowerDBus();
 
 private:
-    int getDeviceType(const QString &);
-
     void initDeviceInfo();
 
     void dealLidClosedMessage(bool);
@@ -89,6 +87,11 @@ public:
     QStringList getBatteryPathList();
 
     QStringList getLinePowerPathList();
+
+    void refreshDevicePathLists();
+
+    int getDeviceType(const QString &);
+
 };
 
 #endif // UPOWERDBUS_H

@@ -1,0 +1,509 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="zh_CN">
+<context>
+    <name>Power</name>
+    <message>
+        <source>select power plan</source>
+        <translation type="vanished">电源计划</translation>
+    </message>
+    <message>
+        <source>Balance (suggest)</source>
+        <translation type="vanished">平衡(推荐)</translation>
+    </message>
+    <message>
+        <source>Saving</source>
+        <translation type="vanished">节能</translation>
+    </message>
+    <message>
+        <source>Minimize performance</source>
+        <translation type="vanished">尽可能降低计算机能耗</translation>
+    </message>
+    <message>
+        <source>Bala&amp;nce (suggest)</source>
+        <translation type="obsolete">
+</translation>
+    </message>
+    <message>
+        <source>Autobalance energy and performance with available hardware</source>
+        <translation type="vanished">利用可用的硬件自动平衡消耗与性能</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation type="vanished">自定义</translation>
+    </message>
+    <message>
+        <source>Users develop personalized power plans</source>
+        <translation type="vanished">用户制定个性化电源计划</translation>
+    </message>
+    <message>
+        <source>Power supply</source>
+        <translation type="vanished">电源供给</translation>
+    </message>
+    <message>
+        <source>Battery powered</source>
+        <translation type="vanished">电池供给</translation>
+    </message>
+    <message>
+        <source>Change PC sleep time:</source>
+        <translation type="vanished">系统进入空闲状态并于此时间后睡眠：</translation>
+    </message>
+    <message>
+        <source>Change DP close time:</source>
+        <translation type="vanished">系统进入空闲状态并于此时间后关闭显示器：</translation>
+    </message>
+    <message>
+        <source>Change pc sleep time:</source>
+        <translation type="vanished">系统进入空闲状态并于此时间后挂起：</translation>
+    </message>
+    <message>
+        <source>Change dp close time:</source>
+        <translation type="vanished">系统进入空闲状态并于此时间后关闭显示器：</translation>
+    </message>
+    <message>
+        <source>When close lid:</source>
+        <translation type="vanished">关闭笔记本电脑上盖时：</translation>
+    </message>
+    <message>
+        <source>Screen darkens use battery:</source>
+        <translation type="vanished">无操作状态下于此时间后减小屏幕亮度：</translation>
+    </message>
+    <message>
+        <source>Power Other Settings</source>
+        <translation type="vanished">电源图标设置</translation>
+    </message>
+    <message>
+        <source>S3 to S4 when:</source>
+        <translation type="vanished">挂起此时间后转为睡眠：</translation>
+    </message>
+    <message>
+        <source>Power Icon Settings</source>
+        <translation type="vanished">电源图标设置</translation>
+    </message>
+    <message>
+        <source>Power icon:</source>
+        <translation type="vanished">电源图标：</translation>
+    </message>
+    <message>
+        <source>power</source>
+        <translation type="vanished">电源</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="67"/>
+        <source>Power</source>
+        <translation>电源</translation>
+    </message>
+    <message>
+        <source>Change PC sleep time after %1 min:</source>
+        <translation type="vanished">系统%1分钟后进入空闲状态并于此时间后挂起：</translation>
+    </message>
+    <message>
+        <source>Change DP close time after %1 min:</source>
+        <translation type="vanished">系统%1分钟后进入空闲状态并于此时间后关闭显示器：</translation>
+    </message>
+    <message>
+        <source>Enter idle state %1 min and sleep after %2 min :</source>
+        <translation type="vanished">系统%1分钟后进入空闲状态并于%2分钟后挂起：</translation>
+    </message>
+    <message>
+        <source>Enter idle state %1 min and close after %2 min :</source>
+        <translation type="vanished">系统%1分钟后进入空闲状态并于%2分钟后关闭显示器：</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation type="vanished">从不</translation>
+    </message>
+    <message>
+        <source>10 min</source>
+        <translation type="vanished">10分钟</translation>
+    </message>
+    <message>
+        <source>30 min</source>
+        <translation type="vanished">30分钟</translation>
+    </message>
+    <message>
+        <source>60 min</source>
+        <translation type="vanished">60分钟</translation>
+    </message>
+    <message>
+        <source>120 min</source>
+        <translation type="vanished">120分钟</translation>
+    </message>
+    <message>
+        <source>300 min</source>
+        <translation type="vanished">300分钟</translation>
+    </message>
+    <message>
+        <source>20 min</source>
+        <translation type="vanished">20分钟</translation>
+    </message>
+    <message>
+        <source>1 min</source>
+        <translation type="vanished">1分钟</translation>
+    </message>
+    <message>
+        <source>5 min</source>
+        <translation type="vanished">5分钟</translation>
+    </message>
+    <message>
+        <source>Require password when suspend/hibernation</source>
+        <translation type="vanished">睡眠/休眠唤醒时需要密码</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="274"/>
+        <source>The system will sleep before turning off the display</source>
+        <translation>系统将在关闭显示器之前进入睡眠</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="627"/>
+        <source>This is the battery capacity relative to a new battery. A lower capacity may result in a shorter battery life after charging.</source>
+        <translation>这是相对于新电池的电池容量。较低的容量可能会导致充电后电池寿命缩短。</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="629"/>
+        <source>The battery capacity is low, please replace the battery.</source>
+        <translation>电池电量低，请更换电池。</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="631"/>
+        <source>Unable to obtain battery capacity, please contact the hardware manufacturer for repair.</source>
+        <translation>无法获取电池容量，请联系硬件制造商进行维修。</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="820"/>
+        <source>Require password when suspend</source>
+        <translation>睡眠后唤醒需要密码</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="819"/>
+        <source>Require password when suspend/hibernate</source>
+        <translation>睡眠/休眠后唤醒需要密码</translation>
+        <extra-contents_path>/Power/Require password when suspend/hibernate</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="347"/>
+        <source>Reduce the occupation of backend running program resources and ensure smooth operation of key and focus applications.</source>
+        <translation>减少后台运行程序资源占用，保障关键应用与焦点应用流畅运行。</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="613"/>
+        <source>Battery Maximum Capacity</source>
+        <translation>电池最大容量</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="821"/>
+        <source>Require password when hibernate</source>
+        <translation>休眠后唤醒需要密码</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="830"/>
+        <location filename="../power.cpp" line="831"/>
+        <source>Password required when waking up the screen</source>
+        <translation>唤醒屏幕时需要密码</translation>
+        <extra-contents_path>/Power/Password required when waking up the screen</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="835"/>
+        <source>Press the power button</source>
+        <translation>按电源键时执行</translation>
+        <extra-contents_path>/Power/Press the power button</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="840"/>
+        <location filename="../power.cpp" line="841"/>
+        <source>Time to close display</source>
+        <translation>此时间段后关闭显示器</translation>
+        <extra-contents_path>/Power/Time to close display</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="845"/>
+        <location filename="../power.cpp" line="846"/>
+        <source>Time to sleep</source>
+        <translation>此时间段后系统进入睡眠</translation>
+        <extra-contents_path>/Power/Time to sleep</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="850"/>
+        <location filename="../power.cpp" line="851"/>
+        <source>Notebook cover</source>
+        <translation>笔记本合盖时执行</translation>
+        <extra-contents_path>/Power/Notebook cover</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="855"/>
+        <location filename="../power.cpp" line="856"/>
+        <source>Host light strip</source>
+        <translation>主机灯带</translation>
+        <extra-contents_path>/Power/Host light strip</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="860"/>
+        <location filename="../power.cpp" line="861"/>
+        <source>Dynamic resource scheduling</source>
+        <translation>资源动态调度</translation>
+        <extra-contents_path>/Power/Dynamic resource scheduling</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="865"/>
+        <location filename="../power.cpp" line="866"/>
+        <source>Using power</source>
+        <translation>使用电源时</translation>
+        <extra-contents_path>/Power/Using power</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="870"/>
+        <location filename="../power.cpp" line="871"/>
+        <source>Using battery</source>
+        <translation>使用电池时</translation>
+        <extra-contents_path>/Power/Using battery</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="874"/>
+        <location filename="../power.cpp" line="875"/>
+        <source> Time to darken</source>
+        <translation>此时间段后降低屏幕亮度</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="878"/>
+        <location filename="../power.cpp" line="879"/>
+        <source>Battery level is lower than</source>
+        <translation>电量低于</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="882"/>
+        <source>Run</source>
+        <translation>时执行</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="885"/>
+        <location filename="../power.cpp" line="886"/>
+        <source>Low battery notification</source>
+        <translation>低电量时通知</translation>
+        <extra-contents_path>/Power/Low battery notification</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="890"/>
+        <source>Automatically run saving mode when low battery</source>
+        <translation>低电量时自动开启节能模式</translation>
+        <extra-contents_path>/Power/&quot;Automatically run saving mode when low battery</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="891"/>
+        <source>Automatically run saving mode when the low battery</source>
+        <translation>低电量时自动开启节能模式</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="894"/>
+        <location filename="../power.cpp" line="895"/>
+        <source>Automatically run saving mode when using battery</source>
+        <translation>使用电池时自动开启节能模式</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="898"/>
+        <location filename="../power.cpp" line="899"/>
+        <source>Display remaining charging time and usage time</source>
+        <translation>显示剩余充电时间和剩余使用时间</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="954"/>
+        <location filename="../power.cpp" line="1003"/>
+        <source>Nothing</source>
+        <translation>无操作</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="954"/>
+        <location filename="../power.cpp" line="1003"/>
+        <source>Blank</source>
+        <translation>关闭显示器</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="954"/>
+        <location filename="../power.cpp" line="964"/>
+        <location filename="../power.cpp" line="1003"/>
+        <source>Shutdown</source>
+        <translation>关机</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="954"/>
+        <location filename="../power.cpp" line="964"/>
+        <location filename="../power.cpp" line="1003"/>
+        <source>Suspend</source>
+        <translation>睡眠</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="954"/>
+        <location filename="../power.cpp" line="964"/>
+        <location filename="../power.cpp" line="1003"/>
+        <source>Hibernate</source>
+        <translation>休眠</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="964"/>
+        <source>Interactive</source>
+        <translation>询问</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="178"/>
+        <source>General</source>
+        <translation>通用</translation>
+        <extra-contents_path>/Power/General</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="392"/>
+        <source>Select Powerplan</source>
+        <translation>电源计划</translation>
+        <extra-contents_path>/Power/Select Powerplan</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="451"/>
+        <source>Battery saving plan</source>
+        <translation>电池节能计划</translation>
+        <extra-contents_path>/Power/Battery saving plan</extra-contents_path>
+    </message>
+    <message>
+        <source>nothing</source>
+        <translation type="vanished">无操作</translation>
+    </message>
+    <message>
+        <source>blank</source>
+        <translation type="vanished">关闭显示器</translation>
+    </message>
+    <message>
+        <source>suspend</source>
+        <translation type="vanished">睡眠</translation>
+    </message>
+    <message>
+        <source>hibernate</source>
+        <translation type="vanished">休眠</translation>
+    </message>
+    <message>
+        <source>interactive</source>
+        <translation type="vanished">询问</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="971"/>
+        <source>5min</source>
+        <translation>5 分钟</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="992"/>
+        <location filename="../power.cpp" line="997"/>
+        <source>Balance</source>
+        <translation>平衡</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="992"/>
+        <location filename="../power.cpp" line="997"/>
+        <source>Energy Efficiency</source>
+        <translation>最佳能效</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="992"/>
+        <location filename="../power.cpp" line="997"/>
+        <source>Performance</source>
+        <translation>最佳性能</translation>
+    </message>
+    <message>
+        <source>Performance Model</source>
+        <translation type="vanished">性能模式</translation>
+    </message>
+    <message>
+        <source>20min</source>
+        <translation type="vanished">20分钟</translation>
+    </message>
+    <message>
+        <source>10minn</source>
+        <translation type="vanished">10分钟</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="971"/>
+        <location filename="../power.cpp" line="982"/>
+        <source>15min</source>
+        <translation>15 分钟</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="971"/>
+        <location filename="../power.cpp" line="982"/>
+        <source>30min</source>
+        <translation>30 分钟</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="971"/>
+        <location filename="../power.cpp" line="982"/>
+        <source>1h</source>
+        <translation>1 小时</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="971"/>
+        <location filename="../power.cpp" line="982"/>
+        <source>2h</source>
+        <translation>2 小时</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="971"/>
+        <location filename="../power.cpp" line="982"/>
+        <source>10min</source>
+        <translation>10 分钟</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="971"/>
+        <location filename="../power.cpp" line="982"/>
+        <source>Never</source>
+        <translation>从不</translation>
+    </message>
+    <message>
+        <source>100min</source>
+        <translation type="vanished">100分钟</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="982"/>
+        <source>3h</source>
+        <translation>3 小时</translation>
+    </message>
+    <message>
+        <source>Balance Model</source>
+        <translation type="vanished">平衡模式</translation>
+    </message>
+    <message>
+        <source>Save Model</source>
+        <translation type="vanished">节能模式</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="971"/>
+        <source>1min</source>
+        <translation>1 分钟</translation>
+    </message>
+    <message>
+        <source>3min</source>
+        <translation type="vanished">3分钟</translation>
+    </message>
+    <message>
+        <source>shutdown</source>
+        <translation type="vanished">关机</translation>
+    </message>
+    <message>
+        <source>always</source>
+        <translation type="vanished">显示电源图标在托盘栏</translation>
+    </message>
+    <message>
+        <source>present</source>
+        <translation type="vanished">仅当存在电池时显示</translation>
+    </message>
+    <message>
+        <source>charge</source>
+        <translation type="vanished">仅当使用电池时显示</translation>
+    </message>
+    <message>
+        <source>Perform operations when battery is low:</source>
+        <translation type="vanished">低电量执行操作:</translation>
+    </message>
+    <message>
+        <source>General Settings</source>
+        <translation type="vanished">通用设置</translation>
+    </message>
+    <message>
+        <source>When the power button is pressed:</source>
+        <translation type="vanished">按电源键时执行:</translation>
+    </message>
+</context>
+</TS>

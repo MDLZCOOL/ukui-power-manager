@@ -85,6 +85,31 @@ bool UpmCustomHardwareConfig::isPanguM900()
     return false;
 }
 
+bool UpmCustomHardwareConfig::isHygonCpu()
+{
+    if (true == m_cpuType.contains("Hygon", Qt::CaseInsensitive)) {
+        return true;
+    }
+    return false;
+}
+
+bool UpmCustomHardwareConfig::brightnessNodeEffective()
+{
+    QVariant value;
+    if (true == readConfig(m_globalConfig,
+                           UPM_GROUP_IGNORE_BRIGHTNESS_NODE,
+                           UPM_KEY_BOARD_NAME, value)) {
+        QStringList boards = value.toString().split(",");
+        Q_FOREACH (const QString &board, boards) {
+            if (m_hardwareInfo.contains(board, Qt::CaseInsensitive) && !board.isEmpty()) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
 QString UpmCustomHardwareConfig::getBrightnessNode()
 {
     if (nullptr != m_extendConfig) {
@@ -107,6 +132,21 @@ QString UpmCustomHardwareConfig::getBrightnessNode()
     }
 
     return QString();
+}
+
+bool UpmCustomHardwareConfig::firstRunDonotSuspend()
+{
+    if (nullptr != m_extendConfig) {
+        QVariant value;
+        if (true == readConfig(m_extendConfig,
+                               UPM_GROUP_EXTEND_BRAND_GENERIC_CONFIG,
+                               UPM_KEY_FIRST_RUN_DONOT_SUSPEND, value)) {
+            if (1 == value.toInt()) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 bool UpmCustomHardwareConfig::getExtendConfig(const QString &configKey, QString &config)

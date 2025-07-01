@@ -43,6 +43,12 @@ private:
 
     QString m_batteryIconName;
 
+    void initializeBatteryObjects();
+
+    void clearBatteryObjects();
+
+    void rebuildBatteryObjects();
+
 Q_SIGNALS:
     void lidStateChanged(bool);
 
@@ -51,6 +57,8 @@ Q_SIGNALS:
     void batteryInfoChanged(int, QStringList);
 
     void acOnlineStateChanged(int, bool);
+
+    void deviceChanged();
 
 private:
     void dealLidStateChanged(bool);
@@ -85,6 +93,10 @@ public Q_SLOTS:
     QString getBatteryIconName(int index = 0);
 
     bool getAcOnlineState();
+
+    void onDeviceAdded(QDBusObjectPath);
+
+    void onDeviceRemoved(QDBusObjectPath);
 };
 
 #endif // UPM_UPOWERDBUS_H

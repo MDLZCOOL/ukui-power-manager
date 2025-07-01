@@ -27,7 +27,6 @@
 #include "upower-dbus/upm_upowerdbus.h"
 
 #include "powerwindow.h"
-#include "criticalpercentageaction.h"
 
 class PowerTray : public QObject
 {
@@ -62,8 +61,10 @@ private:
     double          m_batteryPercentage;
     QString         m_trayIconName;
 
-    CriticalPercentageAction *m_criticalPercentageAction;
-    NotificationDialog *m_dialog;
+    int     m_oldPolicy;
+    int     m_correctionTime = 0;
+    qint64  m_correctionTimeToEmpty;
+    bool    m_policyChanged = false;
 
     qint64  m_timeToFull;
     qint64  m_timeToEmpty;
@@ -73,7 +74,9 @@ private Q_SLOTS:
 
     void dealAcOnlineStateChanged(int, bool);
     void dealBatteryInfoChanged(int, QStringList);
+    void dealPowerPolicyBatteryChanged(QVariant);
     void dealWakeUpSignal(bool);
+    void dealDeviceChanged();
 };
 
 #endif // POWERTRAY_H

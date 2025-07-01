@@ -16,65 +16,70 @@
  */
 
 #include <QDir>
+#include <QMap>
 #include <QFileInfo>
 #include <QTextStream>
 #include <QDebug>
 
 #include "brightnessnode.h"
-
-BrightnessNode::BrightnessNode(int percent, QObject *parent) : QObject(parent)
+/*
+ * 根据笔记本概率性无法设置亮度的问题，由于使用log5qt的机制，无法记录提权
+ * 进程的日志，暂时无法分析，只能根据最大亮度为0，以及不支持设置亮度的情况。
+ * 制定如下策略：
+ * 1.先判断设备是否支持亮度。
+ * 2.读取设备的亮度信息。
+ * 3.如果支持亮度，但是亮度读取失败则重试若干次。
+ */
+BrightnessNode::BrightnessNode(QObject *parent) :
+    m_maxbrightness(0),
+    m_hasEffectiveNode(false),
+    QObject(parent)
 {
-    qDebug() << "init brightness node info";
+    m_isCanAdjustBright = isSupportAdjustBrightness();
 
-    m_hasEffectiveNode = false;
-
-    m_maxbrightness = 0;
-
-    QString brightnessNode = UpmCustomHardwareConfig::self()->getBrightnessNode();
-
-    qDebug() << "get brightness node:" << brightnessNode;
-    if (brightnessNode.isNull()) {
-        qDebug() << "brightness node is null";
-        m_effectiveNodePath = QString();
-        initBrightnessNodeInfo();
-    } else {
-        m_effectiveNodePath = BRIGHTNESS_NODE_PATH + brightnessNode;
-        QDir brightnessDir(m_effectiveNodePath);
-        if (brightnessDir.exists()) {
-            qDebug() << "brightness dir :" << m_effectiveNodePath;
-            m_maxbrightness = getBrightnessNodeFileContent(m_effectiveNodePath, "/max_brightness").toInt();
-            m_hasEffectiveNode = true;
-        } else {
-            qDebug() << "brightness dir no exists";
-            m_effectiveNodePath = QString();
-            initBrightnessNodeInfo();
-        }
+    if (true == m_isCanAdjustBright) {
+        m_BrightnessTimer = new QTimer(this);
+        m_BrightnessTimer->setSingleShot(false);
+        QObject::connect(m_BrightnessTimer, &QTimer::timeout, this, &BrightnessNode::onBrightnessTimeOut);
+        m_BrightnessTimer->start(1000);
     }
-
-    m_effectiveMaxbrightness = m_maxbrightness;
-
-    qDebug() << "node path :" << m_effectiveNodePath;
-
-    setBrightnessPercent(percent);
 }
 
 BrightnessNode::~BrightnessNode() {}
 
-void BrightnessNode::initBrightnessNodeInfo()
+void BrightnessNode::initBrightnessNodeInfo(QString &brightnessNode)
 {
     QDir brightnessNodeDir(BRIGHTNESS_NODE_PATH);
 
-    m_nodeDirs = brightnessNodeDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    static QMap<QString,QString> nodeTypeMap;
 
-    int i = 0;
-    QStringList allNodesType;
-    for (i = 0; i < m_nodeDirs.size(); ++i) {
-        allNodesType << getBrightnessNodeFileContent(BRIGHTNESS_NODE_PATH + m_nodeDirs.at(i), "/type");
+
+    if (!brightnessNode.isNull()) {
+        m_effectiveNodePath = BRIGHTNESS_NODE_PATH + brightnessNode;
+        m_hasEffectiveNode = true;
+        m_maxbrightness = getBrightnessNodeFileContent(m_effectiveNodePath, "/max_brightness").toInt();
+
+        if (0 < m_maxbrightness) {
+            return;
+        }
+        qWarning() << "max brightness get error!";
     }
 
-    QStringList nodeTypes = {"firmware", "platform", "raw"};
-    for (i = 0; i < nodeTypes.size(); ++i) {
-        if (true == getEffectiveBrightnessNode(allNodesType, nodeTypes.at(i))) {
+
+
+    m_nodeDirs.clear();
+    m_nodeDirs = brightnessNodeDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+
+    for (int i = 0; i < m_nodeDirs.size(); ++i) {
+        nodeTypeMap.insert(getBrightnessNodeFileContent(BRIGHTNESS_NODE_PATH + m_nodeDirs.at(i), "/type"),
+                        BRIGHTNESS_NODE_PATH + m_nodeDirs.at(i));
+    }
+
+    qWarning() << "all nodeDir" << nodeTypeMap;
+    QStringList nodeTypes = {"firmware", "platform", "raw"};//优先级.
+    for (int i = 0; i < nodeTypes.size(); ++i) {
+        if (nodeTypeMap.keys().contains(nodeTypes[i])) {
+            m_effectiveNodePath = nodeTypeMap[nodeTypes[i]];
             m_hasEffectiveNode = true;
             m_maxbrightness = getBrightnessNodeFileContent(m_effectiveNodePath, "/max_brightness").toInt();
             break;
@@ -82,23 +87,33 @@ void BrightnessNode::initBrightnessNodeInfo()
     }
 }
 
-bool BrightnessNode::getEffectiveBrightnessNode(const QStringList &nodesType, const QString &type)
+
+bool BrightnessNode::isSupportAdjustBrightness()
 {
-    int nodesNum = 0;
-    int nodeIndex = 0;
+    QFile file("/sys/class/dmi/id/chassis_type");
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        QString chassisType = file.readAll().trimmed();
+        file.close();
 
-    for (int i = 0; i < nodesType.size(); ++i) {
-        if (type == nodesType.at(i)) {
-            nodesNum++;
-            nodeIndex = i;
+        // Chassis types:
+        // 3 - Desktop
+        // 6 - Laptop 笔记本
+        // 8 - Convertible - 可变(PC平板二合一)
+        // 9 - Detachable
+        // 10 - Tablet  - 平板
+        // 31 - All-in-One - 一体机。 （一体机也存在亮度节点,也算支持亮度调节把）
+        if (chassisType == "6" ||
+                chassisType == "8" ||
+                chassisType == "9" ||
+                chassisType == "10" ||
+                chassisType == "13") {
+            return true; // Laptop, Convertible, Detachable, Tablet
+        } else {
+            return false; // Desktop or other
         }
+    } else {
+        return false; // Unable to read file
     }
-
-    if (1 == nodesNum) {
-        m_effectiveNodePath = BRIGHTNESS_NODE_PATH + m_nodeDirs.at(nodeIndex);
-        return true;
-    }
-    return false;
 }
 
 QString BrightnessNode::getBrightnessNodeFileContent(const QString &strNodePath, const QString &strNodeFile)
@@ -111,7 +126,7 @@ QString BrightnessNode::getBrightnessNodeFileContent(const QString &strNodePath,
 
     QString fileContent = nodeFile.readLine();
     nodeFile.close();
-
+    qWarning() << "read" << nodeFile.fileName() << fileContent;
     return fileContent.remove('\n');
 }
 
@@ -120,66 +135,47 @@ bool BrightnessNode::canSetBrightness()
     return m_hasEffectiveNode;
 }
 
-int BrightnessNode::getCurrentBrightness()
-{
-    return getBrightnessNodeFileContent(m_effectiveNodePath, "/brightness").toInt();
-}
-
-void BrightnessNode::setCurrentBrightness(int brightness)
-{
-    if (false == m_hasEffectiveNode) {
-        return ;
-    }
-
-    QFile brightnessFile(m_effectiveNodePath + "/brightness");
-    if (!brightnessFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        return ;
-    }
-    QTextStream in(&brightnessFile);
-    in << brightness << endl;
-    brightnessFile.close();
-}
-
-void BrightnessNode::setBrightnessPercent(int percent)
-{
-    if (m_brightnessPercent == percent) {
-        return;
-    }
-
-    if (percent < RESERVE_BRIGHTNESS_PERCENT) {
-        setCurrentBrightness(m_effectiveMaxbrightness * 0.02);
-        m_brightnessPercent = percent;
-        qDebug() << "BrightnessNode percent < 2:" << percent;
-    } else {
-        if (percent > 100) {
-            setCurrentBrightness(m_effectiveMaxbrightness);
-            m_brightnessPercent = 100;
-            qDebug() << "BrightnessNode percent > 100:" << percent;
-        } else {
-            setCurrentBrightness(m_effectiveMaxbrightness * percent * 0.01);
-            m_brightnessPercent = percent;
-            qDebug() << "BrightnessNode  0 < percent < 100:" << percent;
-        }
-    }
-}
-
-int BrightnessNode::getBrightnessPercent()
-{
-    return m_brightnessPercent;
-}
-
 int BrightnessNode::getMaxBrightness()
 {
     return m_maxbrightness;
 }
 
-void BrightnessNode::setReduceMaxBrightness(bool value)
+int BrightnessNode::getCurrentBrightness()
 {
-    if (true == value) {
-        m_effectiveMaxbrightness = m_maxbrightness * 0.7;
-    } else {
-        m_effectiveMaxbrightness = m_maxbrightness;
+    return getBrightnessNodeFileContent(m_effectiveNodePath, "/brightness").toInt();
+}
+
+QString BrightnessNode::setCurrentBrightness(int iBrightness)
+{
+    if (false == m_hasEffectiveNode) {
+        return "no effective node";
     }
 
-    setBrightnessPercent(m_brightnessPercent);
+    QFile brightnessFile(m_effectiveNodePath + "/brightness");
+    if (!brightnessFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        return "false";
+    }
+
+    QTextStream in(&brightnessFile);
+    in << iBrightness << endl;
+    brightnessFile.close();
+
+    return QString("%1 set brightness %2").arg(m_effectiveNodePath).arg(iBrightness);
+}
+
+void BrightnessNode::onBrightnessTimeOut()
+{
+    static QString brightnessNode = UpmCustomHardwareConfig::self()->getBrightnessNode();
+    static int getBrightnessNodeTimes = 0;
+
+    initBrightnessNodeInfo(brightnessNode);
+    qWarning() << "node path :" << m_effectiveNodePath;
+    if (getBrightnessNodeTimes++ > 3 ||
+            true == m_hasEffectiveNode ||
+            m_maxbrightness > 0) {
+        qWarning()<<"effectNode"<<m_hasEffectiveNode;
+        qWarning()<<"maxBrightness"<<m_maxbrightness;
+        m_BrightnessTimer->stop();
+    }
+
 }

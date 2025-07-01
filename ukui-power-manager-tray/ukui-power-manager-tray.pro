@@ -27,14 +27,10 @@ DEFINES += QT_DEPRECATED_WARNINGS
 TRANSLATIONS+=\
     translations/ukui-power-manager-tray_bo_CN.ts \
     translations/ukui-power-manager-tray_zh_CN.ts \
-    translations/ukui-power-manager-tray_zh_HK.ts \
-    translations/ukui-power-manager-tray_ug.ts \
-    translations/ukui-power-manager-tray_ky.ts \
-    translations/ukui-power-manager-tray_kk.ts \
+    translations/ukui-power-manager-tray_tr.ts \
     translations/ukui-power-manager-tray_mn.ts \
-    translations/ukui-power-manager-tray_de.ts \
-    translations/ukui-power-manager-tray_es.ts \
-    translations/ukui-power-manager-tray_fr.ts
+    translations/ukui-power-manager-tray_mn_MN.ts \
+    translations/ukui-power-manager-tray_zh_HK.ts
 
 QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/tray/translations/
 
@@ -63,14 +59,11 @@ DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
 LIBS += -lukui-log4qt
 
 CONFIG += c++11 no_keywords link_pkgconfig
-PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets kysdk-waylandhelper
+PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets
 
 SOURCES += \
-    criticalpercentageaction.cpp \
     divider.cpp \
-    fullscreenmask.cpp \
     main.cpp \
-    notificationdialog.cpp \
     powertray.cpp \
     powerwindow.cpp \
     kylable.cpp \
@@ -84,10 +77,7 @@ SOURCES += \
 
 
 HEADERS += \
-    criticalpercentageaction.h \
     divider.h \
-    fullscreenmask.h \
-    notificationdialog.h \
     powertray.h \
     powerwindow.h \
     kylable.h \

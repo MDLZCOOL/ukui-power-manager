@@ -44,6 +44,7 @@
 #include "upm-gsettings/upm_gsettings.h"
 #include "upower-dbus/upm_upowerdbus.h"
 
+using namespace kdk;
 
 class powerwindow : public QWidget
 {
@@ -63,28 +64,26 @@ public:
     void setPowerStateLabelForBatteryInfoChanged();
     void setPercentageLabelFontsize();
     void showPowerWindow();
-    void slideWindowByPanelPosition(int panelPosition);
 
 private :
-    bool         m_isWayland = false;
+    int           m_deviceNum = 0;
+    double        m_sysFontSize;
 
-    int          m_batteryState = battery_state_last;
-    bool         m_batteryStateChanged = false;
-    int          m_batteryPercentage;
-    bool         m_acOnlineState = true;
-    bool         m_acOnlineChange;
-    int          m_showBatteryLeftTime;
-    qint64       m_timeToFull;
-    qint64       m_timeToEmpty;
-    QString      m_iconName;
-    int          m_powerPolicyAc;
-    int          m_powerPolicyBattery;
+    bool          m_isWayland = false;
 
-    int          m_panelSize;
-    int          m_panelPosition;
-    QRect        m_windowPositionRect;
-    double       m_sysFontSize = 10;
-    double       m_transparency = 0.75;
+    int           m_batteryState = battery_state_last;
+    bool          m_batteryStateChanged = false;
+    int           m_batteryPercentage;
+    bool          m_acOnlineState = true;
+    bool          m_acOnlineChange;
+    int           m_showBatteryLeftTime;
+    qint64        m_timeToFull;
+    qint64        m_timeToEmpty;
+    QString       m_iconName;
+
+    double        m_transparency = 0.75;
+    QGSettings    *m_powerManagerGsettings;
+    QGSettings    *m_styleSettings;
 
     QVBoxLayout  *m_pmainlayout    = nullptr;
     QHBoxLayout  *m_toplayout      = nullptr;
@@ -107,10 +106,13 @@ private :
     Divider      *m_segmentationLine_1;
     Divider      *m_segmentationLine_2;
 
-    kdk::KSlider      *m_StateSlider;
+    KSlider      *m_StateSlider;
     KyLable      *m_settingLabel;
 
-    bool m_specialLanguage;
+    int          m_powerPolicyAc;
+    int          m_powerPolicyBattery;
+
+    QRect        m_windowPositionRect;
 
     enum powerPolicy
     {
@@ -134,8 +136,6 @@ private :
 
     bool eventFilter(QObject *watched, QEvent *event);
     void keyPressEvent(QKeyEvent *event);
-
-    bool specialLanguage();
 
 private Q_SLOTS:
     void sliderValueChanged(int);

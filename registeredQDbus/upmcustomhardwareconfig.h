@@ -29,13 +29,22 @@
 #define UPM_EXTEND_HARDWARE_CONFIG_PATH       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/")
 
 #define UPM_GROUP_EXTEND_BRAND_GENERIC_CONFIG   QStringLiteral("Brand-generic-config")
+#define UPM_KEY_FIRST_RUN_DONOT_SUSPEND         QStringLiteral("firstRunDonotSuspend")
+
+#define UPM_KEY_BOARD_NAME                    QStringLiteral("boardName")
 
 #define UPM_GROUP_THIS_PRODUCT                QStringLiteral("this_product")
 #define UPM_KEY_FIRST_RUN                     QStringLiteral("firstRun")
 #define UPM_KEY_EXTEND_CONFIG_PATH            QStringLiteral("extendConfigPath")
 #define UPM_KEY_DEVICE_IDENTIFICATION         QStringLiteral("deviceIdentification")
 
+#define UPM_GROUP_IGNORE_BRIGHTNESS_NODE      QStringLiteral("ignore-brightness-node")
+
 #define UPM_KEY_EXTEND_BRIGHTNESS_NODE                    QStringLiteral("brightnessNode")
+#define UPM_KEY_EXTEND_PERFORMANCE_IDEL_RESERVE_CPU0      QStringLiteral("performanceIdleReserveCpu0")
+#define UPM_KEY_EXTEND_BALANCE_IDEL_RESERVE_CPU0          QStringLiteral("balanceIdleReserveCpu0")
+#define UPM_KEY_EXTEND_POWERSAVE_IDEL_RESERVE_CPU0        QStringLiteral("powersaveIdleReserveCpu0")
+#define UPM_KEY_EXTEND_BALANCE_MODE_REDUCE_FREQUENCY      QStringLiteral("balanceModeReduceFrequency")
 #define UPM_KEY_EXTEND_BALANCE_MODE_MAX_FREQUENCY         QStringLiteral("balanceModeMaxFrequency")
 #define UPM_KEY_EXTEND_PERFORMANCE_AUTO_SWITCH_CPU_CORE   QStringLiteral("performanceAutoSwitchCpuCore")
 #define UPM_KEY_EXTEND_BALANCE_AUTO_SWITCH_CPU_CORE       QStringLiteral("balanceAutoSwitchCpuCore")
@@ -43,6 +52,7 @@
 #define UPM_KEY_EXTEND_BUS_DEVICE_AUTO_SUSPEND            QStringLiteral("busDeviceAutoSuspend")
 #define UPM_KEY_EXTEND_GPU_FREQUENCY_STATE                QStringLiteral("gpuFrequencyState")
 #define UPM_KEY_EXTEND_GPU_FREQUENCY_LEVEL                QStringLiteral("gpuFrequencyLevel")
+#define UPM_KEY_EXTEND_INTEL_AUDIO_MODE                   QStringLiteral("intelAudioMode")
 
 class UpmCustomHardwareConfig : public QObject
 {
@@ -53,7 +63,10 @@ public:
     static UpmCustomHardwareConfig *self();
 
     bool isPanguM900();
+    bool isHygonCpu();
+    bool brightnessNodeEffective();
     QString getBrightnessNode();
+    bool firstRunDonotSuspend();
     bool getExtendConfig(const QString &configKey, QString &config);
 
 private:

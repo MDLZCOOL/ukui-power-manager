@@ -56,4 +56,3 @@ bool UpmCommonFile::exists(const QString &filePath, const QString &fileName)
     QFile file(filePath + fileName);
     return file.exists();
 }
-

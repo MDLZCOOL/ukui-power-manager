@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2023, KylinSoft Co., Ltd.
+ * Copyright (C) 2024, KylinSoft Co., Ltd.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -21,21 +21,20 @@
 
 PowerConfig::PowerConfig(QObject *parent) : QObject(parent)
 {
-    QFile configFile(POWER_MANAGER_CONF_PATH);
-    if (configFile.exists()) {
-        m_isFirstRun = false;
-    } else {
-        m_isFirstRun = true;
-    }
-
     m_qsettings = new QSettings(POWER_MANAGER_CONF_PATH, QSettings::NativeFormat);
+    QVariant value;
+    if (true == getPowerConfig(POWER_MANAGER_RUN_TIMES, value)) {
+        m_powerManagerRunTimes = value.toInt();
+    }
+    m_powerManagerRunTimes++;
+    updatePowerConfig(POWER_MANAGER_RUN_TIMES, QString::number(m_powerManagerRunTimes));
 }
 
 PowerConfig::~PowerConfig() {}
 
-bool PowerConfig::isFirstRun()
+int PowerConfig::getPowerManagerRunTimes()
 {
-    return m_isFirstRun;
+    return m_powerManagerRunTimes;
 }
 
 void PowerConfig::updatePowerConfig(const QString &key, const QString &value)
@@ -47,10 +46,14 @@ void PowerConfig::updatePowerConfig(const QString &key, const QString &value)
     m_qsettings->sync();
 }
 
-QString PowerConfig::getPowerConfig(const QString &key)
+bool PowerConfig::getPowerConfig(const QString &key, QVariant &value)
 {
     m_qsettings->beginGroup(CONFIG_GROUP_CONFIG);
-    QString value = m_qsettings->value(key, "error").toString();
+    value = m_qsettings->value(key, POWER_MANAGER_NO_THIS_KEY);
     m_qsettings->endGroup();
-    return value;
+
+    if (POWER_MANAGER_NO_THIS_KEY == value.toString()) {
+        return false;
+    }
+    return true;
 }

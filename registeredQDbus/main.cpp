@@ -21,6 +21,10 @@
 #include <QDebug>
 #include <QStandardPaths>
 #include "sysdbusregister.h"
+#include "syslog-handler.hpp"
+
+// 初始化静态成员变量
+QMutex SyslogHandler::mutex;
 
 int main(int argc, char *argv[])
 {
@@ -28,18 +32,19 @@ int main(int argc, char *argv[])
     app.setOrganizationName("Kylin Team");
     app.setApplicationName("ukui-powermanagement-service");
 
+    // 安装消息处理程序
+    qInstallMessageHandler(SyslogHandler::staticMessageHandler);
+
     QDBusConnection systemBus = QDBusConnection::systemBus();
     if (!systemBus.registerService("org.ukui.powermanagement")) {
         qCritical() << "QDbus register service failed reason:" << systemBus.lastError();
-        exit(1);
+        exit(0);
     }
 
-    SysdbusRegister sysdbusRegister;
-    if (!systemBus.registerObject("/", &sysdbusRegister,
-                                  QDBusConnection::ExportAllSlots |
-                                  QDBusConnection::ExportAllSignals)) {
+    if (!systemBus.registerObject(
+            "/", new SysdbusRegister(), QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)) {
         qCritical() << "QDbus register object failed reason:" << systemBus.lastError();
-        exit(2);
+        exit(0);
     }
 
     return app.exec();

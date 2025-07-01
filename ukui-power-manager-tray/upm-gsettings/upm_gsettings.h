@@ -31,10 +31,6 @@
 #define GSETTINGS_KEY_POWER_POLICY_BATTERY     "powerPolicyBattery"
 
 #define GSETTINGS_KEY_DISPLAY_LEFT_TIME        "dispalyLeftTimeOfChargeAndDischarge"
-//极低电量
-#define GSETTINGS_KEY_PERCENTAGE_ACTION        "percentageAction"
-//极低电量时执行
-#define GSETTINGS_KEY_ACTION_CRITICAL_BATTERY  "actionCriticalBattery"
 
 //任务栏 gsettings 配置
 #define PANEL_SETTINGS                         "org.ukui.panel.settings"
