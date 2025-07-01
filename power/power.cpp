@@ -949,8 +949,8 @@ void Power::setupConnect()
 
 
     connect(mResourceSButton, &KSwitchButton::clicked, this, [=](bool checked){
-        if (mProcManagerSettings != nullptr && mProcManagerSettings->keys().contains("resourceLimitEnable")) {
-            mProcManagerSettings->set(RESOURCE_LIMIT_ENABLE, checked);
+        if (mProcManagerSettings != nullptr && mProcManagerSettings->keys().contains("resourceLimitEnabled")) {
+            mProcManagerSettings->set(RESOURCE_LIMIT_ENABLED, checked);
         }
     });
 
@@ -1061,9 +1061,9 @@ void Power::initCustomPlanStatus()
         mHostLightSButton->blockSignals(false);
     }
 
-    if (mProcManagerSettings != nullptr && mProcManagerSettings->keys().contains("resourceLimitEnable")) {
+    if (mProcManagerSettings != nullptr && mProcManagerSettings->keys().contains("resourceLimitEnabled")) {
         mResourceSButton->blockSignals(true);
-        mResourceSButton->setChecked(mProcManagerSettings->get(RESOURCE_LIMIT_ENABLE).toBool());
+        mResourceSButton->setChecked(mProcManagerSettings->get(RESOURCE_LIMIT_ENABLED).toBool());
         mResourceSButton->blockSignals(false);
     }
 
