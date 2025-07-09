@@ -1,3 +1,13 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.14) v11-2603-preview; urgency=medium
+
+  * BUG: 无
+  * 需求号：无
+  * 其他改动说明：task#369471
+    【交互动效】【电源管理】托盘面板交互动效调整，任务同步到v11
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Wed, 09 Jul 2025 17:25:30 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.13) v11-2603-preview; urgency=medium
 
   * BUG：#352500 【电源管理】设置1分钟关闭显示器不生效
