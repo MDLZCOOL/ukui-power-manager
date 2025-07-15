@@ -319,7 +319,7 @@
       <description>The amount of time in seconds the computer on battery power needs to be inactive before it goes to sleep.</description>
     </key>
     <key name="sleep-computer-ac" type="i">
-      <default>900</default>
+      <default>1800</default>
       <summary>Sleep timeout computer when on AC</summary>
       <description>The amount of time in seconds the computer on AC power needs to be inactive before it goes to sleep.</description>
     </key>
@@ -334,7 +334,7 @@
       <description>The amount of time in seconds before the display goes to sleep when the computer is on AC power.</description>
     </key>
     <key name="sleep-display-battery" type="i">
-      <default>600</default>
+      <default>300</default>
       <summary>Sleep timeout display when on battery</summary>
       <description>The amount of time in seconds the computer on battery power needs to be inactive before the display goes to sleep.</description>
     </key>

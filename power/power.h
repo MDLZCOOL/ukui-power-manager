@@ -104,13 +104,19 @@ private:
     KLabel *m_customTitleLabel = nullptr;
     KLabel *m_powerPlanTitleLabel = nullptr;
     KLabel *m_batteryPlanTitleLabel = nullptr;
+    KLabel *m_acBlankSleepTitleLabel = nullptr;
+    KLabel *m_batteryBlankSleepTitleLabel = nullptr;
     QLabel *mSleepPwdLabel;
     QLabel *mWakenPwdLabel;
     QLabel *mPowerKeyLabel;
-    QLabel *mCloseLabel;
+    QLabel *mCloseLabel = nullptr;
+    QLabel *mCloseLabel_battery = nullptr;
     QLabel *mCloseHintIcon;
+    QLabel *mCloseHintIcon_battery;
     LightLabel *mCloseHintLabel;
-    QLabel *mSleepLabel;
+    LightLabel *mCloseHintLabel_battery;
+    QLabel *mSleepLabel = nullptr;
+    QLabel *mSleepLabel_battery = nullptr;
     QLabel *mCloseLidLabel;
     QLabel *mHostLightLabel;
     QLabel *mResourceLabel;
@@ -128,17 +134,23 @@ private:
     LightLabel *m_resourceDetailLabel = nullptr;
 
     QFrame *Powerwidget;
+    QFrame *BlankSleepwidget;
     QFrame *PowerPlanwidget;
     QFrame *Batterywidget;
     QFrame *mSleepPwdFrame;
     QFrame *mWakenPwdFrame;
     QFrame *mPowerKeyFrame;
     QFrame *mCloseFrame;
+    QFrame *mCloseFrame_battery = nullptr;
     QFrame *mSleepFrame;
+    QFrame *mSleepFrame_battery = nullptr;
     QFrame *mCloseLidFrame;
     QFrame *mHostLightFrame;
     QFrame *mResourceFrame;
     QFrame *m_remainingTimeFrame = nullptr;
+    QFrame *m_acBlankSleepFrame = nullptr;
+    QFrame *m_batteryBlankSleepFrame = nullptr;
+    QFrame *mBatteryPlanFrame;
     QFrame *mPowerFrame;
     QFrame *mBatteryFrame;
     QFrame *mDarkenFrame;
@@ -147,6 +159,18 @@ private:
     QFrame *mLowSaveFrame;
     QFrame *mBatterySaveFrame;
     QFrame *mDisplayTimeFrame;
+
+    QFrame* createSettingFrame(QWidget *parent, QLabel*& label, QComboBox*& comboBox, 
+                            const QString& comboObjectName, 
+                            bool showHint, const QString& hintText, QFrame*& line,
+                            QLabel*& hintIcon, LightLabel*& hintLabel);
+
+    QFrame* createSleepSectionWidget(QWidget *parent, QFrame *sectionWidget, QVBoxLayout *sectionLayout,
+                                            KLabel *sectionTitleLabel, const QString &title,
+                                            QFrame *&closeFrame, QFrame *&sleepFrame,
+                                            QLabel *&closeLabel, QComboBox *&closeComboBox, QFrame *&closeLine,
+                                            QLabel *&sleepLabel, QComboBox *&sleepComboBox, QFrame *&sleepLine,
+                                            QLabel *&closeHintIcon, LightLabel *&closeHintLabel);
 
     QFrame *line_1;
     QFrame *line_2;
@@ -160,12 +184,16 @@ private:
     QFrame *line_10;
     QFrame *line_11;
     QFrame *line_12;
+    QFrame *line_13;
+    QFrame *line_14;
 
     QSpacerItem *mItem;
 
     QComboBox *mPowerKeyComboBox;
     QComboBox *mCloseComboBox;
+    QComboBox *mCloseComboBox_battery = nullptr;
     QComboBox *mSleepComboBox;
+    QComboBox *mSleepComboBox_battery = nullptr;
     QComboBox *mCloseLidComboBox;
     QComboBox *mPowerComboBox;
     QComboBox *mBatteryComboBox;
@@ -191,7 +219,9 @@ private:
 
     QStringList buttonStringList;
     QStringList sleepStringList;
+    QStringList sleepStringList_battery;
     QStringList closeStringList;
+    QStringList closeStringList_battery;
     QStringList closeLidStringList;
     QStringList PowerplanStringList;
     QStringList BatteryplanStringList;
@@ -202,6 +232,9 @@ private:
 
     QVBoxLayout *BatteryLayout;
     QVBoxLayout *PowerLayout;
+    QVBoxLayout *m_acBlankSleepLayout = nullptr;
+    QVBoxLayout *m_batteyBlankSleepLayout = nullptr;
+    QVBoxLayout *mverticalLayout;
 
     QDBusInterface *mHibernateInterface = nullptr;
 
