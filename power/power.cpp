@@ -130,9 +130,9 @@ QWidget * Power::pluginUi() {
                 isSupportHostLight = ret;
             }
 
+            isExitBattery();
             initUI(pluginWidget);
             isLidPresent();
-            isExitBattery();
             setupComponent();
             initCustomPlanStatus();
             setupConnect();
@@ -351,20 +351,19 @@ void Power::initUI(QWidget *widget)
     mverticalLayout->addSpacerItem(mItem);
 
     // 使用电源时
-    mverticalLayout->addWidget(createSleepSectionWidget(widget, m_acBlankSleepFrame, m_acBlankSleepLayout, 
-        m_acBlankSleepTitleLabel, tr("using AC power"),
-        mCloseFrame, mSleepFrame,
-        mCloseLabel, mCloseComboBox, line_4,
-        mSleepLabel, mSleepComboBox, line_5,
-        mCloseHintIcon, mCloseHintLabel));
+    m_acBlankSleepTitleLabel = new KLabel(widget);
+    m_acBlankSleepTitleLabel->setContentsMargins(16, 0, 0, 0);
+    m_acBlankSleepTitleLabel->setText(tr("using AC power"));
+    mverticalLayout->addWidget(m_acBlankSleepTitleLabel);
+    mverticalLayout->addWidget(createAcSectionWidget(widget));
+
     // 使用电池时
     if(mHasBat){
-        mverticalLayout->addWidget(createSleepSectionWidget(widget,m_batteryBlankSleepFrame, m_batteyBlankSleepLayout,
-            m_batteryBlankSleepTitleLabel, tr("using battery"),
-            mCloseFrame_battery, mSleepFrame_battery,
-            mCloseLabel_battery, mCloseComboBox_battery, line_13,
-            mSleepLabel_battery, mSleepComboBox_battery, line_14,
-            mCloseHintIcon_battery, mCloseHintLabel_battery));
+        m_batteryBlankSleepTitleLabel = new KLabel(widget);
+        m_batteryBlankSleepTitleLabel->setContentsMargins(16, 0, 0, 0);
+        m_batteryBlankSleepTitleLabel->setText(tr("using battery"));
+        mverticalLayout->addWidget(m_batteryBlankSleepTitleLabel);
+        mverticalLayout->addWidget(createBatterySectionWidget(widget));
     }
 
     m_powerPlanTitleLabel = new KLabel(widget);
@@ -600,7 +599,6 @@ void Power::setVisibleBySecurity()
         }
         if (item.at(0) == "SleepFrame") {
             mSleepFrame->setVisible(item.at(1) == "true");
-            line_5->setVisible(item.at(1) == "true");
         }
         if (item.at(0) == "mSleepPwdFrame") {
             mSleepPwdFrame->setVisible(item.at(1) == "true");
@@ -753,7 +751,6 @@ void Power::resetui()
     //不存在盖子隐藏该项
     if (!mIsExistLid) {
         mCloseLidFrame->hide();
-        line_5->hide();
     }
     
     // 不存在电池隐藏这些设置项
@@ -779,7 +776,6 @@ void Power::resetui()
         line_1->hide();
         line_2->hide();
         line_3->hide();
-        line_5->hide();
         line_8->hide();
         line_9->hide();
         line_10->hide();
@@ -1085,6 +1081,20 @@ void Power::initCustomPlanStatus()
         mCloseComboBox->setCurrentIndex(mCloseComboBox->findData(settings->get(SLEEP_DISPLAY_AC_KEY).toInt() / FIXES));;
     }
 
+    if(mHasBat) {
+        if (settings->get(SLEEP_COMPUTER_BATT_KEY).toInt() == -1) {
+            mSleepComboBox_battery->setCurrentIndex(mSleepComboBox_battery->findData(0));
+        } else {
+            mSleepComboBox_battery->setCurrentIndex(mSleepComboBox_battery->findData(settings->get(SLEEP_COMPUTER_BATT_KEY).toInt() / FIXES));
+        }
+
+        if (settings->get(SLEEP_DISPLAY_BATT_KEY).toInt() == -1) {
+            mCloseComboBox_battery->setCurrentIndex(mCloseComboBox_battery->findData(0));
+        } else {
+            mCloseComboBox_battery->setCurrentIndex(mCloseComboBox_battery->findData(settings->get(SLEEP_DISPLAY_BATT_KEY).toInt() / FIXES));
+        }
+    }
+
     setHintLable();
 
     mCloseLidComboBox->setCurrentIndex(mCloseLidComboBox->findData(settings->get(BUTTON_LID_AC_KEY).toString()));
@@ -1333,7 +1343,6 @@ void Power::hideComponentByConf2()
         line_2->setVisible(false);
         line_3->setVisible(false);
         line_4->setVisible(false);
-        line_5->setVisible(false);
         mResourceFrame->setVisible(false);
     }
 }
@@ -1362,81 +1371,134 @@ QString Power::translationPath() const {
     return "/usr/share/ukui-power-manager/power/translations/%1.ts"; 
 }
 
-
-QFrame* Power::createSettingFrame(QWidget *parent, QLabel*& label, QComboBox*& comboBox, 
-                          const QString& comboObjectName, 
-                          bool showHint, const QString& hintText, QFrame*& line,
-                          QLabel*& hintIcon, LightLabel*& hintLabel)
+QFrame* Power::createAcSectionWidget(QWidget *parent)
 {
-    QFrame *frame = new QFrame(parent);
-    setFrame_Noframe(frame);
+    m_acBlankSleepFrame = new QFrame(parent);
+    m_acBlankSleepFrame->setMinimumSize(QSize(550, 0));
+    m_acBlankSleepFrame->setMaximumSize(QSize(16777215, 16777215));
+    m_acBlankSleepFrame->setFrameShape(QFrame::Box);
 
-    QVBoxLayout *vLayout = new QVBoxLayout(frame);
-    QHBoxLayout *mainLayout = new QHBoxLayout();
-    vLayout->setContentsMargins(16, showHint ? 10 : 0, 16 , showHint ? 10 : 0);
+    m_acBlankSleepLayout = new QVBoxLayout(m_acBlankSleepFrame);
+    m_acBlankSleepLayout->setContentsMargins(0, 0, 0, 0);
+    m_acBlankSleepLayout->setSpacing(0);
 
-    label = new QLabel(frame);
-    label->setFixedWidth(550);
+    mCloseFrame = new QFrame(m_acBlankSleepFrame);
+    setFrame_Noframe(mCloseFrame);
 
-    comboBox = new QComboBox(frame);
-    comboBox->setObjectName(comboObjectName);
-    comboBox->setMinimumWidth(200);
+    QVBoxLayout *vCloseLayout = new QVBoxLayout(mCloseFrame);
+    QHBoxLayout *mainCloseLayout = new QHBoxLayout();
+    vCloseLayout->setContentsMargins(16, 10, 16, 10);
 
-    mainLayout->addWidget(label);
-    mainLayout->addWidget(comboBox);
-    vLayout->addLayout(mainLayout);
+    mCloseLabel = new QLabel(mCloseFrame);
+    mCloseLabel->setFixedWidth(550);
 
-    if (showHint) {
-        QHBoxLayout* hintLayout = new QHBoxLayout();
-        hintIcon = new QLabel;
-        hintIcon->setPixmap(QIcon::fromTheme("dialog-warning").pixmap(QSize(16, 16)));
-        hintLabel = new LightLabel(hintText);
-        hintLayout->addWidget(hintIcon);
-        hintLayout->addWidget(hintLabel);
-        hintLayout->addStretch();
-        vLayout->addLayout(hintLayout);
-    }
+    mCloseComboBox = new QComboBox(mCloseFrame);
+    mCloseComboBox->setObjectName("close");
+    mCloseComboBox->setMinimumWidth(200);
 
-    line = setLine(frame);
-    vLayout->addWidget(line);
+    mainCloseLayout->addWidget(mCloseLabel);
+    mainCloseLayout->addWidget(mCloseComboBox);
+    vCloseLayout->addLayout(mainCloseLayout);
 
-    return frame;
-}
+    QHBoxLayout* hintLayout = new QHBoxLayout();
+    mCloseHintIcon = new QLabel;
+    mCloseHintIcon->setPixmap(QIcon::fromTheme("dialog-warning").pixmap(QSize(16, 16)));
+    mCloseHintLabel = new LightLabel(tr("The system will sleep before turning off the display"));
+    hintLayout->addWidget(mCloseHintIcon);
+    hintLayout->addWidget(mCloseHintLabel);
+    hintLayout->addStretch();
+    vCloseLayout->addLayout(hintLayout);
 
-QFrame* Power::createSleepSectionWidget(QWidget *parent, QFrame *sectionWidget, QVBoxLayout *sectionLayout,
-                                        KLabel *sectionTitleLabel, const QString &title,
-                                        QFrame *&closeFrame, QFrame *&sleepFrame,
-                                        QLabel *&closeLabel, QComboBox *&closeComboBox, QFrame *&closeLine,
-                                        QLabel *&sleepLabel, QComboBox *&sleepComboBox, QFrame *&sleepLine,
-                                        QLabel *&closeHintIcon, LightLabel *&closeHintLabel)
-{
-    sectionWidget = new QFrame(parent);
-    sectionWidget->setMinimumSize(QSize(550, 0));
-    sectionWidget->setMaximumSize(QSize(16777215, 16777215));
-    sectionWidget->setFrameShape(QFrame::Box);
-
-    sectionLayout = new QVBoxLayout(sectionWidget);
-    sectionLayout->setContentsMargins(0, 0, 0, 0);
-    sectionLayout->setSpacing(0);
-
-    // 标题
-    sectionTitleLabel = new KLabel(parent);
-    sectionTitleLabel->setContentsMargins(16, 0, 0, 0);
-    sectionTitleLabel->setText(title);
-    mverticalLayout->addWidget(sectionTitleLabel);
-
-    // 关闭显示器
-    closeFrame = createSettingFrame(sectionWidget, closeLabel, closeComboBox,
-        "close", true, tr("The system will sleep before turning off the display"), 
-        closeLine,closeHintIcon, closeHintLabel);
-    sectionLayout->addWidget(closeFrame);
+    m_acBlankSleepLayout->addWidget(mCloseFrame);
+    line_4 = setLine(m_acBlankSleepFrame);
+    m_acBlankSleepLayout->addWidget(line_4);
 
     // 睡眠
-    QLabel *tmpHintIcon = nullptr;
-    LightLabel *tmpHintLabel = nullptr;
-    sleepFrame = createSettingFrame(sectionWidget, sleepLabel, sleepComboBox,
-        "sleep", false, "", sleepLine, tmpHintIcon, tmpHintLabel);
-    sectionLayout->addWidget(sleepFrame);
+    mSleepFrame = new QFrame(m_acBlankSleepFrame);
+    setFrame_Noframe(mSleepFrame);
 
-    return sectionWidget;
+    QVBoxLayout *vSleepLayout = new QVBoxLayout(mSleepFrame);
+    QHBoxLayout *mainSleepLayout = new QHBoxLayout();
+    vSleepLayout->setContentsMargins(16, 0, 16, 0);
+
+    mSleepLabel = new QLabel(mSleepFrame);
+    mSleepLabel->setFixedWidth(550);
+
+    mSleepComboBox = new QComboBox(mSleepFrame);
+    mSleepComboBox->setObjectName("sleep");
+    mSleepComboBox->setMinimumWidth(200);
+
+    mainSleepLayout->addWidget(mSleepLabel);
+    mainSleepLayout->addWidget(mSleepComboBox);
+    vSleepLayout->addLayout(mainSleepLayout);
+
+    m_acBlankSleepLayout->addWidget(mSleepFrame);
+
+    return m_acBlankSleepFrame;
+}
+
+QFrame* Power::createBatterySectionWidget(QWidget *parent)
+{
+    m_batteryBlankSleepFrame = new QFrame(parent);
+    m_batteryBlankSleepFrame->setMinimumSize(QSize(550, 0));
+    m_batteryBlankSleepFrame->setMaximumSize(QSize(16777215, 16777215));
+    m_batteryBlankSleepFrame->setFrameShape(QFrame::Box);
+
+    m_batteyBlankSleepLayout = new QVBoxLayout(m_batteryBlankSleepFrame);
+    m_batteyBlankSleepLayout->setContentsMargins(0, 0, 0, 0);
+    m_batteyBlankSleepLayout->setSpacing(0);
+
+    mCloseFrame_battery = new QFrame(m_batteryBlankSleepFrame);
+    setFrame_Noframe(mCloseFrame_battery);
+
+    QVBoxLayout *vCloseLayout = new QVBoxLayout(mCloseFrame_battery);
+    QHBoxLayout *mainCloseLayout = new QHBoxLayout();
+    vCloseLayout->setContentsMargins(16, 10, 16, 10);
+
+    mCloseLabel_battery = new QLabel(mCloseFrame_battery);
+    mCloseLabel_battery->setFixedWidth(550);
+
+    mCloseComboBox_battery = new QComboBox(mCloseFrame_battery);
+    mCloseComboBox_battery->setObjectName("close");
+    mCloseComboBox_battery->setMinimumWidth(200);
+
+    mainCloseLayout->addWidget(mCloseLabel_battery);
+    mainCloseLayout->addWidget(mCloseComboBox_battery);
+    vCloseLayout->addLayout(mainCloseLayout);
+
+    QHBoxLayout* hintLayout = new QHBoxLayout();
+    mCloseHintIcon_battery = new QLabel;
+    mCloseHintIcon_battery->setPixmap(QIcon::fromTheme("dialog-warning").pixmap(QSize(16, 16)));
+    mCloseHintLabel_battery = new LightLabel(tr("The system will sleep before turning off the display"));
+    hintLayout->addWidget(mCloseHintIcon_battery);
+    hintLayout->addWidget(mCloseHintLabel_battery);
+    hintLayout->addStretch();
+    vCloseLayout->addLayout(hintLayout);
+
+    m_batteyBlankSleepLayout->addWidget(mCloseFrame_battery);
+    line_13 = setLine(m_batteryBlankSleepFrame);
+    m_batteyBlankSleepLayout->addWidget(line_13);
+
+    // 睡眠
+    mSleepFrame_battery = new QFrame(m_batteryBlankSleepFrame);
+    setFrame_Noframe(mSleepFrame_battery);
+
+    QVBoxLayout *vSleepLayout = new QVBoxLayout(mSleepFrame_battery);
+    QHBoxLayout *mainSleepLayout = new QHBoxLayout();
+    vSleepLayout->setContentsMargins(16, 0, 16, 0);
+
+    mSleepLabel_battery = new QLabel(mSleepFrame_battery);
+    mSleepLabel_battery->setFixedWidth(550);
+
+    mSleepComboBox_battery = new QComboBox(mSleepFrame_battery);
+    mSleepComboBox_battery->setObjectName("sleep");
+    mSleepComboBox_battery->setMinimumWidth(200);
+
+    mainSleepLayout->addWidget(mSleepLabel_battery);
+    mainSleepLayout->addWidget(mSleepComboBox_battery);
+    vSleepLayout->addLayout(mainSleepLayout);
+
+    m_batteyBlankSleepLayout->addWidget(mSleepFrame_battery);
+
+    return m_batteryBlankSleepFrame;
 }

@@ -160,23 +160,13 @@ private:
     QFrame *mBatterySaveFrame;
     QFrame *mDisplayTimeFrame;
 
-    QFrame* createSettingFrame(QWidget *parent, QLabel*& label, QComboBox*& comboBox, 
-                            const QString& comboObjectName, 
-                            bool showHint, const QString& hintText, QFrame*& line,
-                            QLabel*& hintIcon, LightLabel*& hintLabel);
-
-    QFrame* createSleepSectionWidget(QWidget *parent, QFrame *sectionWidget, QVBoxLayout *sectionLayout,
-                                            KLabel *sectionTitleLabel, const QString &title,
-                                            QFrame *&closeFrame, QFrame *&sleepFrame,
-                                            QLabel *&closeLabel, QComboBox *&closeComboBox, QFrame *&closeLine,
-                                            QLabel *&sleepLabel, QComboBox *&sleepComboBox, QFrame *&sleepLine,
-                                            QLabel *&closeHintIcon, LightLabel *&closeHintLabel);
+    QFrame* createAcSectionWidget(QWidget *parent);
+    QFrame* createBatterySectionWidget(QWidget *parent);
 
     QFrame *line_1;
     QFrame *line_2;
     QFrame *line_3;
     QFrame *line_4;
-    QFrame *line_5;
     QFrame *line_6;
     QFrame *line_7;
     QFrame *line_8;
@@ -185,7 +175,6 @@ private:
     QFrame *line_11;
     QFrame *line_12;
     QFrame *line_13;
-    QFrame *line_14;
 
     QSpacerItem *mItem;
 
