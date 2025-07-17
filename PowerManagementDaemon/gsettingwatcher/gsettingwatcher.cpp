@@ -142,6 +142,11 @@ void GsettingWatcher::initLowPowerAutoSave()
 
     connect(m_powerManagerGsettings, &QGSettings::changed, this, [=](const QString &key) {
         if (key == LOW_BATTERY_ATUO_SAVE) {
+            qInfo() << "low battery auto save changed" << mLowBatteryAutoSave;
+            int newValue = m_powerManagerGsettings->get(LOW_BATTERY_ATUO_SAVE).toInt();
+            if (mLowBatteryAutoSave == newValue) {
+                return;
+            }
             mLowBatteryAutoSave = m_powerManagerGsettings->get(LOW_BATTERY_ATUO_SAVE).toInt();
             if (1 == mLowBatteryAutoSave) {
                 if (true == mLowPrecentState) {
