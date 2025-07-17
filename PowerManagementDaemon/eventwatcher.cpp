@@ -227,13 +227,12 @@ void EventWatcher::powerOff()
     controlLogin1Manager(LOGIN1_DBUS_SET_POWEROFF);
 }
 
-void EventWatcher::turnOffDisplaySignal()
+void EventWatcher::turnOffDisplaySignal(bool state)
 {
-    const bool state = true;
     QDBusMessage msg = QDBusMessage::createSignal("/", "ukui.power.manager", "TurnOffDisplay");
     msg << state;
     QDBusConnection::sessionBus().send(msg);
-    qDebug() << "send turn off display msg";
+    qDebug() << "send turn off display msg, state:" << state;
 }
 
 void EventWatcher::percentageLowRegulateBrightness(bool percentageLowState)

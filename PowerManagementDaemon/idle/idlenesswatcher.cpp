@@ -82,7 +82,7 @@ void IdlenessWatchcer::initIdleWatcher()
             //等待命令执行结束
             process.waitForFinished();
             turnOffDisplay();
-            turnOffDisplaySignal();
+            turnOffDisplaySignal(true);
         }
 
         mTurnOffDisplayTimer->stop();

@@ -129,7 +129,7 @@ public:
     void powerOff();
 
 
-    void turnOffDisplaySignal();
+    void turnOffDisplaySignal(bool state);
 
     void percentageLowRegulateBrightness(bool);
 
