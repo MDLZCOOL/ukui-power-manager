@@ -45,6 +45,7 @@ private:
     void setPowerWindowProperties();
     void updateBatteryInfo();
     void acOnlineStateChangedAction();
+    bool isDesktop();
 
 private:
     QTimer          *m_acChangeTimer;
