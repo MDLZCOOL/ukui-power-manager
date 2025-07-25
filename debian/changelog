@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.15) v11-2603-preview; urgency=medium
+
+  * BUG: #386931 【最小】【冒烟1级】【窗口列表】台式机任务栏托盘处出现电源管理图标
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Thu, 24 Jul 2025 16:45:58 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.14) v11-2603-preview; urgency=medium
 
   * BUG: 无
