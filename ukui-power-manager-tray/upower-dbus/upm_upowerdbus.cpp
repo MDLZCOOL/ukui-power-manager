@@ -175,7 +175,7 @@ QString UpmUpowerDBus::getBatteryIconName(int index)
     //处理没有电池的情况
     if(0 == m_batteryDBusVector.size()) {
         if(m_linePowerDBusVector.size() > 0) {
-            if(true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
+            if(true == getAcOnlineState()) {
                 qDebug() << "Laptop with no battery detected, showing special battery icon";
                 return "battery-missing-symbolic";
             }
@@ -188,7 +188,7 @@ QString UpmUpowerDBus::getBatteryIconName(int index)
 
     double percentage = m_batteryDBusVector.at(index)->getBatteryPercentage();
 
-    if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
+    if (true == getAcOnlineState()) {
         m_batteryIconName = QString("battery-level-%1-charging-symbolic").arg((int)percentage / 10 * 10);
     } else {
         m_batteryIconName = QString("battery-level-%1-symbolic").arg((int)percentage / 10 * 10);
