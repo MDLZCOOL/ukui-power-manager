@@ -198,6 +198,7 @@ private Q_SLOTS:
     void userActiveSlot(bool);
     void onInitTimerOut();
 signals:
+    void allUserSyncFinished();
 };
 
 #endif // EVENTWATCHER_H
