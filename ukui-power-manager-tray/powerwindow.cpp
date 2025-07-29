@@ -456,7 +456,14 @@ void powerwindow::resetWindowPosition()
         m_panelPosition = value.toInt();
     }
 
-    QRect availableGeometry = QGuiApplication::screenAt(QCursor::pos())->geometry();
+    QScreen* screen = QGuiApplication::screenAt(QCursor::pos());
+    if (screen == nullptr) {
+        // 如果没有找到屏幕，直接返回，避免访问空指针
+        qWarning() << "无法获取当前光标所在屏幕，取消窗口位置重置";
+        return;
+    }
+    QRect availableGeometry = screen->geometry();
+
     int x = 0;
     int y = 0;
     int margin = 8;
