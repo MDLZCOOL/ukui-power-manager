@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.17) v11-2603-preview; urgency=medium
+
+  * BUG: #332540 电源管理崩溃
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Thu, 31 Jul 2025 19:23:15 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.16) v11-2603-preview; urgency=medium
 
   * BUG: #387323 【电源管理】点击任务栏电源图标，任务栏存在电池图标
