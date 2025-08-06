@@ -7,6 +7,80 @@
         <location filename="../power.cpp" line="30"/>
         <source>Power</source>
         <translation>قۋات</translation>
+        <translation>Қуат</translation>
+    </message>
+    <message>
+        <source>Change PC sleep time after %1 min:</source>
+        <translation type="vanished">系统%1分钟后进入空闲状态并于此时间后挂起：</translation>
+    </message>
+    <message>
+        <source>Change DP close time after %1 min:</source>
+        <translation type="vanished">系统%1分钟后进入空闲状态并于此时间后关闭显示器：</translation>
+    </message>
+    <message>
+        <source>Enter idle state %1 min and sleep after %2 min :</source>
+        <translation type="vanished">系统%1分钟后进入空闲状态并于%2分钟后挂起：</translation>
+    </message>
+    <message>
+        <source>Enter idle state %1 min and close after %2 min :</source>
+        <translation type="vanished">系统%1分钟后进入空闲状态并于%2分钟后关闭显示器：</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation type="vanished">ешқашан</translation>
+    </message>
+    <message>
+        <source>10 min</source>
+        <translation type="vanished">10分钟</translation>
+    </message>
+    <message>
+        <source>30 min</source>
+        <translation type="vanished">30分钟</translation>
+    </message>
+    <message>
+        <source>60 min</source>
+        <translation type="vanished">60分钟</translation>
+    </message>
+    <message>
+        <source>120 min</source>
+        <translation type="vanished">120分钟</translation>
+    </message>
+    <message>
+        <source>300 min</source>
+        <translation type="vanished">300分钟</translation>
+    </message>
+    <message>
+        <source>20 min</source>
+        <translation type="vanished">20分钟</translation>
+    </message>
+    <message>
+        <source>1 min</source>
+        <translation type="vanished">1分钟</translation>
+    </message>
+    <message>
+        <source>5 min</source>
+        <translation type="vanished">5分钟</translation>
+    </message>
+    <message>
+        <source>Require password when suspend/hibernation</source>
+        <translation type="vanished">Ұйқы/хибернация кезінде парольді талап ету</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="556"/>
+        <source>Require password when suspend</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="555"/>
+        <source>Require password when suspend/hibernate</source>
+        <translation type="unfinished"></translation>
+        <extra-contents_path>/Power/Require password when suspend/hibernate</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="1315"/>
+        <location filename="../power.cpp" line="1408"/>
+        <source>The system will sleep before turning off the display</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../power.cpp" line="597"/>
@@ -123,6 +197,14 @@
         <source>Battery saving plan</source>
         <translation>باتارەيا توك تەجەۋ جوسپاردى</translation>
         <extra-contents_path>/Power/Battery saving plan</extra-contents_path>
+        <location filename="../power.cpp" line="1281"/>
+        <source>using AC power</source>
+        <translation>Айнымалы ток қуатын пайдалану</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="1374"/>
+        <source>using battery</source>
+        <translation>Батареяны пайдалану</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="631"/>
