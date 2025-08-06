@@ -115,6 +115,12 @@ public:
                                      "B4074B10878703004C14C2EBD10000018000000FE0045444F2"
                                      "053480A202020202020000000FE004545303051424136332E2"
                                      "0440A0002";
+        const QByteArray EDO_EDID_1 = "00FFFFFFFFFFFF00148F28140000000015230104B51E1378"
+                                     "02A521AE513CB9240A4F53000000010101010101010101010"
+                                     "1010101010183DB4074B10838743004C14C2EBD1000001883D"
+                                     "B4074B10878703004C14C2EBD10000018000000FE0045444F2"
+                                     "053480A202020202020000000FE004545303051424136332E4"
+                                     "40A200002";
         const QByteArray ATNA_EDID = "00ffffffffffff004c839f4100000000"
                                      "00210104b51e1378020cf1ae523cb923"
                                      "0c505400000001010101010101010101"
@@ -140,7 +146,9 @@ public:
         // 对比逻辑
         foreach (const QByteArray &edid, currentEdids) {
             if (EdidComparator::compareFullEdid(edid.toUpper(), EDO_EDID)
-                    || EdidComparator::compareFullEdid(edid.toLower(), ATNA_EDID))
+                    || EdidComparator::compareFullEdid(edid.toLower(), ATNA_EDID)
+                    || EdidComparator::compareFullEdid(edid.toUpper(), EDO_EDID_1)
+                    )
             {
                 qInfo() << "是同一屏幕";
                 return true;
