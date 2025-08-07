@@ -20,6 +20,7 @@
 #include "powertray.h"
 #include "powerwindow.h"
 #include "kwindowsystem.h"
+#include "dmi_chassis_type.h"
 
 PowerTray::PowerTray(QObject *parent) : QObject(parent)
 {
@@ -404,12 +405,23 @@ void PowerTray::updateBatteryInfo()
 bool PowerTray::isDesktop()
 {
     QFile file("/sys/class/dmi/id/chassis_type");
-    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        QString chassisType = file.readAll().trimmed();
-        file.close();
-
-        if (chassisType == "3") //台式机
-            return true; 
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qWarning() << "Failed to open chassis_type file";
+        return false;
     }
-    return false; //非台式机
+
+    QString chassisTypeStr = file.readAll().trimmed();
+    file.close();
+
+    bool ok = false;
+    int chassisTypeInt = chassisTypeStr.toInt(&ok);
+    if (!ok) {
+        qWarning() << "Invalid chassis_type format:" << chassisTypeStr;
+        return false;
+    }
+
+    if (static_cast<DmiChassisType>(chassisTypeInt) == DmiChassisType::Desktop) {
+        return true; // 台式机
+    }
+    return false; // 非台式机
 }
