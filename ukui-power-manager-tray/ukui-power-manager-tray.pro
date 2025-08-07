@@ -59,7 +59,7 @@ DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
 LIBS += -lukui-log4qt
 
 CONFIG += c++11 no_keywords link_pkgconfig
-PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets
+PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets  kysdk-waylandhelper
 
 SOURCES += \
     divider.cpp \

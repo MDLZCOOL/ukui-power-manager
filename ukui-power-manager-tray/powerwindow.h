@@ -64,13 +64,14 @@ public:
     void setPowerStateLabelForBatteryInfoChanged();
     void setPercentageLabelFontsize();
     void showPowerWindow();
+    void slideWindowByPanelPosition(int panelPosition);
 
 private :
     int           m_deviceNum = 0;
     double        m_sysFontSize;
 
     bool          m_isWayland = false;
-
+    int           m_panelPosition;
     int           m_batteryState = battery_state_last;
     bool          m_batteryStateChanged = false;
     int           m_batteryPercentage;
