@@ -18,14 +18,18 @@
 #include "powerwindow.h"
 #include "xatom-helper.h"
 #include "qdesktopwidget.h"
+#include "ukuiwindowhelper.h"
 
 #include <QApplication>
 #include <QTimer>
 #include <KWindowEffects>
+#include <windowmanager/windowmanager.h>
 
-powerwindow::powerwindow(QWidget *parent) : QWidget(parent)
+powerwindow::powerwindow(QWidget *parent) : QWidget(parent),
+    m_panelPosition(PanelPosition::panel_bottom)
 {
     qDebug() << " power window init start";
+    initPlatformType();
     setWindowProperty(); //设置窗口属性
     installEventFilter(this);
 
@@ -101,13 +105,21 @@ void powerwindow::setWindowProperty()
     setProperty("useSystemStyleBlur", true);    //设置毛玻璃效果
     setProperty("useStyleWindowManager", false);
 
-    KWindowEffects::enableBlurBehind(this->winId(), true);
-    // 添加窗管协议
-    MotifWmHints hints;
-    hints.flags = MWM_HINTS_FUNCTIONS | MWM_HINTS_DECORATIONS;
-    hints.functions = MWM_FUNC_ALL;
-    hints.decorations = MWM_DECOR_BORDER;
-    XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
+    if(false == m_isWayland) {
+        KWindowEffects::enableBlurBehind(this->winId(), true);
+        // 添加窗管协议
+        MotifWmHints hints;
+        hints.flags = MWM_HINTS_FUNCTIONS | MWM_HINTS_DECORATIONS;
+        hints.functions = MWM_FUNC_ALL;
+        hints.decorations = MWM_DECOR_BORDER;
+        XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
+    } else {
+        UkuiWindowHelper *windowHelper = new UkuiWindowHelper(this);
+        windowHelper->removeTitleBar();
+        windowHelper->setSkipTaskBar(true);
+        windowHelper->setSkipSwitcher(true);
+        resetWindowPosition();
+    }
 }
 
 void powerwindow::initUI()
@@ -419,43 +431,44 @@ void powerwindow::setPercentageLabelFontsize()
 
 void powerwindow::showPowerWindow()
 {
-    resetWindowPosition();
-    KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
-    this->show();
-    this->activateWindow();
-
-//    if (false == m_isWayland) {
-//        resetWindowPosition();
-//        KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
-//        this->show();
-//    } else {
-//        this->show();
-//        kdk::UkuiStyleHelper::self()->removeHeader(this);
-//        kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
-//        kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
-//        resetWindowPosition();
-//    }
+    if (false == m_isWayland) {
+        resetWindowPosition();
+        KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
+        this->show();
+        powerwindow::slideWindowByPanelPosition(m_panelPosition);
+        this->activateWindow();
+    } else {
+        this->show();
+        resetWindowPosition();
+        powerwindow::slideWindowByPanelPosition(m_panelPosition);
+    }
 }
 
 void powerwindow::resetWindowPosition()
 {
     QVariant value;
     int panelSize = 46;
-    int panelPosition = panel_bottom;
 
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_SIZE, value)) {
         panelSize = value.toInt();
     }
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_PANEL_POSITION, value)) {
-        panelPosition = value.toInt();
+        m_panelPosition = value.toInt();
     }
 
-    QRect availableGeometry = QGuiApplication::screenAt(QCursor::pos())->geometry();
+    QScreen* screen = QGuiApplication::screenAt(QCursor::pos());
+    if (screen == nullptr) {
+        // 如果没有找到屏幕，直接返回，避免访问空指针
+        qWarning() << "无法获取当前光标所在屏幕，取消窗口位置重置";
+        return;
+    }
+    QRect availableGeometry = screen->geometry();
+
     int x = 0;
     int y = 0;
     int margin = 8;
 
-    switch (panelPosition) {
+    switch (m_panelPosition) {
         case PanelPosition::panel_top:
             x = availableGeometry.x() + availableGeometry.width() - this->width() - margin;
             y = availableGeometry.y() + panelSize + margin;
@@ -479,13 +492,31 @@ void powerwindow::resetWindowPosition()
 
     m_windowPositionRect = QRect(x, y, this->width(), this->height());
 
-    this->setGeometry(m_windowPositionRect);
+    if (false == m_isWayland) {
+        this->setGeometry(m_windowPositionRect);
+    } else {
+        kdk::WindowManager::setGeometry(this->windowHandle(), m_windowPositionRect);
+    }
+}
 
-//    if (false == m_isWayland) {
-//        this->setGeometry(m_windowPositionRect);
-//    } else {
-//        kdk::WindowManager::setGeometry(this->windowHandle(), m_windowPositionRect);
-//    }
+void powerwindow::slideWindowByPanelPosition(int panelPosition)
+{
+    if(panelPosition == 0)
+    {
+        KWindowEffects::slideWindow(this->winId(), KWindowEffects::BottomEdge);
+    }
+    else if (panelPosition == 1)
+    {
+        KWindowEffects::slideWindow(this->winId(), KWindowEffects::TopEdge);
+    }
+    else if(panelPosition == 2)
+    {
+        KWindowEffects::slideWindow(this->winId(), KWindowEffects::LeftEdge);
+    }
+    else
+    {
+        KWindowEffects::slideWindow(this->winId(), KWindowEffects::RightEdge);
+    }
 }
 
 void powerwindow::sliderValueChanged(int value)
