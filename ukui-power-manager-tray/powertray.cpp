@@ -27,6 +27,11 @@ PowerTray::PowerTray(QObject *parent) : QObject(parent)
         qDebug() << "No battery and no AC adapter, Program exit";
         exit(0);
     }
+    
+    if (isDesktop()) {
+        qDebug() << "This is a desktop, Program exit";
+        exit(0);
+    }
 
     initPowerTray();
     QDBusConnection::systemBus().connect("org.freedesktop.login1",
@@ -394,4 +399,17 @@ void PowerTray::updateBatteryInfo()
     if (false == m_policyChanged) {
         m_timeToEmpty = UpmUpowerDBus::self()->getTimeToEmpty();
     }
+}
+
+bool PowerTray::isDesktop()
+{
+    QFile file("/sys/class/dmi/id/chassis_type");
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        QString chassisType = file.readAll().trimmed();
+        file.close();
+
+        if (chassisType == "3") //台式机
+            return true; 
+    }
+    return false; //非台式机
 }
