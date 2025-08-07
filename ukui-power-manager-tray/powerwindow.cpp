@@ -18,11 +18,11 @@
 #include "powerwindow.h"
 #include "xatom-helper.h"
 #include "qdesktopwidget.h"
+#include "ukuiwindowhelper.h"
 
 #include <QApplication>
 #include <QTimer>
 #include <KWindowEffects>
-#include <ukuistylehelper/ukuistylehelper.h>
 #include <windowmanager/windowmanager.h>
 
 powerwindow::powerwindow(QWidget *parent) : QWidget(parent),
@@ -61,13 +61,6 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent),
     connect(UpmGsettings::self(), &UpmGsettings::styleNameChanged, this, [=](QVariant value) {
         m_iconButton->setIcon(QIcon::fromTheme(m_iconName));
     });
-
-    if (true == m_isWayland) {
-        kdk::UkuiStyleHelper::self()->removeHeader(this);
-        kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
-        kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
-        resetWindowPosition();
-    }
 
     connect(UpmGsettings::self(), &UpmGsettings::powerPolicyAcChanged, this, [=](QVariant value) {
         m_powerPolicyAc = value.toInt();
@@ -120,6 +113,12 @@ void powerwindow::setWindowProperty()
         hints.functions = MWM_FUNC_ALL;
         hints.decorations = MWM_DECOR_BORDER;
         XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
+    } else {
+        UkuiWindowHelper *windowHelper = new UkuiWindowHelper(this);
+        windowHelper->removeTitleBar();
+        windowHelper->setSkipTaskBar(true);
+        windowHelper->setSkipSwitcher(true);
+        resetWindowPosition();
     }
 }
 
@@ -439,9 +438,6 @@ void powerwindow::showPowerWindow()
         powerwindow::slideWindowByPanelPosition(m_panelPosition);
         this->activateWindow();
     } else {
-        kdk::UkuiStyleHelper::self()->removeHeader(this);
-        kdk::WindowManager::setSkipTaskBar(this->windowHandle(), true);
-        kdk::WindowManager::setSkipSwitcher(this->windowHandle(), true);
         this->show();
         resetWindowPosition();
         powerwindow::slideWindowByPanelPosition(m_panelPosition);
