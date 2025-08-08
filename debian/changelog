@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.18) v11-2603-preview; urgency=medium
+
+  * BUG: 无
+  * 需求号：无
+  * 其他改动说明：多电源适配器下更新电池图标，有多个电源适配器的时候只要有一个适配器在线即显示充电图标
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Fri, 08 Aug 2025 15:12:32 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.17) v11-2603-preview; urgency=medium
 
   * BUG: #332540 电源管理崩溃
