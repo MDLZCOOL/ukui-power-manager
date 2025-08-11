@@ -1,3 +1,15 @@
+ukui-power-manager (4.20.0.0-ok0.7) nile; urgency=medium
+
+  * BUG号： #332540 电源管理崩溃
+            #387323 【电源管理】点击任务栏电源图标，任务栏存在电池图标
+            #386931 【最小】【冒烟1级】【窗口列表】台式机任务栏托盘处出现电源管理图标
+  * 需求号：无
+  * 其他改动说明：task#369471
+    【交互动效】【电源管理】托盘面板交互动效调整，任务同步到v11
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Mon, 11 Aug 2025 09:43:59 +0800
+
 ukui-power-manager (4.20.0.0-ok0.6) nile; urgency=medium
 
   * Bug号:无
