@@ -344,6 +344,10 @@ void EventWatcher::onInitTimerOut()
         if (mDynamicBrightness > 0 && mUserBrightness > mReserveBrightness) {
             userBrightnessPercent = (mUserBrightness - mReserveBrightness) * 100 / mDynamicBrightness;
         }
+        if (mUserBrightness == 0.0) {
+            userBrightnessPercent = DEFAULT_BRIGHTNESS_PERCENT; //默认亮度为70%
+            qWarning() << "user brightness is 0, set default brightness percent:" << userBrightnessPercent;
+        }
         m_powerManagerGsettings->set(BRIGHTNESS_AC, userBrightnessPercent);
         qDebug() << "init user brightness ac is :" << userBrightnessPercent;
         getUserBrightness();
