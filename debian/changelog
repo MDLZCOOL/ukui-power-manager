@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.20) v11-2603-preview; urgency=medium
+
+  * BUG: 无
+  * 需求号：无
+  * 其他改动说明：#520675 子 OSD、电源、虚拟键盘等适配wlcom毛玻璃新协议 / 电源托盘界面适配wlcom新毛玻璃接口（task）
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Thu, 21 Aug 2025 15:23:21 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.19) v11-2603-preview; urgency=medium
 
   * BUG: 无
