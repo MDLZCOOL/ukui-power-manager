@@ -117,6 +117,19 @@ bool SysdbusRegister::IsBrightnessEnhancementSupported()
 
 void SysdbusRegister::CpuFreqencyModulation(int strategy)
 {
+    static int lastCpuPolicy = -1; // 用于记录上一次的策略
+
+    // 如果当前策略与上一次相同，则不发射信号
+    if (lastCpuPolicy == strategy) {
+        qDebug() << "CpuFreqencyModulation: No change in CPU policy, skipping signal emission.";
+    } else {
+        emit cpuPolicyChanged(strategy);
+        qDebug() << "CpuFreqencyModulation: CPU policy changed, signal emitted.";
+    }
+
+    // 更新上一次的策略
+    lastCpuPolicy = strategy;
+
     m_cpuPolicy = strategy;
     // 条件解释:
     // 1. 如果不是M900设备(false == isPanguM900()) -> 应用CPU控制

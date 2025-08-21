@@ -42,7 +42,7 @@ int main(int argc, char *argv[])
     }
 
     if (!systemBus.registerObject(
-            "/", new SysdbusRegister(), QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)) {
+            "/", new SysdbusRegister(), QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals | QDBusConnection::ExportAllProperties)) {
         qCritical() << "QDbus register object failed reason:" << systemBus.lastError();
         exit(0);
     }
