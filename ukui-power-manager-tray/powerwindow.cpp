@@ -115,6 +115,7 @@ void powerwindow::setWindowProperty()
         XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
     } else {
         UkuiWindowHelper *windowHelper = new UkuiWindowHelper(this);
+        windowHelper->setBlurEffect(QRegion(), 0, true);
         windowHelper->removeTitleBar();
         windowHelper->setSkipTaskBar(true);
         windowHelper->setSkipSwitcher(true);
