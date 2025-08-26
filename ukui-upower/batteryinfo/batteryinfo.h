@@ -138,6 +138,7 @@ signals:
     void LowBatteryChanged(bool);
     void VeryLowBatteryChanged(bool);
     void BatteryIconChanged(QString);
+    void PercentageChanged(double);
 };
 
 #endif // BATTERYINFO_H

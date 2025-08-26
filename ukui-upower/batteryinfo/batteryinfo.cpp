@@ -111,6 +111,7 @@ void BatteryInfo::putBatteryInfo(QMap<QString, QVariant> &map, BatInfo &data)
     } if (map.contains("Percentage")) {
         data.percentage = map.value(QString("Percentage")).toDouble();
         data.percentage = ( (float)( (int)( (data.percentage + 0.05) * 10 ) ) ) / 10;
+        emit PercentageChanged(data.percentage);
     } if (map.contains("IsPresent")) {
         data.isPresent = (map.value(QString("IsPresent")).toBool());
     }

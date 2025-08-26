@@ -6,6 +6,7 @@ BatteryDBus::BatteryDBus()
     connect(batteryinfo, &BatteryInfo::LowBatteryChanged, this, &BatteryDBus::dealLowBattery);
     connect(batteryinfo, &BatteryInfo::VeryLowBatteryChanged, this, &BatteryDBus::dealVeryLowBattery);
     connect(batteryinfo, &BatteryInfo::BatteryIconChanged, this, &BatteryDBus::dealBatteryIcon);
+    connect(batteryinfo, &BatteryInfo::PercentageChanged, this, &BatteryDBus::PercentageChanged);
 }
 
 BatteryDBus::~BatteryDBus()
