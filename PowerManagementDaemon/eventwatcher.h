@@ -144,6 +144,8 @@ public:
 
     QGSettings *m_screenSaverGsettings;
 
+    QGSettings *m_autoBrightnessGsettings = nullptr;
+
     /**
      * @brief mMaxBrightness
      * 最大亮度值

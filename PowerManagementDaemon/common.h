@@ -39,6 +39,9 @@
 #define IDLE_POWER_POLICY_AUTO   "idlePowerPolicyAuto"   //空闲时切换电源策略
 
 constexpr const char* HIBERNATE_COMPUTER_AC_KEY = "hibernateComputerAc";
+constexpr const char* AUTO_BRIGHTNESS_SETTINGS = "org.ukui.SettingsDaemon.plugins.auto-brightness";
+constexpr const char* AUTO_BRIGHTNESS_KEY = "autoBrightness"; 
+
 
 #define SLEEPACTIVATIONENABLED   "sleepActivationEnabled"
 #define CLOSEACTIVATIONENABLED   "closeActivationEnabled"

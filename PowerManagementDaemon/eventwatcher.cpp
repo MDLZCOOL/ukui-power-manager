@@ -28,6 +28,14 @@ EventWatcher::EventWatcher()
     } else {
         qWarning() << "ScreenSaver GSettings schema not installed:" << screenSaverSettingsId;
     }
+    
+    const QByteArray autoBrightnessSettingsId(AUTO_BRIGHTNESS_SETTINGS);
+    if(QGSettings::isSchemaInstalled(autoBrightnessSettingsId)){
+        m_autoBrightnessGsettings = new QGSettings(autoBrightnessSettingsId);
+    } else {
+        qWarning() << "schema" << autoBrightnessSettingsId << "is not installed";
+    }
+
 
     m_globalConfig = new GlobalConfig();
     connect(m_globalConfig, SIGNAL(userActiveSignal(bool)), this, SLOT(userActiveSlot(bool)));
@@ -42,6 +50,10 @@ EventWatcher::~EventWatcher()
 {
     delete m_powerManagerGsettings;
     delete m_screenSaverGsettings;
+    if(m_autoBrightnessGsettings != nullptr){
+        delete m_autoBrightnessGsettings;
+        m_autoBrightnessGsettings = nullptr;
+    }
     delete m_globalConfig;
     delete m_pInitTimer;
 }
@@ -464,11 +476,23 @@ void EventWatcher::onInitTimerOut()
 void EventWatcher::syncFromGlobalConfig()
 {
     QVariantMap map;
+    bool isAutoBrightnessEnabled = false;
+    if(m_autoBrightnessGsettings != nullptr){
+        isAutoBrightnessEnabled = m_autoBrightnessGsettings->get(AUTO_BRIGHTNESS_KEY).toBool();
+    } else {
+        qWarning() << "Auto brightness QGSettings is null";
+    }
 
     bool ret = m_globalConfig->readAllGlobalParam(map);
     if(ret == true){
         Q_FOREACH(const QString key, map.keys()) {
             qDebug()<<"syncFromGlobalConfig set:"<<key<<" value: "<<map[key];
+
+            if (isAutoBrightnessEnabled && key == BRIGHTNESS_AC) {
+                qInfo() << "Auto brightness enabled, skipping brightness sync for:" << key;
+                continue;
+            }
+
             if (key == SLEEPACTIVATIONENABLED || key == CLOSEACTIVATIONENABLED) {
                 if (m_screenSaverGsettings) {
                     m_screenSaverGsettings->set(key, map[key]);
