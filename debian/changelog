@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.21) v11-2603-preview; urgency=medium
+
+  * BUG: 无
+  * 需求号：无
+  * 其他改动说明：#511109 【fortify整改】目标：Fortify 扫描中的 Critical 和 High 级别问题须清零。存在问题的包名：ukui-power-manager（task）
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Fri, 29 Aug 2025 11:38:13 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.20) v11-2603-preview; urgency=medium
 
   * BUG: 无
