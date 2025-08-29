@@ -11,7 +11,7 @@ greaterThan(QT_MAJOR_VERSION, 4):QT += widgets
 TARGET = ukui-upower
 TEMPLATE = app
 
-CONFIG += c++11 link_pkgconfig
+CONFIG += c++14 link_pkgconfig
 PKGCONFIG += gsettings-qt
 
 LIBS += -lukui-log4qt
