@@ -31,6 +31,10 @@ UpttTestConfigPage::UpttTestConfigPage(QWidget *parent) : QWidget(parent)
 
 UpttTestConfigPage::~UpttTestConfigPage()
 {
+    if (!m_batteryDateVector.isEmpty()) {
+        clearBatteryDate();
+    }
+    
     if (nullptr != m_energyRateTestTimer) {
         delete m_energyRateTestTimer;
     }

@@ -18,6 +18,7 @@
 #include <QApplication>
 #include <QDebug>
 #include <QDBusConnection>
+#include <memory>
 #include <ukui-log4qt.h>
 #include "upowerdbus.h"
 #include "batterydbus.h"
@@ -26,17 +27,19 @@ int main(int argc, char *argv[])
 {
     initUkuiLog4qt("ukui-upower");
     QApplication a(argc, argv);
-    UpowerDBus *dbus = new UpowerDBus;
-    BatteryDBus *batDbus = new BatteryDBus;
+
+    std::unique_ptr<UpowerDBus> dbus = std::make_unique<UpowerDBus>();
+    std::unique_ptr<BatteryDBus> batDbus = std::make_unique<BatteryDBus>();
+
     QDBusConnection con = QDBusConnection::sessionBus();
     if (!con.registerService("org.ukui.upower")) {
         qWarning() << "QDbus register service failed reason:" << con.lastError();
         exit(0);
     }
 
-    if (!con.registerObject("/upower", dbus, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)
+    if (!con.registerObject("/upower", dbus.get(), QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)
         || !con.registerObject(
-            "/upower/BatteryInfo", batDbus, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)) {
+            "/upower/BatteryInfo", batDbus.get(), QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)) {
         qWarning() << "QDbus register object failed reason:" << con.lastError();
         exit(1);
     }
