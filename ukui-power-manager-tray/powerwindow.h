@@ -40,6 +40,7 @@
 #include "divider.h"
 #include "kwindowsystem.h"
 #include "customstyle.h"
+#include "ukuiwindowhelper.h"
 
 #include "upm-gsettings/upm_gsettings.h"
 #include "upower-dbus/upm_upowerdbus.h"
@@ -114,6 +115,8 @@ private :
     int          m_powerPolicyBattery;
 
     QRect        m_windowPositionRect;
+
+    UkuiWindowHelper *m_windowHelper = nullptr;
 
     enum powerPolicy
     {
