@@ -18,7 +18,7 @@
 #include "powerwindow.h"
 #include "xatom-helper.h"
 #include "qdesktopwidget.h"
-#include "ukuiwindowhelper.h"
+
 
 #include <QApplication>
 #include <QTimer>
@@ -104,6 +104,7 @@ void powerwindow::setWindowProperty()
     setAttribute(Qt::WA_TranslucentBackground); //设置窗口背景透明
     setProperty("useSystemStyleBlur", true);    //设置毛玻璃效果
     setProperty("useStyleWindowManager", false);
+    m_windowHelper = new UkuiWindowHelper(this);
 
     if(false == m_isWayland) {
         KWindowEffects::enableBlurBehind(this->winId(), true);
@@ -114,11 +115,10 @@ void powerwindow::setWindowProperty()
         hints.decorations = MWM_DECOR_BORDER;
         XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
     } else {
-        UkuiWindowHelper *windowHelper = new UkuiWindowHelper(this);
-        windowHelper->setBlurEffect(QRegion(), 0, true);
-        windowHelper->removeTitleBar();
-        windowHelper->setSkipTaskBar(true);
-        windowHelper->setSkipSwitcher(true);
+        m_windowHelper->setBlurEffect(QRegion(), 0, true);
+        m_windowHelper->removeTitleBar();
+        m_windowHelper->setSkipTaskBar(true);
+        m_windowHelper->setSkipSwitcher(true);
         resetWindowPosition();
     }
 }
@@ -492,31 +492,19 @@ void powerwindow::resetWindowPosition()
     }
 
     m_windowPositionRect = QRect(x, y, this->width(), this->height());
-
-    if (false == m_isWayland) {
-        this->setGeometry(m_windowPositionRect);
-    } else {
-        kdk::WindowManager::setGeometry(this->windowHandle(), m_windowPositionRect);
-    }
+    this->setGeometry(m_windowPositionRect);
 }
 
 void powerwindow::slideWindowByPanelPosition(int panelPosition)
 {
-    if(panelPosition == 0)
-    {
-        KWindowEffects::slideWindow(this->winId(), KWindowEffects::BottomEdge);
-    }
-    else if (panelPosition == 1)
-    {
-        KWindowEffects::slideWindow(this->winId(), KWindowEffects::TopEdge);
-    }
-    else if(panelPosition == 2)
-    {
-        KWindowEffects::slideWindow(this->winId(), KWindowEffects::LeftEdge);
-    }
-    else
-    {
-        KWindowEffects::slideWindow(this->winId(), KWindowEffects::RightEdge);
+    if(panelPosition == 0) {
+        m_windowHelper->setSlideEffect(UkuiWindowHelper::Position::Bottom, 0, true);
+    } else if (panelPosition == 1) {
+        m_windowHelper->setSlideEffect(UkuiWindowHelper::Position::Top, 0, true);
+    } else if(panelPosition == 2) {
+        m_windowHelper->setSlideEffect(UkuiWindowHelper::Position::Left, 0, true);
+    } else {
+        m_windowHelper->setSlideEffect(UkuiWindowHelper::Position::Right, 0, true);
     }
 }
 
