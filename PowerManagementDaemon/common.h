@@ -38,7 +38,7 @@
 #define IDLE_BRIGHTNESS          "idleBrightness"        //空闲状态亮度,降低到当前亮度的
 #define IDLE_POWER_POLICY_AUTO   "idlePowerPolicyAuto"   //空闲时切换电源策略
 
-
+constexpr const char* HIBERNATE_COMPUTER_AC_KEY = "hibernateComputerAc";
 
 #define SLEEPACTIVATIONENABLED   "sleepActivationEnabled"
 #define CLOSEACTIVATIONENABLED   "closeActivationEnabled"
