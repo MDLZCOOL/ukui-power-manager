@@ -65,6 +65,10 @@ void PowerTray::initPowerTray()
     connect(UpmGsettings::self(), &UpmGsettings::dispalyLeftTimeOfChargeAndDischargeChanged,
             this, [=](QVariant value) {
         m_showBatteryLeftTime = value.toInt();
+        updateBatteryInfo();
+        setTrayIconToolTipForBatteryInfoChanged(m_batteryPercentage);
+        setPowerWindowProperties();
+        m_powerWindow->setPowerStateLabelForBatteryInfoChanged();
     });
 
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
