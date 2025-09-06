@@ -46,6 +46,7 @@ private:
     QTimer       *m_pInitTimer = nullptr;
     bool    isSyncGlobal = true;
     static constexpr double DEFAULT_BRIGHTNESS_PERCENT = 70.0;
+    int m_brightness350Nit;
 
 public:
     EventWatcher();

@@ -89,16 +89,23 @@ public:
 
     // 对比EDID关键字段
     static bool compareKeyFields(const QByteArray &current, const QByteArray &known) {
-        if (current.size() < 16 || known.size() < 16) return false;
+        if (current.size() < 16 || known.size() < 16) {
+            qWarning() << "EDID长度不足，无法比较";
+            return false;
+        }
 
         // 厂商ID（字节8-9）
-        if (current.mid(16,4) != known.mid(16,4)) return false; // 2字节转4字符hex
+        // if (current.mid(16,4) != known.mid(16,4)) return false; // 2字节转4字符hex
 
         // 产品代码（字节10-11）
-        if (current.mid(20,4) != known.mid(20,4)) return false;
+        if (current.mid(20,4) != known.mid(20,4)) {
+            qDebug() << "比较产品代码:" << current.mid(20,4) << "vs" << known.mid(20,4);
+            return false;
+        }
+
 
         // 出厂周/年（字节16-17）
-        if (current.mid(32,4) != known.mid(32,4)) return false;
+        // if (current.mid(32,4) != known.mid(32,4)) return false;
 
         return true;
     }
@@ -137,6 +144,41 @@ public:
                                      "00000000000000000000000000000000"
                                      "00000000000000000000000000000000"
                                      "000000000000000000000000000000b7";
+                // 华星EDID
+        const QByteArray HX_EDID = "00ffffffffffff000e77641400000000"
+                                   "00230104b51e1378e32d0ea4554c9b25"
+                                   "0d4e5300000001010101010101010101"
+                                   "010101010101178840a0b0086e703020"
+                                   "36002dbc10000018000000fd002878e6"
+                                   "e646010a202020202020000000fe0043"
+                                   "534f542054330a2020202020000000fc"
+                                   "004d4e453030375a41332d370a200124"
+                                   "7020790200200018408bf66414000000"
+                                   "0000190c4d4e453030375a41332d370a"
+                                   "21001dc70b5d07400b0807004dfa54cc"
+                                   "e49b49020d023554d05fd05f00341378"
+                                   "220014c1a10a053f0b9f002f001f0007"
+                                   "076d00020005002b000c270028770000"
+                                   "2700283b0000810014731a0000035128"
+                                   "7800000000000078000000008d006690";
+        // 天马EDID
+        const QByteArray TM_EDID =  "00ffffffffffff0051a1562000000000"
+                                    "16230104b51e13780766e5a3534c9824"
+                                    "10505400000001010101010101010101"
+                                    "010101010101988640a0b00859703020"
+                                    "36002cbe10000018000000fd002878e3"
+                                    "e345010a20202020202000000010000a"
+                                    "202020202020202020202020000000fc"
+                                    "00544c3134304144585032320a2001dd"
+                                    "702079020020000c0000005620000000"
+                                    "0016190021001dc80b5d07400b080740"
+                                    "348a53c484984c821004455400000000"
+                                    "00001378260009040000000000010000"
+                                    "220014d5830a053f0b9f002f001f0007"
+                                    "075800020005002b000c270028770000"
+                                    "2700283b0000810015741a0000030128"
+                                    "7800006041604178000000008d008390";
+    
         qInfo() << "EDO_EDID :" << EDO_EDID;
         qInfo() << "ATNA_EDID :" << ATNA_EDID;
 
@@ -148,6 +190,8 @@ public:
             if (EdidComparator::compareFullEdid(edid.toUpper(), EDO_EDID)
                     || EdidComparator::compareFullEdid(edid.toLower(), ATNA_EDID)
                     || EdidComparator::compareFullEdid(edid.toUpper(), EDO_EDID_1)
+                    || EdidComparator::compareKeyFields(edid.toLower(), HX_EDID)
+                    || EdidComparator::compareKeyFields(edid.toLower(), TM_EDID)
                     )
             {
                 qInfo() << "是同一屏幕";

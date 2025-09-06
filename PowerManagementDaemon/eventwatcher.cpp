@@ -108,24 +108,26 @@ void EventWatcher::initBrightness()
     mMaxBrightness = controlPowerManagement(GET_MAX_BRIGHTNESS);
     qDebug() << "max brightness is :" << mMaxBrightness;
 
+    m_brightness350Nit = (int)(mMaxBrightness * BRIGHTNESS_ENHANCEMENT_THRESHOLD_PERCENT);
+
     mUserBrightness = controlPowerManagement(GET_BRIGHTNESS);
     qDebug() << "the current brightness value of the machine is :" << mUserBrightness;
 
     /**
       未开启亮度增强，但是亮度值超过350nit对应的亮度，则设置为350nit对应的亮度
       **/
-    if ((mUserBrightness > BRIGHTNESS_ENHANCEMENT_NIT_350_NODE_VALUE)
+    if ((mUserBrightness > m_brightness350Nit)
             && m_isBrightnessEnhancementSupported
             && !m_powerManagerGsettings->get(BRIGHTNESS_ENHANCEMENT_SWITCH).toBool())
     {
-        qWarning() << "not enhancement but current brightness value over 350nit value:" << BRIGHTNESS_ENHANCEMENT_NIT_350_NODE_VALUE;
-        mUserBrightness = BRIGHTNESS_ENHANCEMENT_NIT_350_NODE_VALUE;
+        qWarning() << "not enhancement but current brightness value over 350nit value:" << m_brightness350Nit;
+        mUserBrightness = m_brightness350Nit;
     }
 
     // 如果支持亮度增强，百分百亮度对应350nit的亮度值；150%的亮度对应最大的亮度值；注意此时最小亮度值和动态变化亮度值已经是判断过亮度增强了
     if (mMaxBrightness > 0 ) {
-        mReserveBrightness = (m_isBrightnessEnhancementSupported ? BRIGHTNESS_ENHANCEMENT_NIT_350_NODE_VALUE : mMaxBrightness) * m_reserveBrightnessPercent;
-        mDynamicBrightness = (m_isBrightnessEnhancementSupported ? BRIGHTNESS_ENHANCEMENT_NIT_350_NODE_VALUE : mMaxBrightness) - mReserveBrightness;
+        mReserveBrightness = (m_isBrightnessEnhancementSupported ? m_brightness350Nit : mMaxBrightness) * m_reserveBrightnessPercent;
+        mDynamicBrightness = (m_isBrightnessEnhancementSupported ? m_brightness350Nit : mMaxBrightness) - mReserveBrightness;
         qInfo() << "max brightness is " << mMaxBrightness << "  reserve brightness is " << mReserveBrightness << "  dynamicbbrightness is " << mDynamicBrightness;
     } else {
         qWarning() << "max brightness is invalued : " << mMaxBrightness;
@@ -155,11 +157,11 @@ void EventWatcher::getUserBrightness()
         }
 
         if (userBrightnessPercent > 100.0) {
-            mUserBrightness = BRIGHTNESS_ENHANCEMENT_NIT_350_NODE_VALUE
-                    + (mMaxBrightness - BRIGHTNESS_ENHANCEMENT_NIT_350_NODE_VALUE) * (userBrightnessPercent - 100.0)/50;
+            mUserBrightness = m_brightness350Nit
+                    + (mMaxBrightness - m_brightness350Nit) * (userBrightnessPercent - 100.0)/50;
         } else {
             mUserBrightness = (userBrightnessPercent <= 20 ? (userBrightnessPercent * 0.5 + m_reserveBrightnessPercent * 100) :
-                                                             userBrightnessPercent)*BRIGHTNESS_ENHANCEMENT_NIT_350_NODE_VALUE/100;
+                                                             userBrightnessPercent)*m_brightness350Nit/100;
         }
         qInfo() << "support brightness  enhancement user brightness percent " << userBrightnessPercent << "  user brightness " << mUserBrightness;
     } else {//不支持亮度增强
@@ -260,10 +262,10 @@ void EventWatcher::percentageLowRegulateBrightness(bool percentageLowState)
     } else {
         if (m_powerManagerGsettings->get(BRIGHTNESS_ENHANCEMENT_SWITCH).toBool()) {
             // 百分比大于100且开启了增强模式开关
-            mUserBrightness = BRIGHTNESS_ENHANCEMENT_NIT_350_NODE_VALUE
-                    + (mMaxBrightness - BRIGHTNESS_ENHANCEMENT_NIT_350_NODE_VALUE) * (userBrightnessPercent - 100.0)/50;
+            mUserBrightness = m_brightness350Nit
+                    + (mMaxBrightness - m_brightness350Nit) * (userBrightnessPercent - 100.0)/50;
         } else {
-             mUserBrightness = BRIGHTNESS_ENHANCEMENT_NIT_350_NODE_VALUE;
+             mUserBrightness = m_brightness350Nit;
         }
     }
 

@@ -182,15 +182,13 @@ void BrightnessNode::onBrightnessTimeOut()
 
     // BrightnessEnhancement‌ 判断是否支持亮度增强
     const QStringList bn_enhancementSupported  = {"LXKT-FTD3-X1", "LXKT-FTD3-N8"};
-    const int BRIGHTNESS_ENHANCEMENT_NIT_400_NODE_VALUE   = 1637;//亮度值小于400nit对应的节点值时不支持亮度增强
 
     if (m_isCanAdjustBright
-            && (m_maxbrightness >= BRIGHTNESS_ENHANCEMENT_NIT_400_NODE_VALUE)
             && bn_enhancementSupported.contains(HardwareReader::instance()->getDMIInfo("board_name"), Qt::CaseInsensitive)
             && EdidComparator::isSameScreen())
     {
         m_isBrightnessEnhancementSupported = true;
-        qInfo() << "Support brightness enhancement, 400 nit value=" << BRIGHTNESS_ENHANCEMENT_NIT_400_NODE_VALUE << " maxBrightness=" << m_maxbrightness;
+        qInfo() << "brightness enhancement supported and maxBrightness =" << m_maxbrightness;
     }
 }
 
