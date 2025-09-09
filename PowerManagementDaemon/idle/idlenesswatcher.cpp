@@ -75,16 +75,13 @@ void IdlenessWatchcer::initIdleWatcher()
         this,
         SLOT(timingStop()));
     connect(mTurnOffDisplayTimer, &QTimer::timeout, [this] {
+        turnOffDisplay();
+        turnOffDisplaySignal(true);
+
         QProcess process;
-
-        if (!isDisablePowerOption()) {
-            process.start("ukui-screensaver-command -b idle");
-            //等待命令执行结束
-            process.waitForFinished();
-            turnOffDisplay();
-            turnOffDisplaySignal(true);
-        }
-
+        process.start("ukui-screensaver-command -b idle");
+        //等待命令执行结束
+        process.waitForFinished();
         mTurnOffDisplayTimer->stop();
     });
     connect(mReduceBrightnessTimer, &QTimer::timeout, [this] {
