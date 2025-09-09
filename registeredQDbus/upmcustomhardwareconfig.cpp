@@ -93,6 +93,14 @@ bool UpmCustomHardwareConfig::isHygonCpu()
     return false;
 }
 
+bool UpmCustomHardwareConfig::isD3000M()
+{
+    if (true == m_cpuType.contains("D3000M", Qt::CaseInsensitive)) {
+        return true;
+    }
+    return false;
+}
+
 bool UpmCustomHardwareConfig::brightnessNodeEffective()
 {
     QVariant value;

@@ -64,6 +64,8 @@ public:
 
     bool isPanguM900();
     bool isHygonCpu();
+    bool isZhaoxinCpu();
+    bool isD3000M();
     bool brightnessNodeEffective();
     QString getBrightnessNode();
     bool firstRunDonotSuspend();

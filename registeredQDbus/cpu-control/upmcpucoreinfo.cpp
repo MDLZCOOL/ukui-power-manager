@@ -17,6 +17,7 @@
 #include "upmcpucoreinfo.h"
 
 #include "../upmcommonfile.h"
+#include "../upmcustomhardwareconfig.h"
 
 UpmCpuCoreInfo::UpmCpuCoreInfo(int cpuCoreId, QObject *parent) : QObject(parent)
 {
@@ -25,10 +26,14 @@ UpmCpuCoreInfo::UpmCpuCoreInfo(int cpuCoreId, QObject *parent) : QObject(parent)
     QString result;
     if (true == UpmCommonFile::read(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
                                     CPU_SCALING_AVAILABLE_GOVERNORS, result)) {
-        if (result.contains("ondemand")) {
-            m_coreFreqMode[Balance] = "ondemand";
-        } else if (result.contains("schedutil")) {
+        if(UpmCustomHardwareConfig::self()->isD3000M()) {
             m_coreFreqMode[Balance] = "schedutil";
+        } else {
+            if (result.contains("ondemand")) {
+                m_coreFreqMode[Balance] = "ondemand";
+            } else if (result.contains("schedutil")) {
+                m_coreFreqMode[Balance] = "schedutil";
+            }
         }
     }
 
