@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.23) v11-2603-preview; urgency=medium
+
+  * BUG: #410235 【分级冻结】系统资源紧张时，点击消息通知内的开启按钮，设置内分级冻结开关未开启
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- zhaikangning <zhaikangning@kylinos.cn>  Tue, 09 Sep 2025 15:22:56 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.22) v11-2603-preview; urgency=medium
 
   * BUG: #405055 【需求44872】【电源管理】默认配置情况下，电源计划中使用电池时的模式默认为平衡
