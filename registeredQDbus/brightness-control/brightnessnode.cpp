@@ -51,6 +51,9 @@ BrightnessNode::BrightnessNode(QObject *parent) :
             m_BrightnessTimer->start(1000);
         }
     }
+
+    m_brightnessAdjustTimer = new QTimer(this);
+    connect(m_brightnessAdjustTimer, &QTimer::timeout, this, &BrightnessNode::setSmootBrightness);
 }
 
 BrightnessNode::~BrightnessNode() {}
@@ -167,18 +170,22 @@ int BrightnessNode::getCurrentBrightness()
 
 QString BrightnessNode::setCurrentBrightness(int iBrightness)
 {
-    if (false == m_hasEffectiveNode) {
+    if (!m_hasEffectiveNode) {
         return "no effective node";
     }
 
-    QFile brightnessFile(m_effectiveNodePath + "/brightness");
-    if (!brightnessFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        return "false";
+    m_targetBrightness = iBrightness;
+
+    m_currentBrightness = getCurrentBrightness();
+
+    if (m_currentBrightness == m_targetBrightness) {
+        return "not need set";
     }
 
-    QTextStream in(&brightnessFile);
-    in << iBrightness << endl;
-    brightnessFile.close();
+    m_brightnessStep = qMax(5, int(m_maxbrightness * 0.05));
+    if (!m_brightnessAdjustTimer->isActive()) {
+        m_brightnessAdjustTimer->start(10);
+    }
 
     return QString("%1 set brightness %2").arg(m_effectiveNodePath).arg(iBrightness);
 }
@@ -216,4 +223,26 @@ void BrightnessNode::initBrightnessEnhancementCapability()
         m_isBrightnessEnhancementSupported = true;
         qInfo() << "brightness enhancement supported and maxBrightness =" << m_maxbrightness;
     }
+
+}
+
+void BrightnessNode::setSmootBrightness()
+{
+    if (m_currentBrightness < m_targetBrightness) {
+        m_currentBrightness = qMin(m_currentBrightness + m_brightnessStep, m_targetBrightness);
+    } else if (m_currentBrightness > m_targetBrightness) {
+        m_currentBrightness = qMax(m_currentBrightness - m_brightnessStep, m_targetBrightness);
+    } else {
+        m_brightnessAdjustTimer->stop();
+        return;
+    }
+
+    QFile brightnessFile(m_effectiveNodePath + "/brightness");
+    if (!brightnessFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        qWarning() << "Failed to open brightness file:" << m_effectiveNodePath + "/brightness";
+        return;
+    }
+    QTextStream in(&brightnessFile);
+    in << m_currentBrightness << endl;
+    brightnessFile.close();
 }
