@@ -182,12 +182,12 @@
         <location filename="../power.cpp" line="1282"/>
         <location filename="../power.cpp" line="1281"/>
         <source>using AC power</source>
-        <translation>Цахилгаан тэжээл ашиглаж байна</translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠲᠧᠵᠡᠭᠡᠯ ᠠᠰᠢᠭᠯᠠᠭᠠᠨ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="1374"/>
         <source>using battery</source>
-        <translation>Зайгаар ажиллаж байна</translation>
+        <translation>ᠳ᠋ᠢᠶᠠᠨ ᠲᠧᠵᠡᠭᠡᠯ ᠠᠰᠢᠭᠯᠠᠭᠠᠨ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="557"/>
@@ -259,7 +259,7 @@
         <location filename="../power.cpp" line="590"/>
         <location filename="../power.cpp" line="616"/>
         <source>Power plan</source>
-        <translation>Цахилгаан төлөвлөгөө</translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠲᠥᠯᠥᠪᠯᠡᠭᠡ</translation>
         <extra-contents_path>/Power/Using battery</extra-contents_path>
     </message>
     <message>
