@@ -22,6 +22,17 @@
 #include <QtDBus>
 #include <QDBusInterface>
 
+typedef enum {
+    battery_state_unknown = 0,
+    battery_state_charging,
+    battery_state_discharging,
+    battery_state_empty,
+    battery_state_fully,
+    battery_state_pending_charge,
+    battery_state_pending_discharge,
+    battery_state_last
+} BatteryState;
+
 class UpowerBatteryDBus : public QObject
 {
     Q_OBJECT
@@ -34,31 +45,15 @@ private:
 
     int m_batteryId;
 
+    QString m_batteryDBusPath;
+
     QDBusInterface *m_DBusInterface;
 
+    bool m_batteryPresent;
     int m_batteryState;
-
     double m_percentage;
-
-    double m_energy;
-
-    double m_energyFull;
-
-    double m_energyFullDesign;
-
-    double m_energyRate;
-
     qlonglong m_timeToFull;
-
     qlonglong m_timeToEmpty;
-
-    double m_temperature;
-
-    int m_warninglevel;
-
-    QString m_vendor;
-
-    QString m_model;
 
 Q_SIGNALS:
     void batteryInfoChanged(int, QStringList);
@@ -67,18 +62,12 @@ private Q_SLOTS:
     void dealBatteryPropertiesMessage(QDBusMessage);
 
 public:
+    bool batteryIsPresent();
     int getBatteryState();
     double getBatteryPercentage();
-    double getEnergyNow();
-    double getEnergyFull();
-    double getEnergyFullDesign();
-    double getEnergyRate();
     qlonglong getTimeToFull();
     qlonglong getTimeToEmpty();
-    double getBatteryTemperature();
-    int getWarninglevel();
-    QString getBatteryVendor();
-    QString getBatteryModel();
+    void refreshBatteryInfo();
 };
 
 #endif // UPOWERBATTERYDBUS_H

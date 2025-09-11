@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 KylinSoft Co., Ltd.
+ * Copyright 2021 KylinSoft Co., Ltd.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,291 +19,318 @@
 
 #include <QDebug>
 
+
 SysdbusRegister::SysdbusRegister()
 {
-    getCpuInfo();
-
     m_powerConfig = new PowerConfig(this);
 
-    if (true == m_powerConfig->isFirstRun()) {
-        m_powerConfig->updatePowerConfig(GSETTINGS_KEY_BRIGHTNESS_AC,
-                                         QString::number(DEFAULE_BRIGHTNESS_PERCNET));
-    }
-    int brightnessPercent = m_powerConfig->getPowerConfig(GSETTINGS_KEY_BRIGHTNESS_AC).toInt();
-    m_brightnessNode = new BrightnessNode(brightnessPercent, this);
+    m_brightnessNode = new BrightnessNode(this);
 
-    m_susThenHibSet = new QSettings(QString("/etc/systemd/sleep.conf"), QSettings::IniFormat, this);
-    m_susThenHibSet->setIniCodec("UTF-8");
+    checkTlpOrigin();
+    m_upmCpuControl = new UpmCpuControl(this);
 
     m_devPowerControl = new DevPowerControl(this);
+
+    m_hardwarePowerControl = new HardwarePowerControl(this);
+
 }
 
-SysdbusRegister::~SysdbusRegister()
-{
-    delete m_susThenHibSet;
-}
-
-void SysdbusRegister::getCpuInfo()
-{
-    m_cpuCoreNum = executeLinuxCmd("grep -c 'processor' /proc/cpuinfo").toInt();
-
-    QString result = executeLinuxCmd("cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors");
-    if (result.contains("schedutil")) {
-        m_cpuFreqMode[Balance] = "schedutil";
-    } else if (result.contains("ondemand")) {
-        m_cpuFreqMode[Balance] = "ondemand";
-    } else {
-        m_cpuFreqMode[Balance] = "powersave";
-    }
-}
-
-QString SysdbusRegister::executeLinuxCmd(QString strCmd)
-{
-    QProcess process;
-    //调用linux终端命令
-    process.start("bash", QStringList() << "-c" << strCmd);
-    process.waitForFinished();
-    QString strResult = process.readAllStandardOutput() + process.readAllStandardError();
-    return strResult;
-}
-
-QString SysdbusRegister::canControl(const QString control)
-{
-    QDBusInterface interface(
-        "org.freedesktop.login1",
-        "/org/freedesktop/login1",
-        "org.freedesktop.login1.Manager",
-        QDBusConnection::systemBus());
-    QDBusReply<QString> reply = interface.call(control);
-    if (reply.isValid()) {
-        if ("yes" == reply.value()) {
-            return reply;
-        } else {
-            QDBusMessage message = QDBusMessage::createSignal("/", "org.ukui.powermanagement.interface", "CanControl");
-            message << reply.value();
-            QDBusConnection::systemBus().send(message);
-            return reply;
-        }
-    } else {
-        return "error";
-    }
-}
-
-void SysdbusRegister::controlLogin1Connection(QString type)
-{
-    bool ctrl = 1;
-    QDBusInterface interface(
-        "org.freedesktop.login1",
-        "/org/freedesktop/login1",
-        "org.freedesktop.login1.Manager",
-        QDBusConnection::systemBus());
-    interface.call(type, ctrl);
-}
-
-void SysdbusRegister::blockLidAction()
-{
-    QDBusInterface interface(
-        QStringLiteral("org.freedesktop.login1"),
-        QStringLiteral("/org/freedesktop/login1"),
-        QStringLiteral("org.freedesktop.login1.Manager"),
-        QDBusConnection::systemBus());
-    QDBusReply<QDBusUnixFileDescriptor> reply = interface.call(
-        QStringLiteral("Inhibit"),
-        QStringLiteral("handle-lid-switch"),
-        QStringLiteral("powermanagment"),
-        QStringLiteral("ukui-powermanagement blocked LidSwitch!"),
-        QStringLiteral("block"));
-    if (reply.isValid()) {
-        m_login1Lock = reply.value();
-        m_blockLidAction = true;
-        qDebug() << "Inhibit got:" << m_login1Lock.fileDescriptor();
-    } else {
-        qDebug() << "Error from inhibit:" << reply.error();
-    }
-}
-
-void SysdbusRegister::releaseLidAction()
-{
-    m_blockLidAction = false;
-}
-
-void SysdbusRegister::UserLogin(const QString userName)
-{
-    if (false == m_userMap.contains(userName)) {
-        m_userMap.insert(userName, true);
-    }
-    if (false == m_blockLidAction) {
-        blockLidAction();
-    }
-    UserActive(userName);
-}
-
-void SysdbusRegister::UserLogout(const QString userName)
-{
-    if (true == m_userMap.contains(userName)) {
-        m_userMap.remove(userName);
-        if (0 == m_userMap.size()) {
-            if (true == m_blockLidAction) {
-                releaseLidAction();
-            }
-        }
-    }
-}
-
-void SysdbusRegister::UserActive(const QString userName)
-{
-    QList<QString> keys = m_userMap.keys();
-
-    for (int i = 0; i < keys.size(); ++i) {
-        QString key = keys.at(i);
-        if (key == userName) {
-            m_userMap.insert(key, true);
-        } else {
-            m_userMap.insert(key, false);
-        }
-    }
-    emit ActiveUserChanged(userName);
-}
+SysdbusRegister::~SysdbusRegister() {}
 
 bool SysdbusRegister::CanSetBrightness()
 {
     return m_brightnessNode->canSetBrightness();
 }
 
-void SysdbusRegister::SetBrightnessPercent(const int percent)
+bool SysdbusRegister::checkEnviron(int pid)
 {
-    m_brightnessNode->setBrightnessPercent(percent);
+    QString filePath = QString("/proc/%1/environ").arg(pid);
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qDebug() << "file.open failed" << filePath;
+        return false;
+    }
+    QTextStream in(&file);
+    QString data = in.readAll();
+    file.close();
+    data.replace('\0', '\n');
+    QStringList environVars = data.split('\n');
+    for (const QString &var : environVars) {
+        if (!var.isEmpty()) {
+            int pos = var.indexOf('=');
+            if (pos != -1) {
+                QString key = var.left(pos);
+                if (key == "LD_PRELOAD" || key == "LD_LIBRARY_PATH" || key == "LD_AUDIT") {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
 }
 
-int SysdbusRegister::GetBrightnessPercent()
+qulonglong SysdbusRegister::GetMaxBrightness()
 {
-    return m_brightnessNode->getBrightnessPercent();
-}
+    if (false == m_brightnessNode->canSetBrightness()) {
+        return 0;
+    }
 
-int SysdbusRegister::GetMaxBrightness()
-{
     return m_brightnessNode->getMaxBrightness();
 }
 
-void SysdbusRegister::SetReduceBacklightSwitch(const bool value)
+qulonglong SysdbusRegister::GetBrightness()
 {
-    m_brightnessNode->setReduceMaxBrightness(value);
+
+    if (false == m_brightnessNode->canSetBrightness()) {
+        return 0;
+    }
+
+    return m_brightnessNode->getCurrentBrightness();
 }
 
-void SysdbusRegister::SetPcPolicy(const int policy)
+QString SysdbusRegister::RegulateBrightness(qulonglong brightness)
 {
-    SetCpuPolicy(policy);
-    SetGpuPolicy(policy);
-    SetAudioPolicy(policy);
-    SetAspmPolicy(policy);
+    if (false == m_brightnessNode->canSetBrightness()) {
+        return "no effective node";
+    }
 
-    if (Performance == policy) {
+    m_currentBrightness = brightness;
+    return m_brightnessNode->setCurrentBrightness(brightness);
+}
+
+QString SysdbusRegister::resetBrightness()
+{
+    if (m_currentBrightness < 0){
+        return "unset";
+    }
+    if (false == m_brightnessNode->canSetBrightness()) {
+        return "no effective node";
+    }
+
+    return m_brightnessNode->setCurrentBrightness(m_currentBrightness);
+}
+
+void SysdbusRegister::CpuFreqencyModulation(int strategy)
+{
+    m_cpuPolicy = strategy;
+    // 条件解释:
+    // 1. 如果不是M900设备(false == isPanguM900()) -> 应用CPU控制
+    // 2. 如果是M900但也是PWC30设备(true == isPgwDevice()) -> 应用CPU控制
+    // 3. 只有在是M900且不是PWC30时 -> 跳过CPU控制
+    // 使用HardwareReader
+    HardwareReader *reader = HardwareReader::instance();
+    if (false == reader->isPanguM900() || true == reader->isPgwDevice()) {
+        m_upmCpuControl->setAllCorePolicy(strategy);
+    } else {
+        qInfo() << "Skipping CPU control: device is M900 but not PWC30";
+    }
+    // 设备电源管理对所有设备类型都应用（保持不变）
+    if (Performance == strategy) {
         m_devPowerControl->setAllDevicePerformance();
-    } else if (EnergySaving == policy) {
+    } else if (Powersave == strategy) {
         m_devPowerControl->setAllDeviceSave();
     } else {
         m_devPowerControl->setAllDeviceBalance();
     }
 }
-void SysdbusRegister::SetCpuPolicy(const int policy)
-{
-    if (policy < Performance || policy > EnergySaving) {
-        return ;
-    }
 
-    for (int var = 0; var < m_cpuCoreNum; ++var) {
-        executeLinuxCmd(
-            QString("echo %1 | tee /sys/devices/system/cpu/cpu%2/cpufreq/scaling_governor")
-                    .arg(m_cpuFreqMode[policy]).arg(var));
+bool SysdbusRegister::FirstRunDonotSuspend()
+{
+    if (1 == m_powerConfig->getPowerManagerRunTimes()
+    &&  true == UpmCustomHardwareConfig::self()->firstRunDonotSuspend()) {
+        return true;
+    }
+    return false;
+}
+
+void SysdbusRegister::GpuFreqencyModulation(int strategy)
+{
+    m_hardwarePowerControl->setGpuFrequencyMode(strategy);
+}
+
+void SysdbusRegister::SetAudioMode(int strategy)
+{
+    m_hardwarePowerControl->setAudioMode(strategy);
+}
+
+void SysdbusRegister::SetPcieAspmMode(int strategy)
+{
+    m_hardwarePowerControl->setPcieAspmMode(strategy);
+}
+
+int SysdbusRegister::GetCpuPolicy()
+{
+    return m_cpuPolicy;
+}
+
+void SysdbusRegister::SystemIdleReserveCpu0(bool systemIdle)
+{
+    m_upmCpuControl->systemIdleReserveCpu0(systemIdle);
+}
+
+void SysdbusRegister::EnableReduceCpuFrequency(bool enable)
+{
+    m_upmCpuControl->enableBalanceModeFrequency(enable);
+}
+
+void SysdbusRegister::EnableSystemIdleReserveCpu0(bool enable, int cpuPolicy)
+{
+    m_upmCpuControl->enableSystemIdleReserveCpu0(enable, cpuPolicy);
+}
+
+void SysdbusRegister::EnableAutoSwitchCpuCore(bool enable, int cpuPolicy)
+{
+    m_upmCpuControl->enableAutoSwitchCpuCore(enable, cpuPolicy);
+}
+
+void SysdbusRegister::enterTlp()
+{
+    checkTlpOrigin();
+    QProcess::startDetached(TLP_BAT_CMD);
+}
+
+void SysdbusRegister::exitTlp()
+{
+    checkTlpOrigin();//退出不用tlp ac是担心出现配置异常的问题。
+    for (auto it = m_tlpMap.begin(); it != m_tlpMap.end(); ++it) {
+        QFile qfile(it.key());
+        if (!qfile.exists()) {
+            continue;
+        }
+//        UPM_LOG(LOG_DEBUG,"write:%s=%s",it.key().toLatin1().data(), it.value().toLatin1().data());
+        qfile.open(QIODevice::WriteOnly|QIODevice::Text);
+        qfile.write(it.value().toLatin1().data());
+        qfile.close();
     }
 }
 
-void SysdbusRegister::SetGpuPolicy(const int policy)
+QString SysdbusRegister::printfTlpNodeValue()
 {
-    if (policy < Performance || policy > EnergySaving) {
-        return ;
+    QFile tlpOrigin(TLP_ORIGIN_CONF);
+    QString allnodes;
+    QStringList nodeList;
+    QString ret = "";
+    if (!tlpOrigin.exists()) {
+        return "";
     }
 
-    QFile radeonFile("/sys/class/drm/card0/device/power_dpm_state");
-    QFile amdgpuFile("/sys/class/drm/card0/device/power_dpm_force_performance_level");
-    QStringList radeonPolicy = {"performance", "balanced", "battery"};
-    QStringList amdGpuPolicy = {"high", "auto", "low"};
-    QString cmd;
-    if (radeonFile.exists()) {
-        cmd = QString("echo %1 | tee /sys/class/drm/card0/device/power_dpm_state").arg(radeonPolicy[policy]);
-        executeLinuxCmd(cmd);
+    tlpOrigin.open(QIODevice::ReadOnly|QIODevice::Text);
+    allnodes = tlpOrigin.readAll();
+    nodeList = allnodes.split("\n");
+
+    Q_FOREACH (const QString str, nodeList) {
+        QFile nodeFile(str);
+        if (!nodeFile.exists()) {
+            continue;
+        }
+
+        nodeFile.open(QIODevice::ReadOnly|QIODevice::Text);
+        QString nodeValue = nodeFile.readAll();
+        nodeFile.close();
+        ret += str + "=" + nodeValue;
+//        UPM_LOG(LOG_DEBUG,"write:%s=%s",str.toLatin1().data(), nodeValue.toLatin1().data());
     }
-    if (amdgpuFile.exists()) {
-        cmd = QString("echo %1 | tee /sys/class/drm/card0/device/power_dpm_force_performance_level").arg(amdGpuPolicy[policy]);
-        executeLinuxCmd(cmd);
+    return ret;
+}
+
+void SysdbusRegister::checkTlpOrigin()
+{
+
+    QFile tlpOrigin(TLP_ORIGIN_CONF);
+    QFile tlpOriginConf(TLP_ORIGIN_DEFAULT_CONFIG);
+    QString cmd = TLP_ORIGIN_GET_PATH_SH;
+
+    if (tlpOriginConf.exists()) {
+        readAllNodeToMap();
+        return;
     }
-}
 
-void SysdbusRegister::SetAudioPolicy(const int policy)
-{
-    if (Performance == policy) {
-        executeLinuxCmd(QString("echo 0 | tee /sys/module/snd_hda_intel/parameters/power_save"));
-    } else {
-        executeLinuxCmd(QString("echo 1 | tee /sys/module/snd_hda_intel/parameters/power_save"));
+    if (tlpOrigin.exists()) {
+        genDefaultConfig();
+        return;
     }
+
+    //把可执行程序加入白名单，这样就不会有弹窗报警了。
+    QProcess::startDetached(TLP_SET_WHITE_LIST);
+    QProcess::startDetached(TLP_SET_WHITE_LIST1);
+    QProcess::startDetached(TLP_SET_WHITE_LIST2);
+    QProcess::startDetached(TLP_SET_WHITE_LIST3);
+    QProcess::startDetached(TLP_SET_WHITE_LIST4);
+    QProcess::startDetached(TLP_SET_WHITE_LIST5);
+    QProcess::startDetached(TLP_SET_WHITE_LIST6);
+    QProcess::startDetached(TLP_SET_WHITE_LIST7);
+    QProcess::startDetached(TLP_SET_WHITE_LIST8);
+    QProcess::startDetached(TLP_SET_WHITE_LIST9);
+    QProcess::startDetached(TLP_SET_WHITE_LIST10);
+
+    m_progress = new QProcess(this);
+    connect(m_progress, SIGNAL(finished(int,QProcess::ExitStatus)), this, SLOT(doProcessResult(int,QProcess::ExitStatus)));
+    m_progress->startDetached(cmd);
 }
 
-void SysdbusRegister::SetAspmPolicy(const int policy)
+bool SysdbusRegister::genDefaultConfig()
 {
-    if (Performance == policy) {
-        executeLinuxCmd(QString("echo default | tee /sys/module/pcie_aspm/parameters/policy"));
-    } else {
-        executeLinuxCmd(QString("echo powersave | tee /sys/module/pcie_aspm/parameters/policy"));
+    QFile tlpOrigin(TLP_ORIGIN_CONF);
+    QString allnodes;
+    QStringList nodeList;
+
+    if (!tlpOrigin.exists()) {
+        return false;
     }
-}
 
-void SysdbusRegister::LockScreen()
-{
-    //锁屏目前由后台处理
-}
+    tlpOrigin.open(QIODevice::ReadOnly|QIODevice::Text);
+    allnodes = tlpOrigin.readAll();
+    nodeList = allnodes.split("\n");
+    m_tlpMap.clear();
 
-void SysdbusRegister::Hibernate()
-{
-    if ("yes" == canControl("CanHibernate")) {
-        controlLogin1Connection("Hibernate");
+    Q_FOREACH (const QString str, nodeList) {
+        QFile nodeFile(str);
+        if (!nodeFile.exists()) {
+            continue;
+        }
+
+        nodeFile.open(QIODevice::ReadOnly|QIODevice::Text);
+        QString nodeValue = nodeFile.readAll();
+        if (str.contains("energy_performance_preference") && nodeValue.contains("power")) {
+            //error,异常数据不进行备份。
+            return false;
+        }
+        nodeFile.close();
+        m_tlpMap.insert(str, nodeValue.replace("\n",""));
     }
-}
+    tlpOrigin.close();
 
-void SysdbusRegister::Suspend()
-{
-    if ("yes" == canControl("CanSuspend")) {
-        controlLogin1Connection("Suspend");
+    QSettings settings(TLP_ORIGIN_DEFAULT_CONFIG, QSettings::NativeFormat);
+    for (auto it = m_tlpMap.begin(); it != m_tlpMap.end(); ++it) {
+        settings.setValue(it.key(), it.value());
     }
+    return true;
 }
 
-void SysdbusRegister::PowerOff()
+bool SysdbusRegister::readAllNodeToMap()
 {
-    if ("yes" == canControl("CanPowerOff")) {
-        controlLogin1Connection("PowerOff");
-    }
+     QSettings settings(TLP_ORIGIN_DEFAULT_CONFIG, QSettings::IniFormat);
+     QStringList keys = settings.allKeys();
+
+     m_tlpMap.clear();
+     for (const QString &key : keys) {
+         m_tlpMap.insert("/"+key,  settings.value(key).toString());
+     }
+     return true;
 }
 
-void SysdbusRegister::SuspendThenHibernate()
+int SysdbusRegister::GetCpuCoreNum()
 {
-    if ("yes" == canControl("CanSuspendThenHibernate")) {
-        m_susThenHibSet->beginGroup("Sleep");
-        m_susThenHibSet->setValue("HibernateDelaySec", 7200);
-        m_susThenHibSet->endGroup();
-        m_susThenHibSet->sync();
-        controlLogin1Connection("SuspendThenHibernate");
-    }
+    return m_upmCpuControl->getCpuCoreNum();
 }
 
-void SysdbusRegister::SetSystemConfig(const QString userName, const QString key, const QString value)
+QString SysdbusRegister::GetCpuCorePolicy(int cpuCoreId)
 {
-    m_powerConfig->updatePowerConfig(key, value);
-    if (m_userMap.size() > 1) {
-        emit SystemConfigChanged(userName, key, value);
-    }
+    return m_upmCpuControl->getCpuCorePolicy(cpuCoreId);
 }
 
-QString SysdbusRegister::GetSystemConfig(const QString key)
+bool SysdbusRegister::isFlemingXModel()
 {
-    return m_powerConfig->getPowerConfig(key);
+    HardwareReader reader;
+    return reader.isFlemingX();
 }
-

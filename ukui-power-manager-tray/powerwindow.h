@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 KylinSoft Co., Ltd.
+ * Copyright 2021 KylinSoft Co., Ltd.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -40,7 +40,9 @@
 #include "divider.h"
 #include "kwindowsystem.h"
 #include "customstyle.h"
-#include "powersupplydev.h"
+
+#include "upm-gsettings/upm_gsettings.h"
+#include "upower-dbus/upm_upowerdbus.h"
 
 using namespace kdk;
 
@@ -62,28 +64,27 @@ public:
     void setPowerStateLabelForBatteryInfoChanged();
     void setPercentageLabelFontsize();
     void showPowerWindow();
+    void slideWindowByPanelPosition(int panelPosition);
 
 private :
     int           m_deviceNum = 0;
     double        m_sysFontSize;
 
     bool          m_isWayland = false;
-
+    int           m_panelPosition;
     int           m_batteryState = battery_state_last;
     bool          m_batteryStateChanged = false;
     int           m_batteryPercentage;
     bool          m_acOnlineState = true;
     bool          m_acOnlineChange;
     int           m_showBatteryLeftTime;
-    qlonglong     m_timeToFull;
-    qlonglong     m_timeToEmpty;
+    qint64        m_timeToFull;
+    qint64        m_timeToEmpty;
     QString       m_iconName;
 
-    double        m_transparency;
-    QGSettings    *m_transparencyGsettings = nullptr;
-    QGSettings    *m_PowerManagerGsettings;
+    double        m_transparency = 0.75;
+    QGSettings    *m_powerManagerGsettings;
     QGSettings    *m_styleSettings;
-    QDBusInterface    *m_interface;
 
     QVBoxLayout  *m_pmainlayout    = nullptr;
     QHBoxLayout  *m_toplayout      = nullptr;
@@ -109,15 +110,10 @@ private :
     KSlider      *m_StateSlider;
     KyLable      *m_settingLabel;
 
-    QRect        m_windowPositionRect;
+    int          m_powerPolicyAc;
+    int          m_powerPolicyBattery;
 
-    enum PanelStatePosition
-    {
-        PanelDown = 0,
-        PanelUp,
-        PanelLeft,
-        PanelRight
-    };
+    QRect        m_windowPositionRect;
 
     enum powerPolicy
     {
@@ -125,23 +121,28 @@ private :
         Balance,
         EnergySaving,
     };
+    enum PanelPosition
+    {
+        panel_bottom = 0,
+        panel_top,
+        panel_left,
+        panel_right
+    };
 
     void initUI();
-    void initgsetting();
     void initPlatformType();
     void resetWindowPosition();
     void setWindowProperty();
+    void setSliderValue();
 
     bool eventFilter(QObject *watched, QEvent *event);
     void keyPressEvent(QKeyEvent *event);
-    void watchTranspartency();
-    void setSliderValue();
 
 private Q_SLOTS:
     void sliderValueChanged(int);
 
 protected:
-    void paintEvent(QPaintEvent *e);
+    void paintEvent(QPaintEvent *event);
 };
 
 #endif // POWERWINDOW_H

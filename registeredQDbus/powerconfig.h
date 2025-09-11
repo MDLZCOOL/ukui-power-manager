@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2023, KylinSoft Co., Ltd.
+ * Copyright (C) 2024, KylinSoft Co., Ltd.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,9 +23,11 @@
 #include <QFile>
 
 #define POWER_MANAGER_CONF_PATH   "/etc/power/power-manager.conf"
+#define POWER_MANAGER_NO_THIS_KEY "no-this-key"
+
 #define CONFIG_GROUP_CONFIG       "config"
 
-#define POWER_MANAGER_FIRST_RUN   "powerManagerFirstRun"
+#define POWER_MANAGER_RUN_TIMES   "powerManagerRunTimes"
 //电源策略(0:节能 1:平衡 2:性能)
 #define GSETTINGS_KEY_POWER_POLICY_AC          "powerPolicyAc"
 #define GSETTINGS_KEY_POWER_POLICY_BATTERY     "powerPolicyBattery"
@@ -64,12 +66,12 @@ public:
     explicit PowerConfig(QObject *parent = nullptr);
     ~PowerConfig();
 
-    bool isFirstRun();
+    int getPowerManagerRunTimes();
     void updatePowerConfig(const QString &key, const QString &value);
-    QString getPowerConfig(const QString &key);
+    bool getPowerConfig(const QString &key, QVariant &value);
 
 private:
-    bool m_isFirstRun;
+    int m_powerManagerRunTimes = 0;
     QSettings *m_qsettings;
 signals:
 

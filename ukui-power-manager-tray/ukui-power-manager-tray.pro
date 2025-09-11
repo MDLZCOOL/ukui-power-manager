@@ -27,7 +27,10 @@ DEFINES += QT_DEPRECATED_WARNINGS
 TRANSLATIONS+=\
     translations/ukui-power-manager-tray_bo_CN.ts \
     translations/ukui-power-manager-tray_zh_CN.ts \
-    translations/ukui-power-manager-tray_tr.ts
+    translations/ukui-power-manager-tray_tr.ts \
+    translations/ukui-power-manager-tray_mn.ts \
+    translations/ukui-power-manager-tray_mn_MN.ts \
+    translations/ukui-power-manager-tray_zh_HK.ts
 
 QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/tray/translations/
 
@@ -53,21 +56,19 @@ INSTALLS += qm_files
 # So we can access it from main.cpp
 DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
 
-#LIBS += -lukui-log4qt
+LIBS += -lukui-log4qt
 
 CONFIG += c++11 no_keywords link_pkgconfig
-PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets kysdk-waylandhelper
+PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets  kysdk-waylandhelper kysdk-ukuiwindowhelper
 
 SOURCES += \
-    criticalpercentageaction.cpp \
     divider.cpp \
-    fullscreenmask.cpp \
     main.cpp \
-    notificationdialog.cpp \
-    powersupplydev.cpp \
     powertray.cpp \
     powerwindow.cpp \
     kylable.cpp \
+    upm-gsettings/upm_gsettings.cpp \
+    upower-dbus/upm_upowerdbus.cpp \
     upower-dbus/upowerbatterydbus.cpp \
     upower-dbus/upowerdbus.cpp \
     upower-dbus/upowerlinepowerdbus.cpp \
@@ -76,14 +77,12 @@ SOURCES += \
 
 
 HEADERS += \
-    criticalpercentageaction.h \
     divider.h \
-    fullscreenmask.h \
-    notificationdialog.h \
-    powersupplydev.h \
     powertray.h \
     powerwindow.h \
     kylable.h \
+    upm-gsettings/upm_gsettings.h \
+    upower-dbus/upm_upowerdbus.h \
     upower-dbus/upowerbatterydbus.h \
     upower-dbus/upowerdbus.h \
     upower-dbus/upowerlinepowerdbus.h \

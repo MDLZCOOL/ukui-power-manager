@@ -1,3 +1,9 @@
+ukui-power-manager (4.20.0.0-ok0.7~1) unstable; urgency=medium
+
+  * New upstream release.(Closes: #xxx)
+
+ -- zhangpan <zhangpan@kylinos.cn>  Thu, 11 Sep 2025 15:10:58 +0800
+
 ukui-power-manager (4.0.0.2-1) unstable; urgency=medium
 
   * bugfix only:

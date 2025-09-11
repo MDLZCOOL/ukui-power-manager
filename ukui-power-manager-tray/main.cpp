@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 KylinSoft Co., Ltd.
+ * Copyright 2021 KylinSoft Co., Ltd.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -15,21 +15,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "powertray.h"
 #include <QApplication>
-#include <QFile>
-#include <QSharedMemory>
-#include <QDebug>
 #include <QTranslator>
-#include <KWindowEffects>
-#include <QDesktopWidget>
-#include <X11/Xlib.h>
-#include <QFileInfo>
 #include <QStandardPaths>
-#include <sys/types.h>
-#include <sys/stat.h>
 #include <fcntl.h>
-//#include <ukui-log4qt.h>
+
+#include <ukui-log4qt.h>
+#include "powertray.h"
 
 int main(int argc, char *argv[])
 {
@@ -40,10 +32,9 @@ int main(int argc, char *argv[])
 #endif
 
     QStringList homePath = QStandardPaths::standardLocations(QStandardPaths::HomeLocation);
-    int fd = open(
-        QString(homePath.at(0) + "/.config/ukui-power-manager-tray%1.lock").arg(getenv("DISPLAY")).toUtf8().data(),
-        O_WRONLY | O_CREAT | O_TRUNC,
-        S_IRUSR | S_IWUSR);
+    QString filePath = QString(homePath.at(0) + "/.config/ukui-power-manager-tray%1.lock").arg(getenv("DISPLAY"));
+
+    int fd = open(filePath.toUtf8().data(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR);
     if (fd < 0) {
         exit(1);
     }
@@ -52,7 +43,7 @@ int main(int argc, char *argv[])
         exit(0);
     }
     QApplication app(argc, argv);
-//    initUkuiLog4qt("ukui-power-manager-tray");
+    initUkuiLog4qt("ukui-power-manager-tray");
     QTranslator translator;
     if (translator.load(QLocale(), "ukui-power-manager-tray", "_", QM_FILES_INSTALL_PATH)) {
         app.installTranslator(&translator);
