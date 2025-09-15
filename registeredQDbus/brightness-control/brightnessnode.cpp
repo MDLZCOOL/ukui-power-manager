@@ -111,10 +111,11 @@ bool BrightnessNode::isBrightnessAdjustable()
 
     switch (static_cast<DmiChassisType>(chassisTypeInt)) {
         case DmiChassisType::Laptop:
+        case DmiChassisType::Notebook:
+        case DmiChassisType::AllInOne:
+        case DmiChassisType::Tablet:
         case DmiChassisType::Convertible:
         case DmiChassisType::Detachable:
-        case DmiChassisType::Tablet:
-        case DmiChassisType::AllInOne:
             return true;
         default:
             qDebug() << "Device type not supported for brightness:" << chassisTypeInt;
