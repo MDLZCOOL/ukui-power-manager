@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.24) v11-2603-preview; urgency=medium
+
+  * BUG: 无
+  * 需求号：无
+  * 其他改动说明：#529049 子 D3000M需求同步到v101 2503u1 / D3000M需求同步到v101 2503u1-电源
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Tue, 16 Sep 2025 15:39:30 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.23) v11-2603-preview; urgency=medium
 
   * BUG: #410235 【分级冻结】系统资源紧张时，点击消息通知内的开启按钮，设置内分级冻结开关未开启
