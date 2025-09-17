@@ -1014,6 +1014,10 @@ void Power::setupConnect()
         initCustomPlanStatus();
     });
 
+    if (mProcManagerSettings != nullptr && mProcManagerSettings->keys().contains("resourceLimitEnabled")) {
+        connect(mProcManagerSettings, &QGSettings::changed, this, &Power::initCustomPlanStatus);
+    }
+
     setVisibleBySecurity();
     QDBusConnection::sessionBus().connect(QString(), QString("/"), "org.ukui.ukcc.session.interface", "configChanged", this, SLOT(setVisibleBySecurity()));
     setEnableBySecurity();

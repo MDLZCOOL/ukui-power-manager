@@ -79,6 +79,8 @@ signals:
 
     void BatteryIcon(QString);
 
+    void PercentageChanged(double);
+
 private:
     BatteryInfo *batteryinfo;
 
