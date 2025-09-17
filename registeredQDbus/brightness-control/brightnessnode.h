@@ -36,6 +36,7 @@ private:
     bool m_hasEffectiveNode;
     int m_maxbrightness;
     bool m_isCanAdjustBright;
+    bool m_isBrightnessEnhancementSupported;
     QStringList m_nodeDirs;
     QString m_effectiveNodePath;
     QTimer *m_BrightnessTimer = nullptr;
@@ -46,6 +47,7 @@ public:
     bool canSetBrightness();
     int getMaxBrightness();
     int getCurrentBrightness();
+    bool isBrightnessEnhancementSupported();
     QString setCurrentBrightness(int iBrightness);
 private Q_SLOTS:
     void onBrightnessTimeOut();

@@ -140,3 +140,20 @@ bool HardwareReader::isPanguM900() const
 {
     return m_cpuType.contains("PANGU M900", Qt::CaseInsensitive);
 }
+
+QString HardwareReader::getDMIInfo(const QString field) const
+{
+    QFile file(DMI_PATH + field);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qWarning() << "file " + DMI_PATH + field + " not exist!";
+        return QString();
+    }
+    QString value;
+    value = file.readAll();
+    file.close();
+
+    value.remove('\n');
+
+    qInfo() << "get DMIInfo " << field << " is " << value;
+    return value;
+}
