@@ -46,6 +46,7 @@ private:
     QTimer       *m_pInitTimer = nullptr;
     bool    isSyncGlobal = true;
     static constexpr double DEFAULT_BRIGHTNESS_PERCENT = 70.0;
+    int m_brightness350Nit;
 
 public:
     EventWatcher();
@@ -164,6 +165,12 @@ public:
     bool m_isFlemingX = false;
     
     FlemingX *m_flx = nullptr;
+    /**
+     * @brief m_isBrightnessEnhancement‌Supported
+     * 是否支持亮度增强
+     */
+    bool m_isBrightnessEnhancementSupported = false;
+
     enum policy
     {
         Performance = 0,

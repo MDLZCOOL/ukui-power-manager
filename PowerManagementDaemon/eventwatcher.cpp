@@ -93,16 +93,44 @@ void EventWatcher::initAcpiSocket()
 
 void EventWatcher::initBrightness()
 {
+    QDBusInterface iface(
+        POWER_MANAGEMENT_SERVICE, POWER_MANAGEMENT_PATH, POWER_MANAGEMENT_INTERFACE_NAME, QDBusConnection::systemBus());
+    QDBusReply<bool> reply = iface.call(IS_BRIGHTNESS_ENHANCEMENT_SUPPORTED);
+    if (reply.isValid()) {
+        m_isBrightnessEnhancementSupported = reply.value();
+    } else {
+        qWarning() << "get " << IS_BRIGHTNESS_ENHANCEMENT_SUPPORTED << " fail";
+    }
+
+    QString isSupportBrightnessEnhancement = m_isBrightnessEnhancementSupported ? "true" : "false";
+    qInfo() << "Is support brightness  enhancement " << isSupportBrightnessEnhancement;
+
     mMaxBrightness = controlPowerManagement(GET_MAX_BRIGHTNESS);
     qDebug() << "max brightness is :" << mMaxBrightness;
+
+    m_brightness350Nit = (int)(mMaxBrightness * BRIGHTNESS_ENHANCEMENT_THRESHOLD_PERCENT);
 
     mUserBrightness = controlPowerManagement(GET_BRIGHTNESS);
     qDebug() << "the current brightness value of the machine is :" << mUserBrightness;
 
-    if (mMaxBrightness > 0) {
-        mReserveBrightness = mMaxBrightness * m_reserveBrightnessPercent;
-        mDynamicBrightness = mMaxBrightness - mReserveBrightness;
+    /**
+      未开启亮度增强，但是亮度值超过350nit对应的亮度，则设置为350nit对应的亮度
+      **/
+    if ((mUserBrightness > m_brightness350Nit)
+            && m_isBrightnessEnhancementSupported
+            && !m_powerManagerGsettings->get(BRIGHTNESS_ENHANCEMENT_SWITCH).toBool())
+    {
+        qWarning() << "not enhancement but current brightness value over 350nit value:" << m_brightness350Nit;
+        mUserBrightness = m_brightness350Nit;
+    }
+
+    // 如果支持亮度增强，百分百亮度对应350nit的亮度值；150%的亮度对应最大的亮度值；注意此时最小亮度值和动态变化亮度值已经是判断过亮度增强了
+    if (mMaxBrightness > 0 ) {
+        mReserveBrightness = (m_isBrightnessEnhancementSupported ? m_brightness350Nit : mMaxBrightness) * m_reserveBrightnessPercent;
+        mDynamicBrightness = (m_isBrightnessEnhancementSupported ? m_brightness350Nit : mMaxBrightness) - mReserveBrightness;
+        qInfo() << "max brightness is " << mMaxBrightness << "  reserve brightness is " << mReserveBrightness << "  dynamicbbrightness is " << mDynamicBrightness;
     } else {
+        qWarning() << "max brightness is invalued : " << mMaxBrightness;
         mReserveBrightness = 0;
         mDynamicBrightness = 0;
     }
@@ -117,18 +145,37 @@ void EventWatcher::getUserBrightness()
     qDebug() << "user brightness percent is :" << userBrightnessPercent;
 
     if (userBrightnessPercent < 0) {
+        qWarning() << "invalued user brightness percent " << userBrightnessPercent;
         return;
     }
 
-    userBrightnessPercent = qMin(userBrightnessPercent , 100.0);//最大值为20，则20%应该对应4，10%对应3,25%:对应5，80%对应16。
-                                                                //最大值为200，则20%应该对应40，10%对应30,25%:50，80%对应160。
-                                                                //最大值为255，则20%应该对应50.5，10%对应37.75,25%:63.75，80%对应20。
-    if(m_isFlemingX){
-        mUserBrightness = m_flx->convert2NodeValue(userBrightnessPercent);
-    } else {
-        mUserBrightness = (userBrightnessPercent <= 20 ? (userBrightnessPercent * 0.5 + m_reserveBrightnessPercent * 100) : userBrightnessPercent)*mMaxBrightness/100;
-    }                                                            
-    qDebug() << "user brightness is :" << mUserBrightness;
+    if (m_isBrightnessEnhancementSupported) {//支持亮度增强
+        if (m_powerManagerGsettings->get(BRIGHTNESS_ENHANCEMENT_SWITCH).toBool()) { //且开启了开关
+            userBrightnessPercent = qMin(userBrightnessPercent, 150.0);
+        } else {
+            userBrightnessPercent = qMin(userBrightnessPercent, 100.0);
+        }
+
+        if (userBrightnessPercent > 100.0) {
+            mUserBrightness = m_brightness350Nit
+                    + (mMaxBrightness - m_brightness350Nit) * (userBrightnessPercent - 100.0)/50;
+        } else {
+            mUserBrightness = (userBrightnessPercent <= 20 ? (userBrightnessPercent * 0.5 + m_reserveBrightnessPercent * 100) :
+                                                             userBrightnessPercent)*m_brightness350Nit/100;
+        }
+        qInfo() << "support brightness  enhancement user brightness percent " << userBrightnessPercent << "  user brightness " << mUserBrightness;
+    } else {//不支持亮度增强
+        userBrightnessPercent = qMin(userBrightnessPercent , 100.0);//最大值为20，则20%应该对应4，10%对应3,25%:对应5，80%对应16。
+                                                                    //最大值为200，则20%应该对应40，10%对应30,25%:50，80%对应160。
+                                                                    //最大值为255，则20%应该对应50.5，10%对应37.75,25%:63.75，80%对应20。
+        if(m_isFlemingX){
+            mUserBrightness = m_flx->convert2NodeValue(userBrightnessPercent);
+        } else {
+            mUserBrightness = (userBrightnessPercent <= 20 ? (userBrightnessPercent * 0.5 + m_reserveBrightnessPercent * 100) : userBrightnessPercent)*mMaxBrightness/100;
+        }
+    }
+
+    qInfo() << "user brightness is :" << mUserBrightness;
 }
 
 void EventWatcher::setBrightness()
@@ -207,14 +254,19 @@ void EventWatcher::percentageLowRegulateBrightness(bool percentageLowState)
         }
     }
 
-    if (userBrightnessPercent > 0) {
-        if (userBrightnessPercent < 100) {
-            mUserBrightness = mReserveBrightness + userBrightnessPercent * mDynamicBrightness / 100;
-        } else {
-            mUserBrightness = mMaxBrightness;
-        }
+    userBrightnessPercent = qMin(userBrightnessPercent, m_isBrightnessEnhancementSupported ? 150.0 : 100.0);
+
+    if (userBrightnessPercent <= 100) {//即使支持亮度增强模式，百分比小于100时直接计算即可，因为mReserveBrightness、mDynamicBrightness均计算过亮度增强因素
+        mUserBrightness = (userBrightnessPercent <= 20 ? (userBrightnessPercent * 0.5 + m_reserveBrightnessPercent * 100) : userBrightnessPercent)
+                * (mReserveBrightness + mDynamicBrightness) / 100;
     } else {
-        mUserBrightness = mReserveBrightness;
+        if (m_powerManagerGsettings->get(BRIGHTNESS_ENHANCEMENT_SWITCH).toBool()) {
+            // 百分比大于100且开启了增强模式开关
+            mUserBrightness = m_brightness350Nit
+                    + (mMaxBrightness - m_brightness350Nit) * (userBrightnessPercent - 100.0)/50;
+        } else {
+             mUserBrightness = m_brightness350Nit;
+        }
     }
 
     controlPowerManagement(REGULATE_BRIGHTNESS, mUserBrightness);
@@ -342,7 +394,14 @@ void EventWatcher::onInitTimerOut()
 
     if (-1.0 == m_powerManagerGsettings->get(BRIGHTNESS_AC).toDouble()) {
         if (mDynamicBrightness > 0 && mUserBrightness > mReserveBrightness) {
-            userBrightnessPercent = (mUserBrightness - mReserveBrightness) * 100 / mDynamicBrightness;
+            if ((100 * mUserBrightness / (mReserveBrightness + mDynamicBrightness)) > 20) {
+                userBrightnessPercent = 100 * mUserBrightness / (mReserveBrightness + mDynamicBrightness);
+            } else {
+                userBrightnessPercent = 2 * 100 * mUserBrightness / (mReserveBrightness + mDynamicBrightness) - m_reserveBrightnessPercent * 100;
+            }
+        } else {
+            qWarning() << "currnt brightness " << mUserBrightness << "is below ReserveBrightness " << mReserveBrightness << " or Dynamic Brightness invalued " << mDynamicBrightness;
+            userBrightnessPercent = 0.0;
         }
         if (mUserBrightness == 0.0) {
             userBrightnessPercent = DEFAULT_BRIGHTNESS_PERCENT; //默认亮度为70%
@@ -364,6 +423,16 @@ void EventWatcher::onInitTimerOut()
             getUserBrightness();
             setBrightness();
             m_powerManagerGsettings->set(PERCENT_LOW_REDUCE_BRIGHTNESS, false);
+        }
+
+        if (key == BRIGHTNESS_ENHANCEMENT_SWITCH)
+        {
+            qInfo() << "brightness enhancement switch is " << (m_powerManagerGsettings->get(BRIGHTNESS_ENHANCEMENT_SWITCH).toBool() ? "open" : "close");
+            if (!m_powerManagerGsettings->get(BRIGHTNESS_ENHANCEMENT_SWITCH).toBool()
+                    && (m_powerManagerGsettings->get(BRIGHTNESS_AC) > 100)) {
+                qWarning() << "now brightness over 100% reset 100%";
+                m_powerManagerGsettings->set(BRIGHTNESS_AC, 100);//由connect信号处理亮度百分比变化
+            }
         }
 
         m_globalConfig->writeGlobalParam(key, m_powerManagerGsettings->get(key));

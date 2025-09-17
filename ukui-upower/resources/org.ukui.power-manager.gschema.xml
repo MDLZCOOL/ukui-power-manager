@@ -127,6 +127,11 @@
       <summary>LCD brightness when on BAT</summary>
       <description>The brightness of the display when on BAT power. Possible values are between 0.0 and 100.0.</description>
     </key>
+    <key name="brightness-enhancement-switch" type="b">
+      <default>false</default>
+      <summary>Brightness enhancement switch</summary>
+      <description>Brightness enhancement Switch‌ – true indicates the brightness boost is ‌enabled‌, while false means it is ‌disabled‌.</description>
+    </key>
 
     <key name="button-suspend" enum="org.ukui.power-manager.ActionType">
       <default>'suspend'</default>

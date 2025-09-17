@@ -22,6 +22,7 @@
 #include <QDebug>
 
 #include "brightnessnode.h"
+#include "hardware-reader/hardwarereader.h"
 /*
  * 根据笔记本概率性无法设置亮度的问题，由于使用log5qt的机制，无法记录提权
  * 进程的日志，暂时无法分析，只能根据最大亮度为0，以及不支持设置亮度的情况。
@@ -33,6 +34,7 @@
 BrightnessNode::BrightnessNode(QObject *parent) :
     m_maxbrightness(0),
     m_hasEffectiveNode(false),
+    m_isBrightnessEnhancementSupported(false),
     QObject(parent)
 {
     m_isCanAdjustBright = isSupportAdjustBrightness();
@@ -178,4 +180,19 @@ void BrightnessNode::onBrightnessTimeOut()
         m_BrightnessTimer->stop();
     }
 
+    // BrightnessEnhancement‌ 判断是否支持亮度增强
+    const QStringList bn_enhancementSupported  = {"LXKT-FTD3-X1", "LXKT-FTD3-N8"};
+
+    if (m_isCanAdjustBright
+            && bn_enhancementSupported.contains(HardwareReader::instance()->getDMIInfo("board_name"), Qt::CaseInsensitive)
+            && EdidComparator::isSameScreen())
+    {
+        m_isBrightnessEnhancementSupported = true;
+        qInfo() << "brightness enhancement supported and maxBrightness =" << m_maxbrightness;
+    }
+}
+
+bool BrightnessNode::isBrightnessEnhancementSupported()
+{
+    return m_isBrightnessEnhancementSupported;
 }
