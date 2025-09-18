@@ -173,7 +173,7 @@ qlonglong UpmUpowerDBus::getTimeToEmpty(int index)
 QString UpmUpowerDBus::getBatteryIconName(int index)
 {
     //处理没有电池的情况
-    if(0 == m_batteryDBusVector.size()) {
+    if(!hasBattery()) {
         if(m_linePowerDBusVector.size() > 0) {
             if(true == getAcOnlineState()) {
                 qDebug() << "Laptop with no battery detected, showing special battery icon";
