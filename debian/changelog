@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.25) v11-2603-preview; urgency=medium
+
+  * BUG: #408941 【需求 52927】【电源管理】笔记本不接电池仅接电源时，任务栏电源图标显示错误
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Thu, 18 Sep 2025 18:59:42 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.24) v11-2603-preview; urgency=medium
 
   * BUG: 无
