@@ -131,9 +131,9 @@ QString BatteryInfo::IconName()
 {
     getBatteryInfo();
     double num = mPercentage;
-    if (!IsPresent()) {
-        mIconMessage = QString("battery-missing-charging-symbolic");
-    } else if (true == batteryState) {
+    if(!IsPresent()){
+        mIconMessage = QString("battery-error-charging-symbolic");
+    }else if (true == batteryState) {
         mIconMessage = QString("battery-level-%1-symbolic").arg((int)num / 10 * 10);
     } else {
         mIconMessage = QString("battery-level-%1-charging-symbolic").arg((int)num / 10 * 10);
@@ -251,8 +251,8 @@ void BatteryInfo::dealLowBatteryMessage(const bool &state)
 void BatteryInfo::dealBatteryIconMessage(const bool &state, const double &precentage)
 {
     double num = precentage;
-    if (!IsPresent()){
-        mIconMessage = QString("battery-missing-charging-symbolic");
+    if(!IsPresent()){
+        mIconMessage = QString("battery-error-charging-symbolic");
     }
     else if (true == state) {
         mIconMessage = QString("battery-level-%1-symbolic").arg((int)num / 10 * 10);

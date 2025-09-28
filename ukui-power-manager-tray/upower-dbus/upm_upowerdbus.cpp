@@ -177,7 +177,7 @@ QString UpmUpowerDBus::getBatteryIconName(int index)
         if(m_linePowerDBusVector.size() > 0) {
             if(true == getAcOnlineState()) {
                 qDebug() << "Laptop with no battery detected, showing special battery icon";
-                return "battery-missing-symbolic";
+                return "battery-error-charging-symbolic";
             }
         }
     }
