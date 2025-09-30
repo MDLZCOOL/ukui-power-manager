@@ -1,3 +1,13 @@
+ukui-power-manager (4.20.0.0-ok0.1k0.27) v11-2603-preview; urgency=medium
+
+  * BUG: #366807 【整机生态-V11】【优先级2&互认证】【S14-G1】【电源管理】使用电池时的电源计划未生效，仍保持使用电源时的电源计划
+         #366837 【整机生态-V11】【优先级2&互认证】【S14-G1】【电源管理】移除笔记本电源，电池图标仍是充电状态
+  * 需求号：无
+  * 其他改动说明：异常兼容方案，不确定EC何时能够支持，前端逻辑软件端做一个兼容处理,根因是EC未上报电源线插拔信号
+  * 其他改动影响域：无
+
+ -- zhaikangning <zhaikangning@kylinos.cn>  Tue, 30 Sep 2025 13:43:45 +0800
+
 ukui-power-manager (4.20.0.0-ok0.1k0.26) v11-2603-preview; urgency=medium
 
   * BUG: 无
