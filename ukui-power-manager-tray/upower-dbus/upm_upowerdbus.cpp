@@ -204,7 +204,8 @@ bool UpmUpowerDBus::getAcOnlineState()
     }
 
     for (int index = 0; index < m_linePowerDBusVector.size(); ++index) {
-        if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
+        if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()
+                && true == m_linePowerDBusVector.at(index)->getOnLineStateFromSysFile()) {
             return true;
         }
     }
@@ -256,4 +257,19 @@ void UpmUpowerDBus::rebuildBatteryObjects()
     clearBatteryObjects();
     m_upowerDBus->refreshDevicePathLists();
     initializeBatteryObjects();
+}
+
+
+bool UpmUpowerDBus::getAcOnlineStateFromSysfile()
+{
+    if (0 == m_linePowerDBusVector.size()) {
+        return false;
+    }
+
+    for (int index = 0; index < m_linePowerDBusVector.size(); ++index) {
+        if (true == m_linePowerDBusVector.at(index)->getOnLineStateFromSysFile()) {
+            return true;
+        }
+    }
+    return false;
 }

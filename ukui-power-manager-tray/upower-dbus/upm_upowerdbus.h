@@ -33,6 +33,7 @@ public:
     static UpmUpowerDBus* self();
 
     void refreshBatteryInfo();
+    bool getAcOnlineStateFromSysfile();
 
 private:
     UPowerDBus *m_upowerDBus;
