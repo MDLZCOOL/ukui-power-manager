@@ -250,8 +250,10 @@ void PowerTray::setTrayIcon(QString strIconName)
         QIcon icon = QIcon::fromTheme(strIconName);
         m_trayIcon->setIcon(icon);
         m_trayIcon->show();
+        QDBusReply<bool> reply = m_upowerInterface->call("SetShowIcon",true);
     } else {
         m_trayIcon->hide();
+        QDBusReply<bool> reply = m_upowerInterface->call("SetShowIcon",false);
     }
 }
 
