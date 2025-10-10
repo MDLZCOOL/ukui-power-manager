@@ -70,3 +70,15 @@ void BatteryDBus::dealBatteryIcon(QString msg)
 {
     emit BatteryIcon(msg);
 }
+
+QString BatteryDBus::GetBatteryTooltip()
+{
+    showServiceMsg();
+    return m_tooltip;
+}
+
+void BatteryDBus::SetBatteryTooltip(const QString &tooltip)
+{
+    m_tooltip = tooltip;
+    emit BatteryTooltip(m_tooltip);
+}
