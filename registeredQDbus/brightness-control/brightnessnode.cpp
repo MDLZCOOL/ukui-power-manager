@@ -149,7 +149,7 @@ QString BrightnessNode::getBrightnessNodeFileContent(const QString &strNodePath,
 
 bool BrightnessNode::canSetBrightness()
 {
-    return m_hasEffectiveNode;
+    return m_isCanAdjustBright;
 }
 
 int BrightnessNode::getMaxBrightness()
