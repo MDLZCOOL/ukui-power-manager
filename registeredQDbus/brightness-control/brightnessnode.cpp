@@ -41,10 +41,15 @@ BrightnessNode::BrightnessNode(QObject *parent) :
     m_isCanAdjustBright = isBrightnessAdjustable();
 
     if (true == m_isCanAdjustBright) {
-        m_BrightnessTimer = new QTimer(this);
-        m_BrightnessTimer->setSingleShot(false);
-        QObject::connect(m_BrightnessTimer, &QTimer::timeout, this, &BrightnessNode::onBrightnessTimeOut);
-        m_BrightnessTimer->start(1000);
+        QString brightnessNode = UpmCustomHardwareConfig::self()->getBrightnessNode();
+        initBrightnessNodeInfo(brightnessNode);
+        initBrightnessEnhancementCapability();
+        if (0 >= m_maxbrightness) {
+            m_BrightnessTimer = new QTimer(this);
+            m_BrightnessTimer->setSingleShot(false);
+            QObject::connect(m_BrightnessTimer, &QTimer::timeout, this, &BrightnessNode::onBrightnessTimeOut);
+            m_BrightnessTimer->start(1000);
+        }
     }
 }
 
@@ -59,6 +64,11 @@ void BrightnessNode::initBrightnessNodeInfo(QString &brightnessNode)
 
     if (!brightnessNode.isNull()) {
         m_effectiveNodePath = BRIGHTNESS_NODE_PATH + brightnessNode;
+        if (!QFileInfo::exists(m_effectiveNodePath)) {
+            qWarning() << "the configured brightness node does not exist:" << m_effectiveNodePath;
+            m_hasEffectiveNode = false;
+            return;
+        }
         m_hasEffectiveNode = true;
         m_maxbrightness = getBrightnessNodeFileContent(m_effectiveNodePath, "/max_brightness").toInt();
 
@@ -184,7 +194,15 @@ void BrightnessNode::onBrightnessTimeOut()
         qWarning()<<"maxBrightness"<<m_maxbrightness;
         m_BrightnessTimer->stop();
     }
+}
 
+bool BrightnessNode::isBrightnessEnhancementSupported()
+{
+    return m_isBrightnessEnhancementSupported;
+}
+
+void BrightnessNode::initBrightnessEnhancementCapability()
+{
     // BrightnessEnhancement‌ 判断是否支持亮度增强
     const QStringList bn_enhancementSupported  = {"LXKT-FTD3-X1", "LXKT-FTD3-N8"};
 
@@ -195,9 +213,4 @@ void BrightnessNode::onBrightnessTimeOut()
         m_isBrightnessEnhancementSupported = true;
         qInfo() << "brightness enhancement supported and maxBrightness =" << m_maxbrightness;
     }
-}
-
-bool BrightnessNode::isBrightnessEnhancementSupported()
-{
-    return m_isBrightnessEnhancementSupported;
 }
