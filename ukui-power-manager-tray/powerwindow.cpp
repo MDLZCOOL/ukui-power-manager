@@ -304,10 +304,38 @@ void powerwindow::setPowerStateLabelForAcOnlineChanged()
     }
 
     if (true == m_acOnlineState) {
-        if (100 == m_batteryPercentage) {
+        switch (m_batteryState) {
+        case battery_state_unknown:
+            qWarning() << "battery state unknown";
+            break;
+        case battery_state_fully:
             m_powerStateLabel->setText(tr("Fully Charged"));
-        } else {
+            break;
+        case battery_state_discharging:
+            //todo 有时候电池保护或者充满可能会出现该状态，不确定，不是100%时暂时先显示未充电
+            qWarning() << "battery state discharging";
+            if (100 == m_batteryPercentage) {
+                m_powerStateLabel->setText(tr("Fully Charged"));
+            } else {
+                m_powerStateLabel->setText(tr("Not Charging"));
+            }
+            break;
+        case battery_state_charging:
             m_powerStateLabel->setText(tr("Charging"));
+            break;
+        case battery_state_pending_charge:
+            m_powerStateLabel->setText(tr("Not Charging"));
+            break;
+        case battery_state_empty:
+            //todo
+            qWarning() << "battery state empty";
+            break;
+        case battery_state_last:
+            //todo
+            qWarning() << "battery state last";
+            break;
+        default:
+            break;
         }
     } else {
         m_powerStateLabel->setText(tr("Discharging"));
@@ -416,6 +444,10 @@ void powerwindow::setPowerStateLabelForBatteryInfoChanged()
                     }
                 }
             }
+        break;
+    case battery_state_pending_charge:
+        power_state_text = QString(tr("Not Charging"));
+        break;
         default:
             break;
     }

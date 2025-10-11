@@ -156,11 +156,13 @@
     </message>
     <message>
         <location filename="../power.cpp" line="664"/>
+        <location filename="../power.cpp" line="706"/>
         <source>Require password when suspend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../power.cpp" line="663"/>
+        <location filename="../power.cpp" line="705"/>
         <source>Require password when suspend/hibernate</source>
         <translation>ᠤᠨᠲᠠᠬᠤ ᠪᠠᠨ ᠲᠦᠷ ᠵᠣᠭᠰᠣᠬᠤ ᠦᠶᠡᠰ ᠨᠢᠭᠤᠴᠠ ᠨᠣᠮᠧᠷ ᠬᠡᠷᠡᠭᠰᠡᠨ᠎ᠡ ᠃</translation>
         <extra-contents_path>/Power/Require password when suspend/hibernate</extra-contents_path>
@@ -172,18 +174,22 @@
     </message>
     <message>
         <location filename="../power.cpp" line="665"/>
+        <location filename="../power.cpp" line="707"/>
         <source>Require password when hibernate</source>
         <translation>ᠢᠴᠡᠭᠡᠯᠡᠭᠰᠡᠨ᠎ᠦ᠌ ᠳᠠᠷᠠᠭ᠎ᠠ ᠳᠠᠭᠤᠳᠠᠨ ᠰᠡᠷᠡᠭᠡᠬᠦ᠎ᠳ᠋ᠦ᠍ ᠨᠢᠭᠤᠴᠠ ᠺᠤᠳ᠋ ᠬᠡᠷᠡᠭᠲᠡᠢ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="674"/>
         <location filename="../power.cpp" line="675"/>
+        <location filename="../power.cpp" line="716"/>
+        <location filename="../power.cpp" line="717"/>
         <source>Password required when waking up the screen</source>
         <translation>ᠳᠡᠯᠭᠡᠴᠡ᠎ᠶ᠋ᠢ ᠳᠠᠭᠤᠳᠠᠨ ᠰᠡᠷᠭᠦᠭᠡᠬᠦ ᠦᠶᠡᠰ ᠨᠢᠭᠤᠴᠠ ᠺᠣᠳ᠋ ᠬᠡᠷᠡᠭᠰᠡᠨ᠎ᠡ</translation>
         <extra-contents_path>/Power/Password required when waking up the screen</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="679"/>
+        <location filename="../power.cpp" line="721"/>
         <source>Press the power button</source>
         <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠬᠡᠭᠦᠷ᠎ᠦ᠋ᠨ ᠳᠠᠷᠤᠪᠴᠢ᠎ᠶ᠋ᠢ ᠳᠠᠷᠤᠬᠤ ᠦᠶᠡᠰ ᠭᠦᠢᠴᠡᠳᠬᠡᠬᠦ</translation>
         <extra-contents_path>/Power/Press the power button</extra-contents_path>
@@ -191,6 +197,8 @@
     <message>
         <location filename="../power.cpp" line="684"/>
         <location filename="../power.cpp" line="685"/>
+        <location filename="../power.cpp" line="726"/>
+        <location filename="../power.cpp" line="727"/>
         <source>Time to close display</source>
         <translation>ᠡᠨᠡ ᠴᠠᠭ᠎ᠤ᠋ᠨ ᠬᠡᠰᠡᠭ᠎ᠦ᠋ᠨ ᠬᠣᠢᠨ᠎ᠠ ᠦᠵᠡᠭᠦᠷ᠎ᠢ᠋ ᠬᠠᠭᠠᠬᠤ</translation>
         <extra-contents_path>/Power/Time to close display</extra-contents_path>
@@ -198,6 +206,8 @@
     <message>
         <location filename="../power.cpp" line="689"/>
         <location filename="../power.cpp" line="690"/>
+        <location filename="../power.cpp" line="731"/>
+        <location filename="../power.cpp" line="732"/>
         <source>Time to sleep</source>
         <translation>ᠲᠤᠰ ᠴᠠᠭ᠎ᠤ᠋ᠨ ᠬᠡᠰᠡᠭ ᠤ᠋ᠨ ᠳᠠᠷᠠᠭ᠎ᠠ ᠰᠢᠰᠲ᠋ᠧᠮ ᠨᠢ ᠤᠨᠳᠠᠬᠤ ᠪᠤᠯᠤᠨ᠎ᠠ</translation>
         <extra-contents_path>/Power/Time to sleep</extra-contents_path>
@@ -205,6 +215,15 @@
     <message>
         <location filename="../power.cpp" line="694"/>
         <location filename="../power.cpp" line="695"/>
+        <location filename="../power.cpp" line="736"/>
+        <location filename="../power.cpp" line="737"/>
+        <source>After this period, the system will transition from sleep to hibernation.</source>
+        <translation>Энэ хугацааны дараа систем унтлагын горимоос амралтын горимд шилжинэ.</translation>
+        <extra-contents_path>/Power/Time to hibernate</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="741"/>
+        <location filename="../power.cpp" line="742"/>
         <source>Notebook cover</source>
         <translation>ᠭᠠᠷ ᠺᠤᠮᠫᠢᠦ᠋ᠲᠸᠷ ᠬᠠᠭᠠᠬᠤ᠎ᠳ᠋ᠤ᠌ ᠭᠦᠢᠴᠡᠳᠬᠡᠬᠦ</translation>
         <extra-contents_path>/Power/Notebook cover</extra-contents_path>
@@ -212,6 +231,8 @@
     <message>
         <location filename="../power.cpp" line="699"/>
         <location filename="../power.cpp" line="700"/>
+        <location filename="../power.cpp" line="746"/>
+        <location filename="../power.cpp" line="747"/>
         <source>Host light strip</source>
         <translation type="unfinished"></translation>
         <extra-contents_path>/Power/Host light strip</extra-contents_path>
@@ -219,6 +240,8 @@
     <message>
         <location filename="../power.cpp" line="704"/>
         <location filename="../power.cpp" line="705"/>
+        <location filename="../power.cpp" line="751"/>
+        <location filename="../power.cpp" line="752"/>
         <source>Dynamic resource scheduling</source>
         <translation>ᠡᠬᠢ ᠪᠠᠶᠠᠯᠢᠭ᠎ᠤ᠋ᠨ ᠬᠥᠳᠡᠯᠦᠩᠭᠦᠢ ᠲᠣᠬᠢᠷᠠᠭᠤᠯᠤᠯᠲᠠ</translation>
         <extra-contents_path>/Power/Dynamic resource scheduling</extra-contents_path>
@@ -226,6 +249,14 @@
     <message>
         <location filename="../power.cpp" line="709"/>
         <location filename="../power.cpp" line="710"/>
+        <location filename="../power.cpp" line="755"/>
+        <location filename="../power.cpp" line="756"/>
+        <source>Display remaining charging and discharging time</source>
+        <translation>Үлдсэн цэнэглэлт ба цэнэггүйжүүлэх хугацааг харуулах</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="760"/>
+        <location filename="../power.cpp" line="761"/>
         <source>Using power</source>
         <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠬᠡᠭᠦᠷ᠎ᠦ᠋ᠨ ᠴᠠᠭ᠎ᠢ᠋ ᠬᠡᠷᠡᠭᠯᠡᠬᠦ</translation>
         <extra-contents_path>/Power/Using power</extra-contents_path>
@@ -233,6 +264,8 @@
     <message>
         <location filename="../power.cpp" line="714"/>
         <location filename="../power.cpp" line="715"/>
+        <location filename="../power.cpp" line="765"/>
+        <location filename="../power.cpp" line="766"/>
         <source>Using battery</source>
         <translation>ᠳ᠋ᠢᠶᠠᠨ ᡂᠢ ᠢ᠋ ᠬᠡᠷᠡᠭᠯᠡᠬᠦ ᠦᠶᠡᠰ</translation>
         <extra-contents_path>/Power/Using battery</extra-contents_path>
@@ -240,59 +273,76 @@
     <message>
         <location filename="../power.cpp" line="718"/>
         <location filename="../power.cpp" line="719"/>
+        <location filename="../power.cpp" line="769"/>
+        <location filename="../power.cpp" line="770"/>
         <source> Time to darken</source>
         <translation> ᠲᠤᠰ ᠴᠠᠭ᠎ᠤ᠋ᠨ ᠬᠡᠰᠡᠭ ᠤ᠋ᠨ ᠳᠠᠷᠠᠭ᠎ᠠ ᠳᠡᠯᠭᠡᠴᠡ᠎ᠶ᠋ᠢᠨ ᠭᠡᠷᠡᠯᠲᠦᠴᠡ᠎ᠶ᠋ᠢ ᠪᠠᠭᠤᠷᠠᠭᠤᠯᠬᠤ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="722"/>
         <location filename="../power.cpp" line="723"/>
+        <location filename="../power.cpp" line="773"/>
+        <location filename="../power.cpp" line="774"/>
         <source>Battery level is lower than</source>
         <translation>ᠴᠡᠨᠡᠭ ᠳᠣᠣᠷ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="726"/>
+        <location filename="../power.cpp" line="777"/>
         <source>Run</source>
         <translation>ᠠᠵᠢᠯᠯᠠᠭᠠᠨ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="729"/>
         <location filename="../power.cpp" line="730"/>
+        <location filename="../power.cpp" line="780"/>
+        <location filename="../power.cpp" line="781"/>
         <source>Low battery notification</source>
         <translation>ᠴᠡᠨᠡᠭ ᠳᠤᠤᠷ᠎ᠠ ᠦᠶ᠎ᠡ ᠳ᠋ᠤ᠌ ᠮᠡᠳᠡᠭᠳᠡᠬᠦ</translation>
         <extra-contents_path>/Power/Low battery notification</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="734"/>
+        <location filename="../power.cpp" line="785"/>
         <source>Automatically run saving mode when low battery</source>
         <translation>ᠴᠡᠨᠡᠭ ᠳᠤᠤᠷ᠎ᠠ ᠦᠶᠡᠰ ᠡᠨᠧᠷᠭᠢ ᠠᠷᠪᠢᠯᠠᠬᠤ ᠵᠠᠭᠪᠤᠷ᠎ᠢ᠋ ᠠᠦ᠋ᠲ᠋ᠣ᠋ ᠪᠡᠷ ᠨᠡᠭᠡᠭᠡᠬᠦ</translation>
         <extra-contents_path>/Power/&quot;Automatically run saving mode when low battery</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="735"/>
+        <location filename="../power.cpp" line="786"/>
         <source>Automatically run saving mode when the low battery</source>
         <translation>ᠴᠡᠨᠡᠭ ᠳᠣᠣᠷ᠎ᠠ ᠦᠶᠡᠰ ᠡᠨᠧᠷᠭᠢ ᠠᠷᠪᠢᠯᠠᠬᠤ ᠵᠠᠭᠪᠤᠷ᠎ᠢ᠋ ᠠᠦ᠋ᠲ᠋ᠣ᠋ ᠪᠡᠷ ᠨᠡᠭᠡᠭᠡᠬᠦ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="738"/>
         <location filename="../power.cpp" line="739"/>
+        <location filename="../power.cpp" line="789"/>
+        <location filename="../power.cpp" line="790"/>
         <source>Automatically run saving mode when using battery</source>
         <translation>ᠳ᠋ᠢᠶᠠᠨ ᡂᠢ ᠬᠡᠷᠡᠭᠯᠡᠬᠦ ᠦᠶᠡᠰ ᠡᠨᠧᠷᠭᠢ ᠬᠡᠮᠨᠡᠬᠦ ᠵᠠᠭᠪᠤᠷ᠎ᠢ᠋ ᠠᠦ᠋ᠲ᠋ᠣ᠋ ᠪᠡᠷ ᠨᠡᠭᠡᠭᠡᠬᠦ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="742"/>
         <location filename="../power.cpp" line="743"/>
+        <location filename="../power.cpp" line="793"/>
+        <location filename="../power.cpp" line="794"/>
         <source>Display remaining charging time and usage time</source>
         <translation>ᠦᠯᠡᠳᠡᠪᠦᠷᠢ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠴᠡᠨᠡᠭᠯᠡᠬᠦ ᠴᠠᠭ ᠪᠠ ᠦᠯᠡᠳᠡᠪᠦᠷᠢ ᠬᠡᠷᠡᠭᠯᠡᠬᠦ ᠴᠠᠭ᠎ᠢ᠋ ᠢᠯᠡᠷᠡᠭᠦᠯᠬᠦ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="798"/>
         <location filename="../power.cpp" line="847"/>
+        <location filename="../power.cpp" line="849"/>
+        <location filename="../power.cpp" line="908"/>
         <source>Nothing</source>
         <translation>ᠦᠭᠡᠢ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="798"/>
         <location filename="../power.cpp" line="847"/>
+        <location filename="../power.cpp" line="849"/>
+        <location filename="../power.cpp" line="908"/>
         <source>Blank</source>
         <translation type="unfinished"></translation>
     </message>
@@ -300,6 +350,9 @@
         <location filename="../power.cpp" line="798"/>
         <location filename="../power.cpp" line="808"/>
         <location filename="../power.cpp" line="847"/>
+        <location filename="../power.cpp" line="849"/>
+        <location filename="../power.cpp" line="859"/>
+        <location filename="../power.cpp" line="908"/>
         <source>Shutdown</source>
         <translation>ᠪᠠᠶᠢᠭᠤᠯᠤᠯᠭ᠎ᠠ ᠶᠢᠨ ᠳᠠᠪᠲᠠᠮᠵᠢ</translation>
     </message>
@@ -307,6 +360,9 @@
         <location filename="../power.cpp" line="798"/>
         <location filename="../power.cpp" line="808"/>
         <location filename="../power.cpp" line="847"/>
+        <location filename="../power.cpp" line="849"/>
+        <location filename="../power.cpp" line="859"/>
+        <location filename="../power.cpp" line="908"/>
         <source>Suspend</source>
         <translation>ᠵᠤᠭ᠍ᠰᠤᠭᠠᠬᠤ</translation>
     </message>
@@ -314,11 +370,15 @@
         <location filename="../power.cpp" line="798"/>
         <location filename="../power.cpp" line="808"/>
         <location filename="../power.cpp" line="847"/>
+        <location filename="../power.cpp" line="849"/>
+        <location filename="../power.cpp" line="859"/>
+        <location filename="../power.cpp" line="908"/>
         <source>Hibernate</source>
         <translation>ᠢᠴᠡᠬᠡᠯᠡᠬᠦ᠌</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="808"/>
+        <location filename="../power.cpp" line="859"/>
         <source>Interactive</source>
         <translation>ᠠᠰᠠᠭᠤᠨ ᠯᠠᠪᠯᠠᠭ᠎ᠠ</translation>
     </message>
@@ -330,12 +390,14 @@
     </message>
     <message>
         <location filename="../power.cpp" line="391"/>
+        <location filename="../power.cpp" line="433"/>
         <source>Select Powerplan</source>
         <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠬᠡᠭᠦᠷ᠎ᠦ᠋ᠨ ᠲᠥᠯᠥᠪᠯᠡᠭᠡ</translation>
         <extra-contents_path>/Power/Select Powerplan</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="450"/>
+        <location filename="../power.cpp" line="492"/>
         <source>Battery saving plan</source>
         <translation>ᠳ᠋ᠢᠶᠠᠨ ᡂᠢ᠎ᠶ᠋ᠢᠨ ᠡᠨᠧᠷᠭᠢ ᠬᠡᠮᠨᠡᠬᠦ ᠲᠥᠯᠥᠪᠯᠡᠭᠡ</translation>
         <extra-contents_path>/Power/Battery saving plan</extra-contents_path>
@@ -362,24 +424,41 @@
     </message>
     <message>
         <location filename="../power.cpp" line="815"/>
+        <location filename="../power.cpp" line="866"/>
         <source>5min</source>
         <translation>5 ᠮᠢᠨᠦ᠋ᠲ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="836"/>
         <location filename="../power.cpp" line="841"/>
+        <location filename="../power.cpp" line="887"/>
+        <source>4h</source>
+        <translation>4 ᠴᠠᠭ</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="887"/>
+        <source>5h</source>
+        <translation>5 ᠴᠠᠭ</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="897"/>
+        <location filename="../power.cpp" line="902"/>
         <source>Balance</source>
         <translation>ᠲᠡᠩᠴᠡᠭᠦᠷᠢ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="836"/>
         <location filename="../power.cpp" line="841"/>
+        <location filename="../power.cpp" line="897"/>
+        <location filename="../power.cpp" line="902"/>
         <source>Energy Efficiency</source>
         <translation>ᠬᠠᠮᠤᠭ ᠰᠠᠢᠨ ᠡᠨᠧᠷᠭᠢ᠎ᠶ᠋ᠢᠨ ᠠᠰᠢᠭᠯᠠᠮᠵᠢ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="836"/>
         <location filename="../power.cpp" line="841"/>
+        <location filename="../power.cpp" line="897"/>
+        <location filename="../power.cpp" line="902"/>
         <source>Performance</source>
         <translation>ᠴᠢᠳᠠᠪᠬᠢ ᠵᠢᠨ ᠵᠠᠭᠪᠤᠷ</translation>
     </message>
@@ -398,36 +477,52 @@
     <message>
         <location filename="../power.cpp" line="815"/>
         <location filename="../power.cpp" line="826"/>
+        <location filename="../power.cpp" line="866"/>
+        <location filename="../power.cpp" line="877"/>
         <source>15min</source>
         <translation>15 ᠮᠢᠨᠦ᠋ᠲ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="815"/>
         <location filename="../power.cpp" line="826"/>
+        <location filename="../power.cpp" line="866"/>
+        <location filename="../power.cpp" line="877"/>
+        <location filename="../power.cpp" line="887"/>
         <source>30min</source>
         <translation>30 ᠮᠢᠨᠦ᠋ᠲ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="815"/>
         <location filename="../power.cpp" line="826"/>
+        <location filename="../power.cpp" line="866"/>
+        <location filename="../power.cpp" line="877"/>
+        <location filename="../power.cpp" line="887"/>
         <source>1h</source>
         <translation>1 ᠴᠠᠭ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="815"/>
         <location filename="../power.cpp" line="826"/>
+        <location filename="../power.cpp" line="866"/>
+        <location filename="../power.cpp" line="877"/>
+        <location filename="../power.cpp" line="887"/>
         <source>2h</source>
         <translation>2 ᠴᠠᠭ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="815"/>
         <location filename="../power.cpp" line="826"/>
+        <location filename="../power.cpp" line="866"/>
+        <location filename="../power.cpp" line="877"/>
         <source>10min</source>
         <translation>10 ᠮᠢᠨᠦ᠋ᠲ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="815"/>
         <location filename="../power.cpp" line="826"/>
+        <location filename="../power.cpp" line="866"/>
+        <location filename="../power.cpp" line="877"/>
+        <location filename="../power.cpp" line="887"/>
         <source>Never</source>
         <translation>ᠯᠠᠪᠳᠠᠢ ᠪᠢᠰᠢ</translation>
     </message>
@@ -437,6 +532,8 @@
     </message>
     <message>
         <location filename="../power.cpp" line="826"/>
+        <location filename="../power.cpp" line="877"/>
+        <location filename="../power.cpp" line="887"/>
         <source>3h</source>
         <translation>3 ᠴᠠᠭ</translation>
     </message>
@@ -450,6 +547,7 @@
     </message>
     <message>
         <location filename="../power.cpp" line="815"/>
+        <location filename="../power.cpp" line="866"/>
         <source>1min</source>
         <translation>1 ᠮᠢᠨᠦ᠋ᠲ</translation>
     </message>

@@ -20,6 +20,7 @@
 #include "powertray.h"
 #include "powerwindow.h"
 #include "kwindowsystem.h"
+#include "dmi_chassis_type.h"
 
 PowerTray::PowerTray(QObject *parent) : QObject(parent)
 {
@@ -64,6 +65,10 @@ void PowerTray::initPowerTray()
     connect(UpmGsettings::self(), &UpmGsettings::dispalyLeftTimeOfChargeAndDischargeChanged,
             this, [=](QVariant value) {
         m_showBatteryLeftTime = value.toInt();
+        updateBatteryInfo();
+        setTrayIconToolTipForBatteryInfoChanged(m_batteryPercentage);
+        setPowerWindowProperties();
+        m_powerWindow->setPowerStateLabelForBatteryInfoChanged();
     });
 
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
@@ -78,7 +83,13 @@ void PowerTray::initPowerTray()
     });
 
     updateBatteryInfo();
-
+    m_upowerInterface = new QDBusInterface(UPOWER_SERVICE,
+                                 UPOWER_DISPLAY_PATH,
+                                 UPOWER_DISPLAY_INTERFACE,
+                                 QDBusConnection::sessionBus());
+    if (!m_upowerInterface->isValid()) {
+        qWarning() << "Failed to connect to UPower D-Bus interface.";
+    }
     m_trayIcon = new QSystemTrayIcon(this);
     setTrayIconToolTipForAcOnlineChanged(m_acOnlineState, m_batteryPercentage);
     m_trayIconName = UpmUpowerDBus::self()->getBatteryIconName();
@@ -142,6 +153,7 @@ void PowerTray::setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, double 
     if(!UpmUpowerDBus::self()->hasBattery()) {
         if (true == acOnlineState) {
             m_trayIcon->setToolTip(tr("No battery detected"));
+            QDBusReply<QString> reply = m_upowerInterface->call("SetBatteryTooltip",m_trayIcon->toolTip());
         }
         return;
     }
@@ -155,6 +167,7 @@ void PowerTray::setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, double 
     } else {
         m_trayIcon->setToolTip(tr("%1% remaining").arg(percentage));
     }
+    QDBusReply<QString> reply = m_upowerInterface->call("SetBatteryTooltip",m_trayIcon->toolTip());
 }
 
 void PowerTray::setTrayIconToolTipForBatteryInfoChanged(double percentage)
@@ -163,6 +176,7 @@ void PowerTray::setTrayIconToolTipForBatteryInfoChanged(double percentage)
     if(!UpmUpowerDBus::self()->hasBattery()) {
         if (true == m_acOnlineState) {
             m_trayIcon->setToolTip(tr("No battery detected"));
+            QDBusReply<QString> reply = m_upowerInterface->call("SetBatteryTooltip",m_trayIcon->toolTip());
         }
         return;
     }
@@ -230,6 +244,7 @@ void PowerTray::setTrayIconToolTipForBatteryInfoChanged(double percentage)
             m_trayIcon->setToolTip(tr("%1% remaining").arg(percentage));
             break;
     }
+    QDBusReply<QString> reply = m_upowerInterface->call("SetBatteryTooltip",m_trayIcon->toolTip());
 }
 
 void PowerTray::setTrayIcon(QString strIconName)
@@ -239,8 +254,10 @@ void PowerTray::setTrayIcon(QString strIconName)
         QIcon icon = QIcon::fromTheme(strIconName);
         m_trayIcon->setIcon(icon);
         m_trayIcon->show();
+        QDBusReply<bool> reply = m_upowerInterface->call("SetShowIcon",true);
     } else {
         m_trayIcon->hide();
+        QDBusReply<bool> reply = m_upowerInterface->call("SetShowIcon",false);
     }
 }
 
@@ -404,12 +421,23 @@ void PowerTray::updateBatteryInfo()
 bool PowerTray::isDesktop()
 {
     QFile file("/sys/class/dmi/id/chassis_type");
-    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        QString chassisType = file.readAll().trimmed();
-        file.close();
-
-        if (chassisType == "3") //台式机
-            return true; 
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qWarning() << "Failed to open chassis_type file";
+        return false;
     }
-    return false; //非台式机
+
+    QString chassisTypeStr = file.readAll().trimmed();
+    file.close();
+
+    bool ok = false;
+    int chassisTypeInt = chassisTypeStr.toInt(&ok);
+    if (!ok) {
+        qWarning() << "Invalid chassis_type format:" << chassisTypeStr;
+        return false;
+    }
+
+    if (static_cast<DmiChassisType>(chassisTypeInt) == DmiChassisType::Desktop) {
+        return true; // 台式机
+    }
+    return false; // 非台式机
 }

@@ -42,7 +42,7 @@ private:
     QTimer *m_BrightnessTimer = nullptr;
     void initBrightnessNodeInfo(QString &brightnessNode);
     QString getBrightnessNodeFileContent(const QString &strNodePath, const QString &strNodeFile);
-    bool isSupportAdjustBrightness();
+    bool isBrightnessAdjustable();
 public:
     bool canSetBrightness();
     int getMaxBrightness();

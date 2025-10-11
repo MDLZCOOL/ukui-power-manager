@@ -114,6 +114,7 @@ private:
     QLabel *mCloseLidLabel;
     QLabel *mHostLightLabel;
     QLabel *mResourceLabel;
+    QLabel *m_remainingTimeLabel = nullptr;
     QLabel *mPowerLabel;
     QLabel *mBatteryLabel;
     QLabel *mDarkenLabel;
@@ -137,6 +138,7 @@ private:
     QFrame *mCloseLidFrame;
     QFrame *mHostLightFrame;
     QFrame *mResourceFrame;
+    QFrame *m_remainingTimeFrame = nullptr;
     QFrame *mPowerFrame;
     QFrame *mBatteryFrame;
     QFrame *mDarkenFrame;
@@ -174,6 +176,7 @@ private:
 
     KSwitchButton *mSleepPwdBtn;
     KSwitchButton *mResourceSButton;
+    KSwitchButton *m_remainingTimeSwitch = nullptr;
     KSwitchButton *mWakenPwdBtn;
     KSwitchButton *mHostLightSButton;
     KSwitchButton *mLowSaveBtn;

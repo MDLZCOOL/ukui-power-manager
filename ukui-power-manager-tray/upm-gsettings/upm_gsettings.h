@@ -47,7 +47,10 @@
 #define CONTROL_CENTER_SETTINGS                "org.ukui.control-center.personalise"
 
 #define GSETTINGS_KEY_TRANSPARENCY_KEY         "transparency"
-
+//dbus配置
+#define UPOWER_SERVICE                         "org.ukui.upower"
+#define UPOWER_DISPLAY_PATH                    "/upower/BatteryInfo"
+#define UPOWER_DISPLAY_INTERFACE               "org.ukui.upower.battery"
 
 class UpmGsettings : public QObject
 {

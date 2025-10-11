@@ -151,11 +151,13 @@
     </message>
     <message>
         <location filename="../power.cpp" line="820"/>
+        <location filename="../power.cpp" line="706"/>
         <source>Require password when suspend</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../power.cpp" line="819"/>
+        <location filename="../power.cpp" line="705"/>
         <source>Require password when suspend/hibernate</source>
         <translation type="unfinished"></translation>
         <extra-contents_path>/Power/Require password when suspend/hibernate</extra-contents_path>
@@ -192,18 +194,22 @@
     </message>
     <message>
         <location filename="../power.cpp" line="821"/>
+        <location filename="../power.cpp" line="707"/>
         <source>Require password when hibernate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../power.cpp" line="830"/>
         <location filename="../power.cpp" line="831"/>
+        <location filename="../power.cpp" line="716"/>
+        <location filename="../power.cpp" line="717"/>
         <source>Password required when waking up the screen</source>
         <translation>ئېكراننى ئويغىتىشتا زۆرۈر بولغان پارول</translation>
         <extra-contents_path>/Power/Password required when waking up the screen</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="835"/>
+        <location filename="../power.cpp" line="721"/>
         <source>Press the power button</source>
         <translation>توك كۇنۇپكىسىنى بېسىش</translation>
         <extra-contents_path>/Power/Press the power button</extra-contents_path>
@@ -211,6 +217,8 @@
     <message>
         <location filename="../power.cpp" line="840"/>
         <location filename="../power.cpp" line="841"/>
+        <location filename="../power.cpp" line="726"/>
+        <location filename="../power.cpp" line="727"/>
         <source>Time to close display</source>
         <translation>كۆرسىتىشنى تاقاش ۋاقتى</translation>
         <extra-contents_path>/Power/Time to close display</extra-contents_path>
@@ -218,6 +226,8 @@
     <message>
         <location filename="../power.cpp" line="845"/>
         <location filename="../power.cpp" line="846"/>
+        <location filename="../power.cpp" line="731"/>
+        <location filename="../power.cpp" line="732"/>
         <source>Time to sleep</source>
         <translation>ئۇخلاش ۋاقتى</translation>
         <extra-contents_path>/Power/Time to sleep</extra-contents_path>
@@ -225,6 +235,15 @@
     <message>
         <location filename="../power.cpp" line="850"/>
         <location filename="../power.cpp" line="851"/>
+        <location filename="../power.cpp" line="736"/>
+        <location filename="../power.cpp" line="737"/>
+        <source>After this period, the system will transition from sleep to hibernation.</source>
+        <translation>بۇ ۋاقىتتىن كېيىن سىستېما ئۇيقۇ ھالىتىدىن ئۇيقۇغا ئۆتىدۇ.</translation>
+        <extra-contents_path>/Power/Time to hibernate</extra-contents_path>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="741"/>
+        <location filename="../power.cpp" line="742"/>
         <source>Notebook cover</source>
         <translation>خاتىرە كومپىيۇتېر مۇقاۋىسى</translation>
         <extra-contents_path>/Power/Notebook cover</extra-contents_path>
@@ -232,6 +251,8 @@
     <message>
         <location filename="../power.cpp" line="855"/>
         <location filename="../power.cpp" line="856"/>
+        <location filename="../power.cpp" line="746"/>
+        <location filename="../power.cpp" line="747"/>
         <source>Host light strip</source>
         <translation type="unfinished"></translation>
         <extra-contents_path>/Power/Host light strip</extra-contents_path>
@@ -239,6 +260,8 @@
     <message>
         <location filename="../power.cpp" line="860"/>
         <location filename="../power.cpp" line="861"/>
+        <location filename="../power.cpp" line="751"/>
+        <location filename="../power.cpp" line="752"/>
         <source>Dynamic resource scheduling</source>
         <translation type="unfinished"></translation>
         <extra-contents_path>/Power/Dynamic resource scheduling</extra-contents_path>
@@ -246,6 +269,14 @@
     <message>
         <location filename="../power.cpp" line="865"/>
         <location filename="../power.cpp" line="866"/>
+        <location filename="../power.cpp" line="755"/>
+        <location filename="../power.cpp" line="756"/>
+        <source>Display remaining charging and discharging time</source>
+        <translation>قالدۇق زەرەتلەش ۋە توك چىقىرىش ۋاقتىنى كۆرسىتىش</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="760"/>
+        <location filename="../power.cpp" line="761"/>
         <source>Using power</source>
         <translation>توك ئىشلىتىش</translation>
         <extra-contents_path>/Power/Using power</extra-contents_path>
@@ -253,6 +284,8 @@
     <message>
         <location filename="../power.cpp" line="870"/>
         <location filename="../power.cpp" line="871"/>
+        <location filename="../power.cpp" line="765"/>
+        <location filename="../power.cpp" line="766"/>
         <source>Using battery</source>
         <translation>باتارېيە ئىشلىتىش</translation>
         <extra-contents_path>/Power/Using battery</extra-contents_path>
@@ -260,59 +293,76 @@
     <message>
         <location filename="../power.cpp" line="874"/>
         <location filename="../power.cpp" line="875"/>
+        <location filename="../power.cpp" line="769"/>
+        <location filename="../power.cpp" line="770"/>
         <source> Time to darken</source>
         <translation> قاراڭغۇلۇققا پاتىدىغان ۋاقىت</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="878"/>
         <location filename="../power.cpp" line="879"/>
+        <location filename="../power.cpp" line="773"/>
+        <location filename="../power.cpp" line="774"/>
         <source>Battery level is lower than</source>
         <translation>باتارېيە دەرىجىسى ئۇنىڭدىن تۆۋەن</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="882"/>
+        <location filename="../power.cpp" line="777"/>
         <source>Run</source>
         <translation>يۈگۈرۈش</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="885"/>
         <location filename="../power.cpp" line="886"/>
+        <location filename="../power.cpp" line="780"/>
+        <location filename="../power.cpp" line="781"/>
         <source>Low battery notification</source>
         <translation>باتارېيە مىقدارى تۆۋەن بولۇش ئۇقتۇرۇشى</translation>
         <extra-contents_path>/Power/Low battery notification</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="890"/>
+        <location filename="../power.cpp" line="785"/>
         <source>Automatically run saving mode when low battery</source>
         <translation>باتارېيە ئاز بولغاندا تېجەش ھالىتىنى ئاپتوماتىك ئىجرا قىلىش</translation>
         <extra-contents_path>/Power/&quot;Automatically run saving mode when low battery</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="891"/>
+        <location filename="../power.cpp" line="786"/>
         <source>Automatically run saving mode when the low battery</source>
         <translation>باتارىيە تۆۋەن بولغاندا تىجەش ھالىتىنى ئاپتوماتىك ئىجرا قىلىش</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="894"/>
         <location filename="../power.cpp" line="895"/>
+        <location filename="../power.cpp" line="789"/>
+        <location filename="../power.cpp" line="790"/>
         <source>Automatically run saving mode when using battery</source>
         <translation>باتارىيە ئىشلەتكەندە تېجەش ھالىتىنى ئاپتوماتىك ئىجرا قىلىش</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="898"/>
         <location filename="../power.cpp" line="899"/>
+        <location filename="../power.cpp" line="793"/>
+        <location filename="../power.cpp" line="794"/>
         <source>Display remaining charging time and usage time</source>
         <translation>ئېشىپ قالغان توك قاچىلاش ۋاقتى ۋە ئىشلىتىش ۋاقتىنى كۆرسىتىش</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="954"/>
         <location filename="../power.cpp" line="1003"/>
+        <location filename="../power.cpp" line="849"/>
+        <location filename="../power.cpp" line="908"/>
         <source>Nothing</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../power.cpp" line="954"/>
         <location filename="../power.cpp" line="1003"/>
+        <location filename="../power.cpp" line="849"/>
+        <location filename="../power.cpp" line="908"/>
         <source>Blank</source>
         <translation type="unfinished"></translation>
     </message>
@@ -320,6 +370,9 @@
         <location filename="../power.cpp" line="954"/>
         <location filename="../power.cpp" line="964"/>
         <location filename="../power.cpp" line="1003"/>
+        <location filename="../power.cpp" line="849"/>
+        <location filename="../power.cpp" line="859"/>
+        <location filename="../power.cpp" line="908"/>
         <source>Shutdown</source>
         <translation type="unfinished">关机</translation>
     </message>
@@ -327,6 +380,9 @@
         <location filename="../power.cpp" line="954"/>
         <location filename="../power.cpp" line="964"/>
         <location filename="../power.cpp" line="1003"/>
+        <location filename="../power.cpp" line="849"/>
+        <location filename="../power.cpp" line="859"/>
+        <location filename="../power.cpp" line="908"/>
         <source>Suspend</source>
         <translation type="unfinished"></translation>
     </message>
@@ -334,11 +390,15 @@
         <location filename="../power.cpp" line="954"/>
         <location filename="../power.cpp" line="964"/>
         <location filename="../power.cpp" line="1003"/>
+        <location filename="../power.cpp" line="849"/>
+        <location filename="../power.cpp" line="859"/>
+        <location filename="../power.cpp" line="908"/>
         <source>Hibernate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../power.cpp" line="964"/>
+        <location filename="../power.cpp" line="859"/>
         <source>Interactive</source>
         <translation type="unfinished"></translation>
     </message>
@@ -350,12 +410,14 @@
     </message>
     <message>
         <location filename="../power.cpp" line="392"/>
+        <location filename="../power.cpp" line="433"/>
         <source>Select Powerplan</source>
         <translation>Powerplan تاللاش</translation>
         <extra-contents_path>/Power/Select Powerplan</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="451"/>
+        <location filename="../power.cpp" line="492"/>
         <source>Battery saving plan</source>
         <translation>باتارېيە تېجەش پىلانى</translation>
         <extra-contents_path>/Power/Battery saving plan</extra-contents_path>
@@ -382,24 +444,41 @@
     </message>
     <message>
         <location filename="../power.cpp" line="971"/>
+        <location filename="../power.cpp" line="866"/>
         <source>5min</source>
         <translation>5min</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="992"/>
         <location filename="../power.cpp" line="997"/>
+        <location filename="../power.cpp" line="887"/>
+        <source>4h</source>
+        <translation>4ھ</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="887"/>
+        <source>5h</source>
+        <translation>5ھ</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="897"/>
+        <location filename="../power.cpp" line="902"/>
         <source>Balance</source>
         <translation type="unfinished">声道平衡</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="992"/>
         <location filename="../power.cpp" line="997"/>
+        <location filename="../power.cpp" line="897"/>
+        <location filename="../power.cpp" line="902"/>
         <source>Energy Efficiency</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../power.cpp" line="992"/>
         <location filename="../power.cpp" line="997"/>
+        <location filename="../power.cpp" line="897"/>
+        <location filename="../power.cpp" line="902"/>
         <source>Performance</source>
         <translation type="unfinished">ئويۇن قويۇش</translation>
     </message>
@@ -418,36 +497,52 @@
     <message>
         <location filename="../power.cpp" line="971"/>
         <location filename="../power.cpp" line="982"/>
+        <location filename="../power.cpp" line="866"/>
+        <location filename="../power.cpp" line="877"/>
         <source>15min</source>
         <translation>15min</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="971"/>
         <location filename="../power.cpp" line="982"/>
+        <location filename="../power.cpp" line="866"/>
+        <location filename="../power.cpp" line="877"/>
+        <location filename="../power.cpp" line="887"/>
         <source>30min</source>
         <translation>30min</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="971"/>
         <location filename="../power.cpp" line="982"/>
+        <location filename="../power.cpp" line="866"/>
+        <location filename="../power.cpp" line="877"/>
+        <location filename="../power.cpp" line="887"/>
         <source>1h</source>
         <translation>1ھ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="971"/>
         <location filename="../power.cpp" line="982"/>
+        <location filename="../power.cpp" line="866"/>
+        <location filename="../power.cpp" line="877"/>
+        <location filename="../power.cpp" line="887"/>
         <source>2h</source>
         <translation>2ھ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="971"/>
         <location filename="../power.cpp" line="982"/>
+        <location filename="../power.cpp" line="866"/>
+        <location filename="../power.cpp" line="877"/>
         <source>10min</source>
         <translation>10min</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="971"/>
         <location filename="../power.cpp" line="982"/>
+        <location filename="../power.cpp" line="866"/>
+        <location filename="../power.cpp" line="877"/>
+        <location filename="../power.cpp" line="887"/>
         <source>Never</source>
         <translation type="unfinished">مەڭگۈ</translation>
     </message>
@@ -457,6 +552,8 @@
     </message>
     <message>
         <location filename="../power.cpp" line="982"/>
+        <location filename="../power.cpp" line="877"/>
+        <location filename="../power.cpp" line="887"/>
         <source>3h</source>
         <translation>3ھ</translation>
     </message>
@@ -470,6 +567,7 @@
     </message>
     <message>
         <location filename="../power.cpp" line="971"/>
+        <location filename="../power.cpp" line="866"/>
         <source>1min</source>
         <translation>1min</translation>
     </message>

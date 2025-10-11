@@ -61,6 +61,8 @@ LIBS += -lukui-log4qt
 CONFIG += c++11 no_keywords link_pkgconfig
 PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets  kysdk-waylandhelper kysdk-ukuiwindowhelper
 
+INCLUDEPATH += $$PWD/../shared/include
+
 SOURCES += \
     divider.cpp \
     main.cpp \

@@ -10,6 +10,8 @@ PKGCONFIG += gsettings-qt kysdk-soundeffects kysdk-sysinfo
 
 LIBS += -lukui-log4qt
 
+INCLUDEPATH += $$PWD/../shared/include
+
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings
 # depend on your compiler). Please consult the documentation of the

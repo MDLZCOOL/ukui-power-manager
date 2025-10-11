@@ -177,7 +177,7 @@ QString UpmUpowerDBus::getBatteryIconName(int index)
         if(m_linePowerDBusVector.size() > 0) {
             if(true == getAcOnlineState()) {
                 qDebug() << "Laptop with no battery detected, showing special battery icon";
-                return "battery-missing-symbolic";
+                return "battery-error-charging-symbolic";
             }
         }
     }
@@ -187,11 +187,10 @@ QString UpmUpowerDBus::getBatteryIconName(int index)
     }
 
     double percentage = m_batteryDBusVector.at(index)->getBatteryPercentage();
-
     if (true == getAcOnlineState()) {
-        m_batteryIconName = QString("battery-level-%1-charging-symbolic").arg((int)percentage / 10 * 10);
+        m_batteryIconName = QString("battery-level-%1-charging-symbolic").arg(qRound(percentage / 10.0) * 10);
     } else {
-        m_batteryIconName = QString("battery-level-%1-symbolic").arg((int)percentage / 10 * 10);
+        m_batteryIconName = QString("battery-level-%1-symbolic").arg(qRound(percentage / 10.0) * 10);
     }
 
     return m_batteryIconName;

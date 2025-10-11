@@ -358,7 +358,28 @@ void Power::initUI(QWidget *widget)
 
     mResourceLayout->addLayout(mLabelLayout);
     mResourceLayout->addWidget(mResourceSButton);
+
+    // 添加"显示剩余时间"设置框架
+    m_remainingTimeFrame = new QFrame(widget);
+    m_remainingTimeFrame->setMinimumSize(QSize(550, 80));
+    m_remainingTimeFrame->setMaximumSize(QSize(16777215, 16777215));
+    m_remainingTimeFrame->setFrameShape(QFrame::Box);
+
+    QHBoxLayout *remainingTimeLayout = new QHBoxLayout(m_remainingTimeFrame);
+    remainingTimeLayout->setContentsMargins(16, 0, 16, 0);
+
+    m_remainingTimeLabel = new QLabel(m_remainingTimeFrame);
+    m_remainingTimeLabel->setFixedWidth(550);
+
+    m_remainingTimeSwitch = new KSwitchButton(m_remainingTimeFrame);
+    m_remainingTimeSwitch->setFixedSize(49, 24); 
+
+    remainingTimeLayout->addWidget(m_remainingTimeLabel);
+    remainingTimeLayout->addStretch();
+    remainingTimeLayout->addWidget(m_remainingTimeSwitch);
+
     mverticalLayout->addWidget(Powerwidget);
+    mverticalLayout->addWidget(m_remainingTimeFrame);
 
     // 主机灯带设置布局
     mHostLightFrame = new QFrame(widget);
@@ -705,6 +726,10 @@ void Power::retranslateUi()
         mResourceLabel->setToolTip(tr("Dynamic resource scheduling"));
     }
 
+    if (QLabelSetText(m_remainingTimeLabel, tr("Display remaining charging and discharging time"))) {
+        m_remainingTimeLabel->setToolTip(tr("Display remaining charging and discharging time"));
+    }
+
     //~ contents_path /Power/Using power
     if (QLabelSetText(mPowerLabel, tr("Using power"))) {
         mPowerLabel->setToolTip(tr("Using power"));
@@ -876,6 +901,13 @@ void Power::setupConnect()
             screensettings->set(CLOSE_ACTIVATION_ENABLED,checked);
         });
     }
+
+    // 连接剩余时间显示开关信号
+    connect(m_remainingTimeSwitch, &KSwitchButton::stateChanged, this, [=](bool checked) {
+        UkccCommon::buriedSettings(name(), "Display remaining time", QString("settings"), checked ? "true" : "false");
+        settings->set(DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE, checked);
+        qDebug() << "Display remaining time feature is now" << (checked ? "enabled" : "disabled");
+    });
 
     connect(mPowerKeyComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
         UkccCommon::buriedSettings(name(), "execute when pressing the power key", QString("select"), mPowerKeyComboBox->itemData(index).toString());
@@ -1069,6 +1101,12 @@ void Power::initCustomPlanStatus()
         mResourceSButton->blockSignals(true);
         mResourceSButton->setChecked(mProcManagerSettings->get(RESOURCE_LIMIT_ENABLED).toBool());
         mResourceSButton->blockSignals(false);
+    }
+
+    if (settings->keys().contains(DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE)) {
+        m_remainingTimeSwitch->blockSignals(true);
+        m_remainingTimeSwitch->setChecked(settings->get(DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE).toBool());
+        m_remainingTimeSwitch->blockSignals(false);
     }
 
     if (mKeys.contains("powerPolicyAc") && mKeys.contains("powerPolicyBattery")) {
