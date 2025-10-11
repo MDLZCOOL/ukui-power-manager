@@ -1,3 +1,12 @@
+ukui-power-manager (4.21.0.0-ok1.0k1.2) v11-2603-preview; urgency=medium
+
+  * BUG: #424705 【快捷菜单】快捷菜单亮度条与控制面板和快捷键的亮度调节不一致
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- zhaowei01 <zhaowei01@kylinos.cn>  Sat, 11 Oct 2025 18:00:40 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k1.1) v11-2603-preview; urgency=medium
 
   * BUG:   #391563 【HWE】【冒烟3级】【需求19549】【硬件】【电源管理】低电量未自动降低屏幕亮度
