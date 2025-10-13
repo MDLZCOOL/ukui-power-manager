@@ -43,6 +43,7 @@ private:
     void initBrightnessNodeInfo(QString &brightnessNode);
     QString getBrightnessNodeFileContent(const QString &strNodePath, const QString &strNodeFile);
     bool isBrightnessAdjustable();
+    void initBrightnessEnhancementCapability();
 public:
     bool canSetBrightness();
     int getMaxBrightness();
