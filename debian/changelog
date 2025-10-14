@@ -1,3 +1,12 @@
+ukui-power-manager (4.21.0.0-ok1.0k2.0) v11-2603-preview; urgency=medium
+
+  * BUG:无
+  * 需求号：#56337 精细化电源管理配置选项，AC、DC状态下熄屏和睡眠差异化配置
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Tue, 14 Oct 2025 09:40:17 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k1.2) v11-2603-preview; urgency=medium
 
   * BUG: #424705 【快捷菜单】快捷菜单亮度条与控制面板和快捷键的亮度调节不一致
