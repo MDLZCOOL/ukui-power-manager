@@ -72,6 +72,7 @@ public:
     void initCustomPlanStatus();
     void isLidPresent();
     bool isHibernateSupply();
+    bool isSuspend2HibernateSupply();
     bool isSuspendSupply();
     bool isExitBattery();
     bool QLabelSetText(QLabel *label, QString string);
@@ -116,6 +117,10 @@ private:
     LightLabel *m_batteryCloseDisplayHintLabel = nullptr;
     QLabel *m_acSleepLabel = nullptr;
     QLabel *m_batterySleepLabel = nullptr;
+
+    QLabel *m_acHibernateLabel = nullptr;
+    QLabel *m_batteryHibernateLabel = nullptr;
+
     QLabel *mCloseLidLabel;
     QLabel *mHostLightLabel;
     QLabel *mResourceLabel;
@@ -143,6 +148,8 @@ private:
     QFrame *m_batteryCloseDisplayFrame = nullptr;
     QFrame *m_acSleepFrame = nullptr;
     QFrame *m_batterySleepFrame = nullptr;
+    QFrame *m_acHibernateFrame = nullptr;
+    QFrame *m_batteryHibernateFrame = nullptr;
     QFrame *mCloseLidFrame;
     QFrame *mHostLightFrame;
     QFrame *mResourceFrame;
@@ -167,6 +174,10 @@ private:
     QFrame *line_3;
     QFrame *m_acCloseDisplayLine;
     QFrame *m_acSleepLine;
+
+    QFrame *m_acLineHibernate = nullptr;
+    QFrame *m_batteryLineHibernate = nullptr;
+
     QFrame *line_6;
     QFrame *line_7;
     QFrame *line_8;
@@ -184,6 +195,8 @@ private:
     QComboBox *m_batteryCloseDisplayComboBox = nullptr;
     QComboBox *m_acSleepComboBox = nullptr;
     QComboBox *m_batterySleepComboBox = nullptr;
+    QComboBox *m_acHibernateComboBox = nullptr;
+    QComboBox *m_batteryHibernateComboBox = nullptr;
     QComboBox *mCloseLidComboBox;
     QComboBox *m_acPowerComboBox = nullptr;
     QComboBox *m_batteryPowerComboBox = nullptr;
@@ -212,6 +225,9 @@ private:
     QStringList sleepStringList_battery;
     QStringList closeStringList;
     QStringList closeStringList_battery;
+    QStringList acHibernateStringList;
+    QStringList batteryHibernateStringList;
+    
     QStringList closeLidStringList;
     QStringList PowerplanStringList;
     QStringList BatteryplanStringList;
@@ -233,6 +249,7 @@ private:
     bool m_isExistHibernate; // 休眠
     bool m_isExistSuspend;   // 睡眠
     bool mHasBat;
+    bool m_isExistS2H;
 private slots:
     void setVisibleBySecurity();
     void setEnableBySecurity();

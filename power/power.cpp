@@ -567,7 +567,26 @@ void Power::initInterface()
 
         isSuspendSupply();
         isHibernateSupply();
+        isSuspend2HibernateSupply();
     }
+}
+
+bool Power::isSuspend2HibernateSupply()
+{
+    if (!mHibernateInterface || !mHibernateInterface->isValid()) {
+        qWarning() << "login1 interface invalid for CanSuspendThenHibernate";
+        m_isExistS2H = false;
+        return m_isExistS2H;
+    }
+    QDBusReply<QString> reply = mHibernateInterface->call("CanSuspend2Hibernate");
+    if (!reply.isValid()) {
+        qWarning() << "CanSuspend2Hibernate call failed:" << QDBusConnection::systemBus().lastError();
+        m_isExistS2H = false;
+        return m_isExistS2H;
+    }
+    const QString v = reply.value();
+    m_isExistS2H = (v == "yes");
+    return m_isExistS2H;
 }
 
 void Power::retranslateUi()
@@ -609,12 +628,21 @@ void Power::retranslateUi()
         //~ contents_path /Power/Using battery
         if (QLabelSetText(m_batteryPowerLabel, tr("Power plan"))) {
             m_batteryPowerLabel->setToolTip(tr("Power plan"));
-    }
+        }
+        //~ contents_path /Power/Time to hibernate
+        if (QLabelSetText(m_batteryHibernateLabel, tr("After this period, the system will transition from sleep to hibernation."))) {
+            m_batteryHibernateLabel->setToolTip(tr("After this period, the system will transition from sleep to hibernation."));
+        }
     }
 
     //~ contents_path /Power/Time to sleep
     if (QLabelSetText(m_acSleepLabel, tr("Time to sleep"))) {
         m_acSleepLabel->setToolTip(tr("Time to sleep"));
+    }
+
+    //~ contents_path /Power/Time to hibernate
+    if (QLabelSetText(m_acHibernateLabel, tr("After this period, the system will transition from sleep to hibernation."))) {
+        m_acHibernateLabel->setToolTip(tr("After this period, the system will transition from sleep to hibernation."));
     }
 
     //~ contents_path /Power/Notebook cover
@@ -768,6 +796,16 @@ void Power::setupComponent()
     m_acSleepComboBox->insertItem(5, sleepStringList.at(5), QVariant::fromValue(180));
     m_acSleepComboBox->insertItem(6, sleepStringList.at(6), QVariant::fromValue(0));
 
+    //休眠
+    acHibernateStringList << tr("30min") << tr("1h") << tr("2h") << tr("3h") << tr("4h") << tr("5h")<< tr("Never");
+    m_acHibernateComboBox->insertItem(0, acHibernateStringList.at(0), QVariant::fromValue(30));
+    m_acHibernateComboBox->insertItem(1, acHibernateStringList.at(1), QVariant::fromValue(60));
+    m_acHibernateComboBox->insertItem(2, acHibernateStringList.at(2), QVariant::fromValue(120));
+    m_acHibernateComboBox->insertItem(3, acHibernateStringList.at(3), QVariant::fromValue(180));
+    m_acHibernateComboBox->insertItem(4, acHibernateStringList.at(4), QVariant::fromValue(240));
+    m_acHibernateComboBox->insertItem(5, acHibernateStringList.at(5), QVariant::fromValue(300));
+    m_acHibernateComboBox->insertItem(6, acHibernateStringList.at(6), QVariant::fromValue(0));
+
     if (mHasBat) {
         //睡眠
         sleepStringList_battery << tr("10min") << tr("15min") << tr("30min") << tr("1h") << tr("2h") << tr("3h") << tr("Never");
@@ -778,6 +816,15 @@ void Power::setupComponent()
         m_batterySleepComboBox->insertItem(4, sleepStringList.at(4), QVariant::fromValue(120));
         m_batterySleepComboBox->insertItem(5, sleepStringList.at(5), QVariant::fromValue(180));
         m_batterySleepComboBox->insertItem(6, sleepStringList.at(6), QVariant::fromValue(0));
+         //休眠
+        batteryHibernateStringList << tr("30min") << tr("1h") << tr("2h") << tr("3h") << tr("4h") << tr("5h")<< tr("Never");
+        m_batteryHibernateComboBox->insertItem(0, batteryHibernateStringList.at(0), QVariant::fromValue(30));
+        m_batteryHibernateComboBox->insertItem(1, batteryHibernateStringList.at(1), QVariant::fromValue(60));
+        m_batteryHibernateComboBox->insertItem(2, batteryHibernateStringList.at(2), QVariant::fromValue(120));
+        m_batteryHibernateComboBox->insertItem(3, batteryHibernateStringList.at(3), QVariant::fromValue(180));
+        m_batteryHibernateComboBox->insertItem(4, batteryHibernateStringList.at(4), QVariant::fromValue(240));
+        m_batteryHibernateComboBox->insertItem(5, batteryHibernateStringList.at(5), QVariant::fromValue(300));
+        m_batteryHibernateComboBox->insertItem(6, batteryHibernateStringList.at(6), QVariant::fromValue(0));
     }
 
     //电源计划
@@ -876,6 +923,12 @@ void Power::setupConnect()
             }
             setHintLable();
         });
+
+        connect(m_batteryHibernateComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() {
+            int value = m_batteryHibernateComboBox->currentData(Qt::UserRole).toInt();
+            int seconds = (value == 0) ? -1 : value * 60;
+            qDebug()<<"hibernate-computer-battery : " << settings->trySet(HIBERNATE_COMPUTER_BATT_KEY, seconds);
+         });
     }
 
 
@@ -891,6 +944,12 @@ void Power::setupConnect()
         }
         setHintLable();
     });
+
+    connect(m_acHibernateComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() {
+        int value = m_acHibernateComboBox->currentData(Qt::UserRole).toInt();
+        int seconds = (value == 0) ? -1 : value * 60;
+        qDebug()<<"hibernate-computer-ac : " << settings->trySet(HIBERNATE_COMPUTER_AC_KEY, seconds);
+     });
 
     connect(mCloseLidComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
         UkccCommon::buriedSettings(name(), "execute when the notebook is closed", QString("select"), mCloseLidComboBox->currentData().toString());
@@ -994,10 +1053,12 @@ void Power::initCustomPlanStatus()
     mPowerKeyComboBox->blockSignals(true);
     m_acCloseDisplayComboBox->blockSignals(true);
     m_acSleepComboBox->blockSignals(true);
+    m_acHibernateComboBox->blockSignals(true);
     mCloseLidComboBox->blockSignals(true);
     m_acPowerComboBox->blockSignals(true);
     if (mHasBat) {
         m_batteryPowerComboBox->blockSignals(true);
+        m_batteryHibernateComboBox->blockSignals(true);
     }
     m_lowpowerComboBox1->blockSignals(true);
     mLowpowerComboBox2->blockSignals(true);
@@ -1020,6 +1081,12 @@ void Power::initCustomPlanStatus()
         m_acCloseDisplayComboBox->setCurrentIndex(m_acCloseDisplayComboBox->findData(settings->get(SLEEP_DISPLAY_AC_KEY).toInt() / FIXES));;
     }
 
+    if (settings->get(HIBERNATE_COMPUTER_AC_KEY).toInt() == -1) {
+        m_acHibernateComboBox->setCurrentIndex(m_acHibernateComboBox->findData(0));
+    } else {
+        m_acHibernateComboBox->setCurrentIndex(m_acHibernateComboBox->findData(settings->get(HIBERNATE_COMPUTER_AC_KEY).toInt() / FIXES));
+    }
+
     if(mHasBat) {
         if (settings->get(SLEEP_COMPUTER_BATT_KEY).toInt() == -1) {
             m_batterySleepComboBox->setCurrentIndex(m_batterySleepComboBox->findData(0));
@@ -1031,6 +1098,12 @@ void Power::initCustomPlanStatus()
             m_batteryCloseDisplayComboBox->setCurrentIndex(m_batteryCloseDisplayComboBox->findData(0));
         } else {
             m_batteryCloseDisplayComboBox->setCurrentIndex(m_batteryCloseDisplayComboBox->findData(settings->get(SLEEP_DISPLAY_BATT_KEY).toInt() / FIXES));
+        }
+
+        if (settings->get(HIBERNATE_COMPUTER_BATT_KEY).toInt() == -1) {
+            m_batteryHibernateComboBox->setCurrentIndex(m_batteryHibernateComboBox->findData(0));
+        } else {
+            m_batteryHibernateComboBox->setCurrentIndex(m_batteryHibernateComboBox->findData(settings->get(HIBERNATE_COMPUTER_BATT_KEY).toInt() / FIXES));
         }
     }
 
@@ -1103,10 +1176,12 @@ void Power::initCustomPlanStatus()
     mPowerKeyComboBox->blockSignals(false);
     m_acCloseDisplayComboBox->blockSignals(false);
     m_acSleepComboBox->blockSignals(false);
+    m_acHibernateComboBox->blockSignals(false);
     mCloseLidComboBox->blockSignals(false);
     m_acPowerComboBox->blockSignals(false);
     if (mHasBat) {
         m_batteryPowerComboBox->blockSignals(false);
+        m_batteryHibernateComboBox->blockSignals(false);
     }
     m_lowpowerComboBox1->blockSignals(false);
     mLowpowerComboBox2->blockSignals(false);
@@ -1271,6 +1346,15 @@ void Power::hideComponent()
 {
     m_acCloseDisplayLine->setVisible(m_isExistSuspend);
     m_acSleepFrame->setVisible(m_isExistSuspend);
+
+    // S2H 相关仅由 CanSuspendThenHibernate 决定
+    m_acHibernateFrame->setVisible(m_isExistS2H);
+    m_acLineHibernate->setVisible(m_isExistS2H);
+
+    if (mHasBat) {
+        m_batteryHibernateFrame->setVisible(m_isExistS2H);
+        m_batteryLineHibernate->setVisible(m_isExistS2H);
+    }
 }
 
 void Power::hideComponentByConf2()
@@ -1387,6 +1471,28 @@ QFrame* Power::createAcSectionWidget(QWidget *parent)
     m_acSleepLine = setLine(m_acPowerSettingsFrame);
     m_acPowerSettingsLayout->addWidget(m_acSleepLine);
 
+    //S32S4
+    m_acHibernateFrame = new QFrame(m_acPowerSettingsFrame);
+    setFrame_Noframe(m_acHibernateFrame);
+
+    QHBoxLayout *m_acHibernateLayout = new QHBoxLayout(m_acHibernateFrame);
+    m_acHibernateLayout->setContentsMargins(16, 0, 16, 0);
+
+    m_acHibernateLabel = new QLabel(m_acHibernateFrame);
+    m_acHibernateLabel->setFixedSize(550,59);
+
+    m_acHibernateComboBox = new QComboBox(m_acHibernateFrame);
+    m_acHibernateComboBox->setObjectName("hibernate");
+    m_acHibernateComboBox->setMinimumWidth(200);
+
+    m_acHibernateLayout->addWidget(m_acHibernateLabel);
+    m_acHibernateLayout->addWidget(m_acHibernateComboBox);
+
+    m_acPowerSettingsLayout->addWidget(m_acHibernateFrame);
+
+    m_acLineHibernate = setLine(m_acPowerSettingsFrame);
+    m_acPowerSettingsLayout->addWidget(m_acLineHibernate);
+
     // 电源计划
     m_acPowerFrame = new QFrame(m_acPowerSettingsFrame);
     setFrame_Noframe(m_acPowerFrame);
@@ -1405,7 +1511,6 @@ QFrame* Power::createAcSectionWidget(QWidget *parent)
     acPowerLayout->addWidget(m_acPowerComboBox);
 
     m_acPowerSettingsLayout->addWidget(m_acPowerFrame);
-
     return m_acPowerSettingsFrame;
 }
 
@@ -1456,6 +1561,28 @@ QFrame* Power::createBatterySectionWidget(QWidget *parent)
     m_batteryPowerSettingsLayout->addWidget(m_batteryCloseDisplayFrame);
     m_batteryCloseDisplayLine = setLine(m_batteryPowerSettingsFrame);
     m_batteryPowerSettingsLayout->addWidget(m_batteryCloseDisplayLine);
+
+    //S32S4
+    m_batteryHibernateFrame = new QFrame(m_batteryPowerSettingsFrame);
+    setFrame_Noframe(m_batteryHibernateFrame);
+
+    QHBoxLayout *m_batteryHibernateLayout = new QHBoxLayout(m_batteryHibernateFrame);
+    m_batteryHibernateLayout->setContentsMargins(16, 0, 16, 0);
+
+    m_batteryHibernateLabel = new QLabel(m_batteryHibernateFrame);
+    m_batteryHibernateLabel->setFixedSize(550,59);
+
+    m_batteryHibernateComboBox = new QComboBox(m_batteryHibernateFrame);
+    m_batteryHibernateComboBox->setObjectName("hibernate");
+    m_batteryHibernateComboBox->setMinimumWidth(200);
+
+    m_batteryHibernateLayout->addWidget(m_batteryHibernateLabel);
+    m_batteryHibernateLayout->addWidget(m_batteryHibernateComboBox);
+
+    m_batteryPowerSettingsLayout->addWidget(m_batteryHibernateFrame);
+
+    m_batteryLineHibernate = setLine(m_batteryPowerSettingsFrame);
+    m_batteryPowerSettingsLayout->addWidget(m_batteryLineHibernate);
 
     // 睡眠
     m_batterySleepFrame = new QFrame(m_batteryPowerSettingsFrame);

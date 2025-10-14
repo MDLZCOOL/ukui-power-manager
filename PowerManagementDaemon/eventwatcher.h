@@ -190,6 +190,8 @@ private:
      */
     void syncToGlobalConfig();
 
+    void setSuspend2HibernateTime(int seconds);
+
 public Q_SLOTS:
     void handleMiniBrightness();
 private Q_SLOTS:

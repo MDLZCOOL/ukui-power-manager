@@ -392,6 +392,12 @@ void EventWatcher::onInitTimerOut()
 
     qDebug() << "init EventWatcher";
 
+    if (m_powerManagerGsettings->keys().contains(HIBERNATE_COMPUTER_AC_KEY)) {
+        int hibernateTimeSeconds = m_powerManagerGsettings->get(HIBERNATE_COMPUTER_AC_KEY).toInt();
+        setSuspend2HibernateTime(hibernateTimeSeconds);
+        qDebug() << "Set initial Suspend2HibernateTime to" << hibernateTimeSeconds << "seconds";
+    }
+
     if (-1.0 == m_powerManagerGsettings->get(BRIGHTNESS_AC).toDouble()) {
         if (mDynamicBrightness > 0 && mUserBrightness > mReserveBrightness) {
             if ((100 * mUserBrightness / (mReserveBrightness + mDynamicBrightness)) > 20) {
@@ -433,8 +439,12 @@ void EventWatcher::onInitTimerOut()
                 qWarning() << "now brightness over 100% reset 100%";
                 m_powerManagerGsettings->set(BRIGHTNESS_AC, 100);//由connect信号处理亮度百分比变化
             }
+            if (key == HIBERNATE_COMPUTER_AC_KEY) {
+                int hibernateTimeSeconds = m_powerManagerGsettings->get(HIBERNATE_COMPUTER_AC_KEY).toInt();
+                setSuspend2HibernateTime(hibernateTimeSeconds);
+                qDebug() << "Set Suspend2HibernateTime to" << hibernateTimeSeconds << "seconds";
+            }
         }
-
         m_globalConfig->writeGlobalParam(key, m_powerManagerGsettings->get(key));
     });
 
@@ -476,4 +486,27 @@ void EventWatcher::syncToGlobalConfig()
      }
 
     m_globalConfig->writeAllGlobalParam(map);
+}
+
+void EventWatcher::setSuspend2HibernateTime(int seconds)
+{
+    QDBusInterface dbusInterface("org.freedesktop.login1",
+                                "/org/freedesktop/login1",
+                                "org.freedesktop.login1.Manager",
+                                QDBusConnection::systemBus());
+
+    if (!dbusInterface.isValid()) {
+        qWarning() << "Failed to create DBus interface for login1 Manager:"
+                  << QDBusConnection::systemBus().lastError().message();
+        return;
+    }
+    // -1 表示从不，其他值为秒数，需转换为分钟
+    int minutes = seconds == -1 ? seconds : seconds / 60;
+    QDBusReply<void> reply = dbusInterface.call("Suspend2HibernateTime", minutes);
+
+    if (!reply.isValid()) {
+        qWarning() << "Failed to set Suspend2HibernateTime:" << reply.error().message();
+    } else {
+        qInfo() << "Successfully set Suspend2HibernateTime to" << minutes << "minutes (" << seconds <<  "seconds)";
+    }
 }

@@ -323,6 +323,16 @@
       <summary>Sleep timeout computer when on AC</summary>
       <description>The amount of time in seconds the computer on AC power needs to be inactive before it goes to sleep.</description>
     </key>
+    <key name="hibernate-computer-battery" type="i">
+      <default>14400</default>
+      <summary>hibernate timeout computer when on battery</summary>
+      <description>The amount of time in seconds the computer on battery power needs to be inactive before it goes to hibernate.</description>
+    </key>
+    <key name="hibernate-computer-ac" type="i">
+      <default>14400</default>
+      <summary>hibernate timeout computer when on AC</summary>
+      <description>The amount of time in seconds the computer on AC power needs to be inactive before it goes to hibernate.</description>
+    </key>
     <key name="sleep-computer-ups" type="i">
       <default>0</default>
       <summary>Sleep timeout computer when on UPS</summary>
