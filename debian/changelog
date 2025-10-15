@@ -1,3 +1,12 @@
+ukui-power-manager (4.21.0.0-ok1.0k3.1) v11-2603-preview; urgency=medium
+
+  * BUG:#406039 【电源管理】在kylin用户设置电源各项，切换到其他用户后，电源设置与kylin用户不一致
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Wed, 15 Oct 2025 09:20:29 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k3.0) v11-2603-preview; urgency=medium
 
   * BUG:无
