@@ -16,6 +16,7 @@
  */
 
 #include "acwatcher.h"
+#include "dmi_chassis_type.h"
 
 #include <ksoundeffects.h>
 using namespace kdk;
@@ -28,7 +29,7 @@ AcWatcher::AcWatcher():mOnBattery(false)
 
 void AcWatcher::initAcWatcher()
 {
-    if (isSupportBattery()) {
+    if (hasBattery()) {
         QDBusConnection::systemBus().connect(
                     UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, "PropertiesChanged", this, SLOT(dealAcWatcherMssage(void)));
         mOnBattery = readOnBattery();
@@ -61,27 +62,32 @@ bool AcWatcher::readOnBattery()
     return false;
 }
 
-bool AcWatcher::isSupportBattery()
+bool AcWatcher::hasBattery()
 {
     QFile file("/sys/class/dmi/id/chassis_type");
-    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        QString chassisType = file.readAll().trimmed();
-        file.close();
-
-        // Chassis types:
-        // 3 - Desktop
-        // 6 - Laptop 笔记本
-        // 8 - Convertible - 可变(PC平板二合一) 翻转二合一，
-        // 9 - Detachable 平板二合一，
-        // 10 - Tablet  - 平板
-        // 31 - All-in-One - 一体机。 （一体机也存在亮度节点,也算支持亮度调节把）
-        if (chassisType == "6" ||
-                chassisType == "8" ||
-                chassisType == "9" ||
-                chassisType == "10") {
-            return true; // Laptop, Convertible, Detachable, Tablet
-        }
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qWarning() << "Failed to open chassis_type file";
+        return false;
     }
 
-    return false; // Unable to read file
+    QString chassisTypeStr = file.readAll().trimmed();
+    file.close();
+
+    bool ok = false;
+    int chassisTypeInt = chassisTypeStr.toInt(&ok);
+    if (!ok) {
+        qWarning() << "Invalid chassis_type format:" << chassisTypeStr;
+        return false;
+    }
+
+    switch (static_cast<DmiChassisType>(chassisTypeInt)) {
+        case DmiChassisType::Laptop:
+        case DmiChassisType::Convertible:
+        case DmiChassisType::Detachable:
+        case DmiChassisType::Tablet:
+            return true;
+        default:
+            qDebug() << "Device type not supported for battery:" << chassisTypeInt;
+            return false;
+    }
 }

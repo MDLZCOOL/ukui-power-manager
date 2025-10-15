@@ -31,6 +31,8 @@
 
 #define POWERMANAGER_SCHEMA     "org.ukui.power-manager"
 #define ICONPOLICY              "icon-policy"
+constexpr const char* HIBERNATE_COMPUTER_AC_KEY = "hibernateComputerAc";
+constexpr const char* HIBERNATE_COMPUTER_BATT_KEY = "hibernateComputerBattery";
 #define SLEEP_COMPUTER_AC_KEY   "sleep-computer-ac"
 #define SLEEP_COMPUTER_BATT_KEY "sleep-computer-battery"
 #define SLEEP_DISPLAY_AC_KEY    "sleep-display-ac"
@@ -50,7 +52,7 @@
 #define PERCENTAGE_LOW          "percentage-low"
 #define LOW_BATTERY_AUTO_SAVE   "low-battery-auto-save"
 #define ON_BATTERY_AUTO_SAVE    "on-battery-auto-save"
-#define DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE   "dispaly-left-time-of-charge-and-discharge"
+#define DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE   "dispalyLeftTimeOfChargeAndDischarge"
 
 #define SCREENSAVER_SCHEMA       "org.ukui.screensaver"
 #define SLEEP_ACTIVATION_ENABLED "sleep-activation-enabled"

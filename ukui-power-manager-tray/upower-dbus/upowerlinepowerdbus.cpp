@@ -16,6 +16,8 @@
  */
 
 #include "upowerlinepowerdbus.h"
+#include <QFile>
+#include <QTextStream>
 
 UpowerLinePowerDBus::UpowerLinePowerDBus(int linePowerId, const QString &linePowerDBusPath, QObject *parent)
     : QObject(parent), m_linePowerId(linePowerId)
@@ -40,6 +42,14 @@ UpowerLinePowerDBus::UpowerLinePowerDBus(int linePowerId, const QString &linePow
     } else {
         m_acOnlineState = false;
     }
+
+    QDBusReply<QVariant> pathReply = m_DBusInterface->call("Get", "org.freedesktop.UPower.Device", "NativePath");
+    if (pathReply.isValid()) {
+        m_nativePath = pathReply.value().toString();
+        qDebug() << "NativePath = " << m_nativePath;
+    } else {
+        qWarning() << "get native path error！";
+    }
 }
 
 UpowerLinePowerDBus::~UpowerLinePowerDBus() {}
@@ -63,4 +73,26 @@ void UpowerLinePowerDBus::dealLinePowerPropertiesMessage(QDBusMessage msg)
 int UpowerLinePowerDBus::getAcOnlineState()
 {
     return m_acOnlineState;
+}
+
+bool UpowerLinePowerDBus::getOnLineStateFromSysFile()
+{
+    QFile file("/sys/class/power_supply/" + m_nativePath + "/online");
+
+    // 尝试以只读和文本模式打开文件
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qWarning() << "无法打开文件：" << file.errorString();
+        return false;
+    }
+
+    QTextStream in(&file);
+    QString content = in.readAll().trimmed(); // 读取全部内容并去除首尾空白字符
+    file.close();
+
+    qDebug() << QString ("/sys/class/power_supply/" + m_nativePath + "/online is ") << content;
+    if (content == "1") {
+        return true;
+    }
+
+    return false;
 }
