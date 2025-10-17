@@ -1,3 +1,9 @@
+ukui-power-manager (4.20.0.0-ok0.15) questing; urgency=medium
+
+  * update qt5 to qt6
+
+ -- zhaoshixu <zhaoshixu@kylinos.cn>  Fri, 17 Oct 2025 14:19:39 +0800
+
 ukui-power-manager (4.20.0.0-ok0.14) nile; urgency=medium
 
   * BUG号：#410235 【分级冻结】系统资源紧张时，点击消息通知内的开启按钮，设置内分>级冻结开关未开启
