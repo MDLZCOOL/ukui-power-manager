@@ -22,7 +22,7 @@
 #include <QSystemTrayIcon>
 #include <QMenu>
 #include <QTimer>
-
+#include <QDBusInterface>
 #include "upm-gsettings/upm_gsettings.h"
 #include "upower-dbus/upm_upowerdbus.h"
 
@@ -69,7 +69,7 @@ private:
 
     qint64  m_timeToFull;
     qint64  m_timeToEmpty;
-
+    QDBusInterface *m_upowerInterface;
 private Q_SLOTS:
     void onActivatedIcon(QSystemTrayIcon::ActivationReason reason);
 

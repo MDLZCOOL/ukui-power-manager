@@ -38,13 +38,15 @@
 #define IDLE_BRIGHTNESS          "idleBrightness"        //空闲状态亮度,降低到当前亮度的
 #define IDLE_POWER_POLICY_AUTO   "idlePowerPolicyAuto"   //空闲时切换电源策略
 
-
+constexpr const char* HIBERNATE_COMPUTER_AC_KEY = "hibernateComputerAc";
 
 #define SLEEPACTIVATIONENABLED   "sleepActivationEnabled"
 #define CLOSEACTIVATIONENABLED   "closeActivationEnabled"
 
-#define BRIGHTNESS_AC            "brightnessAc"          //亮度值
-#define BRIGHTNESS_BATTERY       "brightnessBattery"
+#define BRIGHTNESS_AC                  "brightnessAc"          //亮度值
+#define BRIGHTNESS_BATTERY             "brightnessBattery"
+#define BRIGHTNESS_ENHANCEMENT_SWITCH  "brightnessEnhancementSwitch"
+
 #define BUTTON_LID_AC            "buttonLidAc"           //盒盖事件触发操作
 #define BUTTON_LID_BATTERY       "buttonLidBattery"
 #define POWER_POLICY_AC          "powerPolicyAc"         //电源策略(0:性能 1:平衡 2:节能)
@@ -89,6 +91,10 @@
 #define SET_PCIE_ASPM_MODE          "SetPcieAspmMode"
 #define SET_AUDIO_MODE              "SetAudioMode"
 #define REGULATE_BRIGHTNESS         "RegulateBrightness"
+#define IS_BRIGHTNESS_ENHANCEMENT_SUPPORTED  "IsBrightnessEnhancementSupported"
+
+const double BRIGHTNESS_ENHANCEMENT_THRESHOLD_PERCENT = 0.7;
+const double BRIGHTNESS_ENHANCEMENT_MAX_PERCENT_150 = 150.0;
 
 #define SYSTEM_IDLE_RESERVE_CPU0    "SystemIdleReserveCpu0"
 

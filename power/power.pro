@@ -49,7 +49,7 @@ TRANSLATIONS += \
     translations/kk.ts \
     translations/mn.ts \
     translations/tr.ts 
-
+QMAKE_EXTRA_COMPILERS += lrelease
 
 trans.files = translations/*
 trans.path = /usr/share/ukui-power-manager/power/translations

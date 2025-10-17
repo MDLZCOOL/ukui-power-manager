@@ -51,7 +51,7 @@ void GlobalConfig::initGlobalConfig()
     }
 
     m_globalBus = new  QDBusInterface(DBUS_GC_NAME, DBUS_GC_SIGNAL_PATH, DBUS_GC_SIGNAL, QDBusConnection::sessionBus());
-    connect(m_globalBus, SIGNAL(Active(bool)), this, SLOT(userActiveSlot(bool)));
+    QDBusInterface::connect(m_globalBus, SIGNAL(Active(bool)), this, SLOT(userActiveSlot(bool)));
     m_isInit = true;
     qDebug() << "connect success!!!!!!!!!!!!!!!!!!!!" << m_globalBus;
 }

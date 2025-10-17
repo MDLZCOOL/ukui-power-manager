@@ -173,11 +173,11 @@ qlonglong UpmUpowerDBus::getTimeToEmpty(int index)
 QString UpmUpowerDBus::getBatteryIconName(int index)
 {
     //处理没有电池的情况
-    if(0 == m_batteryDBusVector.size()) {
+    if(!hasBattery()) {
         if(m_linePowerDBusVector.size() > 0) {
-            if(true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
+            if(true == getAcOnlineState()) {
                 qDebug() << "Laptop with no battery detected, showing special battery icon";
-                return "battery-missing-symbolic";
+                return "battery-error-charging-symbolic";
             }
         }
     }
@@ -187,11 +187,10 @@ QString UpmUpowerDBus::getBatteryIconName(int index)
     }
 
     double percentage = m_batteryDBusVector.at(index)->getBatteryPercentage();
-
-    if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
-        m_batteryIconName = QString("battery-level-%1-charging-symbolic").arg((int)percentage / 10 * 10);
+    if (true == getAcOnlineState()) {
+        m_batteryIconName = QString("battery-level-%1-charging-symbolic").arg(qRound(percentage / 10.0) * 10);
     } else {
-        m_batteryIconName = QString("battery-level-%1-symbolic").arg((int)percentage / 10 * 10);
+        m_batteryIconName = QString("battery-level-%1-symbolic").arg(qRound(percentage / 10.0) * 10);
     }
 
     return m_batteryIconName;
@@ -204,7 +203,8 @@ bool UpmUpowerDBus::getAcOnlineState()
     }
 
     for (int index = 0; index < m_linePowerDBusVector.size(); ++index) {
-        if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()) {
+        if (true == m_linePowerDBusVector.at(index)->getAcOnlineState()
+                && true == m_linePowerDBusVector.at(index)->getOnLineStateFromSysFile()) {
             return true;
         }
     }
@@ -256,4 +256,19 @@ void UpmUpowerDBus::rebuildBatteryObjects()
     clearBatteryObjects();
     m_upowerDBus->refreshDevicePathLists();
     initializeBatteryObjects();
+}
+
+
+bool UpmUpowerDBus::getAcOnlineStateFromSysfile()
+{
+    if (0 == m_linePowerDBusVector.size()) {
+        return false;
+    }
+
+    for (int index = 0; index < m_linePowerDBusVector.size(); ++index) {
+        if (true == m_linePowerDBusVector.at(index)->getOnLineStateFromSysFile()) {
+            return true;
+        }
+    }
+    return false;
 }

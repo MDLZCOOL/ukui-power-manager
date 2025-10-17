@@ -1,3 +1,3 @@
 version=4
-https://gitee.com/openkylin/ukui-power-manager/releases/ .*/ukui-power-manager(-upstream)?-(.+)\.(?:zip|tgz|tbz|txz|(?:tar\.(?:gz|bz2|xz)))
-
+opts=filenamemangle=s/.+\/v?(\d\S+)\.tar\.gz/ukui-power-manager-$1\.tar\.gz/ \
+  https://github.com/ukui/ukui-power-manager/releases .*/v?(\d\S+)\.tar\.gz

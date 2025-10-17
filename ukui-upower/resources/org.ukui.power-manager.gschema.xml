@@ -127,6 +127,11 @@
       <summary>LCD brightness when on BAT</summary>
       <description>The brightness of the display when on BAT power. Possible values are between 0.0 and 100.0.</description>
     </key>
+    <key name="brightness-enhancement-switch" type="b">
+      <default>false</default>
+      <summary>Brightness enhancement switch</summary>
+      <description>Brightness enhancement Switch‌ – true indicates the brightness boost is ‌enabled‌, while false means it is ‌disabled‌.</description>
+    </key>
 
     <key name="button-suspend" enum="org.ukui.power-manager.ActionType">
       <default>'suspend'</default>
@@ -314,9 +319,19 @@
       <description>The amount of time in seconds the computer on battery power needs to be inactive before it goes to sleep.</description>
     </key>
     <key name="sleep-computer-ac" type="i">
-      <default>900</default>
+      <default>1800</default>
       <summary>Sleep timeout computer when on AC</summary>
       <description>The amount of time in seconds the computer on AC power needs to be inactive before it goes to sleep.</description>
+    </key>
+    <key name="hibernate-computer-battery" type="i">
+      <default>14400</default>
+      <summary>hibernate timeout computer when on battery</summary>
+      <description>The amount of time in seconds the computer on battery power needs to be inactive before it goes to hibernate.</description>
+    </key>
+    <key name="hibernate-computer-ac" type="i">
+      <default>14400</default>
+      <summary>hibernate timeout computer when on AC</summary>
+      <description>The amount of time in seconds the computer on AC power needs to be inactive before it goes to hibernate.</description>
     </key>
     <key name="sleep-computer-ups" type="i">
       <default>0</default>
@@ -329,7 +344,7 @@
       <description>The amount of time in seconds before the display goes to sleep when the computer is on AC power.</description>
     </key>
     <key name="sleep-display-battery" type="i">
-      <default>600</default>
+      <default>300</default>
       <summary>Sleep timeout display when on battery</summary>
       <description>The amount of time in seconds the computer on battery power needs to be inactive before the display goes to sleep.</description>
     </key>
@@ -364,11 +379,11 @@
       <summary>power policy mode</summary>
     </key>
     <key name="power-policy-ac" type="i">
-      <default>0</default>
+      <default>1</default>
       <summary>power policy current</summary>
     </key>
     <key name="power-policy-battery" type="i">
-      <default>0</default>
+      <default>1</default>
       <summary>power policy current</summary>
     </key>
     <key name="power-policy-battery-backup" type="i">
@@ -384,7 +399,7 @@
       <summary>power policy current</summary>
     </key>
     <key name="dispaly-left-time-of-charge-and-discharge" type="i">
-      <default>1</default>
+      <default>0</default>
       <summary>power policy current</summary>
     </key>
     <key name="power-policy-current" type="i">

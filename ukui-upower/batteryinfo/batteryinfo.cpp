@@ -111,6 +111,7 @@ void BatteryInfo::putBatteryInfo(QMap<QString, QVariant> &map, BatInfo &data)
     } if (map.contains("Percentage")) {
         data.percentage = map.value(QString("Percentage")).toDouble();
         data.percentage = ( (float)( (int)( (data.percentage + 0.05) * 10 ) ) ) / 10;
+        emit PercentageChanged(data.percentage);
     } if (map.contains("IsPresent")) {
         data.isPresent = (map.value(QString("IsPresent")).toBool());
     }
@@ -130,7 +131,9 @@ QString BatteryInfo::IconName()
 {
     getBatteryInfo();
     double num = mPercentage;
-    if (true == batteryState) {
+    if(!IsPresent()){
+        mIconMessage = QString("battery-error-charging-symbolic");
+    }else if (true == batteryState) {
         mIconMessage = QString("battery-level-%1-symbolic").arg((int)num / 10 * 10);
     } else {
         mIconMessage = QString("battery-level-%1-charging-symbolic").arg((int)num / 10 * 10);
@@ -248,7 +251,10 @@ void BatteryInfo::dealLowBatteryMessage(const bool &state)
 void BatteryInfo::dealBatteryIconMessage(const bool &state, const double &precentage)
 {
     double num = precentage;
-    if (true == state) {
+    if(!IsPresent()){
+        mIconMessage = QString("battery-error-charging-symbolic");
+    }
+    else if (true == state) {
         mIconMessage = QString("battery-level-%1-symbolic").arg((int)num / 10 * 10);
     } else {
         mIconMessage = QString("battery-level-%1-charging-symbolic").arg((int)num / 10 * 10);

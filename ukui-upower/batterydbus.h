@@ -62,7 +62,10 @@ public slots:
      * @return
      */
     bool LowBattery();
-
+    bool ShowIcon();
+    QString GetBatteryTooltip();
+    void SetBatteryTooltip(const QString &tooltip);
+    void SetShowIcon(const bool &show);
 signals:
 
     /**
@@ -79,8 +82,18 @@ signals:
 
     void BatteryIcon(QString);
 
+    void BatteryTooltip(QString);
+
+    void BatteryShowIcon(bool);
+
+    void PercentageChanged(double);
+
 private:
     BatteryInfo *batteryinfo;
+
+    QString m_tooltip;
+
+    bool m_showIcon = false;
 
     void dealLowBattery(bool);
 

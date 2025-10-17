@@ -18,7 +18,7 @@
 #include "powerwindow.h"
 #include "xatom-helper.h"
 #include "qdesktopwidget.h"
-#include "ukuiwindowhelper.h"
+
 
 #include <QApplication>
 #include <QTimer>
@@ -104,6 +104,7 @@ void powerwindow::setWindowProperty()
     setAttribute(Qt::WA_TranslucentBackground); //设置窗口背景透明
     setProperty("useSystemStyleBlur", true);    //设置毛玻璃效果
     setProperty("useStyleWindowManager", false);
+    m_windowHelper = new UkuiWindowHelper(this);
 
     if(false == m_isWayland) {
         KWindowEffects::enableBlurBehind(this->winId(), true);
@@ -114,10 +115,10 @@ void powerwindow::setWindowProperty()
         hints.decorations = MWM_DECOR_BORDER;
         XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
     } else {
-        UkuiWindowHelper *windowHelper = new UkuiWindowHelper(this);
-        windowHelper->removeTitleBar();
-        windowHelper->setSkipTaskBar(true);
-        windowHelper->setSkipSwitcher(true);
+        m_windowHelper->setBlurEffect(QRegion(), 0, true);
+        m_windowHelper->removeTitleBar();
+        m_windowHelper->setSkipTaskBar(true);
+        m_windowHelper->setSkipSwitcher(true);
         resetWindowPosition();
     }
 }
@@ -303,10 +304,38 @@ void powerwindow::setPowerStateLabelForAcOnlineChanged()
     }
 
     if (true == m_acOnlineState) {
-        if (100 == m_batteryPercentage) {
+        switch (m_batteryState) {
+        case battery_state_unknown:
+            qWarning() << "battery state unknown";
+            break;
+        case battery_state_fully:
             m_powerStateLabel->setText(tr("Fully Charged"));
-        } else {
+            break;
+        case battery_state_discharging:
+            //todo 有时候电池保护或者充满可能会出现该状态，不确定，不是100%时暂时先显示未充电
+            qWarning() << "battery state discharging";
+            if (100 == m_batteryPercentage) {
+                m_powerStateLabel->setText(tr("Fully Charged"));
+            } else {
+                m_powerStateLabel->setText(tr("Not Charging"));
+            }
+            break;
+        case battery_state_charging:
             m_powerStateLabel->setText(tr("Charging"));
+            break;
+        case battery_state_pending_charge:
+            m_powerStateLabel->setText(tr("Not Charging"));
+            break;
+        case battery_state_empty:
+            //todo
+            qWarning() << "battery state empty";
+            break;
+        case battery_state_last:
+            //todo
+            qWarning() << "battery state last";
+            break;
+        default:
+            break;
         }
     } else {
         m_powerStateLabel->setText(tr("Discharging"));
@@ -415,6 +444,10 @@ void powerwindow::setPowerStateLabelForBatteryInfoChanged()
                     }
                 }
             }
+        break;
+    case battery_state_pending_charge:
+        power_state_text = QString(tr("Not Charging"));
+        break;
         default:
             break;
     }
@@ -491,31 +524,19 @@ void powerwindow::resetWindowPosition()
     }
 
     m_windowPositionRect = QRect(x, y, this->width(), this->height());
-
-    if (false == m_isWayland) {
-        this->setGeometry(m_windowPositionRect);
-    } else {
-        kdk::WindowManager::setGeometry(this->windowHandle(), m_windowPositionRect);
-    }
+    this->setGeometry(m_windowPositionRect);
 }
 
 void powerwindow::slideWindowByPanelPosition(int panelPosition)
 {
-    if(panelPosition == 0)
-    {
-        KWindowEffects::slideWindow(this->winId(), KWindowEffects::BottomEdge);
-    }
-    else if (panelPosition == 1)
-    {
-        KWindowEffects::slideWindow(this->winId(), KWindowEffects::TopEdge);
-    }
-    else if(panelPosition == 2)
-    {
-        KWindowEffects::slideWindow(this->winId(), KWindowEffects::LeftEdge);
-    }
-    else
-    {
-        KWindowEffects::slideWindow(this->winId(), KWindowEffects::RightEdge);
+    if(panelPosition == 0) {
+        m_windowHelper->setSlideEffect(UkuiWindowHelper::Position::Bottom, 0, true);
+    } else if (panelPosition == 1) {
+        m_windowHelper->setSlideEffect(UkuiWindowHelper::Position::Top, 0, true);
+    } else if(panelPosition == 2) {
+        m_windowHelper->setSlideEffect(UkuiWindowHelper::Position::Left, 0, true);
+    } else {
+        m_windowHelper->setSlideEffect(UkuiWindowHelper::Position::Right, 0, true);
     }
 }
 

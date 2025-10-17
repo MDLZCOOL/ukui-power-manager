@@ -29,6 +29,9 @@ public:
     explicit UpowerLinePowerDBus(int linePowerId, const QString &linePowerDBusPath, QObject *parent = nullptr);
     ~UpowerLinePowerDBus();
 
+    bool getOnLineStateFromSysFile();
+    int getAcOnlineState();
+
 private:
     int m_linePowerId;
 
@@ -36,14 +39,13 @@ private:
 
     bool m_acOnlineState;
 
+    QString m_nativePath = "";
+
 Q_SIGNALS:
     void acOnlineStateChanged(int, bool);
 
 private Q_SLOTS:
     void dealLinePowerPropertiesMessage(QDBusMessage);
-
-public:
-    int getAcOnlineState();
 };
 
 #endif // UPOWERLINEPOWERDBUS_H

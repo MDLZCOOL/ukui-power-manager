@@ -22,6 +22,8 @@
 #include <QDebug>
 
 #include "brightnessnode.h"
+#include "hardware-reader/hardwarereader.h"
+#include "dmi_chassis_type.h"
 /*
  * 根据笔记本概率性无法设置亮度的问题，由于使用log5qt的机制，无法记录提权
  * 进程的日志，暂时无法分析，只能根据最大亮度为0，以及不支持设置亮度的情况。
@@ -33,15 +35,21 @@
 BrightnessNode::BrightnessNode(QObject *parent) :
     m_maxbrightness(0),
     m_hasEffectiveNode(false),
+    m_isBrightnessEnhancementSupported(false),
     QObject(parent)
 {
-    m_isCanAdjustBright = isSupportAdjustBrightness();
+    m_isCanAdjustBright = isBrightnessAdjustable();
 
     if (true == m_isCanAdjustBright) {
-        m_BrightnessTimer = new QTimer(this);
-        m_BrightnessTimer->setSingleShot(false);
-        QObject::connect(m_BrightnessTimer, &QTimer::timeout, this, &BrightnessNode::onBrightnessTimeOut);
-        m_BrightnessTimer->start(1000);
+        QString brightnessNode = UpmCustomHardwareConfig::self()->getBrightnessNode();
+        initBrightnessNodeInfo(brightnessNode);
+        initBrightnessEnhancementCapability();
+        if (0 >= m_maxbrightness) {
+            m_BrightnessTimer = new QTimer(this);
+            m_BrightnessTimer->setSingleShot(false);
+            QObject::connect(m_BrightnessTimer, &QTimer::timeout, this, &BrightnessNode::onBrightnessTimeOut);
+            m_BrightnessTimer->start(1000);
+        }
     }
 }
 
@@ -56,6 +64,11 @@ void BrightnessNode::initBrightnessNodeInfo(QString &brightnessNode)
 
     if (!brightnessNode.isNull()) {
         m_effectiveNodePath = BRIGHTNESS_NODE_PATH + brightnessNode;
+        if (!QFileInfo::exists(m_effectiveNodePath)) {
+            qWarning() << "the configured brightness node does not exist:" << m_effectiveNodePath;
+            m_hasEffectiveNode = false;
+            return;
+        }
         m_hasEffectiveNode = true;
         m_maxbrightness = getBrightnessNodeFileContent(m_effectiveNodePath, "/max_brightness").toInt();
 
@@ -88,31 +101,35 @@ void BrightnessNode::initBrightnessNodeInfo(QString &brightnessNode)
 }
 
 
-bool BrightnessNode::isSupportAdjustBrightness()
+bool BrightnessNode::isBrightnessAdjustable()
 {
     QFile file("/sys/class/dmi/id/chassis_type");
-    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        QString chassisType = file.readAll().trimmed();
-        file.close();
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qWarning() << "Failed to open chassis_type file";
+        return false;
+    }
 
-        // Chassis types:
-        // 3 - Desktop
-        // 6 - Laptop 笔记本
-        // 8 - Convertible - 可变(PC平板二合一)
-        // 9 - Detachable
-        // 10 - Tablet  - 平板
-        // 31 - All-in-One - 一体机。 （一体机也存在亮度节点,也算支持亮度调节把）
-        if (chassisType == "6" ||
-                chassisType == "8" ||
-                chassisType == "9" ||
-                chassisType == "10" ||
-                chassisType == "13") {
-            return true; // Laptop, Convertible, Detachable, Tablet
-        } else {
-            return false; // Desktop or other
-        }
-    } else {
-        return false; // Unable to read file
+    QString chassisTypeStr = file.readAll().trimmed();
+    file.close();
+
+    bool ok = false;
+    int chassisTypeInt = chassisTypeStr.toInt(&ok);
+    if (!ok) {
+        qWarning() << "Invalid chassis_type format:" << chassisTypeStr;
+        return false;
+    }
+
+    switch (static_cast<DmiChassisType>(chassisTypeInt)) {
+        case DmiChassisType::Laptop:
+        case DmiChassisType::Notebook:
+        case DmiChassisType::AllInOne:
+        case DmiChassisType::Tablet:
+        case DmiChassisType::Convertible:
+        case DmiChassisType::Detachable:
+            return true;
+        default:
+            qDebug() << "Device type not supported for brightness:" << chassisTypeInt;
+            return false;
     }
 }
 
@@ -132,7 +149,7 @@ QString BrightnessNode::getBrightnessNodeFileContent(const QString &strNodePath,
 
 bool BrightnessNode::canSetBrightness()
 {
-    return m_hasEffectiveNode;
+    return m_isCanAdjustBright;
 }
 
 int BrightnessNode::getMaxBrightness()
@@ -177,5 +194,23 @@ void BrightnessNode::onBrightnessTimeOut()
         qWarning()<<"maxBrightness"<<m_maxbrightness;
         m_BrightnessTimer->stop();
     }
+}
 
+bool BrightnessNode::isBrightnessEnhancementSupported()
+{
+    return m_isBrightnessEnhancementSupported;
+}
+
+void BrightnessNode::initBrightnessEnhancementCapability()
+{
+    // BrightnessEnhancement‌ 判断是否支持亮度增强
+    const QStringList bn_enhancementSupported  = {"LXKT-FTD3-X1", "LXKT-FTD3-N8"};
+
+    if (m_isCanAdjustBright
+            && bn_enhancementSupported.contains(HardwareReader::instance()->getDMIInfo("board_name"), Qt::CaseInsensitive)
+            && EdidComparator::isSameScreen())
+    {
+        m_isBrightnessEnhancementSupported = true;
+        qInfo() << "brightness enhancement supported and maxBrightness =" << m_maxbrightness;
+    }
 }

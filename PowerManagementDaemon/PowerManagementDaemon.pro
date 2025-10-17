@@ -10,6 +10,8 @@ PKGCONFIG += gsettings-qt kysdk-soundeffects kysdk-sysinfo
 
 LIBS += -lukui-log4qt
 
+INCLUDEPATH += $$PWD/../shared/include
+
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings
 # depend on your compiler). Please consult the documentation of the
@@ -113,14 +115,6 @@ desktop.path = /etc/xdg/autostart/
 upmGsettingsGlobalConf.files += resources/upm-gsettings-global.conf
 upmGsettingsGlobalConf.path = /usr/share/ukui/ukui-power-manager/
 
-upmGsettingsExtendConf.files += resources/extend-config/Inspur.config
-upmGsettingsExtendConf.files += resources/extend-config/GreatWall.config
-upmGsettingsExtendConf.files += resources/extend-config/suma.config
-upmGsettingsExtendConf.files += resources/extend-config/Haier.config
-upmGsettingsExtendConf.files += resources/extend-config/Lenovo.config
-upmGsettingsExtendConf.files += resources/extend-config/KaiTian.config
-upmGsettingsExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-gsettings-extend.d/
-
-INSTALLS += desktop upmGsettingsGlobalConf upmGsettingsExtendConf
+INSTALLS += desktop upmGsettingsGlobalConf 
 
 

@@ -49,7 +49,7 @@ signals:
      */
     void acChanged(bool);
 private:
-    bool isSupportBattery();
+    bool hasBattery();
 
 private slots:
     /**
