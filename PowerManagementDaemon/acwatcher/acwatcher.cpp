@@ -18,7 +18,7 @@
 #include "acwatcher.h"
 #include "dmi_chassis_type.h"
 
-#include <ksoundeffects.h>
+#include <kysdk/desktop/ksoundeffects.h>
 using namespace kdk;
 
 AcWatcher::AcWatcher():mOnBattery(false)
@@ -46,7 +46,7 @@ void AcWatcher::dealAcWatcherMssage()
         qDebug() << "Power status change signal transmission";
 
         if (false == mOnBattery) {
-            KSoundEffects::playSound(POWER_PLUG);
+            kdk::KSoundEffects::playSound(POWER_PLUG);
         }
     }
 }
