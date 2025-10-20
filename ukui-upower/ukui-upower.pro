@@ -53,3 +53,6 @@ cf.files += resources/power-manager.conf
 cf.path = /etc/ukui/power
 INSTALLS += cf
 
+dbus_service.files += resources/org.ukui.upower.service
+dbus_service.path = /usr/share/dbus-1/services/
+INSTALLS += dbus_service
