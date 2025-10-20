@@ -50,10 +50,13 @@ void EventWatcher::initEventWatcher()
     initBrightness();
 
     if (-1.0 == m_powerManagerGsettings->get(BRIGHTNESS_AC).toDouble()) {
-        if (mDynamicBrightness > 0 && mUserBrightness > mReserveBrightness) {
+        if (mMaxBrightness > 0) {
             userBrightnessPercent = m_isFlemingX ? m_flx->convert2UiValue(mUserBrightness) : (mUserBrightness - mReserveBrightness) * 100 / mDynamicBrightness;
-        }
-
+            if (userBrightnessPercent <= 20.0) {
+                userBrightnessPercent = DEFAULT_BRIGHTNESS_PERCENT; //默认亮度为70%
+                qWarning() << "user brightness is under 20.0, set default brightness percent:" << userBrightnessPercent;
+            }
+        } 
         m_powerManagerGsettings->set(BRIGHTNESS_AC, userBrightnessPercent);
         qDebug() << "init user brightness ac is :" << userBrightnessPercent;
         getUserBrightness();
@@ -408,10 +411,6 @@ void EventWatcher::onInitTimerOut()
         } else {
             qWarning() << "currnt brightness " << mUserBrightness << "is below ReserveBrightness " << mReserveBrightness << " or Dynamic Brightness invalued " << mDynamicBrightness;
             userBrightnessPercent = 0.0;
-        }
-        if (mUserBrightness == 0.0) {
-            userBrightnessPercent = DEFAULT_BRIGHTNESS_PERCENT; //默认亮度为70%
-            qWarning() << "user brightness is 0, set default brightness percent:" << userBrightnessPercent;
         }
         m_powerManagerGsettings->set(BRIGHTNESS_AC, userBrightnessPercent);
         qDebug() << "init user brightness ac is :" << userBrightnessPercent;
