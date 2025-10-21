@@ -1,3 +1,15 @@
+ukui-power-manager (4.21.0.0-ok1.0k3.3) v11-2603-preview; urgency=medium
+
+  * BUG:#429455 【硬件】【冒烟2级】【电源管理】使用电池时设置电源模式，CPU频率不会变化
+      #429475 【硬件】【冒烟2级】【电源管理】笔记本接入电源无声音提醒
+      #429655 【硬件】【冒烟3级】【电源管理】系统到达低电量没有自动切换为最佳能效
+
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Tue, 21 Oct 2025 17:54:58 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k3.2) v11-2603-preview; urgency=medium
 
   * BUG:无
