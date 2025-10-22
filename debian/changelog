@@ -1,3 +1,13 @@
+ukui-power-manager (4.21.0.0-ok1.0k3.4) v11-2603-preview; urgency=medium
+
+  * BUG:#430179 【整机生态-V11】【优先级1+】【T350P（N90F3）】【显示器】无法调节笔记本显示器亮度
+      #429389 【显示器】【联想X1 Carbon】【D3000M】联想X1 carbon亮度调节不生效
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Wed, 22 Oct 2025 14:06:57 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k3.3) v11-2603-preview; urgency=medium
 
   * BUG:#429455 【硬件】【冒烟2级】【电源管理】使用电池时设置电源模式，CPU频率不会变化
