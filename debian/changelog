@@ -1,3 +1,13 @@
+ukui-power-manager (4.21.0.0-ok1.0k3.5) v11-2603-preview; urgency=medium
+
+  * BUG:#377333 [T350P]电池模式低电量时，系统变为最佳能效，充满电拔掉电池，不会变成平衡模式
+     #404167 [T350][TR5][VC01整机][OS：Kylin-2503-D3000M-RC7-20250731+0731补丁]电池电量49%时，电池图标显示电池电量百分比较低
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Wed, 22 Oct 2025 15:37:30 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k3.4) v11-2603-preview; urgency=medium
 
   * BUG:#430179 【整机生态-V11】【优先级1+】【T350P（N90F3）】【显示器】无法调节笔记本显示器亮度
