@@ -16,8 +16,8 @@
  */
 
 
-#ifndef POWERMANAGEMENTDAMON_H
-#define POWERMANAGEMENTDAMON_H
+#ifndef POWERMANAGEMENTDAEMON_H
+#define POWERMANAGEMENTDAEMON_H
 
 #include <QSettings>
 #include <QFile>
@@ -31,15 +31,15 @@
 #include "cloudplatform.h"
 #include "upmexternalinterface.h"
 
-class PowerManagementDamon : public QObject
+class PowerManagementDaemon : public QObject
 {
     Q_OBJECT
 
 public:
-    PowerManagementDamon();
-    ~PowerManagementDamon();
+    PowerManagementDaemon();
+    ~PowerManagementDaemon();
 
-    void initPowerManagementDamon();
+    void initPowerManagementDaemon();
 
 private:
     IdlenessWatchcer *idlenesswatcher = nullptr;
@@ -49,4 +49,4 @@ private:
     LowPowerWatcher *lowpowerwatcher = nullptr;
     UpmExternalInterface *m_externalInterface = nullptr;
 };
-#endif // POWERMANAGEMENTDAMON_H
+#endif // POWERMANAGEMENTDAEMON_H

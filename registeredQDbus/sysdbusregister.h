@@ -117,9 +117,9 @@ public slots:
 
     Q_SCRIPTABLE QString resetBrightness();
 
-    Q_SCRIPTABLE void CpuFreqencyModulation(int);
+    Q_SCRIPTABLE void CpuFrequencyModulation(int);
 
-    Q_SCRIPTABLE void GpuFreqencyModulation(const int);
+    Q_SCRIPTABLE void GpuFrequencyModulation(const int);
 
     Q_SCRIPTABLE qulonglong GetMaxBrightness();
 

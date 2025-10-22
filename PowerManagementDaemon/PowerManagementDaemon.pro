@@ -68,9 +68,9 @@ SOURCES += \
     hardware/huawei/flemingx.cpp \
     lowpowerwatcher/lowpowerwatcher.cpp \
     main.cpp \
-    powermanagementdamon.cpp \
     idle/idlenesswatcher.cpp \
     lidwatcher/lidwatcher.cpp \
+    powermanagementdaemon.cpp \
     ukui-power-test-tool/upower-dbus/upm_upowerdbus.cpp \
     ukui-power-test-tool/upower-dbus/upowerbatterydbus.cpp \
     ukui-power-test-tool/upower-dbus/upowerdbus.cpp \
@@ -93,10 +93,10 @@ HEADERS += \
     gsettingwatcher/gsettingwatcher.h \
     hardware/huawei/flemingx.h \
     lowpowerwatcher/lowpowerwatcher.h \
-    powermanagementdamon.h \
     idle/idlenesswatcher.h \
     lidwatcher/lidwatcher.h \
     common.h \
+    powermanagementdaemon.h \
     ukui-power-test-tool/upower-dbus/upm_upowerdbus.h \
     ukui-power-test-tool/upower-dbus/upowerbatterydbus.h \
     ukui-power-test-tool/upower-dbus/upowerdbus.h \

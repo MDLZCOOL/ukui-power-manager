@@ -311,12 +311,12 @@ void IdlenessWatchcer::idleSwitchPowerPolicy()
         powerPolicy = m_powerManagerGsettings->get(POWER_POLICY_AC).toInt();
     }
     if (Balance == powerPolicy) {
-        controlPowerManagement(GPU_FREQENCY_MODULATION, EnergySaving);
+        controlPowerManagement(GPU_FREQUENCY_MODULATION, EnergySaving);
     }
 
     if (true == m_idlePowerPolicyAuto) {
         if (EnergySaving != powerPolicy) {
-            controlPowerManagement(CPU_FREQENCY_MODULATION, EnergySaving);
+            controlPowerManagement(CPU_FREQUENCY_MODULATION, EnergySaving);
         }
     }
 }
@@ -331,12 +331,12 @@ void IdlenessWatchcer::recoveryPowerPolicy()
         powerPolicy = m_powerManagerGsettings->get(POWER_POLICY_AC).toInt();
     }
     if (Balance == powerPolicy) {
-        controlPowerManagement(GPU_FREQENCY_MODULATION, powerPolicy);
+        controlPowerManagement(GPU_FREQUENCY_MODULATION, powerPolicy);
     }
 
     if (true == m_idlePowerPolicyAuto) {
         if (EnergySaving != powerPolicy) {
-            controlPowerManagement(CPU_FREQENCY_MODULATION, powerPolicy);
+            controlPowerManagement(CPU_FREQUENCY_MODULATION, powerPolicy);
         }
     }
 }

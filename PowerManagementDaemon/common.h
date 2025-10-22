@@ -84,10 +84,10 @@ constexpr const char* HIBERNATE_COMPUTER_AC_KEY = "hibernateComputerAc";
 
 
 //电源管理dbus接口
-#define CPU_FREQENCY_MODULATION     "CpuFreqencyModulation"
+#define CPU_FREQUENCY_MODULATION     "CpuFrequencyModulation"
 #define GET_BRIGHTNESS              "GetBrightness"
 #define GET_MAX_BRIGHTNESS          "GetMaxBrightness"
-#define GPU_FREQENCY_MODULATION     "GpuFreqencyModulation"
+#define GPU_FREQUENCY_MODULATION     "GpuFrequencyModulation"
 #define SET_PCIE_ASPM_MODE          "SetPcieAspmMode"
 #define SET_AUDIO_MODE              "SetAudioMode"
 #define REGULATE_BRIGHTNESS         "RegulateBrightness"

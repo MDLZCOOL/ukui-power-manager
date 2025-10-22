@@ -115,16 +115,16 @@ bool SysdbusRegister::IsBrightnessEnhancementSupported()
     return m_brightnessNode->isBrightnessEnhancementSupported();
 }
 
-void SysdbusRegister::CpuFreqencyModulation(int strategy)
+void SysdbusRegister::CpuFrequencyModulation(int strategy)
 {
     static int lastCpuPolicy = -1; // 用于记录上一次的策略
 
     // 如果当前策略与上一次相同，则不发射信号
     if (lastCpuPolicy == strategy) {
-        qDebug() << "CpuFreqencyModulation: No change in CPU policy, skipping signal emission.";
+        qDebug() << "CpuFrequencyModulation: No change in CPU policy, skipping signal emission.";
     } else {
         emit cpuPolicyChanged(strategy);
-        qDebug() << "CpuFreqencyModulation: CPU policy changed, signal emitted.";
+        qDebug() << "CpuFrequencyModulation: CPU policy changed, signal emitted.";
     }
 
     // 更新上一次的策略
@@ -161,7 +161,7 @@ bool SysdbusRegister::FirstRunDonotSuspend()
     return false;
 }
 
-void SysdbusRegister::GpuFreqencyModulation(int strategy)
+void SysdbusRegister::GpuFrequencyModulation(int strategy)
 {
     m_hardwarePowerControl->setGpuFrequencyMode(strategy);
 }
