@@ -11,7 +11,8 @@ INCLUDEPATH += \
                $$PROJECT_ROOTDIR \
                /usr/include/ukcc/interface \
             /usr/include/ukcc/widgets \
-            /usr/include/ukcc      
+            /usr/include/ukcc \
+            $$PWD/../shared/include      
 
 
 
