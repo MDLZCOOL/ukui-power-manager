@@ -1,3 +1,12 @@
+ukui-power-manager (4.21.0.0-ok1.0k3.7) v11-2603-preview; urgency=medium
+
+  * BUG:#428669 【电源管理】台式机的电源界面应该去掉显示剩余充电和放电时间这一项
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Thu, 23 Oct 2025 16:21:51 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k3.6) v11-2603-preview; urgency=medium
 
   * BUG:#432077 【电源管理】使用电源和和使用电池的此时间段后系统由睡眠进入休眠的格式不一致
