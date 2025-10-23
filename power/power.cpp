@@ -1562,28 +1562,6 @@ QFrame* Power::createBatterySectionWidget(QWidget *parent)
     m_batteryCloseDisplayLine = setLine(m_batteryPowerSettingsFrame);
     m_batteryPowerSettingsLayout->addWidget(m_batteryCloseDisplayLine);
 
-    //S32S4
-    m_batteryHibernateFrame = new QFrame(m_batteryPowerSettingsFrame);
-    setFrame_Noframe(m_batteryHibernateFrame);
-
-    QHBoxLayout *m_batteryHibernateLayout = new QHBoxLayout(m_batteryHibernateFrame);
-    m_batteryHibernateLayout->setContentsMargins(16, 0, 16, 0);
-
-    m_batteryHibernateLabel = new QLabel(m_batteryHibernateFrame);
-    m_batteryHibernateLabel->setFixedSize(550,59);
-
-    m_batteryHibernateComboBox = new QComboBox(m_batteryHibernateFrame);
-    m_batteryHibernateComboBox->setObjectName("hibernate");
-    m_batteryHibernateComboBox->setMinimumWidth(200);
-
-    m_batteryHibernateLayout->addWidget(m_batteryHibernateLabel);
-    m_batteryHibernateLayout->addWidget(m_batteryHibernateComboBox);
-
-    m_batteryPowerSettingsLayout->addWidget(m_batteryHibernateFrame);
-
-    m_batteryLineHibernate = setLine(m_batteryPowerSettingsFrame);
-    m_batteryPowerSettingsLayout->addWidget(m_batteryLineHibernate);
-
     // 睡眠
     m_batterySleepFrame = new QFrame(m_batteryPowerSettingsFrame);
     setFrame_Noframe(m_batterySleepFrame);
@@ -1606,6 +1584,28 @@ QFrame* Power::createBatterySectionWidget(QWidget *parent)
     m_batteryPowerSettingsLayout->addWidget(m_batterySleepFrame);
     m_batterySleepLine = setLine(m_batteryPowerSettingsFrame);
     m_batteryPowerSettingsLayout->addWidget(m_batterySleepLine);
+
+    //S32S4
+    m_batteryHibernateFrame = new QFrame(m_batteryPowerSettingsFrame);
+    setFrame_Noframe(m_batteryHibernateFrame);
+
+    QHBoxLayout *m_batteryHibernateLayout = new QHBoxLayout(m_batteryHibernateFrame);
+    m_batteryHibernateLayout->setContentsMargins(16, 0, 16, 0);
+
+    m_batteryHibernateLabel = new QLabel(m_batteryHibernateFrame);
+    m_batteryHibernateLabel->setFixedSize(550,59);
+
+    m_batteryHibernateComboBox = new QComboBox(m_batteryHibernateFrame);
+    m_batteryHibernateComboBox->setObjectName("hibernate");
+    m_batteryHibernateComboBox->setMinimumWidth(200);
+
+    m_batteryHibernateLayout->addWidget(m_batteryHibernateLabel);
+    m_batteryHibernateLayout->addWidget(m_batteryHibernateComboBox);
+
+    m_batteryPowerSettingsLayout->addWidget(m_batteryHibernateFrame);
+
+    m_batteryLineHibernate = setLine(m_batteryPowerSettingsFrame);
+    m_batteryPowerSettingsLayout->addWidget(m_batteryLineHibernate);
 
     // 电池计划
     m_batteryPowerFrame = new QFrame(m_batteryPowerSettingsFrame);
