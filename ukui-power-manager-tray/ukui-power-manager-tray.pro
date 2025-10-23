@@ -30,7 +30,10 @@ TRANSLATIONS+=\
     translations/ukui-power-manager-tray_tr.ts \
     translations/ukui-power-manager-tray_mn.ts \
     translations/ukui-power-manager-tray_mn_MN.ts \
-    translations/ukui-power-manager-tray_zh_HK.ts
+    translations/ukui-power-manager-tray_zh_HK.ts \
+    translations/ukui-power-manager-tray_kk.ts \
+    translations/ukui-power-manager-tray_ky.ts \
+    translations/ukui-power-manager-tray_ug.ts
 
 QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/tray/translations/
 
