@@ -82,9 +82,10 @@ bool AcWatcher::hasBattery()
 
     switch (static_cast<DmiChassisType>(chassisTypeInt)) {
         case DmiChassisType::Laptop:
+        case DmiChassisType::Notebook:
+        case DmiChassisType::Tablet:
         case DmiChassisType::Convertible:
         case DmiChassisType::Detachable:
-        case DmiChassisType::Tablet:
             return true;
         default:
             qDebug() << "Device type not supported for battery:" << chassisTypeInt;
