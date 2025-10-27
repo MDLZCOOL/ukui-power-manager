@@ -31,7 +31,10 @@ TRANSLATIONS+=\
     translations/ukui-power-manager-daemon_zh_HK.ts \
     translations/ukui-power-manager-daemon_ug.ts \
     translations/ukui-power-manager-daemon_kk.ts \
-    translations/ukui-power-manager-daemon_ky.ts
+    translations/ukui-power-manager-daemon_ky.ts \
+    translations/ukui-power-manager-daemon_ms.ts \
+    translations/ukui-power-manager-daemon_th.ts \
+    translations/ukui-power-manager-daemon_vi.ts \
 
 QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/daemon/translations/
 

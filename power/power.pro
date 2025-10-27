@@ -48,7 +48,10 @@ TRANSLATIONS += \
     translations/ky.ts \
     translations/kk.ts \
     translations/mn.ts \
-    translations/tr.ts 
+    translations/tr.ts \
+    translations/ms.ts \
+    translations/th.ts \
+    translations/vi.ts
 QMAKE_EXTRA_COMPILERS += lrelease
 
 trans.files = translations/*
