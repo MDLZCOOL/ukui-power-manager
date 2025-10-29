@@ -1,3 +1,12 @@
+ukui-power-manager (4.21.0.0-ok1.0k3.11) v11-2603-preview; urgency=medium
+
+  * BUG:#432945 【电源管理】蒙古文语言系统电源界面翻译不完全
+  * 需求号：无
+  * 其他改动说明：无
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Wed, 29 Oct 2025 10:44:16 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k3.10) v11-2603-preview; urgency=medium
 
   * BUG:#405725 【电源管理】【南瑞NPCF301】台式机显示了笔记本的电源界面
