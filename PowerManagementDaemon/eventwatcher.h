@@ -184,11 +184,6 @@ private:
      * 从全局电源配置同步到当前用户配置
      */
     void syncFromGlobalConfig();
-    /**
-     * @brief SyncToGlobalConfig
-     * 将当前用户配置同步到全局电源配置
-     */
-    void syncToGlobalConfig();
 
     void setSuspend2HibernateTime(int seconds);
 

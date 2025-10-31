@@ -16,10 +16,8 @@ public:
     void initGlobalConfig();
 
     bool writeGlobalParam(const QString & key, const QVariant &value);
-    bool readGlobalParam(const QString & key, QVariant &data);
 
     bool readAllGlobalParam(QVariantMap &oMap);
-    bool writeAllGlobalParam(QVariantMap &oMap);
 Q_SIGNALS:
     void  userActiveSignal(bool);
 
