@@ -306,29 +306,6 @@ void Power::initUI(QWidget *widget)
 
     mverticalLayout->addWidget(Powerwidget);
 
-    // 添加"显示剩余时间"设置框架
-    if(mHasBat){
-        m_remainingTimeFrame = new QFrame(widget);
-        m_remainingTimeFrame->setMinimumSize(QSize(550, 80));
-        m_remainingTimeFrame->setMaximumSize(QSize(16777215, 16777215));
-        m_remainingTimeFrame->setFrameShape(QFrame::Box);
-
-        QHBoxLayout *remainingTimeLayout = new QHBoxLayout(m_remainingTimeFrame);
-        remainingTimeLayout->setContentsMargins(16, 0, 16, 0);
-
-        m_remainingTimeLabel = new QLabel(m_remainingTimeFrame);
-        m_remainingTimeLabel->setFixedWidth(550);
-
-        m_remainingTimeSwitch = new KSwitchButton(m_remainingTimeFrame);
-        m_remainingTimeSwitch->setFixedSize(49, 24); 
-
-        remainingTimeLayout->addWidget(m_remainingTimeLabel);
-        remainingTimeLayout->addStretch();
-        remainingTimeLayout->addWidget(m_remainingTimeSwitch);
-
-        mverticalLayout->addWidget(m_remainingTimeFrame);
-    }
-
     // 主机灯带设置布局
     mHostLightFrame = new QFrame(widget);
     mHostLightFrame->setMinimumSize(QSize(550, 0));
@@ -493,23 +470,35 @@ void Power::initUI(QWidget *widget)
     line_12 = setLine(Batterywidget);
     BatteryLayout->addWidget(line_12);
 
-    mDisplayTimeFrame = new QFrame(Batterywidget);
-    setFrame_Noframe(mDisplayTimeFrame);
+    // 添加"显示剩余时间"设置框架
+    if(mHasBat){
+        m_remainingTimeFrame = new QFrame(Batterywidget);
+        setFrame_Noframe(m_remainingTimeFrame);
 
-    QHBoxLayout *mDisplayTimeLayout = new QHBoxLayout(mDisplayTimeFrame);
-    mDisplayTimeLayout->setContentsMargins(16, 0, 16, 0);
+        QHBoxLayout *remainingTimeLayout = new QHBoxLayout(m_remainingTimeFrame);
+        remainingTimeLayout->setContentsMargins(16, 0, 16, 0);
 
-    mDisplayTimeLabel = new QLabel(mDisplayTimeFrame);
-    mDisplayTimeLabel->setFixedSize(550,59);
+        m_remainingTimeLabel = new QLabel(m_remainingTimeFrame);
+        m_remainingTimeLabel->setAlignment(Qt::AlignBottom);
+        m_remainingTimeLabel->setFixedWidth(550);
+        m_remainingTimeDetailLabel = new LightLabel(Batterywidget);
+        m_remainingTimeDetailLabel->setText(tr("Remaining time is estimated based on real-time hardware power and may be inaccurate."));
+        m_remainingTimeDetailLabel->setAlignment(Qt::AlignTop);
 
-    mDisplayTimeBtn = new KSwitchButton(mDisplayTimeFrame);
-    mDisplayTimeBtn->setObjectName("powershowtime");
+        QVBoxLayout *LabelLayout = new QVBoxLayout(m_remainingTimeFrame);
+        LabelLayout->setSpacing(0);
+        LabelLayout->setContentsMargins(0,0,0,0);
+        LabelLayout->addWidget(m_remainingTimeLabel);
+        LabelLayout->addWidget(m_remainingTimeDetailLabel);
 
-    mDisplayTimeLayout->addWidget(mDisplayTimeLabel);
-    mDisplayTimeLayout->addStretch();
-    mDisplayTimeLayout->addWidget(mDisplayTimeBtn);
+        m_remainingTimeSwitch = new KSwitchButton(m_remainingTimeFrame);
+        m_remainingTimeSwitch->setFixedSize(49, 24); 
 
-    BatteryLayout->addWidget(mDisplayTimeFrame);
+        remainingTimeLayout->addLayout(LabelLayout);
+        remainingTimeLayout->addWidget(m_remainingTimeSwitch);
+
+        BatteryLayout->addWidget(m_remainingTimeFrame);
+    }
 
     mverticalLayout->addWidget(Batterywidget);
     mverticalLayout->addStretch();
@@ -637,8 +626,8 @@ void Power::retranslateUi()
         if (QLabelSetText(m_batteryHibernateLabel, tr("After this period, the system will transition from sleep to hibernation."))) {
             m_batteryHibernateLabel->setToolTip(tr("After this period, the system will transition from sleep to hibernation."));
         }
-        if (QLabelSetText(m_remainingTimeLabel, tr("Display remaining charging and discharging time"))) {
-            m_remainingTimeLabel->setToolTip(tr("Display remaining charging and discharging time"));
+        if (QLabelSetText(m_remainingTimeLabel, tr("Display remaining charging time and usage time"))) {
+            m_remainingTimeLabel->setToolTip(tr("Display remaining charging time and usage time"));
         }
     }
 
@@ -695,11 +684,6 @@ void Power::retranslateUi()
     if (QLabelSetText(mBatterySaveLabel, tr("Automatically run saving mode when using battery"))) {
         mBatterySaveLabel->setToolTip(tr("Automatically run saving mode when using battery"));
     }
-
-    if (QLabelSetText(mDisplayTimeLabel, tr("Display remaining charging time and usage time"))) {
-        mDisplayTimeLabel->setToolTip(tr("Display remaining charging time and usage time"));
-    }
-    
 }
 
 void Power::resetui()
@@ -707,10 +691,8 @@ void Power::resetui()
     mBatterySaveFrame->hide();
 
     mDarkenFrame->hide();
-    mDisplayTimeFrame->hide();
     line_8->hide();
     line_11->hide();
-    line_12->hide();
     //不存在盖子隐藏该项
     if (!mIsExistLid || isDesktop()) {
         mCloseLidFrame->hide();
@@ -732,7 +714,6 @@ void Power::resetui()
         mDarkenFrame->hide();
         mLowpowerFrame->hide();
         mNoticeLFrame->hide();
-        mDisplayTimeFrame->hide();
         mItem->changeSize(0, 0);
         line_1->hide();
         line_2->hide();
