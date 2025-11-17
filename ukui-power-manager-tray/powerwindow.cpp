@@ -489,7 +489,7 @@ void powerwindow::resetWindowPosition()
         m_panelPosition = value.toInt();
     }
 
-    QScreen* screen = QGuiApplication::screenAt(QCursor::pos());
+    QScreen* screen = m_windowHelper->getCurrentScreenBlocking();
     if (screen == nullptr) {
         // 如果没有找到屏幕，直接返回，避免访问空指针
         qWarning() << "无法获取当前光标所在屏幕，取消窗口位置重置";
