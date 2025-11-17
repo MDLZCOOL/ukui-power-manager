@@ -115,11 +115,12 @@ void powerwindow::setWindowProperty()
         hints.decorations = MWM_DECOR_BORDER;
         XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
     } else {
+        resetWindowPosition();
+        slideWindowByPanelPosition(m_panelPosition);
         m_windowHelper->setBlurEffect(QRegion(), 0, true);
         m_windowHelper->removeTitleBar();
         m_windowHelper->setSkipTaskBar(true);
         m_windowHelper->setSkipSwitcher(true);
-        resetWindowPosition();
     }
 }
 
@@ -468,12 +469,12 @@ void powerwindow::showPowerWindow()
         resetWindowPosition();
         KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
         this->show();
-        powerwindow::slideWindowByPanelPosition(m_panelPosition);
+        slideWindowByPanelPosition(m_panelPosition);
         this->activateWindow();
     } else {
         this->show();
         resetWindowPosition();
-        powerwindow::slideWindowByPanelPosition(m_panelPosition);
+        slideWindowByPanelPosition(m_panelPosition);
     }
 }
 
