@@ -910,7 +910,7 @@ void Power::setupConnect()
         // 连接剩余时间显示开关信号
         connect(m_remainingTimeSwitch, &KSwitchButton::stateChanged, this, [=](bool checked) {
             UkccCommon::buriedSettings(name(), "Display remaining time", QString("settings"), checked ? "true" : "false");
-            settings->set(DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE, checked);
+            settings->set(DISPLAY_LEFT_TIME, checked);
             qDebug() << "Display remaining time feature is now" << (checked ? "enabled" : "disabled");
         });
     }
@@ -1090,9 +1090,9 @@ void Power::initCustomPlanStatus()
             m_batteryHibernateComboBox->setCurrentIndex(m_batteryHibernateComboBox->findData(settings->get(HIBERNATE_COMPUTER_BATT_KEY).toInt() / FIXES));
         }
 
-        if (settings->keys().contains(DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE)) {
+        if (settings->keys().contains(DISPLAY_LEFT_TIME)) {
             m_remainingTimeSwitch->blockSignals(true);
-            m_remainingTimeSwitch->setChecked(settings->get(DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE).toBool());
+            m_remainingTimeSwitch->setChecked(settings->get(DISPLAY_LEFT_TIME).toBool());
             m_remainingTimeSwitch->blockSignals(false);
         }
     }

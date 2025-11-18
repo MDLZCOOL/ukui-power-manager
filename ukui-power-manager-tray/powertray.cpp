@@ -62,7 +62,7 @@ void PowerTray::initPowerTray()
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_DISPLAY_LEFT_TIME, value)) {
         m_showBatteryLeftTime = value.toInt();
     }
-    connect(UpmGsettings::self(), &UpmGsettings::dispalyLeftTimeOfChargeAndDischargeChanged,
+    connect(UpmGsettings::self(), &UpmGsettings::displayLeftTime,
             this, [=](QVariant value) {
         m_showBatteryLeftTime = value.toInt();
         updateBatteryInfo();
