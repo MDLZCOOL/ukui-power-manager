@@ -23,18 +23,17 @@ DEFINES += QT_DEPRECATED_WARNINGS
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 TRANSLATIONS+=\
-    translations/ukui-power-manager-daemon_bo_CN.ts \
-    translations/ukui-power-manager-daemon_zh_CN.ts \
-    translations/ukui-power-manager-daemon_tr.ts \
-    translations/ukui-power-manager-daemon_mn.ts \
-    translations/ukui-power-manager-daemon_mn_MN.ts \
-    translations/ukui-power-manager-daemon_zh_HK.ts \
-    translations/ukui-power-manager-daemon_ug.ts \
-    translations/ukui-power-manager-daemon_kk.ts \
+    translations/ukui-power-manager-daemon_ar.ts \
     translations/ukui-power-manager-daemon_ky.ts \
-    translations/ukui-power-manager-daemon_ms.ts \
     translations/ukui-power-manager-daemon_th.ts \
-    translations/ukui-power-manager-daemon_vi.ts \
+    translations/ukui-power-manager-daemon_zh_CN.ts \
+    translations/ukui-power-manager-daemon_bo_CN.ts \
+    translations/ukui-power-manager-daemon_mn.ts \
+    translations/ukui-power-manager-daemon_ug.ts \
+    translations/ukui-power-manager-daemon_zh_HK.ts \
+    translations/ukui-power-manager-daemon_kk.ts \
+    translations/ukui-power-manager-daemon_ms.ts \
+    translations/ukui-power-manager-daemon_vi.ts
 
 QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/daemon/translations/
 
