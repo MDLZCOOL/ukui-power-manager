@@ -201,6 +201,7 @@ void Power::initUI(QWidget *widget)
     QSize size1 = mSleepPwdBtn->size();
     qDebug() << "mSleepPwdBtn size:" << size1.width() << "x" << size1.height();
     mSleepPwdBtn->setObjectName("sleepwaken");
+    mSleepPwdBtn->setAccessibleName("sleepwaken");
 
     mSleepPwdLayout->addWidget(mSleepPwdLabel);
     mSleepPwdLayout->addStretch();
@@ -225,6 +226,7 @@ void Power::initUI(QWidget *widget)
     qDebug() << "mWakenPwdBtn size:" << size;
 
     mWakenPwdBtn->setObjectName("lockwaken");
+    mWakenPwdBtn->setAccessibleName("lockwaken");
 
     mWakenPwdLayout->addWidget(mWakenPwdLabel);
     mWakenPwdLayout->addStretch();
@@ -298,6 +300,7 @@ void Power::initUI(QWidget *widget)
     mLabelLayout->addWidget(m_resourceDetailLabel);
 
     mResourceSButton = new KSwitchButton(mResourceFrame);
+    mResourceSButton->setAccessibleName("Dynamic resource scheduling");
     mResourceSButton->setFixedSize(49, 24); 
     qDebug() << "mResourceSButton size:" << mResourceSButton->size();
 
@@ -319,6 +322,7 @@ void Power::initUI(QWidget *widget)
     mHostLightLabel->setFixedSize(550,59);
 
     mHostLightSButton = new KSwitchButton(mHostLightFrame);
+    mHostLightSButton->setAccessibleName("Host light strip");
 
     mHostLightLayout->addWidget(mHostLightLabel);
     mHostLightLayout->addStretch();
@@ -439,6 +443,7 @@ void Power::initUI(QWidget *widget)
 
     mLowSaveBtn = new KSwitchButton(mLowSaveFrame);
     mLowSaveBtn->setObjectName("lowbatterysave");
+    mLowSaveBtn->setAccessibleName("lowbatterysave");
 
     mLowSaveLayout->addWidget(mLowSaveLabel);
     mLowSaveLayout->addStretch();
@@ -460,6 +465,7 @@ void Power::initUI(QWidget *widget)
 
     mBatterySaveBtn = new KSwitchButton(mBatterySaveFrame);
     mBatterySaveBtn->setObjectName("batterysave");
+    mBatterySaveBtn->setAccessibleName("batterysave");
 
     mBatterySaveLayout->addWidget(mBatterySaveLabel);
     mBatterySaveLayout->addStretch();
@@ -492,6 +498,7 @@ void Power::initUI(QWidget *widget)
         LabelLayout->addWidget(m_remainingTimeDetailLabel);
 
         m_remainingTimeSwitch = new KSwitchButton(m_remainingTimeFrame);
+        m_remainingTimeSwitch->setAccessibleName("Display remaining charging time and usage time");
         m_remainingTimeSwitch->setFixedSize(49, 24); 
 
         remainingTimeLayout->addLayout(LabelLayout);
