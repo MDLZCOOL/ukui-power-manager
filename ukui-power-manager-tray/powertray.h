@@ -46,7 +46,7 @@ private:
     void updateBatteryInfo();
     void acOnlineStateChangedAction();
     bool isDesktop();
-
+    void applyTooltipIfChanged(const QString& tip);
 private:
     QTimer          *m_acChangeTimer;
     bool            m_isPowerSupplyChange;
@@ -61,6 +61,7 @@ private:
     int             m_batteryState;
     double          m_batteryPercentage;
     QString         m_trayIconName;
+    QString m_lastTooltip;
 
     int     m_oldPolicy;
     int     m_correctionTime = 0;

@@ -365,16 +365,11 @@ void EventWatcher::controlPowerManagement(const QString &type, const QString &co
 
 void  EventWatcher::userActiveSlot(bool isLogin)
 {
-    if(isLogin == true)
+    if(isLogin)
     {
         syncFromGlobalConfig();
         qDebug() <<"user login syncFromGlobalConfig";
         emit allUserSyncFinished();
-    }
-    else
-    {
-        syncToGlobalConfig();
-        qDebug() <<"user logout SyncToGlobalConfig";
     }
 }
 
@@ -475,16 +470,6 @@ void EventWatcher::syncFromGlobalConfig()
          }
 
     }
-}
-void EventWatcher::syncToGlobalConfig()
-{
-    QVariantMap map;
-    Q_FOREACH(const QString key, m_powerManagerGsettings->keys()) {
-        qDebug()<<"syncFromGlobalConfig set:"<<key<<" value: "<<m_powerManagerGsettings->get(key);
-        m_powerManagerGsettings->set(key, m_powerManagerGsettings->get(key));
-     }
-
-    m_globalConfig->writeAllGlobalParam(map);
 }
 
 void EventWatcher::setSuspend2HibernateTime(int seconds)
