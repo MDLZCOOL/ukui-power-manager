@@ -6,7 +6,7 @@
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="138"/>
         <source>Low battery notification</source>
-        <translation>དམའ་གློག་ཚད་གནས་ཚུལ་བརྡ་སྦྱོར།</translation>
+        <translation>གློག་གཡིས་ཀྱི་བརྡ་ཐོ་དམའ་བ།</translation>
     </message>
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="139"/>
@@ -47,28 +47,32 @@
 <context>
     <name>PowerMsgNotificat</name>
     <message>
+        <source>error message</source>
+        <translation type="vanished">错误消息</translation>
+    </message>
+    <message>
         <source>charge notification</source>
-        <translation type="vanished">གློག་གསོག་པའི་བརྡ་ཐོ།</translation>
+        <translation type="vanished">充电通知</translation>
     </message>
     <message>
         <source>battery is charging</source>
-        <translation type="vanished">གློག་གཡིས་བཞིན་མང་ཙམ།</translation>
+        <translation type="vanished">电池正在充电</translation>
     </message>
     <message>
         <source>discharged notification</source>
-        <translation type="vanished">གློག་འགྱུ་འི་བརྡ་ཐོ།</translation>
+        <translation type="vanished">放电通知</translation>
     </message>
     <message>
         <source>battery is discharging</source>
-        <translation type="vanished">གློག་གཡིས་བཞིན་གློག་འཁྱུག་པ་ཁྲོད།</translation>
+        <translation type="vanished">电池正在放电中</translation>
     </message>
     <message>
         <source>full charge notification</source>
-        <translation type="vanished">སྐྱེ་སྟོབས་ཀྱི་གློག་འཕྲིན་བརྡ་ཐོ།</translation>
+        <translation type="vanished">充满电通知</translation>
     </message>
     <message>
         <source>battery is full</source>
-        <translation type="vanished">གློག་གཡིས་ད་ལྟ་ཁེངས་པ།</translation>
+        <translation type="vanished">电池现在已经充满</translation>
     </message>
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="50"/>
@@ -78,27 +82,27 @@
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="51"/>
         <source>Battery is charging</source>
-        <translation>གློག་གཡིས་བཞིན་མང་ཙམ།</translation>
+        <translation>གློག་སྨན་གྱིས་གློག་གསོག་བཞིན་ཡོད།</translation>
     </message>
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="55"/>
         <source>Discharged notification</source>
-        <translation>གློག་འགྱུ་འི་བརྡ་ཐོ།</translation>
+        <translation>གློག་གཏོང་བའི་བརྡ་ཐོ།</translation>
     </message>
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="56"/>
         <source>Battery is discharging</source>
-        <translation>གློག་གཡིས་བཞིན་གློག་འཁྱུག་པ་ཁྲོད།</translation>
+        <translation>གློག་སྨན་གྱིས་གློག་གཏོང་བཞིན་པའི་སྒང་རེད།</translation>
     </message>
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="67"/>
         <source>Full charge notification</source>
-        <translation>སྐྱེ་སྟོབས་ཀྱི་གློག་འཕྲིན་བརྡ་ཐོ།</translation>
+        <translation>གློག་འཕྲིན་གྱི་བརྡ་ཐོས་ཁེངས་པ།</translation>
     </message>
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="68"/>
         <source>Battery is full</source>
-        <translation>གློག་གཡིས་ད་ལྟ་ཁེངས་པ།</translation>
+        <translation>གློག་སྨན་ད་ལྟ་བཀང་འདུག</translation>
     </message>
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="103"/>

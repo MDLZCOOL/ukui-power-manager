@@ -21,22 +21,22 @@
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="152"/>
         <source>Current power is：%1%. The system will turn off the display in one minute</source>
-        <translation>當前電量為：%1%，系統將於一分鐘後關閉顯示器</translation>
+        <translation>當前電量為：%1%，系統將於一分鐘后關閉顯示器</translation>
     </message>
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="156"/>
         <source>Current power is：%1%，The system will suspend in one minute</source>
-        <translation>當前電量為：%1%，系統將於一分鐘後睡眠</translation>
+        <translation>當前電量為：%1%，系統將於一分鐘后睡眠</translation>
     </message>
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="159"/>
         <source>Current power is：%1%，The system will shutdown in one minute</source>
-        <translation>當前電量為：%1%，系統將於一分鐘後關機</translation>
+        <translation>當前電量為：%1%，系統將於一分鐘后關機</translation>
     </message>
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="162"/>
         <source>Current power is：%1%，The system will hibernate in one minute</source>
-        <translation>當前電量為：%1%，系統將於一分鐘後休眠</translation>
+        <translation>當前電量為：%1%，系統將於一分鐘后休眠</translation>
     </message>
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="209"/>

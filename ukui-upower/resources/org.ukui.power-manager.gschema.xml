@@ -398,7 +398,7 @@
       <default>1</default>
       <summary>power policy current</summary>
     </key>
-    <key name="dispaly-left-time-of-charge-and-discharge" type="i">
+    <key name="display-left-time" type="i">
       <default>0</default>
       <summary>power policy current</summary>
     </key>

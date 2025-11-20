@@ -201,6 +201,7 @@ void Power::initUI(QWidget *widget)
     QSize size1 = mSleepPwdBtn->size();
     qDebug() << "mSleepPwdBtn size:" << size1.width() << "x" << size1.height();
     mSleepPwdBtn->setObjectName("sleepwaken");
+    mSleepPwdBtn->setAccessibleName("sleepwaken");
 
     mSleepPwdLayout->addWidget(mSleepPwdLabel);
     mSleepPwdLayout->addStretch();
@@ -225,6 +226,7 @@ void Power::initUI(QWidget *widget)
     qDebug() << "mWakenPwdBtn size:" << size;
 
     mWakenPwdBtn->setObjectName("lockwaken");
+    mWakenPwdBtn->setAccessibleName("lockwaken");
 
     mWakenPwdLayout->addWidget(mWakenPwdLabel);
     mWakenPwdLayout->addStretch();
@@ -298,6 +300,7 @@ void Power::initUI(QWidget *widget)
     mLabelLayout->addWidget(m_resourceDetailLabel);
 
     mResourceSButton = new KSwitchButton(mResourceFrame);
+    mResourceSButton->setAccessibleName("Dynamic resource scheduling");
     mResourceSButton->setFixedSize(49, 24); 
     qDebug() << "mResourceSButton size:" << mResourceSButton->size();
 
@@ -305,29 +308,6 @@ void Power::initUI(QWidget *widget)
     mResourceLayout->addWidget(mResourceSButton);
 
     mverticalLayout->addWidget(Powerwidget);
-
-    // 添加"显示剩余时间"设置框架
-    if(mHasBat){
-        m_remainingTimeFrame = new QFrame(widget);
-        m_remainingTimeFrame->setMinimumSize(QSize(550, 80));
-        m_remainingTimeFrame->setMaximumSize(QSize(16777215, 16777215));
-        m_remainingTimeFrame->setFrameShape(QFrame::Box);
-
-        QHBoxLayout *remainingTimeLayout = new QHBoxLayout(m_remainingTimeFrame);
-        remainingTimeLayout->setContentsMargins(16, 0, 16, 0);
-
-        m_remainingTimeLabel = new QLabel(m_remainingTimeFrame);
-        m_remainingTimeLabel->setFixedWidth(550);
-
-        m_remainingTimeSwitch = new KSwitchButton(m_remainingTimeFrame);
-        m_remainingTimeSwitch->setFixedSize(49, 24); 
-
-        remainingTimeLayout->addWidget(m_remainingTimeLabel);
-        remainingTimeLayout->addStretch();
-        remainingTimeLayout->addWidget(m_remainingTimeSwitch);
-
-        mverticalLayout->addWidget(m_remainingTimeFrame);
-    }
 
     // 主机灯带设置布局
     mHostLightFrame = new QFrame(widget);
@@ -342,6 +322,7 @@ void Power::initUI(QWidget *widget)
     mHostLightLabel->setFixedSize(550,59);
 
     mHostLightSButton = new KSwitchButton(mHostLightFrame);
+    mHostLightSButton->setAccessibleName("Host light strip");
 
     mHostLightLayout->addWidget(mHostLightLabel);
     mHostLightLayout->addStretch();
@@ -462,6 +443,7 @@ void Power::initUI(QWidget *widget)
 
     mLowSaveBtn = new KSwitchButton(mLowSaveFrame);
     mLowSaveBtn->setObjectName("lowbatterysave");
+    mLowSaveBtn->setAccessibleName("lowbatterysave");
 
     mLowSaveLayout->addWidget(mLowSaveLabel);
     mLowSaveLayout->addStretch();
@@ -483,6 +465,7 @@ void Power::initUI(QWidget *widget)
 
     mBatterySaveBtn = new KSwitchButton(mBatterySaveFrame);
     mBatterySaveBtn->setObjectName("batterysave");
+    mBatterySaveBtn->setAccessibleName("batterysave");
 
     mBatterySaveLayout->addWidget(mBatterySaveLabel);
     mBatterySaveLayout->addStretch();
@@ -493,23 +476,36 @@ void Power::initUI(QWidget *widget)
     line_12 = setLine(Batterywidget);
     BatteryLayout->addWidget(line_12);
 
-    mDisplayTimeFrame = new QFrame(Batterywidget);
-    setFrame_Noframe(mDisplayTimeFrame);
+    // 添加"显示剩余时间"设置框架
+    if(mHasBat){
+        m_remainingTimeFrame = new QFrame(Batterywidget);
+        setFrame_Noframe(m_remainingTimeFrame);
 
-    QHBoxLayout *mDisplayTimeLayout = new QHBoxLayout(mDisplayTimeFrame);
-    mDisplayTimeLayout->setContentsMargins(16, 0, 16, 0);
+        QHBoxLayout *remainingTimeLayout = new QHBoxLayout(m_remainingTimeFrame);
+        remainingTimeLayout->setContentsMargins(16, 0, 16, 0);
 
-    mDisplayTimeLabel = new QLabel(mDisplayTimeFrame);
-    mDisplayTimeLabel->setFixedSize(550,59);
+        m_remainingTimeLabel = new QLabel(m_remainingTimeFrame);
+        m_remainingTimeLabel->setAlignment(Qt::AlignBottom);
+        m_remainingTimeLabel->setFixedWidth(550);
+        m_remainingTimeDetailLabel = new LightLabel(Batterywidget);
+        m_remainingTimeDetailLabel->setText(tr("Remaining time is estimated based on real-time hardware power and may be inaccurate."));
+        m_remainingTimeDetailLabel->setAlignment(Qt::AlignTop);
 
-    mDisplayTimeBtn = new KSwitchButton(mDisplayTimeFrame);
-    mDisplayTimeBtn->setObjectName("powershowtime");
+        QVBoxLayout *LabelLayout = new QVBoxLayout(m_remainingTimeFrame);
+        LabelLayout->setSpacing(0);
+        LabelLayout->setContentsMargins(0,0,0,0);
+        LabelLayout->addWidget(m_remainingTimeLabel);
+        LabelLayout->addWidget(m_remainingTimeDetailLabel);
 
-    mDisplayTimeLayout->addWidget(mDisplayTimeLabel);
-    mDisplayTimeLayout->addStretch();
-    mDisplayTimeLayout->addWidget(mDisplayTimeBtn);
+        m_remainingTimeSwitch = new KSwitchButton(m_remainingTimeFrame);
+        m_remainingTimeSwitch->setAccessibleName("Display remaining charging time and usage time");
+        m_remainingTimeSwitch->setFixedSize(49, 24); 
 
-    BatteryLayout->addWidget(mDisplayTimeFrame);
+        remainingTimeLayout->addLayout(LabelLayout);
+        remainingTimeLayout->addWidget(m_remainingTimeSwitch);
+
+        BatteryLayout->addWidget(m_remainingTimeFrame);
+    }
 
     mverticalLayout->addWidget(Batterywidget);
     mverticalLayout->addStretch();
@@ -637,8 +633,8 @@ void Power::retranslateUi()
         if (QLabelSetText(m_batteryHibernateLabel, tr("After this period, the system will transition from sleep to hibernation."))) {
             m_batteryHibernateLabel->setToolTip(tr("After this period, the system will transition from sleep to hibernation."));
         }
-        if (QLabelSetText(m_remainingTimeLabel, tr("Display remaining charging and discharging time"))) {
-            m_remainingTimeLabel->setToolTip(tr("Display remaining charging and discharging time"));
+        if (QLabelSetText(m_remainingTimeLabel, tr("Display remaining charging time and usage time"))) {
+            m_remainingTimeLabel->setToolTip(tr("Display remaining charging time and usage time"));
         }
     }
 
@@ -695,11 +691,6 @@ void Power::retranslateUi()
     if (QLabelSetText(mBatterySaveLabel, tr("Automatically run saving mode when using battery"))) {
         mBatterySaveLabel->setToolTip(tr("Automatically run saving mode when using battery"));
     }
-
-    if (QLabelSetText(mDisplayTimeLabel, tr("Display remaining charging time and usage time"))) {
-        mDisplayTimeLabel->setToolTip(tr("Display remaining charging time and usage time"));
-    }
-    
 }
 
 void Power::resetui()
@@ -707,10 +698,8 @@ void Power::resetui()
     mBatterySaveFrame->hide();
 
     mDarkenFrame->hide();
-    mDisplayTimeFrame->hide();
     line_8->hide();
     line_11->hide();
-    line_12->hide();
     //不存在盖子隐藏该项
     if (!mIsExistLid || isDesktop()) {
         mCloseLidFrame->hide();
@@ -732,7 +721,6 @@ void Power::resetui()
         mDarkenFrame->hide();
         mLowpowerFrame->hide();
         mNoticeLFrame->hide();
-        mDisplayTimeFrame->hide();
         mItem->changeSize(0, 0);
         line_1->hide();
         line_2->hide();
@@ -929,7 +917,7 @@ void Power::setupConnect()
         // 连接剩余时间显示开关信号
         connect(m_remainingTimeSwitch, &KSwitchButton::stateChanged, this, [=](bool checked) {
             UkccCommon::buriedSettings(name(), "Display remaining time", QString("settings"), checked ? "true" : "false");
-            settings->set(DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE, checked);
+            settings->set(DISPLAY_LEFT_TIME, checked);
             qDebug() << "Display remaining time feature is now" << (checked ? "enabled" : "disabled");
         });
     }
@@ -1109,9 +1097,9 @@ void Power::initCustomPlanStatus()
             m_batteryHibernateComboBox->setCurrentIndex(m_batteryHibernateComboBox->findData(settings->get(HIBERNATE_COMPUTER_BATT_KEY).toInt() / FIXES));
         }
 
-        if (settings->keys().contains(DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE)) {
+        if (settings->keys().contains(DISPLAY_LEFT_TIME)) {
             m_remainingTimeSwitch->blockSignals(true);
-            m_remainingTimeSwitch->setChecked(settings->get(DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE).toBool());
+            m_remainingTimeSwitch->setChecked(settings->get(DISPLAY_LEFT_TIME).toBool());
             m_remainingTimeSwitch->blockSignals(false);
         }
     }

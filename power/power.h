@@ -134,9 +134,9 @@ private:
     QLabel *mNoticeLabel;
     QLabel *mLowSaveLabel;
     QLabel *mBatterySaveLabel;
-    QLabel *mDisplayTimeLabel;
 
     LightLabel *m_resourceDetailLabel = nullptr;
+    LightLabel *m_remainingTimeDetailLabel = nullptr;
 
     QFrame *Powerwidget;
     QFrame *BlankSleepwidget;
@@ -165,7 +165,6 @@ private:
     QFrame *mNoticeLFrame;
     QFrame *mLowSaveFrame;
     QFrame *mBatterySaveFrame;
-    QFrame *mDisplayTimeFrame;
 
     QFrame* createAcSectionWidget(QWidget *parent);
     QFrame* createBatterySectionWidget(QWidget *parent);
@@ -213,7 +212,6 @@ private:
     KSwitchButton *mHostLightSButton;
     KSwitchButton *mLowSaveBtn;
     KSwitchButton *mBatterySaveBtn;
-    KSwitchButton *mDisplayTimeBtn;
 
     QButtonGroup *mPowerBtnGroup;
 
