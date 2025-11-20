@@ -66,16 +66,19 @@ void BrightnessNode::initBrightnessNodeInfo(QString &brightnessNode)
         m_effectiveNodePath = BRIGHTNESS_NODE_PATH + brightnessNode;
         if (!QFileInfo::exists(m_effectiveNodePath)) {
             qWarning() << "the configured brightness node does not exist:" << m_effectiveNodePath;
+            // 配置的节点不存在时，不应直接返回；继续走后续自动探测以回退到可用节点
             m_hasEffectiveNode = false;
-            return;
-        }
-        m_hasEffectiveNode = true;
-        m_maxbrightness = getBrightnessNodeFileContent(m_effectiveNodePath, "/max_brightness").toInt();
+            m_effectiveNodePath.clear();
+            m_maxbrightness = 0;
+        } else {
+            m_hasEffectiveNode = true;
+            m_maxbrightness = getBrightnessNodeFileContent(m_effectiveNodePath, "/max_brightness").toInt();
 
-        if (0 < m_maxbrightness) {
-            return;
+            if (0 < m_maxbrightness) {
+                return;
+            }
+            qWarning() << "max brightness get error!";
         }
-        qWarning() << "max brightness get error!";
     }
 
 
