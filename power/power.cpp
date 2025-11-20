@@ -30,6 +30,7 @@
 #include <QFile>
 
 #include "ukcccommon.h"
+#include "dmi_chassis_type.h"
 using namespace ukcc;
 
 /* qt会将glib里的signals成员识别为宏，所以取消该宏
@@ -711,7 +712,7 @@ void Power::resetui()
     line_11->hide();
     line_12->hide();
     //不存在盖子隐藏该项
-    if (!mIsExistLid) {
+    if (!mIsExistLid || isDesktop()) {
         mCloseLidFrame->hide();
     }
     
@@ -1629,4 +1630,28 @@ QFrame* Power::createBatterySectionWidget(QWidget *parent)
     m_batteryPowerSettingsLayout->addWidget(m_batteryPowerFrame);
 
     return m_batteryPowerSettingsFrame;
+}
+
+bool Power::isDesktop()
+{
+    QFile file("/sys/class/dmi/id/chassis_type");
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qWarning() << "Failed to open chassis_type file";
+        return false;
+    }
+
+    QString chassisTypeStr = file.readAll().trimmed();
+    file.close();
+
+    bool ok = false;
+    int chassisTypeInt = chassisTypeStr.toInt(&ok);
+    if (!ok) {
+        qWarning() << "Invalid chassis_type format:" << chassisTypeStr;
+        return false;
+    }
+
+    if (static_cast<DmiChassisType>(chassisTypeInt) == DmiChassisType::Desktop) {
+        return true; // 台式机
+    }
+    return false; // 非台式机
 }

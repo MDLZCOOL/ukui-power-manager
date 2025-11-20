@@ -62,6 +62,8 @@ private:
     void setCustomDefaultSleepComputerAc();
     void setCustomDefaultSleepComputerBattery();
 
+    void setCustomDefaultIdleCloseDisplayTime();
+
     bool getGlobalCpuDefaultPolicy(const QString &group, const QString &key);
 
     bool readConfig(QSettings *settings, const QString &group,

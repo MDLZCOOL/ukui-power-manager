@@ -59,6 +59,8 @@ class SysdbusRegister : public QObject
 
     Q_CLASSINFO("D-Bus Interface", "org.ukui.powermanagement.interface")
 
+    Q_PROPERTY(int CpuPolicy READ GetCpuPolicy NOTIFY cpuPolicyChanged)
+
 public:
     explicit SysdbusRegister();
     ~SysdbusRegister();
@@ -105,6 +107,9 @@ private:
      */
     bool readAllNodeToMap();
 
+signals:
+    void cpuPolicyChanged(int);
+
 public slots:
     Q_SCRIPTABLE bool CanSetBrightness();
 
@@ -112,9 +117,9 @@ public slots:
 
     Q_SCRIPTABLE QString resetBrightness();
 
-    Q_SCRIPTABLE void CpuFreqencyModulation(int);
+    Q_SCRIPTABLE void CpuFrequencyModulation(int);
 
-    Q_SCRIPTABLE void GpuFreqencyModulation(const int);
+    Q_SCRIPTABLE void GpuFrequencyModulation(const int);
 
     Q_SCRIPTABLE qulonglong GetMaxBrightness();
 

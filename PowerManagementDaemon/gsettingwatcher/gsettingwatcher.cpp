@@ -260,8 +260,8 @@ void GsettingWatcher::policyAC()
 {
     delayStartTlp(false);
 
-    controlPowerManagement(CPU_FREQENCY_MODULATION, mPowerPolicyAc);
-    controlPowerManagement(GPU_FREQENCY_MODULATION, mPowerPolicyAc);
+    controlPowerManagement(CPU_FREQUENCY_MODULATION, mPowerPolicyAc);
+    controlPowerManagement(GPU_FREQUENCY_MODULATION, mPowerPolicyAc);
     controlPowerManagement(SET_AUDIO_MODE, mPowerPolicyAc);
     controlPowerManagement(SET_PCIE_ASPM_MODE, mPowerPolicyAc);
     m_powerManagerGsettings->set(POWER_POLICY_CURRENT, mPowerPolicyAc);
@@ -269,8 +269,8 @@ void GsettingWatcher::policyAC()
 
 void GsettingWatcher::policyBattery()
 {
-    controlPowerManagement(CPU_FREQENCY_MODULATION, mPowerPolicyBattery);
-    controlPowerManagement(GPU_FREQENCY_MODULATION, mPowerPolicyBattery);
+    controlPowerManagement(CPU_FREQUENCY_MODULATION, mPowerPolicyBattery);
+    controlPowerManagement(GPU_FREQUENCY_MODULATION, mPowerPolicyBattery);
     controlPowerManagement(SET_AUDIO_MODE, mPowerPolicyBattery);
     controlPowerManagement(SET_PCIE_ASPM_MODE, mPowerPolicyBattery);
     m_powerManagerGsettings->set(POWER_POLICY_CURRENT, mPowerPolicyBattery);

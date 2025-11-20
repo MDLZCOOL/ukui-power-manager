@@ -222,7 +222,7 @@ void BatteryInfo::dealLowBatteryMessage(const bool &state)
                 mLowBatteryState = true;
                 emit LowBatteryChanged(mLowBatteryState);
             }
-            if (mPercentageAction > mPercentage) {
+            if (mPercentageAction >= mPercentage) {
                 mVeryLowBatteryState = true;
                 emit VeryLowBatteryChanged(mVeryLowBatteryState);
             }

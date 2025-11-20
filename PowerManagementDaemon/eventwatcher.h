@@ -129,11 +129,11 @@ public:
     void powerOff();
 
 
-    void turnOffDisplaySignal();
+    void turnOffDisplaySignal(bool state);
 
     void percentageLowRegulateBrightness(bool);
 
-    bool checkDeviceModel(const QString &methodName);
+    static bool checkDeviceModel(const QString &methodName);
 
     /*
      * ===============================================

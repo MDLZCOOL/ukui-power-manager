@@ -14,7 +14,7 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-#include "powermanagementdamon.h"
+#include "powermanagementdaemon.h"
 #include "ukui-power-test-tool/uptttestconfigpage.h"
 
 #include <QApplication>
@@ -39,7 +39,7 @@ int main(int argc, char *argv[])
 
     parser.process(a);
     UpttTestConfigPage upttTestConfigPage;
-    PowerManagementDamon powerManagementDamon;
+    PowerManagementDaemon PowerManagementDaemon;
     QTranslator translator;
 
     if (true == parser.isSet(runPowerTestToolOption)) {
@@ -52,7 +52,7 @@ int main(int argc, char *argv[])
         } else {
             qDebug() << "load ukui-power-manager-tray qm file error";
         }
-        powerManagementDamon.initPowerManagementDamon();
+        PowerManagementDaemon.initPowerManagementDaemon();
     }
     return a.exec();
 }

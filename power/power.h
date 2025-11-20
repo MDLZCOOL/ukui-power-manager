@@ -75,6 +75,7 @@ public:
     bool isSuspend2HibernateSupply();
     bool isSuspendSupply();
     bool isExitBattery();
+    bool isDesktop();
     bool QLabelSetText(QLabel *label, QString string);
     void clearAutoItem(QVBoxLayout *mLyt);
     void setFrame_Noframe(QFrame *frame);

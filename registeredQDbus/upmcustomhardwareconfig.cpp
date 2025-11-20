@@ -85,9 +85,36 @@ bool UpmCustomHardwareConfig::isPanguM900()
     return false;
 }
 
+bool UpmCustomHardwareConfig::isZhaoxinCpu()
+{
+    QString vendorId;
+
+    QStringList lines = m_cpuType.split("\n");
+    for (const QString &line : lines) {
+        if (line.startsWith("vendor_id")) {
+            vendorId = line.split(":").last().trimmed();
+            break;
+        }
+    }
+
+    // 判断是否是兆芯平台
+    if (vendorId == "CentaurHauls" || vendorId == "Shanghai") {
+        return true;
+    }
+    return false;
+}
+
 bool UpmCustomHardwareConfig::isHygonCpu()
 {
     if (true == m_cpuType.contains("Hygon", Qt::CaseInsensitive)) {
+        return true;
+    }
+    return false;
+}
+
+bool UpmCustomHardwareConfig::isD3000M()
+{
+    if (true == m_cpuType.contains("D3000M", Qt::CaseInsensitive)) {
         return true;
     }
     return false;

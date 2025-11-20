@@ -59,9 +59,9 @@ void EventWatcher::initEventWatcher()
         } 
         m_powerManagerGsettings->set(BRIGHTNESS_AC, userBrightnessPercent);
         qDebug() << "init user brightness ac is :" << userBrightnessPercent;
-        getUserBrightness();
-        setBrightness();
     }
+    getUserBrightness();
+    setBrightness();
 
     if (true == m_powerManagerGsettings->get(PERCENT_LOW_REDUCE_BRIGHTNESS).toBool()) {
         percentageLowRegulateBrightness(false);
@@ -227,13 +227,12 @@ void EventWatcher::powerOff()
     controlLogin1Manager(LOGIN1_DBUS_SET_POWEROFF);
 }
 
-void EventWatcher::turnOffDisplaySignal()
+void EventWatcher::turnOffDisplaySignal(bool state)
 {
-    const bool state = true;
     QDBusMessage msg = QDBusMessage::createSignal("/", "ukui.power.manager", "TurnOffDisplay");
     msg << state;
     QDBusConnection::sessionBus().send(msg);
-    qDebug() << "send turn off display msg";
+    qDebug() << "send turn off display msg, state:" << state;
 }
 
 void EventWatcher::percentageLowRegulateBrightness(bool percentageLowState)
