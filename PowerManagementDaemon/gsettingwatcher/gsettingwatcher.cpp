@@ -142,6 +142,11 @@ void GsettingWatcher::initLowPowerAutoSave()
 
     connect(m_powerManagerGsettings, &QGSettings::changed, this, [=](const QString &key) {
         if (key == LOW_BATTERY_ATUO_SAVE) {
+            qInfo() << "low battery auto save changed" << mLowBatteryAutoSave;
+            int newValue = m_powerManagerGsettings->get(LOW_BATTERY_ATUO_SAVE).toInt();
+            if (mLowBatteryAutoSave == newValue) {
+                return;
+            }
             mLowBatteryAutoSave = m_powerManagerGsettings->get(LOW_BATTERY_ATUO_SAVE).toInt();
             if (1 == mLowBatteryAutoSave) {
                 if (true == mLowPrecentState) {
@@ -156,6 +161,11 @@ void GsettingWatcher::initLowPowerAutoSave()
             m_powerManagerGsettings->set(POWER_POLICY_BATTERY_BACKUP, m_powerPolicyBatteryBackup);
         }
         if (key == PERCENTAGE_LOW) {
+            qInfo() << "percentage low changed" << m_percentageLow;
+            int newPercentageLowValue = m_powerManagerGsettings->get(PERCENTAGE_LOW).toInt();
+            if (m_percentageLow == newPercentageLowValue) {
+                return;
+            }
             m_percentageLow = m_powerManagerGsettings->get(PERCENTAGE_LOW).toInt();
             if (true == mAcWatcher.mPowerState) {
                 if (m_percentageLow >= m_batteryPercentage) {
@@ -174,6 +184,7 @@ void GsettingWatcher::initLowPowerAutoSave()
 
 void GsettingWatcher::resetPowerPolicyBatteryBackup()
 {
+    m_powerPolicyBatteryBackup = m_powerManagerGsettings->get(POWER_POLICY_BATTERY_BACKUP).toInt();
     if (Unknow != m_powerPolicyBatteryBackup) {
         m_powerManagerGsettings->set(POWER_POLICY_BATTERY, m_powerPolicyBatteryBackup);
         m_powerPolicyBatteryBackup = Unknow;

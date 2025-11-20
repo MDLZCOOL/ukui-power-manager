@@ -370,6 +370,7 @@ void  EventWatcher::userActiveSlot(bool isLogin)
     {
         syncFromGlobalConfig();
         qDebug() <<"user login syncFromGlobalConfig";
+        emit allUserSyncFinished();
     }
     else
     {

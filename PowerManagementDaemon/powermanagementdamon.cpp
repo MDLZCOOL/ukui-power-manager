@@ -64,6 +64,9 @@ void PowerManagementDamon::initPowerManagementDamon()
     gsettingwatcher = new GsettingWatcher;
     gsettingwatcher->initGsettingWatcher();
 
+    connect(eventwatcher, &EventWatcher::allUserSyncFinished,
+            gsettingwatcher, &GsettingWatcher::afterSyncGlobalConfig);
+
     m_externalInterface = new UpmExternalInterface(this);
     QDBusConnection connection = QDBusConnection::sessionBus();
     if (!connection.registerService("org.ukui.powerManager")) {
