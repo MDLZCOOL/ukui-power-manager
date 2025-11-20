@@ -425,11 +425,27 @@ void EventWatcher::onInitTimerOut()
         }
         m_powerManagerGsettings->set(BRIGHTNESS_AC, userBrightnessPercent);
         qDebug() << "init user brightness ac is :" << userBrightnessPercent;
-        getUserBrightness();
-        setBrightness();
-        m_globalConfig->writeGlobalParam(BRIGHTNESS_AC, m_powerManagerGsettings->get(BRIGHTNESS_AC));
+
     }
 
+    // 记录当前系统实际亮度
+    qulonglong currentKernelBrightness = mUserBrightness;
+
+    // 根据 gsettings 计算目标亮度，结果写回 mUserBrightness
+    getUserBrightness();
+
+    if (mUserBrightness != currentKernelBrightness) {
+        qInfo() << "Brightness mismatch between gsettings and system, adjust:"
+                << "kernel =" << currentKernelBrightness
+                << "gsettings =" << mUserBrightness;
+        setBrightness();  // 下发调节
+    } else {
+        qInfo() << "Brightness from gsettings matches system, skip adjust:"
+                << "value =" << currentKernelBrightness;
+    }
+
+    m_globalConfig->writeGlobalParam(BRIGHTNESS_AC, m_powerManagerGsettings->get(BRIGHTNESS_AC));
+    
     if (true == m_powerManagerGsettings->get(PERCENT_LOW_REDUCE_BRIGHTNESS).toBool()) {
         percentageLowRegulateBrightness(false);
     }
