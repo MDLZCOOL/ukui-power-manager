@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="bo">
+<TS version="2.1" language="bo_CN">
 <context>
     <name>PowerTray</name>
     <message>
@@ -12,7 +12,7 @@
         <location filename="../powertray.cpp" line="136"/>
         <location filename="../powertray.cpp" line="157"/>
         <source>No battery detected</source>
-        <translation>གློག་རྫས་རྙེད་མ་སོང་།</translation>
+        <translation>གློག་སྨན་ལ་ཞིབ་དཔྱད་ཚད་ལེན་མ་བྱས་པ།</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="143"/>
@@ -22,7 +22,7 @@
         <location filename="../powertray.cpp" line="153"/>
         <location filename="../powertray.cpp" line="163"/>
         <source>Fully Charged (100%)</source>
-        <translation>གློག་གསོག་ཚད་ཚང་མ་（100%）</translation>
+        <translation>(བརྒྱ་ཆ་100ཡིན། )</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="145"/>
@@ -86,6 +86,27 @@
         <translation>གློག་གསོག་པའི་ནང།</translation>
     </message>
     <message>
+        <location filename="../powerwindow.cpp" line="299"/>
+        <location filename="../powerwindow.cpp" line="371"/>
+        <location filename="../powerwindow.cpp" line="378"/>
+        <location filename="../powerwindow.cpp" line="315"/>
+        <location filename="../powerwindow.cpp" line="378"/>
+        <location filename="../powerwindow.cpp" line="385"/>
+        <source>Discharging</source>
+        <translation>གློག་འཁྱུག་པ།</translation>
+    </message>
+    <message>
+        <location filename="../powerwindow.cpp" line="294"/>
+        <location filename="../powerwindow.cpp" line="324"/>
+        <location filename="../powerwindow.cpp" line="332"/>
+        <location filename="../powerwindow.cpp" line="286"/>
+        <location filename="../powerwindow.cpp" line="292"/>
+        <location filename="../powerwindow.cpp" line="331"/>
+        <location filename="../powerwindow.cpp" line="339"/>
+        <source>Fully Charged</source>
+        <translation>དེ་དག་གིས་ཁེངས་འདུག</translation>
+    </message>
+    <message>
         <location filename="../powerwindow.cpp" line="163"/>
         <source>Endurance</source>
         <translation>གློག་གསོག་པའི་ནང།</translation>
@@ -93,7 +114,7 @@
     <message>
         <location filename="../powerwindow.cpp" line="171"/>
         <source>Performance</source>
-        <translation>ནུས་པ།</translation>
+        <translation>འཁྲབ་སྟོན་གྱི་ནུས་</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="175"/>
@@ -115,17 +136,7 @@
         <location filename="../powerwindow.cpp" line="287"/>
         <location filename="../powerwindow.cpp" line="309"/>
         <source>No Battery detected</source>
-        <translation>གློག་རྫས་རྙེད་མ་སོང་།</translation>
-    </message>
-    <message>
-        <location filename="../powerwindow.cpp" line="299"/>
-        <location filename="../powerwindow.cpp" line="371"/>
-        <location filename="../powerwindow.cpp" line="378"/>
-        <location filename="../powerwindow.cpp" line="315"/>
-        <location filename="../powerwindow.cpp" line="378"/>
-        <location filename="../powerwindow.cpp" line="385"/>
-        <source>Discharging</source>
-        <translation>གློག་འཁྱུག་པ།</translation>
+        <translation>གློག་སྨན་ལ་ཞིབ་དཔྱད་ཚད་ལེན་མ་བྱས་པ།</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="340"/>
@@ -240,34 +251,23 @@ remaining</source>
 ཆུ་ཚོད་%1དང་སྐར་མ་%2</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="294"/>
-        <location filename="../powerwindow.cpp" line="324"/>
-        <location filename="../powerwindow.cpp" line="332"/>
-        <location filename="../powerwindow.cpp" line="286"/>
-        <location filename="../powerwindow.cpp" line="292"/>
-        <location filename="../powerwindow.cpp" line="331"/>
-        <location filename="../powerwindow.cpp" line="339"/>
-        <source>Fully Charged</source>
-        <translation>གློག་གསོག་ཚད་ཚང་མ་</translation>
-    </message>
-    <message>
         <source>Better endurance</source>
-        <translation type="vanished">གློག་སྨན།</translation>
+        <translation type="vanished">更好续航</translation>
     </message>
     <message>
         <source>Better performance</source>
-        <translation type="vanished">དོ་མཉམ།</translation>
+        <translation type="vanished">更好性能</translation>
     </message>
     <message>
         <source>Best performance</source>
-        <translation type="vanished">ཆེས་ལེགས་པའི་ནུས་པ།</translation>
+        <translation type="vanished">最佳性能</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="294"/>
         <location filename="../powerwindow.cpp" line="301"/>
         <location filename="../powerwindow.cpp" line="413"/>
         <source>Not Charging</source>
-        <translation>ཆ་འཕྲིན་མ་བྱུང་།‌</translation>
+        <translation>གློག་གསོག་མེད་པ།</translation>
     </message>
 </context>
 </TS>

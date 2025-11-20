@@ -44,12 +44,11 @@ TRANSLATIONS += \
     translations/zh_CN.ts \
     translations/bo_CN.ts \
     translations/zh_HK.ts \
-    translations/en_US.ts \
     translations/ug.ts \
     translations/ky.ts \
     translations/kk.ts \
     translations/mn.ts \
-    translations/tr.ts \
+    translations/ar.ts \
     translations/ms.ts \
     translations/th.ts \
     translations/vi.ts

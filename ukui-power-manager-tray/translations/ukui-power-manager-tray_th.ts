@@ -2,53 +2,32 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="th">
 <context>
-    <name>NotificationDialog</name>
-    <message>
-        <location filename="../notificationdialog.cpp" line="58"/>
-        <source>The system will %1 in 60 seconds as the battery is about to run out.</source>
-        <translation>ระบบจะ%1 ใน 60 วินาที เนื่องจากแบตเตอรี่ใกล้หมด</translation>
-    </message>
-    <message>
-        <location filename="../notificationdialog.cpp" line="69"/>
-        <source>I know</source>
-        <translation>ทราบแล้ว</translation>
-    </message>
-    <message>
-        <location filename="../notificationdialog.cpp" line="107"/>
-        <source>The system will %1 in %2 seconds as the battery is about to run out.</source>
-        <translation>ระบบจะ%1 ใน %2 วินาที เนื่องจากแบตเตอรี่ใกล้หมด</translation>
-    </message>
-    <message>
-        <location filename="../notificationdialog.cpp" line="129"/>
-        <source>shutdown</source>
-        <translation>ปิดเครื่อง</translation>
-    </message>
-    <message>
-        <location filename="../notificationdialog.cpp" line="131"/>
-        <source>hibernate</source>
-        <translation>ฮิเบอร์เนต</translation>
-    </message>
-    <message>
-        <location filename="../notificationdialog.cpp" line="133"/>
-        <source>suspend</source>
-        <translation>ระงับชั่วคราว</translation>
-    </message>
-</context>
-<context>
     <name>PowerTray</name>
     <message>
-        <location filename="../powertray.cpp" line="104"/>
+        <location filename="../powertray.cpp" line="106"/>
         <source>SetPower</source>
         <translation>ตั้งค่าพลังงาน</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="136"/>
+        <location filename="../powertray.cpp" line="157"/>
+        <source>No battery detected</source>
+        <translation>ตรวจไม่พบแบตเตอรี่</translation>
+    </message>
+    <message>
+        <location filename="../powertray.cpp" line="143"/>
+        <location filename="../powertray.cpp" line="169"/>
+        <location filename="../powertray.cpp" line="179"/>
         <location filename="../powertray.cpp" line="135"/>
         <location filename="../powertray.cpp" line="153"/>
         <location filename="../powertray.cpp" line="163"/>
-        <source>fully charged (100%)</source>
-        <translation>ชาร์จเต็ม (100%)</translation>
+        <source>Fully Charged (100%)</source>
+        <translation>เต็ม (100%)</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="145"/>
+        <location filename="../powertray.cpp" line="181"/>
+        <location filename="../powertray.cpp" line="190"/>
         <location filename="../powertray.cpp" line="137"/>
         <location filename="../powertray.cpp" line="165"/>
         <location filename="../powertray.cpp" line="174"/>
@@ -56,6 +35,11 @@
         <translation>พร้อมใช้งาน %1% (เสียบปลั๊ก)</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="148"/>
+        <location filename="../powertray.cpp" line="171"/>
+        <location filename="../powertray.cpp" line="203"/>
+        <location filename="../powertray.cpp" line="211"/>
+        <location filename="../powertray.cpp" line="222"/>
         <location filename="../powertray.cpp" line="140"/>
         <location filename="../powertray.cpp" line="155"/>
         <location filename="../powertray.cpp" line="187"/>
@@ -65,21 +49,25 @@
         <translation>เหลือ %1%</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="186"/>
         <location filename="../powertray.cpp" line="170"/>
         <source>%1 min to fully charge (%2%)</source>
         <translation>อีก %1 นาทีเพื่อชาร์จเต็ม (%2%)</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="192"/>
         <location filename="../powertray.cpp" line="176"/>
         <source>%1 hr %2 min to fully charge (%3%)</source>
         <translation>อีก %1 ชม. %2 นาทีเพื่อชาร์จเต็ม (%3%)</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="207"/>
         <location filename="../powertray.cpp" line="191"/>
         <source>%1 min (%2%) remaining</source>
         <translation>เหลือ %1 นาที (%2%)</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="213"/>
         <location filename="../powertray.cpp" line="197"/>
         <source>%1 hr %2 min (%3%) remaining</source>
         <translation>เหลือ %1 ชม. %2 นาที (%3%)</translation>
@@ -88,43 +76,53 @@
 <context>
     <name>powerwindow</name>
     <message>
-        <location filename="../powerwindow.cpp" line="284"/>
-        <location filename="../powerwindow.cpp" line="311"/>
-        <location filename="../powerwindow.cpp" line="319"/>
+        <location filename="../powerwindow.cpp" line="296"/>
+        <location filename="../powerwindow.cpp" line="334"/>
+        <location filename="../powerwindow.cpp" line="342"/>
+        <location filename="../powerwindow.cpp" line="298"/>
+        <location filename="../powerwindow.cpp" line="341"/>
+        <location filename="../powerwindow.cpp" line="349"/>
         <source>Charging</source>
         <translation>กำลังชาร์จ</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="287"/>
-        <location filename="../powerwindow.cpp" line="348"/>
-        <location filename="../powerwindow.cpp" line="355"/>
+        <location filename="../powerwindow.cpp" line="299"/>
+        <location filename="../powerwindow.cpp" line="371"/>
+        <location filename="../powerwindow.cpp" line="378"/>
+        <location filename="../powerwindow.cpp" line="315"/>
+        <location filename="../powerwindow.cpp" line="378"/>
+        <location filename="../powerwindow.cpp" line="385"/>
         <source>Discharging</source>
         <translation>กำลังคายประจุ</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="282"/>
-        <location filename="../powerwindow.cpp" line="302"/>
-        <location filename="../powerwindow.cpp" line="309"/>
-        <source>fully charged</source>
-        <translation>ชาร์จเต็มแล้ว</translation>
+        <location filename="../powerwindow.cpp" line="294"/>
+        <location filename="../powerwindow.cpp" line="324"/>
+        <location filename="../powerwindow.cpp" line="332"/>
+        <location filename="../powerwindow.cpp" line="286"/>
+        <location filename="../powerwindow.cpp" line="292"/>
+        <location filename="../powerwindow.cpp" line="331"/>
+        <location filename="../powerwindow.cpp" line="339"/>
+        <source>Fully Charged</source>
+        <translation>มันเต็ม</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="134"/>
+        <location filename="../powerwindow.cpp" line="163"/>
         <source>Endurance</source>
         <translation>ความทนทาน</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="142"/>
+        <location filename="../powerwindow.cpp" line="171"/>
         <source>Performance</source>
-        <translation>ประสิทธิภาพ</translation>
+        <translation>สมรรถนะ</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="146"/>
+        <location filename="../powerwindow.cpp" line="175"/>
         <source>PowerSettings</source>
         <translation>การตั้งค่าพลังงาน</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="149"/>
+        <location filename="../powerwindow.cpp" line="178"/>
         <location filename="../powerwindow.cpp" line="243"/>
         <source>PowerMode</source>
         <translation>โหมดพลังงาน</translation>
@@ -135,123 +133,141 @@
         <translation>โหมดแบตเตอรี่</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="317"/>
+        <location filename="../powerwindow.cpp" line="287"/>
+        <location filename="../powerwindow.cpp" line="309"/>
+        <source>No Battery detected</source>
+        <translation>ตรวจไม่พบแบตเตอรี่</translation>
+    </message>
+    <message>
+        <location filename="../powerwindow.cpp" line="340"/>
+        <location filename="../powerwindow.cpp" line="347"/>
         <source>%1 minutes 
 until fully charged</source>
         <translation>อีก %1 นาที
 เพื่อชาร์จเต็ม</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="323"/>
+        <location filename="../powerwindow.cpp" line="346"/>
+        <location filename="../powerwindow.cpp" line="353"/>
         <source>%1 hour %2 minute 
 until fully charged</source>
         <translation>อีก %1 ชั่วโมง %2 นาที
 เพื่อชาร์จเต็ม</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="326"/>
+        <location filename="../powerwindow.cpp" line="349"/>
+        <location filename="../powerwindow.cpp" line="356"/>
         <source>%1 hour 
 until fully charged</source>
         <translation>อีก %1 ชั่วโมง
 เพื่อชาร์จเต็ม</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="328"/>
+        <location filename="../powerwindow.cpp" line="351"/>
+        <location filename="../powerwindow.cpp" line="358"/>
         <source>%1 hour %2 minutes 
 until fully charged</source>
         <translation>อีก %1 ชั่วโมง %2 นาที
 เพื่อชาร์จเต็ม</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="333"/>
+        <location filename="../powerwindow.cpp" line="356"/>
+        <location filename="../powerwindow.cpp" line="363"/>
         <source>%1 hours %2 minute 
 until fully charged</source>
         <translation>อีก %1 ชั่วโมง %2 นาที
 เพื่อชาร์จเต็ม</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="336"/>
+        <location filename="../powerwindow.cpp" line="359"/>
+        <location filename="../powerwindow.cpp" line="366"/>
         <source>%1 hours 
 until fully charged</source>
         <translation>อีก %1 ชั่วโมง
 เพื่อชาร์จเต็ม</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="338"/>
+        <location filename="../powerwindow.cpp" line="361"/>
+        <location filename="../powerwindow.cpp" line="368"/>
         <source>%1 hours %2 minutes 
 until fully charged</source>
         <translation>อีก %1 ชั่วโมง %2 นาที
 เพื่อชาร์จเต็ม</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="353"/>
+        <location filename="../powerwindow.cpp" line="376"/>
+        <location filename="../powerwindow.cpp" line="383"/>
         <source>%1 minutes 
 remaining</source>
         <translation>เหลือ 
 %1 นาที</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="359"/>
+        <location filename="../powerwindow.cpp" line="382"/>
+        <location filename="../powerwindow.cpp" line="389"/>
         <source>%1 hour %2 minute 
 remaining</source>
         <translation>เหลือ 
 %1 ชั่วโมง %2 นาที</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="362"/>
+        <location filename="../powerwindow.cpp" line="385"/>
+        <location filename="../powerwindow.cpp" line="392"/>
         <source>%1 hour 
 remaining</source>
         <translation>เหลือ 
 %1 ชั่วโมง</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="365"/>
+        <location filename="../powerwindow.cpp" line="388"/>
+        <location filename="../powerwindow.cpp" line="395"/>
         <source>%1 hour %2 minutes 
 remaining</source>
         <translation>เหลือ
  %1 ชั่วโมง %2 นาที</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="370"/>
+        <location filename="../powerwindow.cpp" line="393"/>
+        <location filename="../powerwindow.cpp" line="400"/>
         <source>%1 hours %2 minute 
 remaining</source>
         <translation>เหลือ 
 %1 ชั่วโมง %2 นาที</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="373"/>
+        <location filename="../powerwindow.cpp" line="396"/>
+        <location filename="../powerwindow.cpp" line="403"/>
         <source>%1 hours 
 remaining</source>
         <translation>เหลือ
  %1 ชั่วโมง</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="376"/>
+        <location filename="../powerwindow.cpp" line="399"/>
+        <location filename="../powerwindow.cpp" line="406"/>
         <source>%1 hours %2 minutes 
 remaining</source>
         <translation>เหลือ 
 %1 ชั่วโมง %2 นาที</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="463"/>
-        <location filename="../powerwindow.cpp" line="480"/>
-        <location filename="../powerwindow.cpp" line="517"/>
         <source>Better endurance</source>
-        <translation>ความทนทานดีขึ้น</translation>
+        <translation type="vanished">更好续航</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="467"/>
-        <location filename="../powerwindow.cpp" line="484"/>
-        <location filename="../powerwindow.cpp" line="513"/>
         <source>Better performance</source>
-        <translation>ประสิทธิภาพดีขึ้น</translation>
+        <translation type="vanished">更好性能</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="471"/>
-        <location filename="../powerwindow.cpp" line="488"/>
-        <location filename="../powerwindow.cpp" line="509"/>
         <source>Best performance</source>
-        <translation>ประสิทธิภาพดีที่สุด</translation>
+        <translation type="vanished">最佳性能</translation>
+    </message>
+    <message>
+        <location filename="../powerwindow.cpp" line="294"/>
+        <location filename="../powerwindow.cpp" line="301"/>
+        <location filename="../powerwindow.cpp" line="413"/>
+        <source>Not Charging</source>
+        <translation>ไม่เรียกเก็บเงิน</translation>
     </message>
 </context>
 </TS>

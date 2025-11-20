@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="zh_HK">
+<TS version="2.1" language="zh_Hant">
 <context>
     <name>Power</name>
     <message>
@@ -46,19 +46,19 @@
     </message>
     <message>
         <source>Change PC sleep time:</source>
-        <translation type="vanished">系统进入空闲状态并于此时间後睡眠：</translation>
+        <translation type="vanished">系统进入空闲状态并于此时间后睡眠：</translation>
     </message>
     <message>
         <source>Change DP close time:</source>
-        <translation type="vanished">系统进入空闲状态并于此时间後关闭显示器：</translation>
+        <translation type="vanished">系统进入空闲状态并于此时间后关闭显示器：</translation>
     </message>
     <message>
         <source>Change pc sleep time:</source>
-        <translation type="vanished">系统进入空闲状态并于此时间後挂起：</translation>
+        <translation type="vanished">系统进入空闲状态并于此时间后挂起：</translation>
     </message>
     <message>
         <source>Change dp close time:</source>
-        <translation type="vanished">系统进入空闲状态并于此时间後关闭显示器：</translation>
+        <translation type="vanished">系统进入空闲状态并于此时间后关闭显示器：</translation>
     </message>
     <message>
         <source>When close lid:</source>
@@ -66,7 +66,7 @@
     </message>
     <message>
         <source>Screen darkens use battery:</source>
-        <translation type="vanished">无操作状态下于此时间後减小屏幕亮度：</translation>
+        <translation type="vanished">无操作状态下于此时间后减小屏幕亮度：</translation>
     </message>
     <message>
         <source>Power Other Settings</source>
@@ -74,7 +74,7 @@
     </message>
     <message>
         <source>S3 to S4 when:</source>
-        <translation type="vanished">挂起此时间後转为睡眠：</translation>
+        <translation type="vanished">挂起此时间后转为睡眠：</translation>
     </message>
     <message>
         <source>Power Icon Settings</source>
@@ -95,23 +95,23 @@
     </message>
     <message>
         <source>Change PC sleep time after %1 min:</source>
-        <translation type="vanished">系统%1分钟後进入空闲状态并于此时间後挂起：</translation>
+        <translation type="vanished">系统%1分钟后进入空闲状态并于此时间后挂起：</translation>
     </message>
     <message>
         <source>Change DP close time after %1 min:</source>
-        <translation type="vanished">系统%1分钟後进入空闲状态并于此时间後关闭显示器：</translation>
+        <translation type="vanished">系统%1分钟后进入空闲状态并于此时间后关闭显示器：</translation>
     </message>
     <message>
         <source>Enter idle state %1 min and sleep after %2 min :</source>
-        <translation type="vanished">系统%1分钟後进入空闲状态并于%2分钟後挂起：</translation>
+        <translation type="vanished">系统%1分钟后进入空闲状态并于%2分钟后挂起：</translation>
     </message>
     <message>
         <source>Enter idle state %1 min and close after %2 min :</source>
-        <translation type="vanished">系统%1分钟後进入空闲状态并于%2分钟後关闭显示器：</translation>
+        <translation type="vanished">系统%1分钟后进入空闲状态并于%2分钟后关闭显示器：</translation>
     </message>
     <message>
         <source>never</source>
-        <translation type="vanished">從不</translation>
+        <translation type="vanished">从不</translation>
     </message>
     <message>
         <source>10 min</source>
@@ -146,7 +146,7 @@
         <translation type="vanished">5分钟</translation>
     </message>
     <message>
-        <source>Require password when sleep/hibernation</source>
+        <source>Require password when suspend/hibernation</source>
         <translation type="vanished">睡眠/休眠唤醒时需要密码</translation>
     </message>
     <message>
@@ -156,12 +156,27 @@
         <translation>系統將在關閉顯示器之前進入睡眠</translation>
     </message>
     <message>
-        <source>Require password when sleep</source>
-        <translation type="vanished">睡眠後喚醒需要密碼</translation>
+        <source>This is the battery capacity relative to a new battery. A lower capacity may result in a shorter battery life after charging.</source>
+        <translation type="vanished">这是相对于新电池的电池容量。较低的容量可能会导致充电后电池寿命缩短。</translation>
     </message>
     <message>
-        <source>Require password when sleep/hibernate</source>
-        <translation type="vanished">睡眠/休眠後喚醒需要密碼</translation>
+        <source>The battery capacity is low, please replace the battery.</source>
+        <translation type="vanished">电池电量低，请更换电池。</translation>
+    </message>
+    <message>
+        <source>Unable to obtain battery capacity, please contact the hardware manufacturer for repair.</source>
+        <translation type="vanished">无法获取电池容量，请联系硬件制造商进行维修。</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="600"/>
+        <source>Require password when suspend</source>
+        <translation>睡眠後喚醒需要密碼</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="599"/>
+        <source>Require password when suspend/hibernate</source>
+        <translation>睡眠/休眠后喚醒需要密碼</translation>
+        <extra-contents_path>/Power/Require password when suspend/hibernate</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="291"/>
@@ -170,30 +185,7 @@
     </message>
     <message>
         <source>Battery Maximum Capacity</source>
-        <translation type="vanished">電池最大容量</translation>
-    </message>
-    <message>
-        <source>This is the battery capacity relative to a new battery. A lower capacity may result in a shorter battery life after charging.</source>
-        <translation type="vanished">這是相對於新電池的電池容量。 較低的容量可能會導致充電後電池壽命縮短。</translation>
-    </message>
-    <message>
-        <source>The battery capacity is low, please replace the battery.</source>
-        <translation type="vanished">電池電量低，請更換電池。</translation>
-    </message>
-    <message>
-        <source>Unable to obtain battery capacity, please contact the hardware manufacturer for repair.</source>
-        <translation type="vanished">無法獲取電池容量，請聯系硬體製造商進行維修。</translation>
-    </message>
-    <message>
-        <location filename="../power.cpp" line="599"/>
-        <source>Require password when suspend/hibernate</source>
-        <translation>睡眠/休眠後喚醒需要密碼</translation>
-        <extra-contents_path>/Power/Require password when suspend/hibernate</extra-contents_path>
-    </message>
-    <message>
-        <location filename="../power.cpp" line="600"/>
-        <source>Require password when suspend</source>
-        <translation>睡眠後喚醒需要密碼</translation>
+        <translation type="vanished">电池最大容量</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="601"/>
@@ -219,7 +211,7 @@
         <location filename="../power.cpp" line="625"/>
         <location filename="../power.cpp" line="626"/>
         <source>Time to close display</source>
-        <translation>此時間段後關閉顯示器</translation>
+        <translation>此時間段后關閉顯示器</translation>
         <extra-contents_path>/Power/Time to close display</extra-contents_path>
     </message>
     <message>
@@ -237,7 +229,7 @@
         <location filename="../power.cpp" line="651"/>
         <location filename="../power.cpp" line="652"/>
         <source>After this period, the system will transition from sleep to hibernation.</source>
-        <translation>此時間段後系統由睡眠進入休眠</translation>
+        <translation>此時間段后系統由睡眠進入休眠</translation>
         <extra-contents_path>/Power/Time to hibernate</extra-contents_path>
     </message>
     <message>
@@ -277,19 +269,19 @@
     </message>
     <message>
         <source>Using power</source>
-        <translation type="vanished">使用電源時</translation>
+        <translation type="vanished">使用电源时</translation>
         <extra-contents_path>/Power/Using power</extra-contents_path>
     </message>
     <message>
         <source>Using battery</source>
-        <translation type="vanished">使用電池時</translation>
+        <translation type="vanished">使用电池时</translation>
         <extra-contents_path>/Power/Using battery</extra-contents_path>
     </message>
     <message>
         <location filename="../power.cpp" line="675"/>
         <location filename="../power.cpp" line="676"/>
         <source> Time to darken</source>
-        <translation> 此時間段後降低螢幕亮度</translation>
+        <translation> 此時間段后降低螢幕亮度</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="679"/>
@@ -388,7 +380,7 @@
     </message>
     <message>
         <source>Select Powerplan</source>
-        <translation type="vanished">電源計劃</translation>
+        <translation type="vanished">电源计划</translation>
         <extra-contents_path>/Power/Select Powerplan</extra-contents_path>
     </message>
     <message>
@@ -399,11 +391,11 @@
     </message>
     <message>
         <source>nothing</source>
-        <translation type="vanished">無操作</translation>
+        <translation type="vanished">无操作</translation>
     </message>
     <message>
         <source>blank</source>
-        <translation type="vanished">關閉顯示器</translation>
+        <translation type="vanished">关闭显示器</translation>
     </message>
     <message>
         <source>suspend</source>
@@ -415,7 +407,7 @@
     </message>
     <message>
         <source>interactive</source>
-        <translation type="vanished">詢問</translation>
+        <translation type="vanished">询问</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="768"/>
@@ -523,7 +515,7 @@
     </message>
     <message>
         <source>100min</source>
-        <translation type="obsolete">3分钟 {100m?}</translation>
+        <translation type="vanished">100分钟</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="793"/>
@@ -553,7 +545,7 @@
     </message>
     <message>
         <source>shutdown</source>
-        <translation type="vanished">關機</translation>
+        <translation type="vanished">关机</translation>
     </message>
     <message>
         <source>always</source>

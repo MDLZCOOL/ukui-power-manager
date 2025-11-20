@@ -52,7 +52,7 @@ constexpr const char* HIBERNATE_COMPUTER_BATT_KEY = "hibernateComputerBattery";
 #define PERCENTAGE_LOW          "percentage-low"
 #define LOW_BATTERY_AUTO_SAVE   "low-battery-auto-save"
 #define ON_BATTERY_AUTO_SAVE    "on-battery-auto-save"
-#define DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE   "dispalyLeftTimeOfChargeAndDischarge"
+#define DISPLAY_LEFT_TIME       "displayLeftTime"
 
 #define SCREENSAVER_SCHEMA       "org.ukui.screensaver"
 #define SLEEP_ACTIVATION_ENABLED "sleep-activation-enabled"

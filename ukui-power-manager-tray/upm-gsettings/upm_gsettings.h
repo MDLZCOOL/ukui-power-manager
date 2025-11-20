@@ -30,7 +30,7 @@
 #define GSETTINGS_KEY_POWER_POLICY_AC          "powerPolicyAc"
 #define GSETTINGS_KEY_POWER_POLICY_BATTERY     "powerPolicyBattery"
 
-#define GSETTINGS_KEY_DISPLAY_LEFT_TIME        "dispalyLeftTimeOfChargeAndDischarge"
+#define GSETTINGS_KEY_DISPLAY_LEFT_TIME        "displayLeftTime"
 
 //任务栏 gsettings 配置
 #define PANEL_SETTINGS                         "org.ukui.panel.settings"
@@ -87,7 +87,7 @@ private:
 Q_SIGNALS:
     void powerPolicyAcChanged(QVariant);
     void powerPolicyBatteryChanged(QVariant);
-    void dispalyLeftTimeOfChargeAndDischargeChanged(QVariant);
+    void displayLeftTime(QVariant);
 
     void percentageActionChanged(QVariant);
     void actionCriticalBatteryChanged(QVariant);

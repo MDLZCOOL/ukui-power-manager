@@ -23,7 +23,11 @@ EventWatcher::EventWatcher()
     m_powerManagerGsettings = new QGSettings(powerManagerSettingsId);
 
     const QByteArray screenSaverSettingsId(SCREEN_SAVER_SETTINGS);
-    m_screenSaverGsettings = new QGSettings(screenSaverSettingsId);
+    if (QGSettings::isSchemaInstalled(screenSaverSettingsId)) {
+        m_screenSaverGsettings = new QGSettings(screenSaverSettingsId);
+    } else {
+        qWarning() << "ScreenSaver GSettings schema not installed:" << screenSaverSettingsId;
+    }
 
     m_globalConfig = new GlobalConfig();
     connect(m_globalConfig, SIGNAL(userActiveSignal(bool)), this, SLOT(userActiveSlot(bool)));
@@ -442,13 +446,17 @@ void EventWatcher::onInitTimerOut()
         m_globalConfig->writeGlobalParam(key, m_powerManagerGsettings->get(key));
     });
 
-    connect(m_screenSaverGsettings, &QGSettings::changed, this, [=](const QString &key) {
-        qDebug() << "write screen saver settings";
-        if (key == SLEEPACTIVATIONENABLED || key == CLOSEACTIVATIONENABLED) {
-            m_globalConfig->writeGlobalParam(key, m_screenSaverGsettings->get(key));
+    if (m_screenSaverGsettings) {
+        connect(m_screenSaverGsettings, &QGSettings::changed, this, [=](const QString &key) {
             qDebug() << "write screen saver settings";
-        }
-    });
+            if (key == SLEEPACTIVATIONENABLED || key == CLOSEACTIVATIONENABLED) {
+                m_globalConfig->writeGlobalParam(key, m_screenSaverGsettings->get(key));
+                qDebug() << "write screen saver settings";
+            }
+        });
+    } else {
+        qWarning() << "m_screenSaverGsettings is null, skip screen saver gsettings connect";
+    }
 
     initAcpiSocket();
 }
@@ -462,10 +470,13 @@ void EventWatcher::syncFromGlobalConfig()
         Q_FOREACH(const QString key, map.keys()) {
             qDebug()<<"syncFromGlobalConfig set:"<<key<<" value: "<<map[key];
             if (key == SLEEPACTIVATIONENABLED || key == CLOSEACTIVATIONENABLED) {
-                m_screenSaverGsettings->set(key,map[key]);
-            }
-            else{
-                m_powerManagerGsettings->set(key,map[key]);
+                if (m_screenSaverGsettings) {
+                    m_screenSaverGsettings->set(key, map[key]);
+                } else {
+                    qWarning() << "m_screenSaverGsettings is null, skip set key:" << key;
+                }
+            } else {
+                m_powerManagerGsettings->set(key, map[key]);
             }
          }
 

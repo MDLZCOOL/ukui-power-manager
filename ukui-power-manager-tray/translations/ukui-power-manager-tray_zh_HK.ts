@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="zh">
+<TS version="2.1" language="zh_Hant">
 <context>
     <name>PowerTray</name>
     <message>
@@ -32,7 +32,7 @@
         <location filename="../powertray.cpp" line="165"/>
         <location filename="../powertray.cpp" line="174"/>
         <source>%1% available (plugged in)</source>
-        <translation>%1% 可用 （已接通電源）</translation>
+        <translation>% 1% 可用 （已接通電源）</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="148"/>
@@ -52,7 +52,7 @@
         <location filename="../powertray.cpp" line="186"/>
         <location filename="../powertray.cpp" line="170"/>
         <source>%1 min to fully charge (%2%)</source>
-        <translation>剩餘 %1 分鐘充滿 （%2%）</translation>
+        <translation>剩餘 %1 分鐘充滿 （% 2%）</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="192"/>
@@ -64,13 +64,13 @@
         <location filename="../powertray.cpp" line="207"/>
         <location filename="../powertray.cpp" line="191"/>
         <source>%1 min (%2%) remaining</source>
-        <translation>剩餘 %1 分鐘 （%2%）</translation>
+        <translation>剩餘 %1 分鐘 （% 2%）</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="213"/>
         <location filename="../powertray.cpp" line="197"/>
         <source>%1 hr %2 min (%3%) remaining</source>
-        <translation>剩餘 %1 小時 %2 分鐘 （%3%）</translation>
+        <translation>剩餘 %1 小時 %2 分鐘 （% 3%）</translation>
     </message>
 </context>
 <context>
@@ -252,7 +252,7 @@ remaining</source>
     </message>
     <message>
         <source>Better endurance</source>
-        <translation type="vanished">更好續航</translation>
+        <translation type="vanished">更好续航</translation>
     </message>
     <message>
         <source>Better performance</source>

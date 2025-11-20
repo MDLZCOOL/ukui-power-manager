@@ -62,7 +62,7 @@ void PowerTray::initPowerTray()
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_DISPLAY_LEFT_TIME, value)) {
         m_showBatteryLeftTime = value.toInt();
     }
-    connect(UpmGsettings::self(), &UpmGsettings::dispalyLeftTimeOfChargeAndDischargeChanged,
+    connect(UpmGsettings::self(), &UpmGsettings::displayLeftTime,
             this, [=](QVariant value) {
         m_showBatteryLeftTime = value.toInt();
         updateBatteryInfo();
@@ -120,7 +120,7 @@ void PowerTray::initTrayMenuUI()
     m_TrayMenu->setAttribute(Qt::WA_TranslucentBackground);
     m_trayIcon->setContextMenu(m_TrayMenu);
     QAction *setPreference = new QAction(m_TrayMenu);
-    QIcon icon = QIcon::fromTheme("document-page-setup-symbolic");
+    QIcon icon = QIcon::fromTheme("system-settings-symbolic");
     setPreference->setIcon(icon);
     setPreference->setText(tr("SetPower"));
     connect(setPreference, &QAction::triggered,[=]{QProcess::startDetached(QString("ukui-control-center -m Power"));});

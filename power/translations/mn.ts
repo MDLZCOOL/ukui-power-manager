@@ -156,14 +156,26 @@
         <translation>ᠰᠢᠰᠲ᠋ᠧᠮ ᠨᠢ ᠦᠵᠡᠭᠦᠷ᠎ᠢ᠋ ᠬᠠᠭᠠᠬᠤ ᠡᠴᠡ ᠡᠮᠦᠨ᠎ᠡ ᠤᠨᠲᠠᠬᠤ ᠪᠣᠯᠤᠨ᠎ᠠ</translation>
     </message>
     <message>
+        <source>This is the battery capacity relative to a new battery. A lower capacity may result in a shorter battery life after charging.</source>
+        <translation type="vanished">这是相对于新电池的电池容量。较低的容量可能会导致充电后电池寿命缩短。</translation>
+    </message>
+    <message>
+        <source>The battery capacity is low, please replace the battery.</source>
+        <translation type="vanished">电池电量低，请更换电池。</translation>
+    </message>
+    <message>
+        <source>Unable to obtain battery capacity, please contact the hardware manufacturer for repair.</source>
+        <translation type="vanished">无法获取电池容量，请联系硬件制造商进行维修。</translation>
+    </message>
+    <message>
         <location filename="../power.cpp" line="600"/>
         <source>Require password when suspend</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠤᠨᠲᠠᠭᠰᠠᠨ ᠤ ᠳᠠᠷᠠᠭ᠎ᠠ ᠰᠡᠷᠢᠬᠦ ᠳᠦ ᠨᠢᠭᠤᠴᠠ ᠨᠣᠮᠧᠷ ᠬᠡᠷᠡᠭᠰᠡᠨ᠎ᠡ ᠃</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="599"/>
         <source>Require password when suspend/hibernate</source>
-        <translation>ᠤᠨᠲᠠᠬᠤ ᠪᠠᠨ ᠲᠦᠷ ᠵᠣᠭᠰᠣᠬᠤ ᠦᠶᠡᠰ ᠨᠢᠭᠤᠴᠠ ᠨᠣᠮᠧᠷ ᠬᠡᠷᠡᠭᠰᠡᠨ᠎ᠡ ᠃</translation>
+        <translation>ᠤᠨᠲᠠᠬᠤ / ᠨᠣᠢ᠌ᠷ ᠠᠮᠠᠷᠠᠭᠰᠠᠨ ᠤ ᠳᠠᠷᠠᠭ᠎ᠠ ᠰᠡᠷᠢᠬᠦ ᠳᠦ ᠨᠢᠭᠤᠴᠠ ᠨᠣᠮᠧᠷ ᠬᠡᠷᠡᠭᠰᠡᠨ᠎ᠡ ᠃</translation>
         <extra-contents_path>/Power/Require password when suspend/hibernate</extra-contents_path>
     </message>
     <message>
@@ -172,14 +184,8 @@
         <translation>ᠠᠷᠤ ᠲᠠᠪᠴᠠᠩ᠎ᠤ᠋ᠨ ᠠᠵᠢᠯᠯᠠᠭᠠᠨ᠎ᠤ᠋ ᠳᠡᠰ ᠳᠠᠷᠠᠭᠠᠯᠠᠯ᠎ᠤ᠋ᠨ ᠡᠬᠢ ᠪᠠᠶᠠᠯᠢᠭ᠎ᠢ᠋ ᠡᠵᠡᠯᠡᠬᠦ᠎ᠶ᠋ᠢ ᠪᠠᠭᠠᠰᠬᠠᠵᠤ ᠂ ᠵᠠᠩᠭᠢᠯᠠᠭ᠎ᠠ᠎ᠶ᠋ᠢᠨ ᠬᠡᠷᠡᠭᠯᠡᠭᠡ ᠬᠢᠭᠡᠳ ᠲᠥᠪᠯᠡᠷᠡᠯ᠎ᠦ᠋ᠨ ᠴᠢᠭ᠎ᠦ᠋ᠨ ᠬᠡᠷᠡᠭᠯᠡᠭᠡᠨ᠎ᠦ᠌ ᠤᠷᠤᠰᠬᠠᠯ᠎ᠲᠠᠢ ᠤᠷᠤᠭᠰᠢᠲᠠᠢ ᠶᠠᠪᠤᠭᠳᠠᠬᠤ᠎ᠶ᠋ᠢ ᠪᠠᠲᠤᠯᠠᠬᠤ ᠬᠡᠷᠡᠭᠲᠡᠢ</translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="1410"/>
-        <source>using AC power</source>
-        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠲᠧᠵᠡᠭᠡᠯ ᠠᠰᠢᠭᠯᠠᠭᠠᠨ</translation>
-    </message>
-    <message>
-        <location filename="../power.cpp" line="1524"/>
-        <source>using battery</source>
-        <translation>ᠳ᠋ᠢᠶᠠᠨ ᠲᠧᠵᠡᠭᠡᠯ ᠠᠰᠢᠭᠯᠠᠭᠠᠨ</translation>
+        <source>Battery Maximum Capacity</source>
+        <translation type="vanished">电池最大容量</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="601"/>
@@ -223,7 +229,7 @@
         <location filename="../power.cpp" line="651"/>
         <location filename="../power.cpp" line="652"/>
         <source>After this period, the system will transition from sleep to hibernation.</source>
-        <translation>ᠡᠨᠡ ᠬᠤᠭᠠᠴᠠᠭ᠎ᠠᠨ ᠳᠠᠷᠠᠭ᠎ᠠ ᠰᠢᠰᠲᠡᠮ ᠦᠨᠲᠠᠬ ᠭᠣᠷᠢᠮᠣᠣᠰ ᠭᠢᠪᠡᠷᠨᠠᠴᠢ ᠭᠣᠷᠢᠮᠳᠤ ᠰᠢᠯᠵᠢᠨᠡ.</translation>
+        <translation>ᠡᠨᠡ ᠬᠤᠭᠤᠴᠠᠭᠠᠨ ᠤ ᠠᠷᠤ ᠰᠢᠰᠲ᠋ᠧᠮ ᠤᠨᠲᠠᠵᠤ ᠤᠨᠲᠠᠬᠤ ᠳᠤ ᠣᠷᠣᠵᠠᠢ ᠃</translation>
         <extra-contents_path>/Power/Time to hibernate</extra-contents_path>
     </message>
     <message>
@@ -231,7 +237,7 @@
         <location filename="../power.cpp" line="634"/>
         <location filename="../power.cpp" line="672"/>
         <source>Power plan</source>
-        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠲᠥᠯᠥᠪᠯᠡᠭᠡ</translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠶᠢᠨ ᠲᠥᠯᠥᠪᠯᠡᠭᠡ ᠃</translation>
         <extra-contents_path>/Power/Using battery</extra-contents_path>
     </message>
     <message>
@@ -245,7 +251,7 @@
         <location filename="../power.cpp" line="661"/>
         <location filename="../power.cpp" line="662"/>
         <source>Host light strip</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠭᠣᠣᠯ ᠮᠠᠰᠢᠨ ᠤ ᠳ᠋ᠧᠩ ᠦᠨ ᠪᠥᠰᠡ ᠃</translation>
         <extra-contents_path>/Power/Host light strip</extra-contents_path>
     </message>
     <message>
@@ -259,16 +265,16 @@
         <location filename="../power.cpp" line="640"/>
         <location filename="../power.cpp" line="641"/>
         <source>Display remaining charging and discharging time</source>
-        <translation>ᠴᠡᠩᠭᠡᠯᠢᠭ ᠪᠣᠯᠣᠨ ᠴᠡᠩᠭᠡᠭ ᠠᠯᠳᠠᠯᠲᠤᠨ ᠦᠯᠳᠦᠰᠡᠨ ᠬᠥᠢᠶᠠᠨ ᠬᠠᠷᠠᠭ᠎ᠠ</translation>
+        <translation>ᠦᠯᠡᠳᠡᠭᠰᠡᠨ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠨᠡᠮᠡᠬᠦ ᠪᠠ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠭᠠᠷᠭᠠᠬᠤ ᠴᠠᠭ ᠢ ᠢᠯᠡᠷᠡᠭᠦᠯᠵᠡᠶ ᠃</translation>
     </message>
     <message>
         <source>Using power</source>
-        <translation type="vanished">ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠬᠡᠭᠦᠷ᠎ᠦ᠋ᠨ ᠴᠠᠭ᠎ᠢ᠋ ᠬᠡᠷᠡᠭᠯᠡᠬᠦ</translation>
+        <translation type="vanished">使用电源时</translation>
         <extra-contents_path>/Power/Using power</extra-contents_path>
     </message>
     <message>
         <source>Using battery</source>
-        <translation type="vanished">ᠳ᠋ᠢᠶᠠᠨ ᡂᠢ ᠢ᠋ ᠬᠡᠷᠡᠭᠯᠡᠬᠦ ᠦᠶᠡᠰ</translation>
+        <translation type="vanished">使用电池时</translation>
         <extra-contents_path>/Power/Using battery</extra-contents_path>
     </message>
     <message>
@@ -328,14 +334,14 @@
         <location filename="../power.cpp" line="751"/>
         <location filename="../power.cpp" line="847"/>
         <source>Blank</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠬᠣᠭᠣᠰᠣᠨ ᠴᠠᠭᠠᠰᠤ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="751"/>
         <location filename="../power.cpp" line="761"/>
         <location filename="../power.cpp" line="847"/>
         <source>Shutdown</source>
-        <translation>ᠪᠠᠶᠢᠭᠤᠯᠤᠯᠭ᠎ᠠ ᠶᠢᠨ ᠳᠠᠪᠲᠠᠮᠵᠢ</translation>
+        <translation>ᠮᠠᠰᠢᠨ ᠤᠨᠳᠠᠷᠠᠭᠠᠬᠤ ᠳᠠᠪᠳᠠᠮᠵᠢ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="751"/>
@@ -359,12 +365,22 @@
     <message>
         <location filename="../power.cpp" line="178"/>
         <source>General</source>
-        <translation>ᠳᠦᠷᠢᠮᠵᠢᠯ</translation>
+        <translation>ᠡᠨᠭ᠎ᠤᠨ ᠵᠤᠷᠰᠢᠯ</translation>
         <extra-contents_path>/Power/General</extra-contents_path>
     </message>
     <message>
+        <location filename="../power.cpp" line="1410"/>
+        <source>using AC power</source>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠬᠡᠷᠡᠭᠯᠡᠬᠦ ᠦᠶ᠎ᠡ ᠳᠦ᠃</translation>
+    </message>
+    <message>
+        <location filename="../power.cpp" line="1524"/>
+        <source>using battery</source>
+        <translation>ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠬᠡᠷᠡᠭ᠍ᠯᠡᠬᠦ ᠦᠶ᠎ᠡ ᠳᠦ ᠃</translation>
+    </message>
+    <message>
         <source>Select Powerplan</source>
-        <translation type="vanished">ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠬᠡᠭᠦᠷ᠎ᠦ᠋ᠨ ᠲᠥᠯᠥᠪᠯᠡᠭᠡ</translation>
+        <translation type="vanished">电源计划</translation>
         <extra-contents_path>/Power/Select Powerplan</extra-contents_path>
     </message>
     <message>
@@ -403,19 +419,19 @@
         <location filename="../power.cpp" line="803"/>
         <location filename="../power.cpp" line="823"/>
         <source>4h</source>
-        <translation>4 ᠴᠠᠭ</translation>
+        <translation>ᠳᠥᠷᠪᠡᠨ ᠴᠠᠭ ᠃</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="803"/>
         <location filename="../power.cpp" line="823"/>
         <source>5h</source>
-        <translation>5 ᠴᠠᠭ</translation>
+        <translation>ᠲᠠᠪᠤᠨ ᠴᠠᠭ ᠃</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="834"/>
         <location filename="../power.cpp" line="840"/>
         <source>Balance</source>
-        <translation>ᠲᠡᠩᠴᠡᠭᠦᠷᠢ</translation>
+        <translation>ᠳᠠᠭᠤᠨ ᠤ᠋ ᠲᠡᠩᠴᠡᠭᠦᠷᠢ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="834"/>
@@ -427,7 +443,7 @@
         <location filename="../power.cpp" line="834"/>
         <location filename="../power.cpp" line="840"/>
         <source>Performance</source>
-        <translation>ᠴᠢᠳᠠᠪᠬᠢ ᠵᠢᠨ ᠵᠠᠭᠪᠤᠷ</translation>
+        <translation>ᠬᠠᠮᠤᠭ ᠤ᠋ᠨ ᠰᠠᠢᠨ ᠴᠢᠳᠠᠪᠬᠢ</translation>
     </message>
     <message>
         <source>Performance Model</source>
@@ -495,11 +511,11 @@
         <location filename="../power.cpp" line="814"/>
         <location filename="../power.cpp" line="823"/>
         <source>Never</source>
-        <translation>ᠯᠠᠪᠳᠠᠢ ᠪᠢᠰᠢ</translation>
+        <translation>ᠶᠡᠷᠦ ᠡᠴᠡ ᠥᠬᠡᠢ</translation>
     </message>
     <message>
         <source>100min</source>
-        <translation type="obsolete">3分钟 {100m?}</translation>
+        <translation type="vanished">100分钟</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="793"/>
