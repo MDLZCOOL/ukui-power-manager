@@ -13,6 +13,8 @@
         <location filename="../power.cpp" line="1409"/>
         <location filename="../power.cpp" line="1390"/>
         <location filename="../power.cpp" line="273"/>
+        <location filename="../power.cpp" line="1315"/>
+        <location filename="../power.cpp" line="1408"/>
         <source>The system will sleep before turning off the display</source>
         <translation type="unfinished"></translation>
     </message>
@@ -333,11 +335,12 @@
         <location filename="../power.cpp" line="433"/>
         <location filename="../power.cpp" line="334"/>
         <location filename="../power.cpp" line="1282"/>
+        <location filename="../power.cpp" line="1281"/>
         <source>using AC power</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="1375"/>
+        <location filename="../power.cpp" line="1374"/>
         <source>using battery</source>
         <translation type="unfinished"></translation>
     </message>

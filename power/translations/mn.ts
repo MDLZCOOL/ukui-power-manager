@@ -150,8 +150,8 @@
         <translation type="vanished">睡眠/休眠唤醒时需要密码</translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="1316"/>
-        <location filename="../power.cpp" line="1409"/>
+        <location filename="../power.cpp" line="1315"/>
+        <location filename="../power.cpp" line="1408"/>
         <source>The system will sleep before turning off the display</source>
         <translation>ᠰᠢᠰᠲ᠋ᠧᠮ ᠨᠢ ᠦᠵᠡᠭᠦᠷ᠎ᠢ᠋ ᠬᠠᠭᠠᠬᠤ ᠡᠴᠡ ᠡᠮᠦᠨ᠎ᠡ ᠤᠨᠲᠠᠬᠤ ᠪᠣᠯᠤᠨ᠎ᠠ</translation>
     </message>
@@ -180,13 +180,14 @@
         <location filename="../power.cpp" line="707"/>
         <location filename="../power.cpp" line="334"/>
         <location filename="../power.cpp" line="1282"/>
+        <location filename="../power.cpp" line="1281"/>
         <source>using AC power</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠲᠧᠵᠡᠭᠡᠯ ᠠᠰᠢᠭᠯᠠᠭᠠᠨ</translation>
     </message>
     <message>
-        <location filename="../power.cpp" line="1375"/>
+        <location filename="../power.cpp" line="1374"/>
         <source>using battery</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠳ᠋ᠢᠶᠠᠨ ᠲᠧᠵᠡᠭᠡᠯ ᠠᠰᠢᠭᠯᠠᠭᠠᠨ</translation>
     </message>
     <message>
         <location filename="../power.cpp" line="557"/>
@@ -258,7 +259,7 @@
         <location filename="../power.cpp" line="590"/>
         <location filename="../power.cpp" line="616"/>
         <source>Power plan</source>
-        <translation>Цахилгаан төлөвлөгөө</translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠲᠥᠯᠥᠪᠯᠡᠭᠡ</translation>
         <extra-contents_path>/Power/Using battery</extra-contents_path>
     </message>
     <message>
