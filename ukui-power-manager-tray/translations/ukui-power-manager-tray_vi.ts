@@ -2,60 +2,44 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="vi">
 <context>
-    <name>NotificationDialog</name>
-    <message>
-        <location filename="../notificationdialog.cpp" line="58"/>
-        <source>The system will %1 in 60 seconds as the battery is about to run out.</source>
-        <translation>Hệ thống sẽ %1 trong 60 giây khi pin sắp hết.</translation>
-    </message>
-    <message>
-        <location filename="../notificationdialog.cpp" line="69"/>
-        <source>I know</source>
-        <translation>Tôi biết</translation>
-    </message>
-    <message>
-        <location filename="../notificationdialog.cpp" line="107"/>
-        <source>The system will %1 in %2 seconds as the battery is about to run out.</source>
-        <translation>Hệ thống sẽ%1 trong%2 giây khi pin sắp hết.</translation>
-    </message>
-    <message>
-        <location filename="../notificationdialog.cpp" line="129"/>
-        <source>shutdown</source>
-        <translation>Shutdown</translation>
-    </message>
-    <message>
-        <location filename="../notificationdialog.cpp" line="131"/>
-        <source>hibernate</source>
-        <translation>Ngủ đông</translation>
-    </message>
-    <message>
-        <location filename="../notificationdialog.cpp" line="133"/>
-        <source>suspend</source>
-        <translation>Dừng lại</translation>
-    </message>
-</context>
-<context>
     <name>PowerTray</name>
     <message>
-        <location filename="../powertray.cpp" line="104"/>
+        <location filename="../powertray.cpp" line="106"/>
         <source>SetPower</source>
-        <translation>Công suất đặt</translation>
+        <translation>Cài đặt nguồn điện và chế độ ngủ</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="136"/>
+        <location filename="../powertray.cpp" line="157"/>
+        <source>No battery detected</source>
+        <translation>Không phát hiện thấy pin</translation>
+    </message>
+    <message>
+        <location filename="../powertray.cpp" line="143"/>
+        <location filename="../powertray.cpp" line="169"/>
+        <location filename="../powertray.cpp" line="179"/>
         <location filename="../powertray.cpp" line="135"/>
         <location filename="../powertray.cpp" line="153"/>
         <location filename="../powertray.cpp" line="163"/>
-        <source>fully charged (100%)</source>
+        <source>Fully Charged (100%)</source>
         <translation>Đã sạc đầy (100%)</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="145"/>
+        <location filename="../powertray.cpp" line="181"/>
+        <location filename="../powertray.cpp" line="190"/>
         <location filename="../powertray.cpp" line="137"/>
         <location filename="../powertray.cpp" line="165"/>
         <location filename="../powertray.cpp" line="174"/>
         <source>%1% available (plugged in)</source>
-        <translation>%1% khả dụng (cắm vào)</translation>
+        <translation>%1% khả dụng (đã kết nối nguồn điện)</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="148"/>
+        <location filename="../powertray.cpp" line="171"/>
+        <location filename="../powertray.cpp" line="203"/>
+        <location filename="../powertray.cpp" line="211"/>
+        <location filename="../powertray.cpp" line="222"/>
         <location filename="../powertray.cpp" line="140"/>
         <location filename="../powertray.cpp" line="155"/>
         <location filename="../powertray.cpp" line="187"/>
@@ -65,66 +49,80 @@
         <translation>%1% khả dụng</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="186"/>
         <location filename="../powertray.cpp" line="170"/>
         <source>%1 min to fully charge (%2%)</source>
         <translation>Còn %1 phút để sạc đầy (%2%)</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="192"/>
         <location filename="../powertray.cpp" line="176"/>
         <source>%1 hr %2 min to fully charge (%3%)</source>
-        <translation>%1 giờ%2 phút để sạc đầy (%3%)</translation>
+        <translation>Còn %1 giờ %2 phút để sạc đầy (%3%)</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="207"/>
         <location filename="../powertray.cpp" line="191"/>
         <source>%1 min (%2%) remaining</source>
         <translation>Còn %1 phút (%2%)</translation>
     </message>
     <message>
+        <location filename="../powertray.cpp" line="213"/>
         <location filename="../powertray.cpp" line="197"/>
         <source>%1 hr %2 min (%3%) remaining</source>
-        <translation>%1 giờ %2 phút (%3%) còn lại</translation>
+        <translation>Còn %1 giờ %2 phút (%3%)</translation>
     </message>
 </context>
 <context>
     <name>powerwindow</name>
     <message>
-        <location filename="../powerwindow.cpp" line="284"/>
-        <location filename="../powerwindow.cpp" line="311"/>
-        <location filename="../powerwindow.cpp" line="319"/>
+        <location filename="../powerwindow.cpp" line="296"/>
+        <location filename="../powerwindow.cpp" line="334"/>
+        <location filename="../powerwindow.cpp" line="342"/>
+        <location filename="../powerwindow.cpp" line="298"/>
+        <location filename="../powerwindow.cpp" line="341"/>
+        <location filename="../powerwindow.cpp" line="349"/>
         <source>Charging</source>
         <translation>Đang sạc</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="287"/>
-        <location filename="../powerwindow.cpp" line="348"/>
-        <location filename="../powerwindow.cpp" line="355"/>
+        <location filename="../powerwindow.cpp" line="299"/>
+        <location filename="../powerwindow.cpp" line="371"/>
+        <location filename="../powerwindow.cpp" line="378"/>
+        <location filename="../powerwindow.cpp" line="315"/>
+        <location filename="../powerwindow.cpp" line="378"/>
+        <location filename="../powerwindow.cpp" line="385"/>
         <source>Discharging</source>
-        <translation>Xả</translation>
+        <translation>Đang xả pin</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="282"/>
-        <location filename="../powerwindow.cpp" line="302"/>
-        <location filename="../powerwindow.cpp" line="309"/>
-        <source>fully charged</source>
+        <location filename="../powerwindow.cpp" line="294"/>
+        <location filename="../powerwindow.cpp" line="324"/>
+        <location filename="../powerwindow.cpp" line="332"/>
+        <location filename="../powerwindow.cpp" line="286"/>
+        <location filename="../powerwindow.cpp" line="292"/>
+        <location filename="../powerwindow.cpp" line="331"/>
+        <location filename="../powerwindow.cpp" line="339"/>
+        <source>Fully Charged</source>
         <translation>Đã sạc đầy</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="134"/>
+        <location filename="../powerwindow.cpp" line="163"/>
         <source>Endurance</source>
-        <translation>Độ bền</translation>
+        <translation>Hiệu suất năng lượng tối nhất</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="142"/>
+        <location filename="../powerwindow.cpp" line="171"/>
         <source>Performance</source>
-        <translation>Chế độ hiệu suất</translation>
+        <translation>Hiệu suất tối nhất</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="146"/>
+        <location filename="../powerwindow.cpp" line="175"/>
         <source>PowerSettings</source>
         <translation>Cài đặt nguồn điện</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="149"/>
+        <location filename="../powerwindow.cpp" line="178"/>
         <location filename="../powerwindow.cpp" line="243"/>
         <source>PowerMode</source>
         <translation>Chế độ nguồn điện</translation>
@@ -135,123 +133,141 @@
         <translation>Chế độ pin</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="317"/>
+        <location filename="../powerwindow.cpp" line="287"/>
+        <location filename="../powerwindow.cpp" line="309"/>
+        <source>No Battery detected</source>
+        <translation>Không phát hiện thấy pin</translation>
+    </message>
+    <message>
+        <location filename="../powerwindow.cpp" line="340"/>
+        <location filename="../powerwindow.cpp" line="347"/>
         <source>%1 minutes 
 until fully charged</source>
         <translation>Pin sẽ đầy
 sau %1 phút</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="323"/>
+        <location filename="../powerwindow.cpp" line="346"/>
+        <location filename="../powerwindow.cpp" line="353"/>
         <source>%1 hour %2 minute 
 until fully charged</source>
         <translation>Pin sẽ đầy 
 sau %1 giờ %2 phút</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="326"/>
+        <location filename="../powerwindow.cpp" line="349"/>
+        <location filename="../powerwindow.cpp" line="356"/>
         <source>%1 hour 
 until fully charged</source>
         <translation>Pin sẽ đầy 
 sau %1 giờ</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="328"/>
+        <location filename="../powerwindow.cpp" line="351"/>
+        <location filename="../powerwindow.cpp" line="358"/>
         <source>%1 hour %2 minutes 
 until fully charged</source>
-        <translation>%1 giờ%2 phút 
-cho đến khi được sạc đầy</translation>
+        <translation>Pin sẽ đầy 
+sau %1 giờ %2 phút</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="333"/>
+        <location filename="../powerwindow.cpp" line="356"/>
+        <location filename="../powerwindow.cpp" line="363"/>
         <source>%1 hours %2 minute 
 until fully charged</source>
-        <translation>%1 giờ%2 phút 
-cho đến khi được sạc đầy</translation>
+        <translation>Pin sẽ đầy 
+sau %1 giờ %2 phút</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="336"/>
+        <location filename="../powerwindow.cpp" line="359"/>
+        <location filename="../powerwindow.cpp" line="366"/>
         <source>%1 hours 
 until fully charged</source>
         <translation>Pin sẽ đầy 
 sau %1 giờ</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="338"/>
+        <location filename="../powerwindow.cpp" line="361"/>
+        <location filename="../powerwindow.cpp" line="368"/>
         <source>%1 hours %2 minutes 
 until fully charged</source>
         <translation>Pin sẽ đầy 
 sau %1 giờ %2 phút</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="353"/>
+        <location filename="../powerwindow.cpp" line="376"/>
+        <location filename="../powerwindow.cpp" line="383"/>
         <source>%1 minutes 
 remaining</source>
-        <translation>%1 phút 
-Còn lại</translation>
+        <translation>Còn 
+%1 phút</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="359"/>
+        <location filename="../powerwindow.cpp" line="382"/>
+        <location filename="../powerwindow.cpp" line="389"/>
         <source>%1 hour %2 minute 
 remaining</source>
-        <translation>%1 giờ%2 phút 
-Còn lại</translation>
+        <translation>Còn 
+%1 giờ %2 phút</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="362"/>
+        <location filename="../powerwindow.cpp" line="385"/>
+        <location filename="../powerwindow.cpp" line="392"/>
         <source>%1 hour 
 remaining</source>
         <translation>Còn 
 %1 giờ</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="365"/>
+        <location filename="../powerwindow.cpp" line="388"/>
+        <location filename="../powerwindow.cpp" line="395"/>
         <source>%1 hour %2 minutes 
 remaining</source>
-        <translation>%1 giờ%2 phút 
-Còn lại</translation>
+        <translation>Còn 
+%1 giờ %2 phút</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="370"/>
+        <location filename="../powerwindow.cpp" line="393"/>
+        <location filename="../powerwindow.cpp" line="400"/>
         <source>%1 hours %2 minute 
 remaining</source>
         <translation>Còn 
 %1 giờ %2 phút</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="373"/>
+        <location filename="../powerwindow.cpp" line="396"/>
+        <location filename="../powerwindow.cpp" line="403"/>
         <source>%1 hours 
 remaining</source>
-        <translation>%1 giờ 
-Còn lại</translation>
+        <translation>Còn 
+%1 giờ</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="376"/>
+        <location filename="../powerwindow.cpp" line="399"/>
+        <location filename="../powerwindow.cpp" line="406"/>
         <source>%1 hours %2 minutes 
 remaining</source>
-        <translation>%1 giờ%2 phút 
-Còn lại</translation>
+        <translation>Còn 
+%1 giờ %2 phút</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="463"/>
-        <location filename="../powerwindow.cpp" line="480"/>
-        <location filename="../powerwindow.cpp" line="517"/>
         <source>Better endurance</source>
-        <translation>Thời gian sử dùng pin dài hơn</translation>
+        <translation type="vanished">更好续航</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="467"/>
-        <location filename="../powerwindow.cpp" line="484"/>
-        <location filename="../powerwindow.cpp" line="513"/>
         <source>Better performance</source>
-        <translation>Hiệu năng tốt hơn</translation>
+        <translation type="vanished">更好性能</translation>
     </message>
     <message>
-        <location filename="../powerwindow.cpp" line="471"/>
-        <location filename="../powerwindow.cpp" line="488"/>
-        <location filename="../powerwindow.cpp" line="509"/>
         <source>Best performance</source>
-        <translation>Hiệu suất tốt nhất</translation>
+        <translation type="vanished">最佳性能</translation>
+    </message>
+    <message>
+        <location filename="../powerwindow.cpp" line="294"/>
+        <location filename="../powerwindow.cpp" line="301"/>
+        <location filename="../powerwindow.cpp" line="413"/>
+        <source>Not Charging</source>
+        <translation>Không tính phí</translation>
     </message>
 </context>
 </TS>
