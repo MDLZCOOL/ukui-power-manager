@@ -310,7 +310,12 @@ void powerwindow::setPowerStateLabelForAcOnlineChanged()
             qWarning() << "battery state unknown";
             break;
         case battery_state_fully:
-            m_powerStateLabel->setText(tr("Fully Charged"));
+            qWarning() << "battery state fully";
+            if (100 == m_batteryPercentage) {
+                m_powerStateLabel->setText(tr("Fully Charged"));
+            } else {
+                m_powerStateLabel->setText(tr("Not Charging"));
+            }
             break;
         case battery_state_discharging:
             //todo 有时候电池保护或者充满可能会出现该状态，不确定，不是100%时暂时先显示未充电
