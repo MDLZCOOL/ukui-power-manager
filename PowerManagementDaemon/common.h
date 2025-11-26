@@ -62,7 +62,7 @@ constexpr const char* AUTO_BRIGHTNESS_KEY = "autoBrightness";
 #define PERCENTAGE_LOW           "percentageLow"         //低电量百分百通知
 #define PERCENTAGE_ACTION        "percentageAction"      //极低电量
 #define ACTION_CRITICAL_BATTERY  "actionCriticalBattery" //极低电量时执行
-
+#define DISPLAY_LEFT_TIME        "displayLeftTime"
 #define PERCENT_LOW_REDUCE_BRIGHTNESS  "percentageLowReduceBrightness"
 
 #define PRE_POWER_MODE    "preprocessPowerMode"

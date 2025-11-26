@@ -508,18 +508,25 @@ void EventWatcher::syncFromGlobalConfig()
                 qInfo() << "Auto brightness enabled, skipping brightness sync for:" << key;
                 continue;
             }
+            // 显示剩余时间不做多用户同步，直接跳过
+            if(key == DISPLAY_LEFT_TIME){
+                qInfo() << "skip syncFromGlobalConfig, deprecated key:" << key;
+                continue;
+            }
 
+            // 屏保相关 key
             if (key == SLEEPACTIVATIONENABLED || key == CLOSEACTIVATIONENABLED) {
-                if (m_screenSaverGsettings) {
-                    m_screenSaverGsettings->set(key, map[key]);
-                } else {
-                    qWarning() << "m_screenSaverGsettings is null, skip set key:" << key;
-                }
-            } else {
+                m_screenSaverGsettings->set(key,map[key]);
+                continue;
+            }
+
+            // 电源管理 schema 中存在的 key
+            if (m_powerManagerGsettings->keys().contains(key)) {
                 m_powerManagerGsettings->set(key, map[key]);
+            } else {
+                qInfo() << "skip syncFromGlobalConfig, unknown key:" << key;
             }
          }
-
     }
 }
 
