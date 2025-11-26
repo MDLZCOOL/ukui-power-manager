@@ -208,7 +208,7 @@ void Power::initUI(QWidget *widget)
     mSleepPwdLayout->addWidget(mSleepPwdBtn);
     PowerLayout->addWidget(mSleepPwdFrame);
 
-    line_1 = setLine(Powerwidget);
+    line_1 = new KHLineFrame(Powerwidget);
     PowerLayout->addWidget(line_1);
 
 
@@ -233,7 +233,7 @@ void Power::initUI(QWidget *widget)
     mWakenPwdLayout->addWidget(mWakenPwdBtn);
     PowerLayout->addWidget(mWakenPwdFrame);
 
-    line_2 = setLine(Powerwidget);
+    line_2 = new KHLineFrame(Powerwidget);
     PowerLayout->addWidget(line_2);
 
     mPowerKeyFrame = new QFrame(Powerwidget);
@@ -257,7 +257,7 @@ void Power::initUI(QWidget *widget)
 
     PowerLayout->addWidget(mPowerKeyFrame);
 
-    line_3 = setLine(Powerwidget);
+    line_3 = new KHLineFrame(Powerwidget);
     PowerLayout->addWidget(line_3);
 
     mCloseLidFrame = new QFrame(Powerwidget);
@@ -377,7 +377,7 @@ void Power::initUI(QWidget *widget)
 
     BatteryLayout->addWidget(mDarkenFrame);
 
-    line_8 = setLine(Batterywidget);
+    line_8 = new KHLineFrame(Batterywidget);
     BatteryLayout->addWidget(line_8);
 
     mLowpowerFrame = new QFrame(Batterywidget);
@@ -407,7 +407,7 @@ void Power::initUI(QWidget *widget)
 
     BatteryLayout->addWidget(mLowpowerFrame);
 
-    line_9 = setLine(Batterywidget);
+    line_9 = new KHLineFrame(Batterywidget);
     BatteryLayout->addWidget(line_9);
 
     mNoticeLFrame = new QFrame(Batterywidget);
@@ -429,7 +429,7 @@ void Power::initUI(QWidget *widget)
 
     BatteryLayout->addWidget(mNoticeLFrame);
 
-    line_10 = setLine(Batterywidget);
+    line_10 = new KHLineFrame(Batterywidget);
     BatteryLayout->addWidget(line_10);
 
     mLowSaveFrame = new QFrame(Batterywidget);
@@ -451,7 +451,7 @@ void Power::initUI(QWidget *widget)
 
     BatteryLayout->addWidget(mLowSaveFrame);
 
-    line_11 = setLine(Batterywidget);
+    line_11 = new KHLineFrame(Batterywidget);
     BatteryLayout->addWidget(line_11);
 
     mBatterySaveFrame = new QFrame(Batterywidget);
@@ -473,7 +473,7 @@ void Power::initUI(QWidget *widget)
 
     BatteryLayout->addWidget(mBatterySaveFrame);
 
-    line_12 = setLine(Batterywidget);
+    line_12 = new KHLineFrame(Batterywidget);
     BatteryLayout->addWidget(line_12);
 
     // 添加"显示剩余时间"设置框架
@@ -1292,17 +1292,6 @@ void Power::setFrame_Noframe(QFrame *frame)
     frame->setFrameShape(QFrame::NoFrame);
 }
 
-QFrame *Power::setLine(QFrame *frame)
-{
-    QFrame *line = new QFrame(frame);
-    line->setMinimumSize(QSize(0, 1));
-    line->setMaximumSize(QSize(16777215, 1));
-    line->setLineWidth(0);
-    line->setFrameShape(QFrame::HLine);
-    line->setFrameShadow(QFrame::Sunken);
-    return line;
-}
-
 void Power::setHintLable()
 {
     if ((((m_acCloseDisplayComboBox->currentData().toInt() > m_acSleepComboBox->currentData().toInt()) && m_acSleepComboBox->currentData().toInt() !=0) ||
@@ -1436,7 +1425,7 @@ QFrame* Power::createAcSectionWidget(QWidget *parent)
     vCloseLayout->addLayout(hintLayout);
 
     m_acPowerSettingsLayout->addWidget(m_acCloseDisplayFrame);
-    m_acCloseDisplayLine = setLine(m_acPowerSettingsFrame);
+    m_acCloseDisplayLine = new KHLineFrame(m_acPowerSettingsFrame);
     m_acPowerSettingsLayout->addWidget(m_acCloseDisplayLine);
 
     // 睡眠
@@ -1459,7 +1448,7 @@ QFrame* Power::createAcSectionWidget(QWidget *parent)
     vSleepLayout->addLayout(mainSleepLayout);
 
     m_acPowerSettingsLayout->addWidget(m_acSleepFrame);
-    m_acSleepLine = setLine(m_acPowerSettingsFrame);
+    m_acSleepLine = new KHLineFrame(m_acPowerSettingsFrame);
     m_acPowerSettingsLayout->addWidget(m_acSleepLine);
 
     //S32S4
@@ -1481,7 +1470,7 @@ QFrame* Power::createAcSectionWidget(QWidget *parent)
 
     m_acPowerSettingsLayout->addWidget(m_acHibernateFrame);
 
-    m_acLineHibernate = setLine(m_acPowerSettingsFrame);
+    m_acLineHibernate = new KHLineFrame(m_acPowerSettingsFrame);
     m_acPowerSettingsLayout->addWidget(m_acLineHibernate);
 
     // 电源计划
@@ -1550,7 +1539,7 @@ QFrame* Power::createBatterySectionWidget(QWidget *parent)
     vCloseLayout->addLayout(hintLayout);
 
     m_batteryPowerSettingsLayout->addWidget(m_batteryCloseDisplayFrame);
-    m_batteryCloseDisplayLine = setLine(m_batteryPowerSettingsFrame);
+    m_batteryCloseDisplayLine = new KHLineFrame(m_batteryPowerSettingsFrame);
     m_batteryPowerSettingsLayout->addWidget(m_batteryCloseDisplayLine);
 
     // 睡眠
@@ -1573,7 +1562,7 @@ QFrame* Power::createBatterySectionWidget(QWidget *parent)
     vSleepLayout->addLayout(mainSleepLayout);
 
     m_batteryPowerSettingsLayout->addWidget(m_batterySleepFrame);
-    m_batterySleepLine = setLine(m_batteryPowerSettingsFrame);
+    m_batterySleepLine = new KHLineFrame(m_batteryPowerSettingsFrame);
     m_batteryPowerSettingsLayout->addWidget(m_batterySleepLine);
 
     //S32S4
@@ -1595,7 +1584,7 @@ QFrame* Power::createBatterySectionWidget(QWidget *parent)
 
     m_batteryPowerSettingsLayout->addWidget(m_batteryHibernateFrame);
 
-    m_batteryLineHibernate = setLine(m_batteryPowerSettingsFrame);
+    m_batteryLineHibernate = new KHLineFrame(m_batteryPowerSettingsFrame);
     m_batteryPowerSettingsLayout->addWidget(m_batteryLineHibernate);
 
     // 电池计划
