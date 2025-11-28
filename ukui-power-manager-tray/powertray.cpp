@@ -147,7 +147,7 @@ void PowerTray::setPowerWindowProperties()
     m_powerWindow->setBatteryLeftTime(m_timeToFull, m_timeToEmpty);
 }
 
-void PowerTray::setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, double percentage)
+void PowerTray::setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, int percentage)
 {
     //添加无电池情况的处理
     if (!UpmUpowerDBus::self()->hasBattery()) {
@@ -170,7 +170,7 @@ void PowerTray::setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, double 
     applyTooltipIfChanged(tip);
 }
 
-void PowerTray::setTrayIconToolTipForBatteryInfoChanged(double percentage)
+void PowerTray::setTrayIconToolTipForBatteryInfoChanged(int percentage)
 {
     //添加无电池情况的处理
     if (!UpmUpowerDBus::self()->hasBattery()) {

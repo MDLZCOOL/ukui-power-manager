@@ -37,8 +37,8 @@ public:
 
 private:
     void initPowerTray();
-    void setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, double percentage);
-    void setTrayIconToolTipForBatteryInfoChanged(double percentage);
+    void setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, int percentage);
+    void setTrayIconToolTipForBatteryInfoChanged(int percentage);
     void setTrayIcon(QString strIconName);
     void initTrayMenuUI();
     void initPowerWindowUI();

@@ -390,7 +390,7 @@ void EventWatcher::onInitTimerOut()
     m_pInitTimer->stop();
     qDebug() << "mMaxBrightness:"<< mMaxBrightness << retry;
     m_globalConfig->initGlobalConfig();
-    syncFromGlobalConfig();
+    userActiveSlot(true);
 
     qDebug() << "init EventWatcher";
 
