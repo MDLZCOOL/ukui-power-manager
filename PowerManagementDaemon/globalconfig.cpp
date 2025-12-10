@@ -37,11 +37,8 @@ GlobalConfig::GlobalConfig(QObject *parent) : QObject(parent)
 GlobalConfig::~GlobalConfig()
 {
     if(m_isInit==true){
-        delete m_globalBus;
-        m_globalBus = nullptr;
         m_isInit = false;
     }
-
 }
 
 void GlobalConfig::initGlobalConfig()
@@ -50,97 +47,67 @@ void GlobalConfig::initGlobalConfig()
         return;
     }
 
-    m_globalBus = new  QDBusInterface(DBUS_GC_NAME, DBUS_GC_SIGNAL_PATH, DBUS_GC_SIGNAL, QDBusConnection::sessionBus());
-    QDBusInterface::connect(m_globalBus, SIGNAL(Active(bool)), this, SLOT(userActiveSlot(bool)));
-    m_isInit = true;
-    qDebug() << "connect success!!!!!!!!!!!!!!!!!!!!" << m_globalBus;
-}
+    const bool ok = QDBusConnection::sessionBus().connect(
+        DBUS_GC_NAME,
+        DBUS_GC_SIGNAL_PATH,
+        DBUS_GC_SIGNAL,
+        "Active",
+        this,
+        SLOT(userActiveSlot(bool))
+    );
+    if (!ok) {
+        qWarning() << "[GC] connect Active(bool) failed on session bus:"
+                   << QDBusConnection::sessionBus().lastError().message();
+    } else {
+        qInfo() << "[GC] connect Active(bool) ok on session bus";
+    }
 
+    m_isInit = true;
+}
 
 void GlobalConfig::userActiveSlot(bool isLogin)
 {
-    qDebug() << "GlobalConfig user active " << isLogin;
-    if(isLogin == 1){
-        Q_EMIT(userActiveSignal(true));
-    }else{
-        Q_EMIT(userActiveSignal(false));
-    }
+    qInfo() << "GlobalConfig user active " << isLogin;
+    Q_EMIT(userActiveSignal(isLogin));
 }
-
-
 
 bool GlobalConfig::writeGlobalParam(const QString & key, const QVariant &value)
 {
-    QDBusInterface globalManager(SETTINGS_DAEMON_SYSTEMDBUS_NAME, \
-                          SETTINGS_DAEMON_SYSTEMDBUS_PATH, \
-                          SETTINGS_DAEMON_SYSTEMDBUS_INTERFACE, \
-                          QDBusConnection::systemBus());
+    QDBusInterface globalManager(SETTINGS_DAEMON_SYSTEMDBUS_NAME,
+                                 SETTINGS_DAEMON_SYSTEMDBUS_PATH,
+                                 SETTINGS_DAEMON_SYSTEMDBUS_INTERFACE,
+                                 QDBusConnection::systemBus());
     QList<QVariant> arguments;
-
-    arguments<<QVariant(QString::fromLatin1(DBUS_POWER_MANAGER_SETTINGS))<<QVariant(key)<< QVariant::fromValue(QDBusVariant(value));
+    arguments<<QVariant(QString::fromLatin1(DBUS_POWER_MANAGER_SETTINGS))
+             <<QVariant(key)
+             << QVariant::fromValue(QDBusVariant(value));
     QDBusPendingCall reply  = globalManager.asyncCallWithArgumentList("setGlobalConf", arguments);
     qDebug() << __func__ << arguments;
     qDebug() << __func__ << value;
     if (reply.isError()) {
-        qDebug() <<"writeGlobalParam:"<< reply.error();
+        qInfo() <<"writeGlobalParam:"<< reply.error();
         return false;
     }
     qDebug() <<"writeGlobalParam:"<< key<<": "<<value;
     return true;
 }
 
-bool GlobalConfig::readGlobalParam(const QString & key, QVariant &data)
-{
-    QDBusInterface globalManager(SETTINGS_DAEMON_SYSTEMDBUS_NAME, \
-                          SETTINGS_DAEMON_SYSTEMDBUS_PATH, \
-                          SETTINGS_DAEMON_SYSTEMDBUS_INTERFACE, \
-                          QDBusConnection::systemBus());
-
-    QDBusReply<QVariant> reply = globalManager.call("getGlobalConf", DBUS_POWER_MANAGER_SETTINGS, key);
-
-    if (reply.error().type() == QDBusError::ErrorType::NoError) {
-        data = reply.value();
-        return true;
-    } else {
-        qDebug() << "readPowerConf:"<<reply.error();
-    }
-    return false;
-}
-
 bool GlobalConfig::readAllGlobalParam(QVariantMap &oMap)
 {
-    QDBusInterface globalManager(SETTINGS_DAEMON_SYSTEMDBUS_NAME, \
-                          SETTINGS_DAEMON_SYSTEMDBUS_PATH, \
-                          SETTINGS_DAEMON_SYSTEMDBUS_INTERFACE, \
-                          QDBusConnection::systemBus());
+    QDBusInterface globalManager(SETTINGS_DAEMON_SYSTEMDBUS_NAME,
+                                 SETTINGS_DAEMON_SYSTEMDBUS_PATH,
+                                 SETTINGS_DAEMON_SYSTEMDBUS_INTERFACE,
+                                 QDBusConnection::systemBus());
 
     QDBusReply<QVariantMap> reply = globalManager.call("getSchemaGlobalConf", DBUS_POWER_MANAGER_SETTINGS);
 
-    if (reply.error().type() == QDBusError::ErrorType::NoError) {
-        oMap= reply.value();
-        return oMap.contains(BRIGHTNESS_AC);
-    } else {
-        qDebug() << "readAllGlobalParam failed:"<<reply.error();
+    if (!reply.isValid()) {
+        qWarning() << "[GC] getSchemaGlobalConf failed:" << reply.error();
+        return false;                   // 调用失败
     }
-    return false;
-}
 
-bool GlobalConfig::writeAllGlobalParam(QVariantMap &oMap)
-{
-    QDBusInterface globalManager(SETTINGS_DAEMON_SYSTEMDBUS_NAME, \
-                          SETTINGS_DAEMON_SYSTEMDBUS_PATH, \
-                          SETTINGS_DAEMON_SYSTEMDBUS_INTERFACE, \
-                          QDBusConnection::systemBus());
-    QList<QVariant> arguments;
+    oMap = reply.value();               // 调用成功
+    qInfo() << "[GC] keys count =" << oMap.size() << "keys=" << oMap.keys();
 
-    arguments<<QVariant(QString::fromLatin1(DBUS_POWER_MANAGER_SETTINGS))<<oMap;
-    QDBusPendingCall reply  = globalManager.asyncCallWithArgumentList("setSchemaGlobalConf", arguments);
-    qDebug() << __func__ << arguments;
-    qDebug() << __func__ << oMap;
-    if (reply.isError()) {
-        qDebug() <<"writeGlobalParam failed:"<< reply.error();
-        return false;
-    }
     return true;
 }
-

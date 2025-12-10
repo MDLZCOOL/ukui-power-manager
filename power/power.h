@@ -36,6 +36,7 @@
 #include "lightlabel.h"
 #include <kysdk/kysdk-system/libkysysinfo.h>
 #include "kswitchbutton.h"
+#include "klineframe.h"
 using namespace kdk;
 
 namespace Ui {
@@ -75,10 +76,10 @@ public:
     bool isSuspend2HibernateSupply();
     bool isSuspendSupply();
     bool isExitBattery();
+    bool isDesktop();
     bool QLabelSetText(QLabel *label, QString string);
     void clearAutoItem(QVBoxLayout *mLyt);
     void setFrame_Noframe(QFrame *frame);
-    QFrame *setLine(QFrame *frame);
     void setHintLable();
 
     void hideComponent();
@@ -133,9 +134,9 @@ private:
     QLabel *mNoticeLabel;
     QLabel *mLowSaveLabel;
     QLabel *mBatterySaveLabel;
-    QLabel *mDisplayTimeLabel;
 
     LightLabel *m_resourceDetailLabel = nullptr;
+    LightLabel *m_remainingTimeDetailLabel = nullptr;
 
     QFrame *Powerwidget;
     QFrame *BlankSleepwidget;
@@ -164,29 +165,26 @@ private:
     QFrame *mNoticeLFrame;
     QFrame *mLowSaveFrame;
     QFrame *mBatterySaveFrame;
-    QFrame *mDisplayTimeFrame;
 
     QFrame* createAcSectionWidget(QWidget *parent);
     QFrame* createBatterySectionWidget(QWidget *parent);
 
-    QFrame *line_1;
-    QFrame *line_2;
-    QFrame *line_3;
-    QFrame *m_acCloseDisplayLine;
-    QFrame *m_acSleepLine;
+    KHLineFrame *line_1;
+    KHLineFrame *line_2;
+    KHLineFrame *line_3;
+    KHLineFrame *m_acCloseDisplayLine;
+    KHLineFrame *m_acSleepLine;
 
-    QFrame *m_acLineHibernate = nullptr;
-    QFrame *m_batteryLineHibernate = nullptr;
+    KHLineFrame *m_acLineHibernate = nullptr;
+    KHLineFrame *m_batteryLineHibernate = nullptr;
 
-    QFrame *line_6;
-    QFrame *line_7;
-    QFrame *line_8;
-    QFrame *line_9;
-    QFrame *line_10;
-    QFrame *line_11;
-    QFrame *line_12;
-    QFrame *m_batteryCloseDisplayLine;
-    QFrame *m_batterySleepLine;
+    KHLineFrame *line_8;
+    KHLineFrame *line_9;
+    KHLineFrame *line_10;
+    KHLineFrame *line_11;
+    KHLineFrame *line_12;
+    KHLineFrame *m_batteryCloseDisplayLine;
+    KHLineFrame *m_batterySleepLine;
 
     QSpacerItem *mItem;
 
@@ -212,7 +210,6 @@ private:
     KSwitchButton *mHostLightSButton;
     KSwitchButton *mLowSaveBtn;
     KSwitchButton *mBatterySaveBtn;
-    KSwitchButton *mDisplayTimeBtn;
 
     QButtonGroup *mPowerBtnGroup;
 

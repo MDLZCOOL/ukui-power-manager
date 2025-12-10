@@ -16,6 +16,7 @@
  */
 
 #include "upmcustomdefaultgsettings.h"
+#include "eventwatcher.h"
 
 #include <QDebug>
 #include <QDir>
@@ -77,6 +78,8 @@ void UpmCustomDefaultGsettings::setUpmCustomDefaultGsettings()
     setCustomDefaultSleepComputerAc();
 
     setCustomDefaultSleepComputerBattery();
+
+    setCustomDefaultIdleCloseDisplayTime();
 
     m_upmGsettings->set(PRE_POWER_MODE, true);
 }
@@ -179,6 +182,15 @@ void UpmCustomDefaultGsettings::setCustomDefaultSleepComputerBattery()
         if (true == readConfig(m_extendConfig, m_productGroup, SLEEP_COMPUTER_BATTERY, value)) {
             m_upmGsettings->set(SLEEP_COMPUTER_BATTERY, value.toInt());
         }
+    }
+}
+
+void UpmCustomDefaultGsettings::setCustomDefaultIdleCloseDisplayTime()
+{
+    bool isFlemingX = EventWatcher::checkDeviceModel("isFlemingXModel");
+    if(isFlemingX) {
+        m_upmGsettings->set(SLEEP_DISPLAY_AC_KEY, 300);
+        m_upmGsettings->set(SLEEP_DISPLAY_BAT_KEY, 180);
     }
 }
 

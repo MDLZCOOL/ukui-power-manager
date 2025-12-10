@@ -11,7 +11,8 @@ INCLUDEPATH += \
                $$PROJECT_ROOTDIR \
                /usr/include/ukcc/interface \
             /usr/include/ukcc/widgets \
-            /usr/include/ukcc      
+            /usr/include/ukcc \
+            $$PWD/../shared/include      
 
 
 
@@ -43,12 +44,14 @@ TRANSLATIONS += \
     translations/zh_CN.ts \
     translations/bo_CN.ts \
     translations/zh_HK.ts \
-    translations/en_US.ts \
     translations/ug.ts \
     translations/ky.ts \
     translations/kk.ts \
     translations/mn.ts \
-    translations/tr.ts 
+    translations/ar.ts \
+    translations/ms.ts \
+    translations/th.ts \
+    translations/vi.ts
 QMAKE_EXTRA_COMPILERS += lrelease
 
 trans.files = translations/*

@@ -30,6 +30,7 @@
 #include <QFile>
 
 #include "ukcccommon.h"
+#include "dmi_chassis_type.h"
 using namespace ukcc;
 
 /* qt会将glib里的signals成员识别为宏，所以取消该宏
@@ -200,13 +201,14 @@ void Power::initUI(QWidget *widget)
     QSize size1 = mSleepPwdBtn->size();
     qDebug() << "mSleepPwdBtn size:" << size1.width() << "x" << size1.height();
     mSleepPwdBtn->setObjectName("sleepwaken");
+    mSleepPwdBtn->setAccessibleName("sleepwaken");
 
     mSleepPwdLayout->addWidget(mSleepPwdLabel);
     mSleepPwdLayout->addStretch();
     mSleepPwdLayout->addWidget(mSleepPwdBtn);
     PowerLayout->addWidget(mSleepPwdFrame);
 
-    line_1 = setLine(Powerwidget);
+    line_1 = new KHLineFrame(Powerwidget);
     PowerLayout->addWidget(line_1);
 
 
@@ -224,13 +226,14 @@ void Power::initUI(QWidget *widget)
     qDebug() << "mWakenPwdBtn size:" << size;
 
     mWakenPwdBtn->setObjectName("lockwaken");
+    mWakenPwdBtn->setAccessibleName("lockwaken");
 
     mWakenPwdLayout->addWidget(mWakenPwdLabel);
     mWakenPwdLayout->addStretch();
     mWakenPwdLayout->addWidget(mWakenPwdBtn);
     PowerLayout->addWidget(mWakenPwdFrame);
 
-    line_2 = setLine(Powerwidget);
+    line_2 = new KHLineFrame(Powerwidget);
     PowerLayout->addWidget(line_2);
 
     mPowerKeyFrame = new QFrame(Powerwidget);
@@ -254,7 +257,7 @@ void Power::initUI(QWidget *widget)
 
     PowerLayout->addWidget(mPowerKeyFrame);
 
-    line_3 = setLine(Powerwidget);
+    line_3 = new KHLineFrame(Powerwidget);
     PowerLayout->addWidget(line_3);
 
     mCloseLidFrame = new QFrame(Powerwidget);
@@ -297,33 +300,14 @@ void Power::initUI(QWidget *widget)
     mLabelLayout->addWidget(m_resourceDetailLabel);
 
     mResourceSButton = new KSwitchButton(mResourceFrame);
+    mResourceSButton->setAccessibleName("Dynamic resource scheduling");
     mResourceSButton->setFixedSize(49, 24); 
     qDebug() << "mResourceSButton size:" << mResourceSButton->size();
 
     mResourceLayout->addLayout(mLabelLayout);
     mResourceLayout->addWidget(mResourceSButton);
 
-    // 添加"显示剩余时间"设置框架
-    m_remainingTimeFrame = new QFrame(widget);
-    m_remainingTimeFrame->setMinimumSize(QSize(550, 80));
-    m_remainingTimeFrame->setMaximumSize(QSize(16777215, 16777215));
-    m_remainingTimeFrame->setFrameShape(QFrame::Box);
-
-    QHBoxLayout *remainingTimeLayout = new QHBoxLayout(m_remainingTimeFrame);
-    remainingTimeLayout->setContentsMargins(16, 0, 16, 0);
-
-    m_remainingTimeLabel = new QLabel(m_remainingTimeFrame);
-    m_remainingTimeLabel->setFixedWidth(550);
-
-    m_remainingTimeSwitch = new KSwitchButton(m_remainingTimeFrame);
-    m_remainingTimeSwitch->setFixedSize(49, 24); 
-
-    remainingTimeLayout->addWidget(m_remainingTimeLabel);
-    remainingTimeLayout->addStretch();
-    remainingTimeLayout->addWidget(m_remainingTimeSwitch);
-
     mverticalLayout->addWidget(Powerwidget);
-    mverticalLayout->addWidget(m_remainingTimeFrame);
 
     // 主机灯带设置布局
     mHostLightFrame = new QFrame(widget);
@@ -338,6 +322,7 @@ void Power::initUI(QWidget *widget)
     mHostLightLabel->setFixedSize(550,59);
 
     mHostLightSButton = new KSwitchButton(mHostLightFrame);
+    mHostLightSButton->setAccessibleName("Host light strip");
 
     mHostLightLayout->addWidget(mHostLightLabel);
     mHostLightLayout->addStretch();
@@ -392,7 +377,7 @@ void Power::initUI(QWidget *widget)
 
     BatteryLayout->addWidget(mDarkenFrame);
 
-    line_8 = setLine(Batterywidget);
+    line_8 = new KHLineFrame(Batterywidget);
     BatteryLayout->addWidget(line_8);
 
     mLowpowerFrame = new QFrame(Batterywidget);
@@ -422,7 +407,7 @@ void Power::initUI(QWidget *widget)
 
     BatteryLayout->addWidget(mLowpowerFrame);
 
-    line_9 = setLine(Batterywidget);
+    line_9 = new KHLineFrame(Batterywidget);
     BatteryLayout->addWidget(line_9);
 
     mNoticeLFrame = new QFrame(Batterywidget);
@@ -444,7 +429,7 @@ void Power::initUI(QWidget *widget)
 
     BatteryLayout->addWidget(mNoticeLFrame);
 
-    line_10 = setLine(Batterywidget);
+    line_10 = new KHLineFrame(Batterywidget);
     BatteryLayout->addWidget(line_10);
 
     mLowSaveFrame = new QFrame(Batterywidget);
@@ -458,6 +443,7 @@ void Power::initUI(QWidget *widget)
 
     mLowSaveBtn = new KSwitchButton(mLowSaveFrame);
     mLowSaveBtn->setObjectName("lowbatterysave");
+    mLowSaveBtn->setAccessibleName("lowbatterysave");
 
     mLowSaveLayout->addWidget(mLowSaveLabel);
     mLowSaveLayout->addStretch();
@@ -465,7 +451,7 @@ void Power::initUI(QWidget *widget)
 
     BatteryLayout->addWidget(mLowSaveFrame);
 
-    line_11 = setLine(Batterywidget);
+    line_11 = new KHLineFrame(Batterywidget);
     BatteryLayout->addWidget(line_11);
 
     mBatterySaveFrame = new QFrame(Batterywidget);
@@ -479,6 +465,7 @@ void Power::initUI(QWidget *widget)
 
     mBatterySaveBtn = new KSwitchButton(mBatterySaveFrame);
     mBatterySaveBtn->setObjectName("batterysave");
+    mBatterySaveBtn->setAccessibleName("batterysave");
 
     mBatterySaveLayout->addWidget(mBatterySaveLabel);
     mBatterySaveLayout->addStretch();
@@ -486,26 +473,39 @@ void Power::initUI(QWidget *widget)
 
     BatteryLayout->addWidget(mBatterySaveFrame);
 
-    line_12 = setLine(Batterywidget);
+    line_12 = new KHLineFrame(Batterywidget);
     BatteryLayout->addWidget(line_12);
 
-    mDisplayTimeFrame = new QFrame(Batterywidget);
-    setFrame_Noframe(mDisplayTimeFrame);
+    // 添加"显示剩余时间"设置框架
+    if(mHasBat){
+        m_remainingTimeFrame = new QFrame(Batterywidget);
+        setFrame_Noframe(m_remainingTimeFrame);
 
-    QHBoxLayout *mDisplayTimeLayout = new QHBoxLayout(mDisplayTimeFrame);
-    mDisplayTimeLayout->setContentsMargins(16, 0, 16, 0);
+        QHBoxLayout *remainingTimeLayout = new QHBoxLayout(m_remainingTimeFrame);
+        remainingTimeLayout->setContentsMargins(16, 0, 16, 0);
 
-    mDisplayTimeLabel = new QLabel(mDisplayTimeFrame);
-    mDisplayTimeLabel->setFixedSize(550,59);
+        m_remainingTimeLabel = new QLabel(m_remainingTimeFrame);
+        m_remainingTimeLabel->setAlignment(Qt::AlignBottom);
+        m_remainingTimeLabel->setFixedWidth(550);
+        m_remainingTimeDetailLabel = new LightLabel(Batterywidget);
+        m_remainingTimeDetailLabel->setText(tr("Remaining time is estimated based on real-time hardware power and may be inaccurate."));
+        m_remainingTimeDetailLabel->setAlignment(Qt::AlignTop);
 
-    mDisplayTimeBtn = new KSwitchButton(mDisplayTimeFrame);
-    mDisplayTimeBtn->setObjectName("powershowtime");
+        QVBoxLayout *LabelLayout = new QVBoxLayout(m_remainingTimeFrame);
+        LabelLayout->setSpacing(0);
+        LabelLayout->setContentsMargins(0,0,0,0);
+        LabelLayout->addWidget(m_remainingTimeLabel);
+        LabelLayout->addWidget(m_remainingTimeDetailLabel);
 
-    mDisplayTimeLayout->addWidget(mDisplayTimeLabel);
-    mDisplayTimeLayout->addStretch();
-    mDisplayTimeLayout->addWidget(mDisplayTimeBtn);
+        m_remainingTimeSwitch = new KSwitchButton(m_remainingTimeFrame);
+        m_remainingTimeSwitch->setAccessibleName("Display remaining charging time and usage time");
+        m_remainingTimeSwitch->setFixedSize(49, 24); 
 
-    BatteryLayout->addWidget(mDisplayTimeFrame);
+        remainingTimeLayout->addLayout(LabelLayout);
+        remainingTimeLayout->addWidget(m_remainingTimeSwitch);
+
+        BatteryLayout->addWidget(m_remainingTimeFrame);
+    }
 
     mverticalLayout->addWidget(Batterywidget);
     mverticalLayout->addStretch();
@@ -633,6 +633,9 @@ void Power::retranslateUi()
         if (QLabelSetText(m_batteryHibernateLabel, tr("After this period, the system will transition from sleep to hibernation."))) {
             m_batteryHibernateLabel->setToolTip(tr("After this period, the system will transition from sleep to hibernation."));
         }
+        if (QLabelSetText(m_remainingTimeLabel, tr("Display remaining charging time and usage time"))) {
+            m_remainingTimeLabel->setToolTip(tr("Display remaining charging time and usage time"));
+        }
     }
 
     //~ contents_path /Power/Time to sleep
@@ -658,10 +661,6 @@ void Power::retranslateUi()
     //~ contents_path /Power/Dynamic resource scheduling
     if (QLabelSetText(mResourceLabel, tr("Dynamic resource scheduling"))) {
         mResourceLabel->setToolTip(tr("Dynamic resource scheduling"));
-    }
-
-    if (QLabelSetText(m_remainingTimeLabel, tr("Display remaining charging and discharging time"))) {
-        m_remainingTimeLabel->setToolTip(tr("Display remaining charging and discharging time"));
     }
 
     //~ contents_path /Power/Using power
@@ -692,11 +691,6 @@ void Power::retranslateUi()
     if (QLabelSetText(mBatterySaveLabel, tr("Automatically run saving mode when using battery"))) {
         mBatterySaveLabel->setToolTip(tr("Automatically run saving mode when using battery"));
     }
-
-    if (QLabelSetText(mDisplayTimeLabel, tr("Display remaining charging time and usage time"))) {
-        mDisplayTimeLabel->setToolTip(tr("Display remaining charging time and usage time"));
-    }
-    
 }
 
 void Power::resetui()
@@ -704,12 +698,10 @@ void Power::resetui()
     mBatterySaveFrame->hide();
 
     mDarkenFrame->hide();
-    mDisplayTimeFrame->hide();
     line_8->hide();
     line_11->hide();
-    line_12->hide();
     //不存在盖子隐藏该项
-    if (!mIsExistLid) {
+    if (!mIsExistLid || isDesktop()) {
         mCloseLidFrame->hide();
     }
     
@@ -729,7 +721,6 @@ void Power::resetui()
         mDarkenFrame->hide();
         mLowpowerFrame->hide();
         mNoticeLFrame->hide();
-        mDisplayTimeFrame->hide();
         mItem->changeSize(0, 0);
         line_1->hide();
         line_2->hide();
@@ -874,13 +865,6 @@ void Power::setupConnect()
         });
     }
 
-    // 连接剩余时间显示开关信号
-    connect(m_remainingTimeSwitch, &KSwitchButton::stateChanged, this, [=](bool checked) {
-        UkccCommon::buriedSettings(name(), "Display remaining time", QString("settings"), checked ? "true" : "false");
-        settings->set(DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE, checked);
-        qDebug() << "Display remaining time feature is now" << (checked ? "enabled" : "disabled");
-    });
-
     connect(mPowerKeyComboBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [=](int index) {
         UkccCommon::buriedSettings(name(), "execute when pressing the power key", QString("select"), mPowerKeyComboBox->itemData(index).toString());
         settings->set(BUTTON_POWER_KEY, mPowerKeyComboBox->itemData(index));
@@ -929,6 +913,13 @@ void Power::setupConnect()
             int seconds = (value == 0) ? -1 : value * 60;
             qDebug()<<"hibernate-computer-battery : " << settings->trySet(HIBERNATE_COMPUTER_BATT_KEY, seconds);
          });
+
+        // 连接剩余时间显示开关信号
+        connect(m_remainingTimeSwitch, &KSwitchButton::stateChanged, this, [=](bool checked) {
+            UkccCommon::buriedSettings(name(), "Display remaining time", QString("settings"), checked ? "true" : "false");
+            settings->set(DISPLAY_LEFT_TIME, checked);
+            qDebug() << "Display remaining time feature is now" << (checked ? "enabled" : "disabled");
+        });
     }
 
 
@@ -1105,6 +1096,12 @@ void Power::initCustomPlanStatus()
         } else {
             m_batteryHibernateComboBox->setCurrentIndex(m_batteryHibernateComboBox->findData(settings->get(HIBERNATE_COMPUTER_BATT_KEY).toInt() / FIXES));
         }
+
+        if (settings->keys().contains(DISPLAY_LEFT_TIME)) {
+            m_remainingTimeSwitch->blockSignals(true);
+            m_remainingTimeSwitch->setChecked(settings->get(DISPLAY_LEFT_TIME).toBool());
+            m_remainingTimeSwitch->blockSignals(false);
+        }
     }
 
     setHintLable();
@@ -1122,12 +1119,6 @@ void Power::initCustomPlanStatus()
         mResourceSButton->blockSignals(true);
         mResourceSButton->setChecked(mProcManagerSettings->get(RESOURCE_LIMIT_ENABLED).toBool());
         mResourceSButton->blockSignals(false);
-    }
-
-    if (settings->keys().contains(DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE)) {
-        m_remainingTimeSwitch->blockSignals(true);
-        m_remainingTimeSwitch->setChecked(settings->get(DISPLAY_LEFT_TIME_OF_CHARGE_AND_DISCHARGE).toBool());
-        m_remainingTimeSwitch->blockSignals(false);
     }
 
     if (mKeys.contains("powerPolicyAc") && mKeys.contains("powerPolicyBattery")) {
@@ -1301,17 +1292,6 @@ void Power::setFrame_Noframe(QFrame *frame)
     frame->setFrameShape(QFrame::NoFrame);
 }
 
-QFrame *Power::setLine(QFrame *frame)
-{
-    QFrame *line = new QFrame(frame);
-    line->setMinimumSize(QSize(0, 1));
-    line->setMaximumSize(QSize(16777215, 1));
-    line->setLineWidth(0);
-    line->setFrameShape(QFrame::HLine);
-    line->setFrameShadow(QFrame::Sunken);
-    return line;
-}
-
 void Power::setHintLable()
 {
     if ((((m_acCloseDisplayComboBox->currentData().toInt() > m_acSleepComboBox->currentData().toInt()) && m_acSleepComboBox->currentData().toInt() !=0) ||
@@ -1445,7 +1425,7 @@ QFrame* Power::createAcSectionWidget(QWidget *parent)
     vCloseLayout->addLayout(hintLayout);
 
     m_acPowerSettingsLayout->addWidget(m_acCloseDisplayFrame);
-    m_acCloseDisplayLine = setLine(m_acPowerSettingsFrame);
+    m_acCloseDisplayLine = new KHLineFrame(m_acPowerSettingsFrame);
     m_acPowerSettingsLayout->addWidget(m_acCloseDisplayLine);
 
     // 睡眠
@@ -1468,7 +1448,7 @@ QFrame* Power::createAcSectionWidget(QWidget *parent)
     vSleepLayout->addLayout(mainSleepLayout);
 
     m_acPowerSettingsLayout->addWidget(m_acSleepFrame);
-    m_acSleepLine = setLine(m_acPowerSettingsFrame);
+    m_acSleepLine = new KHLineFrame(m_acPowerSettingsFrame);
     m_acPowerSettingsLayout->addWidget(m_acSleepLine);
 
     //S32S4
@@ -1490,7 +1470,7 @@ QFrame* Power::createAcSectionWidget(QWidget *parent)
 
     m_acPowerSettingsLayout->addWidget(m_acHibernateFrame);
 
-    m_acLineHibernate = setLine(m_acPowerSettingsFrame);
+    m_acLineHibernate = new KHLineFrame(m_acPowerSettingsFrame);
     m_acPowerSettingsLayout->addWidget(m_acLineHibernate);
 
     // 电源计划
@@ -1559,30 +1539,8 @@ QFrame* Power::createBatterySectionWidget(QWidget *parent)
     vCloseLayout->addLayout(hintLayout);
 
     m_batteryPowerSettingsLayout->addWidget(m_batteryCloseDisplayFrame);
-    m_batteryCloseDisplayLine = setLine(m_batteryPowerSettingsFrame);
+    m_batteryCloseDisplayLine = new KHLineFrame(m_batteryPowerSettingsFrame);
     m_batteryPowerSettingsLayout->addWidget(m_batteryCloseDisplayLine);
-
-    //S32S4
-    m_batteryHibernateFrame = new QFrame(m_batteryPowerSettingsFrame);
-    setFrame_Noframe(m_batteryHibernateFrame);
-
-    QHBoxLayout *m_batteryHibernateLayout = new QHBoxLayout(m_batteryHibernateFrame);
-    m_batteryHibernateLayout->setContentsMargins(16, 0, 16, 0);
-
-    m_batteryHibernateLabel = new QLabel(m_batteryHibernateFrame);
-    m_batteryHibernateLabel->setFixedSize(550,59);
-
-    m_batteryHibernateComboBox = new QComboBox(m_batteryHibernateFrame);
-    m_batteryHibernateComboBox->setObjectName("hibernate");
-    m_batteryHibernateComboBox->setMinimumWidth(200);
-
-    m_batteryHibernateLayout->addWidget(m_batteryHibernateLabel);
-    m_batteryHibernateLayout->addWidget(m_batteryHibernateComboBox);
-
-    m_batteryPowerSettingsLayout->addWidget(m_batteryHibernateFrame);
-
-    m_batteryLineHibernate = setLine(m_batteryPowerSettingsFrame);
-    m_batteryPowerSettingsLayout->addWidget(m_batteryLineHibernate);
 
     // 睡眠
     m_batterySleepFrame = new QFrame(m_batteryPowerSettingsFrame);
@@ -1604,8 +1562,30 @@ QFrame* Power::createBatterySectionWidget(QWidget *parent)
     vSleepLayout->addLayout(mainSleepLayout);
 
     m_batteryPowerSettingsLayout->addWidget(m_batterySleepFrame);
-    m_batterySleepLine = setLine(m_batteryPowerSettingsFrame);
+    m_batterySleepLine = new KHLineFrame(m_batteryPowerSettingsFrame);
     m_batteryPowerSettingsLayout->addWidget(m_batterySleepLine);
+
+    //S32S4
+    m_batteryHibernateFrame = new QFrame(m_batteryPowerSettingsFrame);
+    setFrame_Noframe(m_batteryHibernateFrame);
+
+    QHBoxLayout *m_batteryHibernateLayout = new QHBoxLayout(m_batteryHibernateFrame);
+    m_batteryHibernateLayout->setContentsMargins(16, 0, 16, 0);
+
+    m_batteryHibernateLabel = new QLabel(m_batteryHibernateFrame);
+    m_batteryHibernateLabel->setFixedSize(550,59);
+
+    m_batteryHibernateComboBox = new QComboBox(m_batteryHibernateFrame);
+    m_batteryHibernateComboBox->setObjectName("hibernate");
+    m_batteryHibernateComboBox->setMinimumWidth(200);
+
+    m_batteryHibernateLayout->addWidget(m_batteryHibernateLabel);
+    m_batteryHibernateLayout->addWidget(m_batteryHibernateComboBox);
+
+    m_batteryPowerSettingsLayout->addWidget(m_batteryHibernateFrame);
+
+    m_batteryLineHibernate = new KHLineFrame(m_batteryPowerSettingsFrame);
+    m_batteryPowerSettingsLayout->addWidget(m_batteryLineHibernate);
 
     // 电池计划
     m_batteryPowerFrame = new QFrame(m_batteryPowerSettingsFrame);
@@ -1627,4 +1607,28 @@ QFrame* Power::createBatterySectionWidget(QWidget *parent)
     m_batteryPowerSettingsLayout->addWidget(m_batteryPowerFrame);
 
     return m_batteryPowerSettingsFrame;
+}
+
+bool Power::isDesktop()
+{
+    QFile file("/sys/class/dmi/id/chassis_type");
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qWarning() << "Failed to open chassis_type file";
+        return false;
+    }
+
+    QString chassisTypeStr = file.readAll().trimmed();
+    file.close();
+
+    bool ok = false;
+    int chassisTypeInt = chassisTypeStr.toInt(&ok);
+    if (!ok) {
+        qWarning() << "Invalid chassis_type format:" << chassisTypeStr;
+        return false;
+    }
+
+    if (static_cast<DmiChassisType>(chassisTypeInt) == DmiChassisType::Desktop) {
+        return true; // 台式机
+    }
+    return false; // 非台式机
 }

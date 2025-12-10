@@ -23,7 +23,19 @@ EventWatcher::EventWatcher()
     m_powerManagerGsettings = new QGSettings(powerManagerSettingsId);
 
     const QByteArray screenSaverSettingsId(SCREEN_SAVER_SETTINGS);
-    m_screenSaverGsettings = new QGSettings(screenSaverSettingsId);
+    if (QGSettings::isSchemaInstalled(screenSaverSettingsId)) {
+        m_screenSaverGsettings = new QGSettings(screenSaverSettingsId);
+    } else {
+        qWarning() << "ScreenSaver GSettings schema not installed:" << screenSaverSettingsId;
+    }
+    
+    const QByteArray autoBrightnessSettingsId(AUTO_BRIGHTNESS_SETTINGS);
+    if(QGSettings::isSchemaInstalled(autoBrightnessSettingsId)){
+        m_autoBrightnessGsettings = new QGSettings(autoBrightnessSettingsId);
+    } else {
+        qWarning() << "schema" << autoBrightnessSettingsId << "is not installed";
+    }
+
 
     m_globalConfig = new GlobalConfig();
     connect(m_globalConfig, SIGNAL(userActiveSignal(bool)), this, SLOT(userActiveSlot(bool)));
@@ -38,6 +50,10 @@ EventWatcher::~EventWatcher()
 {
     delete m_powerManagerGsettings;
     delete m_screenSaverGsettings;
+    if(m_autoBrightnessGsettings != nullptr){
+        delete m_autoBrightnessGsettings;
+        m_autoBrightnessGsettings = nullptr;
+    }
     delete m_globalConfig;
     delete m_pInitTimer;
 }
@@ -59,9 +75,9 @@ void EventWatcher::initEventWatcher()
         } 
         m_powerManagerGsettings->set(BRIGHTNESS_AC, userBrightnessPercent);
         qDebug() << "init user brightness ac is :" << userBrightnessPercent;
-        getUserBrightness();
-        setBrightness();
     }
+    getUserBrightness();
+    setBrightness();
 
     if (true == m_powerManagerGsettings->get(PERCENT_LOW_REDUCE_BRIGHTNESS).toBool()) {
         percentageLowRegulateBrightness(false);
@@ -227,13 +243,12 @@ void EventWatcher::powerOff()
     controlLogin1Manager(LOGIN1_DBUS_SET_POWEROFF);
 }
 
-void EventWatcher::turnOffDisplaySignal()
+void EventWatcher::turnOffDisplaySignal(bool state)
 {
-    const bool state = true;
     QDBusMessage msg = QDBusMessage::createSignal("/", "ukui.power.manager", "TurnOffDisplay");
     msg << state;
     QDBusConnection::sessionBus().send(msg);
-    qDebug() << "send turn off display msg";
+    qDebug() << "send turn off display msg, state:" << state;
 }
 
 void EventWatcher::percentageLowRegulateBrightness(bool percentageLowState)
@@ -366,15 +381,11 @@ void EventWatcher::controlPowerManagement(const QString &type, const QString &co
 
 void  EventWatcher::userActiveSlot(bool isLogin)
 {
-    if(isLogin == true)
+    if(isLogin)
     {
         syncFromGlobalConfig();
         qDebug() <<"user login syncFromGlobalConfig";
-    }
-    else
-    {
-        syncToGlobalConfig();
-        qDebug() <<"user logout SyncToGlobalConfig";
+        emit allUserSyncFinished();
     }
 }
 
@@ -391,7 +402,7 @@ void EventWatcher::onInitTimerOut()
     m_pInitTimer->stop();
     qDebug() << "mMaxBrightness:"<< mMaxBrightness << retry;
     m_globalConfig->initGlobalConfig();
-    syncFromGlobalConfig();
+    userActiveSlot(true);
 
     qDebug() << "init EventWatcher";
 
@@ -414,11 +425,27 @@ void EventWatcher::onInitTimerOut()
         }
         m_powerManagerGsettings->set(BRIGHTNESS_AC, userBrightnessPercent);
         qDebug() << "init user brightness ac is :" << userBrightnessPercent;
-        getUserBrightness();
-        setBrightness();
-        m_globalConfig->writeGlobalParam(BRIGHTNESS_AC, m_powerManagerGsettings->get(BRIGHTNESS_AC));
+
     }
 
+    // 记录当前系统实际亮度
+    qulonglong currentKernelBrightness = mUserBrightness;
+
+    // 根据 gsettings 计算目标亮度，结果写回 mUserBrightness
+    getUserBrightness();
+
+    if (mUserBrightness != currentKernelBrightness) {
+        qInfo() << "Brightness mismatch between gsettings and system, adjust:"
+                << "kernel =" << currentKernelBrightness
+                << "gsettings =" << mUserBrightness;
+        setBrightness();  // 下发调节
+    } else {
+        qInfo() << "Brightness from gsettings matches system, skip adjust:"
+                << "value =" << currentKernelBrightness;
+    }
+
+    m_globalConfig->writeGlobalParam(BRIGHTNESS_AC, m_powerManagerGsettings->get(BRIGHTNESS_AC));
+    
     if (true == m_powerManagerGsettings->get(PERCENT_LOW_REDUCE_BRIGHTNESS).toBool()) {
         percentageLowRegulateBrightness(false);
     }
@@ -447,13 +474,17 @@ void EventWatcher::onInitTimerOut()
         m_globalConfig->writeGlobalParam(key, m_powerManagerGsettings->get(key));
     });
 
-    connect(m_screenSaverGsettings, &QGSettings::changed, this, [=](const QString &key) {
-        qDebug() << "write screen saver settings";
-        if (key == SLEEPACTIVATIONENABLED || key == CLOSEACTIVATIONENABLED) {
-            m_globalConfig->writeGlobalParam(key, m_screenSaverGsettings->get(key));
+    if (m_screenSaverGsettings) {
+        connect(m_screenSaverGsettings, &QGSettings::changed, this, [=](const QString &key) {
             qDebug() << "write screen saver settings";
-        }
-    });
+            if (key == SLEEPACTIVATIONENABLED || key == CLOSEACTIVATIONENABLED) {
+                m_globalConfig->writeGlobalParam(key, m_screenSaverGsettings->get(key));
+                qDebug() << "write screen saver settings";
+            }
+        });
+    } else {
+        qWarning() << "m_screenSaverGsettings is null, skip screen saver gsettings connect";
+    }
 
     initAcpiSocket();
 }
@@ -461,30 +492,42 @@ void EventWatcher::onInitTimerOut()
 void EventWatcher::syncFromGlobalConfig()
 {
     QVariantMap map;
+    bool isAutoBrightnessEnabled = false;
+    if(m_autoBrightnessGsettings != nullptr){
+        isAutoBrightnessEnabled = m_autoBrightnessGsettings->get(AUTO_BRIGHTNESS_KEY).toBool();
+    } else {
+        qWarning() << "Auto brightness QGSettings is null";
+    }
 
     bool ret = m_globalConfig->readAllGlobalParam(map);
     if(ret == true){
         Q_FOREACH(const QString key, map.keys()) {
             qDebug()<<"syncFromGlobalConfig set:"<<key<<" value: "<<map[key];
+
+            if (isAutoBrightnessEnabled && key == BRIGHTNESS_AC) {
+                qInfo() << "Auto brightness enabled, skipping brightness sync for:" << key;
+                continue;
+            }
+            // 显示剩余时间不做多用户同步，直接跳过
+            if(key == DISPLAY_LEFT_TIME){
+                qInfo() << "skip syncFromGlobalConfig, deprecated key:" << key;
+                continue;
+            }
+
+            // 屏保相关 key
             if (key == SLEEPACTIVATIONENABLED || key == CLOSEACTIVATIONENABLED) {
                 m_screenSaverGsettings->set(key,map[key]);
+                continue;
             }
-            else{
-                m_powerManagerGsettings->set(key,map[key]);
+
+            // 电源管理 schema 中存在的 key
+            if (m_powerManagerGsettings->keys().contains(key)) {
+                m_powerManagerGsettings->set(key, map[key]);
+            } else {
+                qInfo() << "skip syncFromGlobalConfig, unknown key:" << key;
             }
          }
-
     }
-}
-void EventWatcher::syncToGlobalConfig()
-{
-    QVariantMap map;
-    Q_FOREACH(const QString key, m_powerManagerGsettings->keys()) {
-        qDebug()<<"syncFromGlobalConfig set:"<<key<<" value: "<<m_powerManagerGsettings->get(key);
-        m_powerManagerGsettings->set(key, m_powerManagerGsettings->get(key));
-     }
-
-    m_globalConfig->writeAllGlobalParam(map);
 }
 
 void EventWatcher::setSuspend2HibernateTime(int seconds)

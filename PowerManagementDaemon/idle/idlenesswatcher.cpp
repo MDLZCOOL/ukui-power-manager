@@ -75,16 +75,13 @@ void IdlenessWatchcer::initIdleWatcher()
         this,
         SLOT(timingStop()));
     connect(mTurnOffDisplayTimer, &QTimer::timeout, [this] {
+        turnOffDisplay();
+        turnOffDisplaySignal(true);
+
         QProcess process;
-
-        if (!isDisablePowerOption()) {
-            process.start("ukui-screensaver-command -b idle");
-            //等待命令执行结束
-            process.waitForFinished();
-            turnOffDisplay();
-            turnOffDisplaySignal();
-        }
-
+        process.start("ukui-screensaver-command -b idle");
+        //等待命令执行结束
+        process.waitForFinished();
         mTurnOffDisplayTimer->stop();
     });
     connect(mReduceBrightnessTimer, &QTimer::timeout, [this] {
@@ -311,12 +308,12 @@ void IdlenessWatchcer::idleSwitchPowerPolicy()
         powerPolicy = m_powerManagerGsettings->get(POWER_POLICY_AC).toInt();
     }
     if (Balance == powerPolicy) {
-        controlPowerManagement(GPU_FREQENCY_MODULATION, EnergySaving);
+        controlPowerManagement(GPU_FREQUENCY_MODULATION, EnergySaving);
     }
 
     if (true == m_idlePowerPolicyAuto) {
         if (EnergySaving != powerPolicy) {
-            controlPowerManagement(CPU_FREQENCY_MODULATION, EnergySaving);
+            controlPowerManagement(CPU_FREQUENCY_MODULATION, EnergySaving);
         }
     }
 }
@@ -331,12 +328,12 @@ void IdlenessWatchcer::recoveryPowerPolicy()
         powerPolicy = m_powerManagerGsettings->get(POWER_POLICY_AC).toInt();
     }
     if (Balance == powerPolicy) {
-        controlPowerManagement(GPU_FREQENCY_MODULATION, powerPolicy);
+        controlPowerManagement(GPU_FREQUENCY_MODULATION, powerPolicy);
     }
 
     if (true == m_idlePowerPolicyAuto) {
         if (EnergySaving != powerPolicy) {
-            controlPowerManagement(CPU_FREQENCY_MODULATION, powerPolicy);
+            controlPowerManagement(CPU_FREQUENCY_MODULATION, powerPolicy);
         }
     }
 }

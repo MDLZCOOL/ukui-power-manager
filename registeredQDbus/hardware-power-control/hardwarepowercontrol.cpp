@@ -117,6 +117,8 @@ void HardwarePowerControl::setPcieAspmMode(const int policy)
 
     if(true == UpmCustomHardwareConfig::self()->isHygonCpu()) {
          pcieAspmMode = QStringList{"performance", "default","powersave"};
+    } else if(true == UpmCustomHardwareConfig::self()->isZhaoxinCpu()) {
+         pcieAspmMode = QStringList{"performance", "default", "default"};
     } else {
          pcieAspmMode = QStringList{"default", "powersave", "powersave"};
     }

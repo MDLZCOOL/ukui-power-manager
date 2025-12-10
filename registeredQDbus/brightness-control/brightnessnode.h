@@ -40,10 +40,16 @@ private:
     QStringList m_nodeDirs;
     QString m_effectiveNodePath;
     QTimer *m_BrightnessTimer = nullptr;
+    QTimer *m_brightnessAdjustTimer = nullptr;
+    int m_targetBrightness = 0;
+    int m_currentBrightness = 0;
+    int m_brightnessStep = 1; // 每次调整的步长
+
     void initBrightnessNodeInfo(QString &brightnessNode);
     QString getBrightnessNodeFileContent(const QString &strNodePath, const QString &strNodeFile);
     bool isBrightnessAdjustable();
     void initBrightnessEnhancementCapability();
+    void setSmootBrightness();
 public:
     bool canSetBrightness();
     int getMaxBrightness();

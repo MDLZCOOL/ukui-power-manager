@@ -54,12 +54,16 @@ private:
     double m_percentage;
     qlonglong m_timeToFull;
     qlonglong m_timeToEmpty;
+    QVector<qlonglong> m_timeToEmptyRecords;// 存储100%电量的预估续航时间，记录3次
+    const int maxSize = 3;
 
 Q_SIGNALS:
     void batteryInfoChanged(int, QStringList);
 
 private Q_SLOTS:
     void dealBatteryPropertiesMessage(QDBusMessage);
+    void recordTimeToEmpty(qlonglong time);
+    qlonglong averageTimeToEmpty() const;
 
 public:
     bool batteryIsPresent();

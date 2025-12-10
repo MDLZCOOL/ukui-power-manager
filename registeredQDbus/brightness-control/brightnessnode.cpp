@@ -51,6 +51,9 @@ BrightnessNode::BrightnessNode(QObject *parent) :
             m_BrightnessTimer->start(1000);
         }
     }
+
+    m_brightnessAdjustTimer = new QTimer(this);
+    connect(m_brightnessAdjustTimer, &QTimer::timeout, this, &BrightnessNode::setSmootBrightness);
 }
 
 BrightnessNode::~BrightnessNode() {}
@@ -66,16 +69,19 @@ void BrightnessNode::initBrightnessNodeInfo(QString &brightnessNode)
         m_effectiveNodePath = BRIGHTNESS_NODE_PATH + brightnessNode;
         if (!QFileInfo::exists(m_effectiveNodePath)) {
             qWarning() << "the configured brightness node does not exist:" << m_effectiveNodePath;
+            // 配置的节点不存在时，不应直接返回；继续走后续自动探测以回退到可用节点
             m_hasEffectiveNode = false;
-            return;
-        }
-        m_hasEffectiveNode = true;
-        m_maxbrightness = getBrightnessNodeFileContent(m_effectiveNodePath, "/max_brightness").toInt();
+            m_effectiveNodePath.clear();
+            m_maxbrightness = 0;
+        } else {
+            m_hasEffectiveNode = true;
+            m_maxbrightness = getBrightnessNodeFileContent(m_effectiveNodePath, "/max_brightness").toInt();
 
-        if (0 < m_maxbrightness) {
-            return;
+            if (0 < m_maxbrightness) {
+                return;
+            }
+            qWarning() << "max brightness get error!";
         }
-        qWarning() << "max brightness get error!";
     }
 
 
@@ -164,18 +170,22 @@ int BrightnessNode::getCurrentBrightness()
 
 QString BrightnessNode::setCurrentBrightness(int iBrightness)
 {
-    if (false == m_hasEffectiveNode) {
+    if (!m_hasEffectiveNode) {
         return "no effective node";
     }
 
-    QFile brightnessFile(m_effectiveNodePath + "/brightness");
-    if (!brightnessFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        return "false";
+    m_targetBrightness = iBrightness;
+
+    m_currentBrightness = getCurrentBrightness();
+
+    if (m_currentBrightness == m_targetBrightness) {
+        return "not need set";
     }
 
-    QTextStream in(&brightnessFile);
-    in << iBrightness << endl;
-    brightnessFile.close();
+    m_brightnessStep = qMax(5, int(m_maxbrightness * 0.05));
+    if (!m_brightnessAdjustTimer->isActive()) {
+        m_brightnessAdjustTimer->start(10);
+    }
 
     return QString("%1 set brightness %2").arg(m_effectiveNodePath).arg(iBrightness);
 }
@@ -213,4 +223,26 @@ void BrightnessNode::initBrightnessEnhancementCapability()
         m_isBrightnessEnhancementSupported = true;
         qInfo() << "brightness enhancement supported and maxBrightness =" << m_maxbrightness;
     }
+
+}
+
+void BrightnessNode::setSmootBrightness()
+{
+    if (m_currentBrightness < m_targetBrightness) {
+        m_currentBrightness = qMin(m_currentBrightness + m_brightnessStep, m_targetBrightness);
+    } else if (m_currentBrightness > m_targetBrightness) {
+        m_currentBrightness = qMax(m_currentBrightness - m_brightnessStep, m_targetBrightness);
+    } else {
+        m_brightnessAdjustTimer->stop();
+        return;
+    }
+
+    QFile brightnessFile(m_effectiveNodePath + "/brightness");
+    if (!brightnessFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        qWarning() << "Failed to open brightness file:" << m_effectiveNodePath + "/brightness";
+        return;
+    }
+    QTextStream in(&brightnessFile);
+    in << m_currentBrightness << endl;
+    brightnessFile.close();
 }

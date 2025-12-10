@@ -129,11 +129,11 @@ public:
     void powerOff();
 
 
-    void turnOffDisplaySignal();
+    void turnOffDisplaySignal(bool state);
 
     void percentageLowRegulateBrightness(bool);
 
-    bool checkDeviceModel(const QString &methodName);
+    static bool checkDeviceModel(const QString &methodName);
 
     /*
      * ===============================================
@@ -143,6 +143,8 @@ public:
     QGSettings *m_powerManagerGsettings;
 
     QGSettings *m_screenSaverGsettings;
+
+    QGSettings *m_autoBrightnessGsettings = nullptr;
 
     /**
      * @brief mMaxBrightness
@@ -184,11 +186,6 @@ private:
      * 从全局电源配置同步到当前用户配置
      */
     void syncFromGlobalConfig();
-    /**
-     * @brief SyncToGlobalConfig
-     * 将当前用户配置同步到全局电源配置
-     */
-    void syncToGlobalConfig();
 
     void setSuspend2HibernateTime(int seconds);
 
@@ -198,6 +195,7 @@ private Q_SLOTS:
     void userActiveSlot(bool);
     void onInitTimerOut();
 signals:
+    void allUserSyncFinished();
 };
 
 #endif // EVENTWATCHER_H

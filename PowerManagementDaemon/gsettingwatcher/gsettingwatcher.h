@@ -32,6 +32,14 @@ public:
 
     void initGsettingWatcher();
 
+public slots:
+    void afterSyncGlobalConfig(){
+        qInfo() << "afterSyncGlobalConfig" << mAcWatcher.mPowerState;
+        if(mAcWatcher.mPowerState == false){
+            resetPowerPolicyBatteryBackup();
+        }
+    };
+
 private:
     enum policy
     {

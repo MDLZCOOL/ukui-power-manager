@@ -62,7 +62,7 @@ void PowerTray::initPowerTray()
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_DISPLAY_LEFT_TIME, value)) {
         m_showBatteryLeftTime = value.toInt();
     }
-    connect(UpmGsettings::self(), &UpmGsettings::dispalyLeftTimeOfChargeAndDischargeChanged,
+    connect(UpmGsettings::self(), &UpmGsettings::displayLeftTime,
             this, [=](QVariant value) {
         m_showBatteryLeftTime = value.toInt();
         updateBatteryInfo();
@@ -120,7 +120,7 @@ void PowerTray::initTrayMenuUI()
     m_TrayMenu->setAttribute(Qt::WA_TranslucentBackground);
     m_trayIcon->setContextMenu(m_TrayMenu);
     QAction *setPreference = new QAction(m_TrayMenu);
-    QIcon icon = QIcon::fromTheme("document-page-setup-symbolic");
+    QIcon icon = QIcon::fromTheme("system-settings-symbolic");
     setPreference->setIcon(icon);
     setPreference->setText(tr("SetPower"));
     connect(setPreference, &QAction::triggered,[=]{QProcess::startDetached(QString("ukui-control-center -m Power"));});
@@ -147,50 +147,50 @@ void PowerTray::setPowerWindowProperties()
     m_powerWindow->setBatteryLeftTime(m_timeToFull, m_timeToEmpty);
 }
 
-void PowerTray::setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, double percentage)
+void PowerTray::setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, int percentage)
 {
     //添加无电池情况的处理
-    if(!UpmUpowerDBus::self()->hasBattery()) {
-        if (true == acOnlineState) {
-            m_trayIcon->setToolTip(tr("No battery detected"));
-            QDBusReply<QString> reply = m_upowerInterface->call("SetBatteryTooltip",m_trayIcon->toolTip());
+    if (!UpmUpowerDBus::self()->hasBattery()) {
+        if (m_acOnlineState) {
+            applyTooltipIfChanged(tr("No battery detected"));
         }
         return;
     }
 
+    QString tip;
     if (true == acOnlineState) {
         if (100 == percentage) {
-            m_trayIcon->setToolTip(tr("Fully Charged (100%)"));
+            tip = tr("Fully Charged (100%)");
         } else {
-            m_trayIcon->setToolTip(tr("%1% available (plugged in)").arg(percentage));
+            tip = tr("%1% available (plugged in)").arg(percentage);
         }
     } else {
-        m_trayIcon->setToolTip(tr("%1% remaining").arg(percentage));
+        tip = tr("%1% remaining").arg(percentage);
     }
-    QDBusReply<QString> reply = m_upowerInterface->call("SetBatteryTooltip",m_trayIcon->toolTip());
+    applyTooltipIfChanged(tip);
 }
 
-void PowerTray::setTrayIconToolTipForBatteryInfoChanged(double percentage)
+void PowerTray::setTrayIconToolTipForBatteryInfoChanged(int percentage)
 {
     //添加无电池情况的处理
-    if(!UpmUpowerDBus::self()->hasBattery()) {
-        if (true == m_acOnlineState) {
-            m_trayIcon->setToolTip(tr("No battery detected"));
-            QDBusReply<QString> reply = m_upowerInterface->call("SetBatteryTooltip",m_trayIcon->toolTip());
+    if (!UpmUpowerDBus::self()->hasBattery()) {
+        if (m_acOnlineState) {
+            applyTooltipIfChanged(tr("No battery detected"));
         }
         return;
     }
 
     qint64 batteryLeftTime = 0;
     int hour = 0;
+    QString tip;
 
     switch (UpmUpowerDBus::self()->getBatteryState()) {
         case battery_state_unknown:
         case battery_state_fully:
             if (100 == percentage) {
-                m_trayIcon->setToolTip(tr("Fully Charged (100%)"));
+                tip = tr("Fully Charged (100%)");
             } else {
-                m_trayIcon->setToolTip(tr("%1% remaining").arg(percentage));
+                tip = tr("%1% remaining").arg(percentage);
             }
             break;
 
@@ -198,23 +198,23 @@ void PowerTray::setTrayIconToolTipForBatteryInfoChanged(double percentage)
             batteryLeftTime = m_timeToFull;
             if (0 == m_showBatteryLeftTime || 0 == batteryLeftTime || percentage > 95 ) {
                 if (100 == percentage) {
-                    m_trayIcon->setToolTip(tr("Fully Charged (100%)"));
+                    tip = tr("Fully Charged (100%)");
                 } else {
-                    m_trayIcon->setToolTip(tr("%1% available (plugged in)").arg(percentage));
+                    tip = tr("%1% available (plugged in)").arg(percentage);
                 }
             } else {
                 hour = batteryLeftTime / 3600;
                 if (0 == hour) {
-                    m_trayIcon->setToolTip(tr("%1 min to fully charge (%2%)")
+                    tip = tr("%1 min to fully charge (%2%)")
                                            .arg(((batteryLeftTime) % 3600) / 60)
-                                           .arg(percentage));
+                                           .arg(percentage);
                 } else if (hour > 10) {
-                    m_trayIcon->setToolTip(tr("%1% available (plugged in)").arg(percentage));
+                    tip = tr("%1% available (plugged in)").arg(percentage);
                 } else {
-                    m_trayIcon->setToolTip(tr("%1 hr %2 min to fully charge (%3%)")
+                    tip = tr("%1 hr %2 min to fully charge (%3%)")
                                            .arg(hour)
                                            .arg(((batteryLeftTime) % 3600) / 60)
-                                           .arg(percentage));
+                                           .arg(percentage);
                 }
             }
             break;
@@ -222,29 +222,29 @@ void PowerTray::setTrayIconToolTipForBatteryInfoChanged(double percentage)
         case battery_state_discharging:
             batteryLeftTime = m_timeToEmpty;
             if (0 == m_showBatteryLeftTime || 0 == batteryLeftTime) {
-                m_trayIcon->setToolTip(tr("%1% remaining").arg(percentage));
+                tip = tr("%1% remaining").arg(percentage);
             } else {
                 hour = batteryLeftTime / 3600;
                 if (0 == hour) {
-                    m_trayIcon->setToolTip(tr("%1 min (%2%) remaining")
+                    tip = tr("%1 min (%2%) remaining")
                                            .arg(((batteryLeftTime) % 3600) / 60)
-                                           .arg(percentage));
+                                           .arg(percentage);
                 } else if (hour > 20) {
-                    m_trayIcon->setToolTip(tr("%1% remaining").arg(percentage));
+                    tip = tr("%1% remaining").arg(percentage);
                 } else {
-                    m_trayIcon->setToolTip(tr("%1 hr %2 min (%3%) remaining")
+                    tip = tr("%1 hr %2 min (%3%) remaining")
                                            .arg(hour)
                                            .arg(((batteryLeftTime) % 3600) / 60)
-                                           .arg(percentage));
+                                           .arg(percentage);
                 }
             }
             break;
 
         default:
-            m_trayIcon->setToolTip(tr("%1% remaining").arg(percentage));
+            tip = tr("%1% remaining").arg(percentage);
             break;
     }
-    QDBusReply<QString> reply = m_upowerInterface->call("SetBatteryTooltip",m_trayIcon->toolTip());
+    applyTooltipIfChanged(tip);
 }
 
 void PowerTray::setTrayIcon(QString strIconName)
@@ -440,4 +440,16 @@ bool PowerTray::isDesktop()
         return true; // 台式机
     }
     return false; // 非台式机
+}
+
+void PowerTray::applyTooltipIfChanged(const QString& tip)
+{
+    if (tip == m_lastTooltip) {
+        return; // 无变化，直接返回
+    }
+    m_lastTooltip = tip;
+    if (m_trayIcon) m_trayIcon->setToolTip(tip);
+    if (m_upowerInterface && m_upowerInterface->isValid()) {
+        m_upowerInterface->call("SetBatteryTooltip", tip);
+    }
 }

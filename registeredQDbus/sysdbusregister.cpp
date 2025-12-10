@@ -115,8 +115,21 @@ bool SysdbusRegister::IsBrightnessEnhancementSupported()
     return m_brightnessNode->isBrightnessEnhancementSupported();
 }
 
-void SysdbusRegister::CpuFreqencyModulation(int strategy)
+void SysdbusRegister::CpuFrequencyModulation(int strategy)
 {
+    static int lastCpuPolicy = -1; // 用于记录上一次的策略
+
+    // 如果当前策略与上一次相同，则不发射信号
+    if (lastCpuPolicy == strategy) {
+        qDebug() << "CpuFrequencyModulation: No change in CPU policy, skipping signal emission.";
+    } else {
+        emit cpuPolicyChanged(strategy);
+        qDebug() << "CpuFrequencyModulation: CPU policy changed, signal emitted.";
+    }
+
+    // 更新上一次的策略
+    lastCpuPolicy = strategy;
+
     m_cpuPolicy = strategy;
     // 条件解释:
     // 1. 如果不是M900设备(false == isPanguM900()) -> 应用CPU控制
@@ -148,7 +161,7 @@ bool SysdbusRegister::FirstRunDonotSuspend()
     return false;
 }
 
-void SysdbusRegister::GpuFreqencyModulation(int strategy)
+void SysdbusRegister::GpuFrequencyModulation(int strategy)
 {
     m_hardwarePowerControl->setGpuFrequencyMode(strategy);
 }

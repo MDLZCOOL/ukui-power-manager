@@ -115,11 +115,12 @@ void powerwindow::setWindowProperty()
         hints.decorations = MWM_DECOR_BORDER;
         XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
     } else {
+        resetWindowPosition();
+        slideWindowByPanelPosition(m_panelPosition);
         m_windowHelper->setBlurEffect(QRegion(), 0, true);
         m_windowHelper->removeTitleBar();
         m_windowHelper->setSkipTaskBar(true);
         m_windowHelper->setSkipSwitcher(true);
-        resetWindowPosition();
     }
 }
 
@@ -309,7 +310,12 @@ void powerwindow::setPowerStateLabelForAcOnlineChanged()
             qWarning() << "battery state unknown";
             break;
         case battery_state_fully:
-            m_powerStateLabel->setText(tr("Fully Charged"));
+            qWarning() << "battery state fully";
+            if (100 == m_batteryPercentage) {
+                m_powerStateLabel->setText(tr("Fully Charged"));
+            } else {
+                m_powerStateLabel->setText(tr("Not Charging"));
+            }
             break;
         case battery_state_discharging:
             //todo 有时候电池保护或者充满可能会出现该状态，不确定，不是100%时暂时先显示未充电
@@ -468,12 +474,12 @@ void powerwindow::showPowerWindow()
         resetWindowPosition();
         KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
         this->show();
-        powerwindow::slideWindowByPanelPosition(m_panelPosition);
+        slideWindowByPanelPosition(m_panelPosition);
         this->activateWindow();
     } else {
         this->show();
         resetWindowPosition();
-        powerwindow::slideWindowByPanelPosition(m_panelPosition);
+        slideWindowByPanelPosition(m_panelPosition);
     }
 }
 
@@ -489,7 +495,7 @@ void powerwindow::resetWindowPosition()
         m_panelPosition = value.toInt();
     }
 
-    QScreen* screen = QGuiApplication::screenAt(QCursor::pos());
+    QScreen* screen = m_windowHelper->getCurrentScreenBlocking();
     if (screen == nullptr) {
         // 如果没有找到屏幕，直接返回，避免访问空指针
         qWarning() << "无法获取当前光标所在屏幕，取消窗口位置重置";

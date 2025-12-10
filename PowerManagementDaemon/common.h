@@ -39,6 +39,9 @@
 #define IDLE_POWER_POLICY_AUTO   "idlePowerPolicyAuto"   //空闲时切换电源策略
 
 constexpr const char* HIBERNATE_COMPUTER_AC_KEY = "hibernateComputerAc";
+constexpr const char* AUTO_BRIGHTNESS_SETTINGS = "org.ukui.SettingsDaemon.plugins.auto-brightness";
+constexpr const char* AUTO_BRIGHTNESS_KEY = "autoBrightness"; 
+
 
 #define SLEEPACTIVATIONENABLED   "sleepActivationEnabled"
 #define CLOSEACTIVATIONENABLED   "closeActivationEnabled"
@@ -59,7 +62,7 @@ constexpr const char* HIBERNATE_COMPUTER_AC_KEY = "hibernateComputerAc";
 #define PERCENTAGE_LOW           "percentageLow"         //低电量百分百通知
 #define PERCENTAGE_ACTION        "percentageAction"      //极低电量
 #define ACTION_CRITICAL_BATTERY  "actionCriticalBattery" //极低电量时执行
-
+#define DISPLAY_LEFT_TIME        "displayLeftTime"
 #define PERCENT_LOW_REDUCE_BRIGHTNESS  "percentageLowReduceBrightness"
 
 #define PRE_POWER_MODE    "preprocessPowerMode"
@@ -84,10 +87,10 @@ constexpr const char* HIBERNATE_COMPUTER_AC_KEY = "hibernateComputerAc";
 
 
 //电源管理dbus接口
-#define CPU_FREQENCY_MODULATION     "CpuFreqencyModulation"
+#define CPU_FREQUENCY_MODULATION     "CpuFrequencyModulation"
 #define GET_BRIGHTNESS              "GetBrightness"
 #define GET_MAX_BRIGHTNESS          "GetMaxBrightness"
-#define GPU_FREQENCY_MODULATION     "GpuFreqencyModulation"
+#define GPU_FREQUENCY_MODULATION     "GpuFrequencyModulation"
 #define SET_PCIE_ASPM_MODE          "SetPcieAspmMode"
 #define SET_AUDIO_MODE              "SetAudioMode"
 #define REGULATE_BRIGHTNESS         "RegulateBrightness"

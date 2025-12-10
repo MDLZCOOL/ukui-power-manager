@@ -81,7 +81,7 @@ void LidWatcher::dealLidWatcherMssage(QDBusMessage msg)
                 //等待命令执行结束
                 process.waitForFinished();
                 turnOffDisplay();
-                turnOffDisplaySignal();
+                turnOffDisplaySignal(true);
                 m_displayState = false;
             } else if ("suspend" == contrl) {
                 suspend();
@@ -93,6 +93,7 @@ void LidWatcher::dealLidWatcherMssage(QDBusMessage msg)
         } else {
             if ("blank" == contrl && false == m_displayState) {
                 turnOnDisplay();
+                turnOffDisplaySignal(false);
                 m_displayState = true;
             }
         }
@@ -121,7 +122,7 @@ void LidWatcher::resetLidAction(void)
                 //等待命令执行结束
                 process.waitForFinished();
                 turnOffDisplay();
-                turnOffDisplaySignal();
+                turnOffDisplaySignal(true);
                 m_displayState = false;
             } else if ("suspend" == contrl) {
                 suspend();
@@ -133,6 +134,7 @@ void LidWatcher::resetLidAction(void)
         } else {
             if ("blank" == contrl && false == m_displayState) {
                 turnOnDisplay();
+                turnOffDisplaySignal(false);
                 m_displayState = true;
             }
         }

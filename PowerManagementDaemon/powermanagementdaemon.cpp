@@ -15,13 +15,13 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "powermanagementdamon.h"
+#include "powermanagementdaemon.h"
 
 #include <QDebug>
 
-PowerManagementDamon::PowerManagementDamon() {}
+PowerManagementDaemon::PowerManagementDaemon() {}
 
-PowerManagementDamon::~PowerManagementDamon()
+PowerManagementDaemon::~PowerManagementDaemon()
 {
     if (nullptr != idlenesswatcher) {
         delete idlenesswatcher;
@@ -41,7 +41,7 @@ PowerManagementDamon::~PowerManagementDamon()
     }
 }
 
-void PowerManagementDamon::initPowerManagementDamon()
+void PowerManagementDaemon::initPowerManagementDaemon()
 {
     UpmCustomDefaultGsettings upmCustomDefaultGsettings;
     upmCustomDefaultGsettings.setUpmCustomDefaultGsettings();
@@ -63,6 +63,9 @@ void PowerManagementDamon::initPowerManagementDamon()
             eventwatcher, &EventWatcher::percentageLowRegulateBrightness);
     gsettingwatcher = new GsettingWatcher;
     gsettingwatcher->initGsettingWatcher();
+
+    connect(eventwatcher, &EventWatcher::allUserSyncFinished,
+            gsettingwatcher, &GsettingWatcher::afterSyncGlobalConfig);
 
     m_externalInterface = new UpmExternalInterface(this);
     QDBusConnection connection = QDBusConnection::sessionBus();

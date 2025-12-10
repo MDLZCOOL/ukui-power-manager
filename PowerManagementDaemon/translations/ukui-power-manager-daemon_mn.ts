@@ -6,42 +6,42 @@
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="138"/>
         <source>Low battery notification</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠴᠡᠨᠡᠭ ᠳᠤᠤᠷ᠎ᠠ ᠦᠶ᠎ᠡ ᠳ᠋ᠤ᠌ ᠮᠡᠳᠡᠭᠳᠡᠬᠦ</translation>
     </message>
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="139"/>
         <source>The system enters a low battery state</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠰᠢᠰᠲ᠋ᠧᠮ ᠳᠣᠣᠷ᠎ᠠ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ ᠶᠢᠨ ᠪᠠᠶᠢᠳᠠᠯ ᠳᠤ ᠣᠷᠣᠪᠠ</translation>
     </message>
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="147"/>
         <source>Very low battery notification</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠲᠤᠶᠢᠯ ᠤᠨ ᠳᠣᠣᠷ᠎ᠠ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠮᠡᠳᠡᠭᠡ ᠮᠡᠳᠡᠭᠳᠡᠯ</translation>
     </message>
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="152"/>
         <source>Current power is：%1%. The system will turn off the display in one minute</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠣᠳᠣᠬᠠᠨ ᠤ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ ᠨᠢ ᠄ 1% ᠂ ᠰᠢᠰᠲ᠋ᠧᠮ ᠨᠢ ᠨᠢᠭᠡ ᠮᠢᠨᠦᠢᠲ᠋ ᠦᠨ ᠳᠠᠷᠠᠭ᠎ᠠ ᠳᠡᠯᠭᠡᠴᠡ ᠶᠢ ᠬᠠᠭᠠᠬᠤ ᠪᠣᠯᠣᠨ᠎ᠠ ᠃</translation>
     </message>
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="156"/>
         <source>Current power is：%1%，The system will suspend in one minute</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠣᠳᠣᠬᠠᠨ ᠳᠤ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ ᠨᠢ ᠄ 1% ᠂ ᠰᠢᠰᠲ᠋ᠧᠮ ᠨᠢ ᠨᠢᠭᠡ ᠮᠢᠨᠦᠢᠲ᠋ ᠦᠨ ᠳᠠᠷᠠᠭ᠎ᠠ ᠤᠨᠲᠠᠬᠤ ᠪᠣᠯᠣᠨ᠎ᠠ ᠃</translation>
     </message>
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="159"/>
         <source>Current power is：%1%，The system will shutdown in one minute</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠣᠳᠣᠬᠠᠨ ᠳᠤ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ ᠨᠢ ᠄ 1% ᠂ ᠰᠢᠰᠲ᠋ᠧᠮ ᠨᠢ ᠨᠢᠭᠡ ᠮᠢᠨᠦᠢᠲ᠋ ᠦᠨ ᠳᠠᠷᠠᠭ᠎ᠠ ᠬᠠᠭᠠᠭᠳᠠᠨ᠎ᠠ ᠃</translation>
     </message>
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="162"/>
         <source>Current power is：%1%，The system will hibernate in one minute</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠣᠳᠣᠬᠠᠨ ᠳᠤ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠤ ᠬᠡᠮᠵᠢᠶ᠎ᠡ ᠨᠢ ᠄ 1% ᠂ ᠰᠢᠰᠲ᠋ᠧᠮ ᠨᠢ ᠨᠢᠭᠡ ᠮᠢᠨᠦᠢᠲ᠋ ᠦᠨ ᠳᠠᠷᠠᠭ᠎ᠠ ᠤᠨᠲᠠᠬᠤ ᠪᠣᠯᠣᠨ᠎ᠠ ᠃</translation>
     </message>
     <message>
         <location filename="../lowpowerwatcher/lowpowerwatcher.cpp" line="209"/>
         <source>Power Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠵᠢᠨ ᠬᠠᠮᠢᠶᠠᠷᠤᠯᠲᠠ ᠵᠢᠨ ᠪᠠᠭᠠᠵᠢ</translation>
     </message>
 </context>
 <context>
@@ -77,37 +77,37 @@
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="50"/>
         <source>Charge notification</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠨᠡᠮᠡᠬᠦ ᠮᠡᠳᠡᠭᠳᠡᠯ</translation>
     </message>
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="51"/>
         <source>Battery is charging</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠣᠳᠣ ᠶᠠᠭ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠨᠡᠮᠡᠵᠦ ᠪᠠᠢ᠌ᠨ᠎ᠠ ᠃</translation>
     </message>
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="55"/>
         <source>Discharged notification</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠭᠠᠷᠭᠠᠬᠤ ᠮᠡᠳᠡᠭᠳᠡᠯ ᠃</translation>
     </message>
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="56"/>
         <source>Battery is discharging</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠣᠳᠣ ᠶᠠᠭ ᠴᠠᠬᠢᠯᠭᠠᠨ ᠭᠠᠷᠭᠠᠵᠤ ᠪᠠᠢ᠌ᠨ᠎ᠠ ᠃</translation>
     </message>
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="67"/>
         <source>Full charge notification</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠨᠡᠮᠡᠬᠦ ᠮᠡᠳᠡᠭᠳᠡᠯ ᠪᠢᠯᠬᠠᠮ᠎ᠠ ᠃</translation>
     </message>
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="68"/>
         <source>Battery is full</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠣᠳᠣ ᠨᠢᠭᠡᠨᠲᠡ ᠳᠦᠭᠦᠷᠴᠡᠢ ᠃</translation>
     </message>
     <message>
         <location filename="../powermsgnotificat/powermsgnotificat.cpp" line="103"/>
         <source>Power Manager</source>
-        <translation type="unfinished"></translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠭᠡᠭᠴᠢ ᠵᠢᠨ ᠬᠠᠮᠢᠶᠠᠷᠤᠯᠲᠠ ᠵᠢᠨ ᠪᠠᠭᠠᠵᠢ</translation>
     </message>
 </context>
 </TS>
