@@ -1,3 +1,12 @@
+ukui-power-manager (4.21.0.0-ok1.0k3.17) v11-2603-preview; urgency=medium
+
+  * BUG: #469213 【冒烟1级】【电源管理】鼠标悬浮任务栏电源管理页面电源设置，悬浮效果与网络声音页面不一致
+  * 需求: 无
+  * 其他改动说明: 无
+  * 其他改动影响域: 无
+
+ -- 翟康宁 <zhaikangning@kylinos.cn>  Thu, 25 Dec 2025 13:43:35 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k3.16) v11-2603-preview; urgency=medium
 
   * BUG: 无
