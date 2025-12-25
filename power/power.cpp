@@ -1391,7 +1391,7 @@ QFrame* Power::createAcSectionWidget(QWidget *parent)
     mverticalLayout->addWidget(m_acPowerSettingsLabel);
 
     m_acPowerSettingsFrame = new QFrame(parent);
-    m_acPowerSettingsFrame->setMinimumSize(QSize(550, 0));
+    m_acPowerSettingsFrame->setMinimumSize(QSize(550, 80));
     m_acPowerSettingsFrame->setMaximumSize(QSize(16777215, 16777215));
     m_acPowerSettingsFrame->setFrameShape(QFrame::Box);
 
@@ -1404,8 +1404,11 @@ QFrame* Power::createAcSectionWidget(QWidget *parent)
     setFrame_Noframe(m_acCloseDisplayFrame);
 
     QVBoxLayout *vCloseLayout = new QVBoxLayout(m_acCloseDisplayFrame);
-    QHBoxLayout *mainCloseLayout = new QHBoxLayout();
     vCloseLayout->setContentsMargins(16, 10, 16, 10);
+    vCloseLayout->setSpacing(0);
+
+    QHBoxLayout *mainCloseLayout = new QHBoxLayout();
+    mainCloseLayout->setAlignment(Qt::AlignBottom);
 
     m_acCloseDisplayLabel = new QLabel(m_acCloseDisplayFrame);
     m_acCloseDisplayLabel->setFixedWidth(550);
@@ -1419,6 +1422,9 @@ QFrame* Power::createAcSectionWidget(QWidget *parent)
     vCloseLayout->addLayout(mainCloseLayout);
 
     QHBoxLayout* hintLayout = new QHBoxLayout();
+    hintLayout->setContentsMargins(0, 0, 0, 0); 
+    hintLayout->setAlignment(Qt::AlignTop); 
+
     m_acCloseDisplayHintIcon = new QLabel;
     m_acCloseDisplayHintIcon->setPixmap(QIcon::fromTheme("dialog-warning").pixmap(QSize(16, 16)));
     m_acCloseDisplayHintLabel = new LightLabel(tr("The system will sleep before turning off the display"));
