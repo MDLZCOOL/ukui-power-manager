@@ -131,6 +131,7 @@ void powerwindow::initUI()
     m_firstwidget = new QWidget(this);
     m_topwidget   = new QWidget(this);
     m_lastWidget  = new QWidget(this);
+    m_lastWidget->setFixedHeight(56);
     m_statewidget = new QWidget(this);
 
     m_pmainlayout = new QVBoxLayout(this);
