@@ -465,11 +465,12 @@ void EventWatcher::onInitTimerOut()
                 qWarning() << "now brightness over 100% reset 100%";
                 m_powerManagerGsettings->set(BRIGHTNESS_AC, 100);//由connect信号处理亮度百分比变化
             }
-            if (key == HIBERNATE_COMPUTER_AC_KEY) {
-                int hibernateTimeSeconds = m_powerManagerGsettings->get(HIBERNATE_COMPUTER_AC_KEY).toInt();
-                setSuspend2HibernateTime(hibernateTimeSeconds);
-                qDebug() << "Set Suspend2HibernateTime to" << hibernateTimeSeconds << "seconds";
-            }
+        }
+        
+        if (key == HIBERNATE_COMPUTER_AC_KEY) {
+            int hibernateTimeSeconds = m_powerManagerGsettings->get(HIBERNATE_COMPUTER_AC_KEY).toInt();
+            setSuspend2HibernateTime(hibernateTimeSeconds);
+            qDebug() << "Set Suspend2HibernateTime to" << hibernateTimeSeconds << "seconds";
         }
         m_globalConfig->writeGlobalParam(key, m_powerManagerGsettings->get(key));
     });
