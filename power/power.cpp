@@ -1332,6 +1332,9 @@ void Power::hideComponent()
     m_acLineHibernate->setVisible(m_isExistS2H);
 
     if (mHasBat) {
+        m_batterySleepFrame->setVisible(m_isExistSuspend);
+        m_batteryCloseDisplayLine->setVisible(m_isExistSuspend);
+
         m_batteryHibernateFrame->setVisible(m_isExistS2H);
         m_batteryLineHibernate->setVisible(m_isExistS2H);
     }
