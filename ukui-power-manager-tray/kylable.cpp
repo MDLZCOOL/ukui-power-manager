@@ -90,7 +90,7 @@ void KyLable::setNormalColor()
 void KyLable::paintEvent(QPaintEvent *event)
 {
     QPalette pal = this->palette();
-    pal.setColor(QPalette::WindowText, m_foregroundColor);
+    pal.setColor(QPalette::Text, m_foregroundColor);
     this->setPalette(pal);
     return QLabel::paintEvent(event);
 }
