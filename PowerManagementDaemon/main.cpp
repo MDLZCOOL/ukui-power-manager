@@ -20,7 +20,7 @@
 #include <QApplication>
 #include <QCommandLineParser>
 
-#include <ukui-log4qt.h>
+// #include <ukui-log4qt.h>
 
 int main(int argc, char *argv[])
 {
@@ -46,7 +46,7 @@ int main(int argc, char *argv[])
         upttTestConfigPage.initUpttTestConfigPage();
         upttTestConfigPage.show();
     } else {
-        initUkuiLog4qt("ukui-powermanagement");
+        // initUkuiLog4qt("ukui-powermanagement");
         if (translator.load(QLocale(), "ukui-power-manager-daemon", "_", QM_FILES_INSTALL_PATH)) {
             a.installTranslator(&translator);
         } else {
