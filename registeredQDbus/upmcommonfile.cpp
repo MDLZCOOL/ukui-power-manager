@@ -45,7 +45,7 @@ bool UpmCommonFile::write(const QString &filePath, const QString &fileName, cons
     }
 
     QTextStream in(&file);
-    in << content << endl;
+    in << content << Qt::endl;
     file.close();
 
     return true;
