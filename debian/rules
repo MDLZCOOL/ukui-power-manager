@@ -4,7 +4,7 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 export QT_SELECT := qt6
 
 %:
-	dh $@
+	dh $@ --buildsystem=qmake
 
 override_dh_auto_configure:
-	QMAKE=qmake6 dh_auto_configure --buildsystem=qmake
+	qmake6 PREFIX=/usr
