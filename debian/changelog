@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.24) nile; urgency=medium
+
+  * BUG号： 无
+  * 需求号：无
+  * 其他改动说明：qt5->qt6
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Wed, 07 Jan 2026 18:34:46 +0800
+
 ukui-power-manager (4.20.0.0-ok0.23) nile; urgency=medium
 
   * BUG号： 无
