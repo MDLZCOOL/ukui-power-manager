@@ -435,7 +435,7 @@ void EventWatcher::onInitTimerOut()
         {
             qInfo() << "brightness enhancement switch is " << (m_powerManagerGsettings->get(BRIGHTNESS_ENHANCEMENT_SWITCH).toBool() ? "open" : "close");
             if (!m_powerManagerGsettings->get(BRIGHTNESS_ENHANCEMENT_SWITCH).toBool()
-                    && (m_powerManagerGsettings->get(BRIGHTNESS_AC) > 100)) {
+                    && (m_powerManagerGsettings->get(BRIGHTNESS_AC).toInt() > 100)) {
                 qWarning() << "now brightness over 100% reset 100%";
                 m_powerManagerGsettings->set(BRIGHTNESS_AC, 100);//由connect信号处理亮度百分比变化
             }

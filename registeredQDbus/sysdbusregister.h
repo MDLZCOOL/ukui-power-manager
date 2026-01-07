@@ -156,7 +156,7 @@ public slots:
 
     Q_SCRIPTABLE bool isFlemingXModel();
 private:
-    Q_PROPERTY(QString IsBrightnessEnhancementSupported READ IsBrightnessEnhancementSupported)
+    Q_PROPERTY(bool IsBrightnessEnhancementSupported READ IsBrightnessEnhancementSupported)
 };
 
 #endif // SYSDBUSREGISTER_H

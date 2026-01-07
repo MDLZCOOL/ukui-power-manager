@@ -17,10 +17,10 @@
 
 #include "powerwindow.h"
 #include "xatom-helper.h"
-#include "qdesktopwidget.h"
-
 
 #include <QApplication>
+#include <QGuiApplication>
+#include <QScreen>
 #include <QTimer>
 #include <KWindowEffects>
 #include <windowmanager/windowmanager.h>
@@ -81,16 +81,22 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent),
         this->update();
     });
 
-    //监听屏幕改变的信号
-    connect(QApplication::desktop(), &QDesktopWidget::resized, this, [=]() {
-        QTimer::singleShot(1000, this, [=]() {
-            resetWindowPosition();
+    //监听屏幕改变的信号 (Qt6 方式)
+    QScreen *primaryScreen = QGuiApplication::primaryScreen();
+    if (primaryScreen) {
+        connect(primaryScreen, &QScreen::geometryChanged, this, [=]() {
+            QTimer::singleShot(1000, this, [=]() {
+                resetWindowPosition();
+            });
         });
-    });
-    connect(QApplication::desktop(), &QDesktopWidget::screenCountChanged, this, [=]() {
+    }
+    connect(qApp, &QGuiApplication::screenAdded, this, [=](QScreen *) {
         resetWindowPosition();
     });
-    connect(QApplication::desktop(), &QDesktopWidget::primaryScreenChanged, this, [=]() {
+    connect(qApp, &QGuiApplication::screenRemoved, this, [=](QScreen *) {
+        resetWindowPosition();
+    });
+    connect(qApp, &QGuiApplication::primaryScreenChanged, this, [=](QScreen *) {
         resetWindowPosition();
     });
 }
@@ -107,7 +113,7 @@ void powerwindow::setWindowProperty()
     m_windowHelper = new UkuiWindowHelper(this);
 
     if(false == m_isWayland) {
-        KWindowEffects::enableBlurBehind(this->winId(), true);
+        // KWindowEffects::enableBlurBehind(this->winId(), true);
         // 添加窗管协议
         MotifWmHints hints;
         hints.flags = MWM_HINTS_FUNCTIONS | MWM_HINTS_DECORATIONS;
@@ -466,7 +472,7 @@ void powerwindow::showPowerWindow()
 {
     if (false == m_isWayland) {
         resetWindowPosition();
-        KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
+        // KWindowSystem::setState(this->winId(), NET::SkipTaskbar | NET::SkipPager | NET::SkipSwitcher);
         this->show();
         powerwindow::slideWindowByPanelPosition(m_panelPosition);
         this->activateWindow();
@@ -571,8 +577,10 @@ void powerwindow::setSliderValue()
 
 void powerwindow::paintEvent(QPaintEvent *event)
 {
+    Q_UNUSED(event)
+    // Qt6: QStyleOption::init() 已被移除，使用 initFrom() 替代
     QStyleOption styleOption;
-    styleOption.init(this);
+    styleOption.initFrom(this);
     QPainter painter(this);
     painter.setPen(Qt::NoPen);
     QColor color = palette().color(QPalette::Base);

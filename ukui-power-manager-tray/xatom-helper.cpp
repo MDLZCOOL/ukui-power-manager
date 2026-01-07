@@ -20,12 +20,30 @@
  *
  */
 
-#include "xatom-helper.h"
-
 #include <limits.h>
-#include <QX11Info>
+#include <QGuiApplication>
+#include "xatom-helper.h"
 #include <X11/X.h>
 #include <X11/Xatom.h>
+#include <X11/Xlib.h>
+
+// 静态变量：缓存 X11 Display
+static Display* g_x11Display = nullptr;
+
+// 辅助函数：获取 X11 Display
+static Display* getX11Display()
+{
+    if (QGuiApplication::platformName() != "xcb")
+        return nullptr;
+    
+    // 如果已经打开过，直接返回
+    if (g_x11Display)
+        return g_x11Display;
+    
+    // 直接使用 X11 API 打开 Display
+    g_x11Display = XOpenDisplay(nullptr);
+    return g_x11Display;
+}
 
 static XAtomHelper *global_instance = nullptr;
 
@@ -71,6 +89,10 @@ bool XAtomHelper::isUKUIDecorationWindow(int winId)
     if (m_ukuiDecorationAtion == None)
         return false;
 
+    Display *display = getX11Display();
+    if (!display)
+        return false;
+
     Atom type;
     int format;
     ulong nitems;
@@ -79,7 +101,7 @@ bool XAtomHelper::isUKUIDecorationWindow(int winId)
 
     bool isUKUIDecoration = false;
 
-    XGetWindowProperty(QX11Info::display(), winId, m_ukuiDecorationAtion,
+    XGetWindowProperty(display, winId, m_ukuiDecorationAtion,
                        0, LONG_MAX, false,
                        m_ukuiDecorationAtion, &type,
                        &format, &nitems,
@@ -98,6 +120,10 @@ UnityCorners XAtomHelper::getWindowBorderRadius(int winId)
 {
     UnityCorners corners;
 
+    Display *display = getX11Display();
+    if (!display)
+        return corners;
+
     Atom type;
     int format;
     ulong nitems;
@@ -105,7 +131,7 @@ UnityCorners XAtomHelper::getWindowBorderRadius(int winId)
     uchar *data;
 
     if (m_unityBorderRadiusAtom != None) {
-        XGetWindowProperty(QX11Info::display(), winId, m_unityBorderRadiusAtom,
+        XGetWindowProperty(display, winId, m_unityBorderRadiusAtom,
                            0, LONG_MAX, false,
                            XA_CARDINAL, &type,
                            &format, &nitems,
@@ -130,10 +156,14 @@ void XAtomHelper::setWindowBorderRadius(int winId, const UnityCorners &data)
     if (m_unityBorderRadiusAtom == None)
         return;
 
+    Display *display = getX11Display();
+    if (!display)
+        return;
+
     ulong corners[4] = {data.topLeft, data.topRight, data.bottomLeft, data.bottomRight};
 
-    XChangeProperty(QX11Info::display(), winId, m_unityBorderRadiusAtom, XA_CARDINAL,
-                    32, XCB_PROP_MODE_REPLACE, (const unsigned char *) &corners, sizeof (corners)/sizeof (corners[0]));
+    XChangeProperty(display, winId, m_unityBorderRadiusAtom, XA_CARDINAL,
+                    32, PropModeReplace, (const unsigned char *) &corners, sizeof (corners)/sizeof (corners[0]));
 }
 
 void XAtomHelper::setWindowBorderRadius(int winId, int topLeft, int topRight, int bottomLeft, int bottomRight)
@@ -141,10 +171,14 @@ void XAtomHelper::setWindowBorderRadius(int winId, int topLeft, int topRight, in
     if (m_unityBorderRadiusAtom == None)
         return;
 
+    Display *display = getX11Display();
+    if (!display)
+        return;
+
     ulong corners[4] = {(ulong)topLeft, (ulong)topRight, (ulong)bottomLeft, (ulong)bottomRight};
 
-    XChangeProperty(QX11Info::display(), winId, m_unityBorderRadiusAtom, XA_CARDINAL,
-                    32, XCB_PROP_MODE_REPLACE, (const unsigned char *) &corners, sizeof (corners)/sizeof (corners[0]));
+    XChangeProperty(display, winId, m_unityBorderRadiusAtom, XA_CARDINAL,
+                    32, PropModeReplace, (const unsigned char *) &corners, sizeof (corners)/sizeof (corners[0]));
 }
 
 void XAtomHelper::setUKUIDecoraiontHint(int winId, bool set)
@@ -152,7 +186,11 @@ void XAtomHelper::setUKUIDecoraiontHint(int winId, bool set)
     if (m_ukuiDecorationAtion == None)
         return;
 
-    XChangeProperty(QX11Info::display(), winId, m_ukuiDecorationAtion, m_ukuiDecorationAtion, 32, XCB_PROP_MODE_REPLACE, (const unsigned char *) &set, 1);
+    Display *display = getX11Display();
+    if (!display)
+        return;
+
+    XChangeProperty(display, winId, m_ukuiDecorationAtion, m_ukuiDecorationAtion, 32, PropModeReplace, (const unsigned char *) &set, 1);
 }
 
 void XAtomHelper::setWindowMotifHint(int winId, const MotifWmHints &hints)
@@ -160,13 +198,21 @@ void XAtomHelper::setWindowMotifHint(int winId, const MotifWmHints &hints)
     if (m_unityBorderRadiusAtom == None)
         return;
 
-    XChangeProperty(QX11Info::display(), winId, m_motifWMHintsAtom, m_motifWMHintsAtom,
-                    32, XCB_PROP_MODE_REPLACE, (const unsigned char *)&hints, sizeof (MotifWmHints)/ sizeof (ulong));
+    Display *display = getX11Display();
+    if (!display)
+        return;
+
+    XChangeProperty(display, winId, m_motifWMHintsAtom, m_motifWMHintsAtom,
+                    32, PropModeReplace, (const unsigned char *)&hints, sizeof (MotifWmHints)/ sizeof (ulong));
 }
 
 MotifWmHints XAtomHelper::getWindowMotifHint(int winId)
 {
     MotifWmHints hints;
+
+    Display *display = getX11Display();
+    if (!display)
+        return hints;
 
     if (m_unityBorderRadiusAtom == None)
         return hints;
@@ -177,7 +223,7 @@ MotifWmHints XAtomHelper::getWindowMotifHint(int winId)
     ulong nitems;
     ulong bytes_after;
 
-    XGetWindowProperty(QX11Info::display(), winId, m_motifWMHintsAtom,
+    XGetWindowProperty(display, winId, m_motifWMHintsAtom,
                        0, sizeof (MotifWmHints)/sizeof (long), false, AnyPropertyType, &type,
                        &format, &nitems, &bytes_after, &data);
 
@@ -192,12 +238,16 @@ MotifWmHints XAtomHelper::getWindowMotifHint(int winId)
 
 XAtomHelper::XAtomHelper(QObject *parent) : QObject(parent)
 {
-    if (!QX11Info::isPlatformX11())
+    if (QGuiApplication::platformName() != "xcb")
         return;
 
-    m_motifWMHintsAtom = XInternAtom(QX11Info::display(), "_MOTIF_WM_HINTS", true);
-    m_unityBorderRadiusAtom = XInternAtom(QX11Info::display(), "_UNITY_GTK_BORDER_RADIUS", false);
-    m_ukuiDecorationAtion = XInternAtom(QX11Info::display(), "_KWIN_UKUI_DECORAION", false);
+    Display *display = getX11Display();
+    if (!display)
+        return;
+
+    m_motifWMHintsAtom = XInternAtom(display, "_MOTIF_WM_HINTS", true);
+    m_unityBorderRadiusAtom = XInternAtom(display, "_UNITY_GTK_BORDER_RADIUS", false);
+    m_ukuiDecorationAtion = XInternAtom(display, "_KWIN_UKUI_DECORAION", false);
 }
 
 Atom XAtomHelper::registerUKUICsdNetWmSupportAtom()
