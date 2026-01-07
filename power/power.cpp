@@ -1270,7 +1270,8 @@ bool Power::QLabelSetText(QLabel *label, QString string)
 {
     bool is_over_length = false;
     QFontMetrics fontMetrics(label->font());
-    int fontSize = fontMetrics.width(string);
+    // Qt6: width() 已被移除，使用 horizontalAdvance() 替代
+    int fontSize = fontMetrics.horizontalAdvance(string);
     QString str = string;
     if (fontSize > (label->width()-5)) {
         str = fontMetrics.elidedText(string, Qt::ElideRight, label->width());

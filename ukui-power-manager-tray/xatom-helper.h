@@ -23,7 +23,7 @@
 #ifndef XATOMHELPER_H
 #define XATOMHELPER_H
 
-#include <QObject>
+#include <QtCore/QObject>
 #include <X11/Xlib.h>
 
 struct UnityCorners {
