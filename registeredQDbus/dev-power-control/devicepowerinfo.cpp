@@ -89,13 +89,13 @@ bool DevicePowerInfo::setDevicePowerStat(const QString &stat)
     QTextStream in(&controlFile);
 
     if (stat == "default") {
-        in << m_defaultPowerValue << endl;
+        in << m_defaultPowerValue << Qt::endl;
         m_currentPowerValue = m_defaultPowerValue;
         ret = true;
     } else {
         if (m_devType == "sata") {
             if (stat == "min_power" || stat == "max_performance") {
-                in << stat << endl;
+                in << stat << Qt::endl;
                 m_currentPowerValue = stat;
                 ret = true;
             } else {
@@ -103,7 +103,7 @@ bool DevicePowerInfo::setDevicePowerStat(const QString &stat)
             }
         } else {
             if (stat == "auto" || stat == "on") {
-                in << stat << endl;
+                in << stat << Qt::endl;
                 m_currentPowerValue = stat;
                 ret = true;
             } else {

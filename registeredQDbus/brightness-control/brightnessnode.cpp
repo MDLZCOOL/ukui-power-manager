@@ -174,7 +174,7 @@ QString BrightnessNode::setCurrentBrightness(int iBrightness)
     }
 
     QTextStream in(&brightnessFile);
-    in << iBrightness << endl;
+    in << iBrightness << Qt::endl;
     brightnessFile.close();
 
     return QString("%1 set brightness %2").arg(m_effectiveNodePath).arg(iBrightness);
