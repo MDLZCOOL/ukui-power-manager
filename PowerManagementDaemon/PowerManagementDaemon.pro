@@ -6,7 +6,7 @@ TARGET = ukui-powermanagement
 
 CONFIG += c++11 link_pkgconfig
 
-PKGCONFIG += gsettings-qt6 kysdk-sysinfo kysdk-desktop
+PKGCONFIG += gsettings-qt6 kysdk-sysinfo kysdk-desktop kysdk-soundeffects kysdk-notification
 
 LIBS += -lukui-log4qt
 
