@@ -12,7 +12,7 @@ TARGET = ukui-upower
 TEMPLATE = app
 
 CONFIG += c++14 link_pkgconfig
-PKGCONFIG += gsettings-qt
+PKGCONFIG += gsettings-qt6
 
 LIBS += -lukui-log4qt
 

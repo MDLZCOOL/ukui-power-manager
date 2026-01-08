@@ -15,13 +15,13 @@ INCLUDEPATH += \
 
 
 
-LIBS     += -L$$[QT_INSTALL_LIBS] -lgsettings-qt -lupower-glib -lukcc
+LIBS     += -L$$[QT_INSTALL_LIBS] -lgsettings-qt6 -lupower-glib -lukcc
 
 CONFIG +=  \
           link_pkgconfig \
           c++11
 
-PKGCONFIG += gsettings-qt \
+PKGCONFIG += gsettings-qt6 \
              gio-2.0 \
              gio-unix-2.0 \
              upower-glib \
