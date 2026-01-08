@@ -25,6 +25,7 @@ Build-Depends:
  pkg-config,
  qt6-base-dev,
  qt6-base-dev-tools,
+ qt6-l10n-tools,
  qmake6
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
