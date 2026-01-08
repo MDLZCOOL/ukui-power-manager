@@ -40,6 +40,7 @@ using namespace ukcc;
 #undef signals
 #endif
 
+#include <gio/gio.h>
 #include "libupower-glib/upower.h"
 
 typedef enum {
@@ -58,6 +59,7 @@ typedef enum {
 #define BRIGHTNESS_SAVING 20
 
 int closeArray[7] = {5, 10, 15, 30, 60, 120, 0};
+
 
 Power::Power() : mFirstLoad(true)
 {
@@ -1022,14 +1024,24 @@ void Power::setupConnect()
         settings->set(LOW_BATTERY_AUTO_SAVE,checked);
     });
 
-    connect(settings, &QGSettings::changed, this, &Power::initCustomPlanStatus);
-
-    connect(screensettings,&QGSettings::changed,[=](){
+    connect(settings, &QGSettings::changed, this, [=](const QString &key) {
         initCustomPlanStatus();
+        // 检查该 key 的可写状态是否变化，动态更新控件
+        updateWidgetEnabledByKey(POWERMANAGER_SCHEMA, key);
+    });
+
+    connect(screensettings, &QGSettings::changed, this, [=](const QString &key) {
+        initCustomPlanStatus();
+        // 检查该 key 的可写状态是否变化，动态更新控件
+        updateWidgetEnabledByKey(SCREENSAVER_SCHEMA, key);
     });
 
     if (mProcManagerSettings != nullptr && mProcManagerSettings->keys().contains("resourceLimitEnabled")) {
-        connect(mProcManagerSettings, &QGSettings::changed, this, &Power::initCustomPlanStatus);
+        connect(mProcManagerSettings, &QGSettings::changed, this, [=](const QString &key) {
+            initCustomPlanStatus();
+            // 检查该 key 的可写状态是否变化，动态更新控件
+            updateWidgetEnabledByKey(PROC_MANAGER, key);
+        });
     }
 
     setVisibleBySecurity();
@@ -1181,6 +1193,12 @@ void Power::initCustomPlanStatus()
     mWakenPwdBtn->blockSignals(false);
     mLowSaveBtn->blockSignals(false);
     mBatterySaveBtn->blockSignals(false);
+
+    // 初始化映射表（此时控件已全部初始化）
+    initKeyWidgetMapping();
+    
+    // 根据 GSettings key 的可写性禁用/启用控件（管控功能）
+    setWidgetsEnabledByGSettings();
 }
 
 void Power::isLidPresent()
@@ -1651,4 +1669,70 @@ bool Power::isDesktop()
         return true; // 台式机
     }
     return false; // 非台式机
+}
+
+bool Power::isGSettingsKeyWritable(const QString &schema, const QString &key)
+{
+    QByteArray schemaBytes = schema.toUtf8();
+    QByteArray keyBytes = key.toUtf8();
+    
+    GSettings *gs = g_settings_new(schemaBytes.constData());
+    if (!gs) {
+        qWarning() << "Failed to create GSettings for schema" << schema;
+        return false;
+    }
+    
+    gboolean writable = g_settings_is_writable(gs, keyBytes.constData());
+    g_object_unref(gs);
+    
+    return writable;
+}
+
+void Power::initKeyWidgetMapping()
+{
+    // 统一的键-控件映射表（所有需要管控的键都在这里）
+    m_keyWidgetMappings = {
+        {POWERMANAGER_SCHEMA, POWER_POLICY_AC, m_acPowerComboBox},
+        {POWERMANAGER_SCHEMA, POWER_POLICY_BATTARY, m_batteryPowerComboBox},
+        {POWERMANAGER_SCHEMA, BUTTON_POWER_KEY, mPowerKeyComboBox},
+        {POWERMANAGER_SCHEMA, BUTTON_LID_AC_KEY, mCloseLidComboBox},
+        {POWERMANAGER_SCHEMA, PER_ACTION_KEY, m_lowpowerComboBox1},
+        {POWERMANAGER_SCHEMA, ACTION_CRI_BTY, mLowpowerComboBox2},
+        {POWERMANAGER_SCHEMA, PERCENTAGE_LOW, mNoticeComboBox},
+        {POWERMANAGER_SCHEMA, LOW_BATTERY_AUTO_SAVE, mLowSaveBtn},
+        {POWERMANAGER_SCHEMA, DISPLAY_LEFT_TIME, m_remainingTimeSwitch},
+        {POWERMANAGER_SCHEMA, HIBERNATE_COMPUTER_AC_KEY, m_acHibernateComboBox},
+        {SCREENSAVER_SCHEMA, SLEEP_ACTIVATION_ENABLED, mSleepPwdBtn},
+        {SCREENSAVER_SCHEMA, CLOSE_ACTIVATION_ENABLED, mWakenPwdBtn},
+        {PROC_MANAGER, RESOURCE_LIMIT_ENABLED, mResourceSButton},
+    };
+}
+
+QWidget* Power::findWidgetByKey(const QString &schema, const QString &key)
+{
+    // 从统一的映射表中查找
+    for (const auto &mapping : m_keyWidgetMappings) {
+        if (mapping.schema == schema && mapping.key == key) {
+            return mapping.widget;
+        }
+    }
+    return nullptr;
+}
+
+void Power::updateWidgetEnabledByKey(const QString &schema, const QString &key)
+{
+    QWidget *widget = findWidgetByKey(schema, key);
+    if (widget) {
+        widget->setEnabled(isGSettingsKeyWritable(schema, key));
+    }
+}
+
+void Power::setWidgetsEnabledByGSettings()
+{    
+    // 遍历统一的映射表，设置所有控件的启用状态
+    for (const auto &mapping : m_keyWidgetMappings) {
+        if (mapping.widget) {
+            mapping.widget->setEnabled(isGSettingsKeyWritable(mapping.schema, mapping.key));
+        }
+    }
 }

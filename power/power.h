@@ -250,9 +250,22 @@ private:
 private slots:
     void setVisibleBySecurity();
     void setEnableBySecurity();
+    void setWidgetsEnabledByGSettings();
 
 private:
     bool kconf2Enable(const QString &cloudPlatForm) const;
+    bool isGSettingsKeyWritable(const QString &schema, const QString &key);
+    void updateWidgetEnabledByKey(const QString &schema, const QString &key);
+    QWidget* findWidgetByKey(const QString &schema, const QString &key);
+    void initKeyWidgetMapping();
+    
+    // 统一的键-控件映射表结构
+    struct KeyWidgetMapping {
+        QString schema;
+        QString key;
+        QWidget *widget;  // 直接存储控件指针
+    };
+    QList<KeyWidgetMapping> m_keyWidgetMappings;
 };
 
 #endif // POWER_H
