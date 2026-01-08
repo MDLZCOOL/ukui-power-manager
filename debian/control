@@ -6,7 +6,7 @@ Uploaders:
  hepuyao <hepuyao@kylinos.cn>,
  lizhuoan <lizhuoan@kylinos.cn>,
 Build-Depends:
- debhelper-compat (= 13),
+ debhelper-compat (= 12),
  libglib2.0-dev,
  libgsettings-qt6-dev,
  libkf6windowsystem-dev,
@@ -16,6 +16,7 @@ Build-Depends:
  libkysdk-system-dev,
  libpci-dev,
  libukcc-dev,
+ libukui-log4qt-dev,
  libupower-glib-dev,
  libx11-dev,
  libxext-dev,
