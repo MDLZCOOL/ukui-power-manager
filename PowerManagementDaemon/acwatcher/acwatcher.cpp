@@ -19,7 +19,7 @@
 #include "dmi_chassis_type.h"
 
 // #include <kysdk/desktop/ksoundeffects.h>
-using namespace kdk;
+// using namespace kdk;
 
 AcWatcher::AcWatcher():mOnBattery(false)
 {
