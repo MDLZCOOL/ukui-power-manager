@@ -406,11 +406,8 @@ void EventWatcher::onInitTimerOut()
 
     qDebug() << "init EventWatcher";
 
-    if (m_powerManagerGsettings->keys().contains(HIBERNATE_COMPUTER_AC_KEY)) {
-        int hibernateTimeSeconds = m_powerManagerGsettings->get(HIBERNATE_COMPUTER_AC_KEY).toInt();
-        setSuspend2HibernateTime(hibernateTimeSeconds);
-        qDebug() << "Set initial Suspend2HibernateTime to" << hibernateTimeSeconds << "seconds";
-    }
+    // 初始化时根据当前电源状态设置睡眠转休眠时间
+    handlePowerStateChange(readOnBattery());
 
     if (-1.0 == m_powerManagerGsettings->get(BRIGHTNESS_AC).toDouble()) {
         if (mDynamicBrightness > 0 && mUserBrightness > mReserveBrightness) {
@@ -465,12 +462,21 @@ void EventWatcher::onInitTimerOut()
                 qWarning() << "now brightness over 100% reset 100%";
                 m_powerManagerGsettings->set(BRIGHTNESS_AC, 100);//由connect信号处理亮度百分比变化
             }
-            if (key == HIBERNATE_COMPUTER_AC_KEY) {
-                int hibernateTimeSeconds = m_powerManagerGsettings->get(HIBERNATE_COMPUTER_AC_KEY).toInt();
-                setSuspend2HibernateTime(hibernateTimeSeconds);
-                qDebug() << "Set Suspend2HibernateTime to" << hibernateTimeSeconds << "seconds";
+        }
+        
+        // 处理睡眠转休眠时间设置变化
+        if (key == HIBERNATE_COMPUTER_AC_KEY) {
+            // AC设置变化时，如果当前使用AC，则更新设置
+            if (!readOnBattery()) {
+                handlePowerStateChange(false);
+            }
+        } else if (key == HIBERNATE_COMPUTER_BATT_KEY) {
+            // 电池设置变化时，如果当前使用电池，则更新设置
+            if (readOnBattery()) {
+                handlePowerStateChange(true);
             }
         }
+        
         m_globalConfig->writeGlobalParam(key, m_powerManagerGsettings->get(key));
     });
 
@@ -550,5 +556,29 @@ void EventWatcher::setSuspend2HibernateTime(int seconds)
         qWarning() << "Failed to set Suspend2HibernateTime:" << reply.error().message();
     } else {
         qInfo() << "Successfully set Suspend2HibernateTime to" << minutes << "minutes (" << seconds <<  "seconds)";
+    }
+}
+
+bool EventWatcher::readOnBattery()
+{
+    QDBusInterface iface(UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
+    QDBusReply<QVariant> reply = iface.call("Get", "org.freedesktop.UPower", "OnBattery");
+    if (reply.isValid()) {
+        return reply.value().toBool();
+    }
+    qWarning() << "Failed to read power state, defaulting to AC";
+    return false;
+}
+
+void EventWatcher::handlePowerStateChange(bool onBattery)
+{
+    // 根据电源状态选择对应的key
+    const char* key = onBattery ? HIBERNATE_COMPUTER_BATT_KEY : HIBERNATE_COMPUTER_AC_KEY;
+    const char* powerType = onBattery ? "battery" : "AC";
+    
+    if (m_powerManagerGsettings->keys().contains(key)) {
+        int hibernateTimeSeconds = m_powerManagerGsettings->get(key).toInt();
+        setSuspend2HibernateTime(hibernateTimeSeconds);
+        qDebug() << "Power state changed to" << powerType << ", set Suspend2HibernateTime to" << hibernateTimeSeconds << "seconds";
     }
 }

@@ -12,7 +12,7 @@
         <location filename="../powertray.cpp" line="136"/>
         <location filename="../powertray.cpp" line="157"/>
         <source>No battery detected</source>
-        <translation>ᠪᠠᠶᠢᠴᠠᠭᠠᠨ ᠰᠢᠯᠭᠠᠭᠰᠠᠨ ᠦᠭᠡᠢ ᠪᠡᠷ ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠶᠢ ᠪᠠᠶᠢᠴᠠᠭᠠᠨ ᠰᠢᠯᠭᠠᠭᠰᠠᠨ ᠦᠭᠡᠢ ᠃</translation>
+        <translation>ᠳ᠋ᠢᠶᠠᠨᠤᠤᠢ᠎ᠶ᠋ᠢ ᠪᠠᠢᠴᠠᠭᠠᠵᠤ ᠣᠯᠤᠭᠰᠠᠨ ᠦᠭᠡᠢ</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="143"/>
@@ -125,18 +125,18 @@
         <location filename="../powerwindow.cpp" line="178"/>
         <location filename="../powerwindow.cpp" line="243"/>
         <source>PowerMode</source>
-        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠬᠦᠰᠬᠡᠭᠴᠢ ᠫᠡᠲᠸᠠ</translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠡᠭᠦᠰᠬᠡᠭᠴᠢ᠎ᠶ᠋ᠢᠨ ᠬᠡᠪ ᠮᠠᠶᠢᠭ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="245"/>
         <source>BatteryMode</source>
-        <translation>ᠳ᠋ᠢᠶᠠᠨ ᡂᠢ ᠫᠡᠲᠸᠠ</translation>
+        <translation>ᠳ᠋ᠢᠶᠠᠨᠤᠤᠢ᠎ᠶ᠋ᠢᠨ ᠬᠡᠪ ᠮᠠᠶᠢᠭ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="287"/>
         <location filename="../powerwindow.cpp" line="309"/>
         <source>No Battery detected</source>
-        <translation>ᠪᠠᠶᠢᠴᠠᠭᠠᠨ ᠰᠢᠯᠭᠠᠭᠰᠠᠨ ᠦᠭᠡᠢ ᠪᠡᠷ ᠳ᠋ᠢᠶᠠᠨ ᠢ ᠶᠢ ᠪᠠᠶᠢᠴᠠᠭᠠᠨ ᠰᠢᠯᠭᠠᠭᠰᠠᠨ ᠦᠭᠡᠢ ᠃</translation>
+        <translation>ᠳ᠋ᠢᠶᠠᠨᠤᠤᠢ᠎ᠶ᠋ᠢ ᠪᠠᠢᠴᠠᠭᠠᠵᠤ ᠣᠯᠤᠭᠰᠠᠨ ᠦᠭᠡᠢ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="340"/>
@@ -176,7 +176,7 @@ until fully charged</source>
         <source>%1 hours %2 minute 
 until fully charged</source>
         <translation>%1 ᠴᠠᠭ %2 ᠮᠢᠨᠦ᠋ᠲ ᠤ᠋ᠨ ᠳᠠᠷᠠᠭ᠎ᠠ
- ᠳ᠋ᠢᠶᠠᠨ ᡂᠢ ᠵᠢ ᠴᠡᠨᠡᠭᠯᠡᠵᠤ ᠳᠠᠭᠤᠰᠤᠨ᠎ᠠ</translation>
+ᠳ᠋ᠢᠶᠠᠨ ᡂᠢ ᠵᠢ ᠴᠡᠨᠡᠭᠯᠡᠵᠤ ᠳᠠᠭᠤᠰᠤᠨ᠎ᠠ</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="359"/>
@@ -267,7 +267,7 @@ remaining</source>
         <location filename="../powerwindow.cpp" line="301"/>
         <location filename="../powerwindow.cpp" line="413"/>
         <source>Not Charging</source>
-        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠨᠡᠮᠡᠭᠰᠡᠨ ᠦᠭᠡᠢ᠃</translation>
+        <translation>ᠴᠠᠬᠢᠯᠭᠠᠨ ᠨᠡᠮᠡᠭᠰᠡᠨ ᠦᠭᠡᠢ</translation>
     </message>
 </context>
 </TS>

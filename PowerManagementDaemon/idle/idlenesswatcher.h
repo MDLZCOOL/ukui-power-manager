@@ -193,6 +193,8 @@ private slots:
      */
     bool isDisablePowerOption();
 
+    bool isSuspendSupply();
+
 };
 
 #endif // IDLENESSWATCHER_H

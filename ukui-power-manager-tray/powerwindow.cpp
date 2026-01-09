@@ -115,6 +115,8 @@ void powerwindow::setWindowProperty()
         hints.decorations = MWM_DECOR_BORDER;
         XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
     } else {
+        // Wayland 下请求置顶，防止被其他窗口遮挡（取决于 compositor 支持）
+        setWindowFlag(Qt::WindowStaysOnTopHint, true);
         resetWindowPosition();
         slideWindowByPanelPosition(m_panelPosition);
         m_windowHelper->setBlurEffect(QRegion(), 0, true);
@@ -131,6 +133,7 @@ void powerwindow::initUI()
     m_firstwidget = new QWidget(this);
     m_topwidget   = new QWidget(this);
     m_lastWidget  = new QWidget(this);
+    m_lastWidget->setFixedHeight(56);
     m_statewidget = new QWidget(this);
 
     m_pmainlayout = new QVBoxLayout(this);
