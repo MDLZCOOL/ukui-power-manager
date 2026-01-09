@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.28) nile; urgency=medium
+
+  * BUG号： 无
+  * 需求号：无
+  * 其他改动说明：去除libkysdk-desktop-dev依赖及其相关代码
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Fri, 09 Jan 2026 09:58:20 +0800
+
 ukui-power-manager (4.20.0.0-ok0.27) nile; urgency=medium
 
   * BUG号： 无
