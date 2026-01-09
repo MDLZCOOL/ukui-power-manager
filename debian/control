@@ -12,7 +12,6 @@ Build-Depends:
  libkf6windowsystem-dev,
  libkysdk-applications-dev,
  libkysdk-base-dev,
- libkysdk-desktop-dev,
  libkysdk-system-dev,
  libpci-dev,
  libukcc-dev,
