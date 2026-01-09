@@ -1299,7 +1299,7 @@ void Power::setHintLable()
 
         m_acCloseDisplayHintIcon->setVisible(true);
         m_acCloseDisplayHintLabel->setVisible(true);
-        m_acCloseDisplayFrame->setMinimumHeight(100);
+        m_acCloseDisplayFrame->setMinimumHeight(60);
     } else {
         m_acCloseDisplayHintIcon->setVisible(false);
         m_acCloseDisplayHintLabel->setVisible(false);
@@ -1313,7 +1313,7 @@ void Power::setHintLable()
 
             m_batteryCloseDisplayHintIcon->setVisible(true);
             m_batteryCloseDisplayHintLabel->setVisible(true);
-            m_batteryCloseDisplayFrame->setMinimumHeight(100);
+            m_batteryCloseDisplayFrame->setMinimumHeight(60);
         } else {
             m_batteryCloseDisplayHintIcon->setVisible(false);
             m_batteryCloseDisplayHintLabel->setVisible(false);
@@ -1332,6 +1332,9 @@ void Power::hideComponent()
     m_acLineHibernate->setVisible(m_isExistS2H);
 
     if (mHasBat) {
+        m_batterySleepFrame->setVisible(m_isExistSuspend);
+        m_batteryCloseDisplayLine->setVisible(m_isExistSuspend);
+
         m_batteryHibernateFrame->setVisible(m_isExistS2H);
         m_batteryLineHibernate->setVisible(m_isExistS2H);
     }
@@ -1400,29 +1403,38 @@ QFrame* Power::createAcSectionWidget(QWidget *parent)
     m_acCloseDisplayFrame = new QFrame(m_acPowerSettingsFrame);
     setFrame_Noframe(m_acCloseDisplayFrame);
 
-    QVBoxLayout *vCloseLayout = new QVBoxLayout(m_acCloseDisplayFrame);
-    QHBoxLayout *mainCloseLayout = new QHBoxLayout();
-    vCloseLayout->setContentsMargins(16, 10, 16, 10);
+    //最外层改成水平布局
+    QHBoxLayout *vCloseLayout = new QHBoxLayout(m_acCloseDisplayFrame);
+    vCloseLayout->setContentsMargins(16, 0, 16, 0);
+   
+    QVBoxLayout *mCloseLayout = new QVBoxLayout();
+    mCloseLayout->setSpacing(0);
+    mCloseLayout->setContentsMargins(0,0,0,0);
+    mCloseLayout->addStretch();
 
     m_acCloseDisplayLabel = new QLabel(m_acCloseDisplayFrame);
     m_acCloseDisplayLabel->setFixedWidth(550);
+    mCloseLayout->addWidget(m_acCloseDisplayLabel);
+
+    QHBoxLayout* hintLayout = new QHBoxLayout();
+    m_acCloseDisplayHintIcon = new QLabel;
+    m_acCloseDisplayHintIcon->setPixmap(QIcon::fromTheme("dialog-warning").pixmap(QSize(16, 16)));
+    m_acCloseDisplayHintIcon->setAlignment(Qt::AlignVCenter); // 改为垂直居中对齐
+    m_acCloseDisplayHintLabel = new LightLabel(tr("The system will sleep before turning off the display"));
+    m_acCloseDisplayHintLabel->setAlignment(Qt::AlignVCenter); 
+    hintLayout->addWidget(m_acCloseDisplayHintIcon);
+    hintLayout->addWidget(m_acCloseDisplayHintLabel);
+    hintLayout->addStretch();
+    
+    mCloseLayout->addLayout(hintLayout);
+    mCloseLayout->addStretch();
 
     m_acCloseDisplayComboBox = new QComboBox(m_acCloseDisplayFrame);
     m_acCloseDisplayComboBox->setObjectName("close");
     m_acCloseDisplayComboBox->setMinimumWidth(200);
 
-    mainCloseLayout->addWidget(m_acCloseDisplayLabel);
-    mainCloseLayout->addWidget(m_acCloseDisplayComboBox);
-    vCloseLayout->addLayout(mainCloseLayout);
-
-    QHBoxLayout* hintLayout = new QHBoxLayout();
-    m_acCloseDisplayHintIcon = new QLabel;
-    m_acCloseDisplayHintIcon->setPixmap(QIcon::fromTheme("dialog-warning").pixmap(QSize(16, 16)));
-    m_acCloseDisplayHintLabel = new LightLabel(tr("The system will sleep before turning off the display"));
-    hintLayout->addWidget(m_acCloseDisplayHintIcon);
-    hintLayout->addWidget(m_acCloseDisplayHintLabel);
-    hintLayout->addStretch();
-    vCloseLayout->addLayout(hintLayout);
+    vCloseLayout->addLayout(mCloseLayout);
+    vCloseLayout->addWidget(m_acCloseDisplayComboBox,1);
 
     m_acPowerSettingsLayout->addWidget(m_acCloseDisplayFrame);
     m_acCloseDisplayLine = new KHLineFrame(m_acPowerSettingsFrame);
@@ -1514,29 +1526,37 @@ QFrame* Power::createBatterySectionWidget(QWidget *parent)
     m_batteryCloseDisplayFrame = new QFrame(m_batteryPowerSettingsFrame);
     setFrame_Noframe(m_batteryCloseDisplayFrame);
 
-    QVBoxLayout *vCloseLayout = new QVBoxLayout(m_batteryCloseDisplayFrame);
-    QHBoxLayout *mainCloseLayout = new QHBoxLayout();
-    vCloseLayout->setContentsMargins(16, 10, 16, 10);
+    QHBoxLayout *vCloseLayout = new QHBoxLayout(m_batteryCloseDisplayFrame);
+    vCloseLayout->setContentsMargins(16, 0, 16, 0);
+
+    QVBoxLayout *mCloseLayout = new QVBoxLayout();
+    mCloseLayout->setSpacing(0);
+    mCloseLayout->setContentsMargins(0,0,0,0);
+    mCloseLayout->addStretch();
 
     m_batteryCloseDisplayLabel = new QLabel(m_batteryCloseDisplayFrame);
     m_batteryCloseDisplayLabel->setFixedWidth(550);
+    mCloseLayout->addWidget(m_batteryCloseDisplayLabel);
+
+    QHBoxLayout* hintLayout = new QHBoxLayout();
+    m_batteryCloseDisplayHintIcon = new QLabel;
+    m_batteryCloseDisplayHintIcon->setPixmap(QIcon::fromTheme("dialog-warning").pixmap(QSize(16, 16)));
+    m_batteryCloseDisplayHintIcon->setAlignment(Qt::AlignVCenter);
+    m_batteryCloseDisplayHintLabel = new LightLabel(tr("The system will sleep before turning off the display"));
+    m_batteryCloseDisplayHintLabel->setAlignment(Qt::AlignVCenter);
+    hintLayout->addWidget(m_batteryCloseDisplayHintIcon);
+    hintLayout->addWidget(m_batteryCloseDisplayHintLabel);
+    hintLayout->addStretch();
+
+    mCloseLayout->addLayout(hintLayout);
+    mCloseLayout->addStretch();
 
     m_batteryCloseDisplayComboBox = new QComboBox(m_batteryCloseDisplayFrame);
     m_batteryCloseDisplayComboBox->setObjectName("close");
     m_batteryCloseDisplayComboBox->setMinimumWidth(200);
 
-    mainCloseLayout->addWidget(m_batteryCloseDisplayLabel);
-    mainCloseLayout->addWidget(m_batteryCloseDisplayComboBox);
-    vCloseLayout->addLayout(mainCloseLayout);
-
-    QHBoxLayout* hintLayout = new QHBoxLayout();
-    m_batteryCloseDisplayHintIcon = new QLabel;
-    m_batteryCloseDisplayHintIcon->setPixmap(QIcon::fromTheme("dialog-warning").pixmap(QSize(16, 16)));
-    m_batteryCloseDisplayHintLabel = new LightLabel(tr("The system will sleep before turning off the display"));
-    hintLayout->addWidget(m_batteryCloseDisplayHintIcon);
-    hintLayout->addWidget(m_batteryCloseDisplayHintLabel);
-    hintLayout->addStretch();
-    vCloseLayout->addLayout(hintLayout);
+    vCloseLayout->addLayout(mCloseLayout);
+    vCloseLayout->addWidget(m_batteryCloseDisplayComboBox,1);
 
     m_batteryPowerSettingsLayout->addWidget(m_batteryCloseDisplayFrame);
     m_batteryCloseDisplayLine = new KHLineFrame(m_batteryPowerSettingsFrame);
