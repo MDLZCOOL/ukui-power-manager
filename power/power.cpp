@@ -61,8 +61,11 @@ int closeArray[7] = {5, 10, 15, 30, 60, 120, 0};
 Power::Power() : mFirstLoad(true)
 {
     QTranslator *translator = new QTranslator(this);
-    translator->load("/usr/share/ukui-power-manager/power/translations/" + QLocale::system().name());
-    QApplication::installTranslator(translator);
+    if (translator->load(QString(QM_FILES_INSTALL_PATH) + QLocale::system().name())) {
+        QApplication::installTranslator(translator);
+    } else {
+        qWarning() << "load power qm file error";
+    }
 
     pluginName = tr("Power");
     pluginType = SYSTEM;
@@ -1398,7 +1401,7 @@ void Power::setEnableBySecurity() {
 }
 
 QString Power::translationPath() const { 
-    return "/usr/share/ukui-power-manager/power/translations/%1.ts"; 
+    return QString(QM_FILES_INSTALL_PATH) + "%1.ts"; 
 }
 
 QFrame* Power::createAcSectionWidget(QWidget *parent)
