@@ -89,7 +89,7 @@ void IdlenessWatchcer::initIdleWatcher()
         mReduceBrightnessTimer->stop();
     });
     connect(mSuspendTimer, &QTimer::timeout, [this] {
-        if (!isDisablePowerOption() && false == m_firstRunDonotSuspend) {
+        if (!isDisablePowerOption() && false == m_firstRunDonotSuspend && isSuspendSupply()) {
             suspend();
         }
         mSuspendTimer->stop();
@@ -367,4 +367,23 @@ bool IdlenessWatchcer::isDisablePowerOption()
         qDebug() << "hide power option.........." ;
     }
     return ret;
+}
+
+bool IdlenessWatchcer::isSuspendSupply()
+{
+    QDBusInterface iface("org.freedesktop.login1",
+                         "/org/freedesktop/login1",
+                         "org.freedesktop.login1.Manager",
+                         QDBusConnection::systemBus(),this);
+    if(!iface.isValid()){
+        qWarning() << "Create login1 CanSuspend Interface Failed : " <<
+            QDBusConnection::systemBus().lastError();
+        return false;
+    }
+    QDBusReply<QString> HibernateInfo;
+    HibernateInfo = iface.call("CanSuspend");
+    if (HibernateInfo == "yes" || HibernateInfo == "challenge") {
+        return true;
+    }
+    return false;
 }
