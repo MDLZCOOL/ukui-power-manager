@@ -180,6 +180,14 @@ public:
         EnergySaving,
         Unknown,
     };
+
+    /**
+     * @brief handlePowerStateChange
+     * 处理电源状态变化，重新设置睡眠转休眠时间
+     * @param onBattery 是否使用电池
+     */
+     void handlePowerStateChange(bool onBattery);
+
 private:
     /**
      * @brief SyncFromGlobalConfig
@@ -188,6 +196,13 @@ private:
     void syncFromGlobalConfig();
 
     void setSuspend2HibernateTime(int seconds);
+
+    /**
+     * @brief readOnBattery
+     * 获取当前电源状态（是否使用电池）
+     * @return true表示使用电池，false表示使用AC
+     */
+    bool readOnBattery();
 
 public Q_SLOTS:
     void handleMiniBrightness();

@@ -12,7 +12,7 @@
         <location filename="../powertray.cpp" line="136"/>
         <location filename="../powertray.cpp" line="157"/>
         <source>No battery detected</source>
-        <translation>ตรวจไม่พบแบตเตอรี่</translation>
+        <translation>ไม่ตรวจพบแบตเตอรี่</translation>
     </message>
     <message>
         <location filename="../powertray.cpp" line="143"/>
@@ -136,7 +136,7 @@
         <location filename="../powerwindow.cpp" line="287"/>
         <location filename="../powerwindow.cpp" line="309"/>
         <source>No Battery detected</source>
-        <translation>ตรวจไม่พบแบตเตอรี่</translation>
+        <translation>ไม่ตรวจพบแบตเตอรี่</translation>
     </message>
     <message>
         <location filename="../powerwindow.cpp" line="340"/>

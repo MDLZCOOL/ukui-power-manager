@@ -88,6 +88,8 @@ void GsettingWatcher::AcWatcherChanged(const bool &onBattery)
             policyBattery();
         }
     }
+    // 直接传入已知的电源状态，避免重复调用readOnBattery()
+    handlePowerStateChange(onBattery);
 }
 
 void GsettingWatcher::setLowPowerState(bool lowPowerState)
