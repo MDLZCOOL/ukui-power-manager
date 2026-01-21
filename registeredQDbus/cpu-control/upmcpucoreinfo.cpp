@@ -18,6 +18,7 @@
 
 #include "../upmcommonfile.h"
 #include "../upmcustomhardwareconfig.h"
+#include <QDebug>
 
 UpmCpuCoreInfo::UpmCpuCoreInfo(int cpuCoreId, QObject *parent) : QObject(parent)
 {
@@ -143,6 +144,156 @@ void UpmCpuCoreInfo::setDefaultCoreMaxFreq()
 {
     UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
                          CPU_SCALING_MAX_FREQ, QString::number(m_defaultMaxFreq));
+}
+
+void UpmCpuCoreInfo::setCoreMaxFreqLevel(const QString &level)
+{
+    // 读取可用频率
+    QString availableFreqStr;
+    bool readSuccess = UpmCommonFile::read(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
+                        CPU_SCALING_AVAILABLE_FREQ, availableFreqStr);
+    if (!readSuccess) {
+        qInfo("no scaling_available_frequencies file node");
+        return;
+    }
+
+    std::vector<unsigned long> frequencies;
+
+    QStringList freqList = availableFreqStr.split(" ", QString::SkipEmptyParts);
+
+    foreach (const QString &freq, freqList) {
+        bool ok;
+        unsigned long value = freq.toULong(&ok);
+        if (ok) {
+            frequencies.push_back(value);
+            qDebug() << "freq:" << value;
+        } else {
+            qDebug() << "无效的频率值:" << freq;
+        }
+    }
+
+    std::sort(frequencies.begin(), frequencies.end());
+    unsigned long targetFreq = 0;
+    if (level.compare("max", Qt::CaseInsensitive) == 0) {
+        targetFreq = frequencies.back();
+    } else if (level.compare("min", Qt::CaseInsensitive) == 0) {
+        targetFreq = frequencies.front();
+    } else if (level.compare("medium", Qt::CaseInsensitive) == 0) {
+        size_t count = frequencies.size();
+        //处理偶数个频率的情况
+        if (count % 2 == 0) {
+            size_t lowerMidIndex = (count / 2) - 1;
+            size_t upperMidIndex = count / 2;
+            //中间偏下的频率
+            //targetFreq = frequencies[lowerMidIndex];
+            //中间偏上的频率
+            //targetFreq = frequencies[upperMidIndex];
+
+            //接近两个中间值平均值的频率
+            unsigned long midAvg = (frequencies[lowerMidIndex] + frequencies[upperMidIndex]) / 2;
+            if (midAvg - frequencies[lowerMidIndex] <= frequencies[upperMidIndex] - midAvg) {
+                targetFreq = frequencies[lowerMidIndex];
+            } else {
+                targetFreq = frequencies[upperMidIndex];
+            }
+        } else {
+            //奇数个值时选择正中间的频率
+            size_t midIndex = count / 2;
+            targetFreq = frequencies[midIndex];
+        }
+    }
+
+    qDebug() << "setCoreMaxFreqLevel -> targetFreq:" << targetFreq;
+
+    if (frequencies.size() > 0) {
+        bool ret = false;
+        ret = UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
+                         CPU_SCALING_MAX_FREQ, QString::number(targetFreq));
+        if (ret) {
+            qInfo() << "setCore:" << m_cpuCoreId << " MaxFreq to " <<targetFreq;
+        }
+    }
+}
+
+void UpmCpuCoreInfo::setCoreMinFreqPercentage(const QString &percentage)
+{
+        // 读取可用频率
+    QString availableFreqStr;
+    bool readSuccess = UpmCommonFile::read(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
+                        CPU_SCALING_AVAILABLE_FREQ, availableFreqStr);
+    if (!readSuccess) {
+        qInfo("no scaling_available_frequencies file node");
+        unsigned long maxFreq = m_defaultMaxFreq;  // 列表已排序，最后一个是最大值
+        unsigned long minFreq = m_defaultMinFreq; // 第一个是最小值
+        unsigned long step = maxFreq - minFreq;     // 频率范围差值
+        // 3. 计算目标频率
+        bool ok;
+        int percentValue = percentage.toInt(&ok); // 将 QString 转为 int
+        if (!ok || percentValue < 1 || percentValue > 100) {
+            qWarning() << "Invalid percentage value:" << percentage;
+            return;
+        }
+        // 计算公式：freq_qiu = ((percentage - 1) / 99) (maxFreq - minFreq) + minFreq
+        float targetFreqFloat = ((percentValue - 1.0f) / 99.0f) * step + minFreq;
+        unsigned long targetFreq = static_cast<unsigned long>(targetFreqFloat);
+
+        bool ret = false;
+        ret = UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
+                         CPU_SCALING_MIN_FREQ, QString::number(targetFreq));
+        if (ret) {
+            qInfo() << "setCore:" << m_cpuCoreId << " MinFreq to " <<targetFreq;
+        }
+    }
+    else
+    {
+        std::vector<unsigned long> frequencies;
+
+        QStringList freqList = availableFreqStr.split(" ", QString::SkipEmptyParts);
+
+        foreach (const QString &freq, freqList) {
+            bool ok;
+            unsigned long value = freq.toULong(&ok);
+            if (ok) {
+                frequencies.push_back(value);
+                qInfo() << "freq:" << value;
+            } else {
+                qInfo() << "无效的频率值:" << freq;
+            }
+        }
+
+        std::sort(frequencies.begin(), frequencies.end());
+
+        unsigned long maxFreq = frequencies.back();  // 列表已排序，最后一个是最大值
+        unsigned long minFreq = frequencies.front(); // 第一个是最小值
+        unsigned long step = maxFreq - minFreq;     // 频率范围差值
+        // 3. 计算目标频率
+        bool ok;
+        int percentValue = percentage.toInt(&ok); // 将 QString 转为 int
+        if (!ok || percentValue < 1 || percentValue > 100) {
+            qWarning() << "Invalid percentage value:" << percentage;
+            return;
+        }
+        // 计算公式：freq_qiu = ((percentage - 1) / 99) (maxFreq - minFreq) + minFreq
+        float targetFreqFloat = ((percentValue - 1.0f) / 99.0f) * step + minFreq;
+        unsigned long targetFreq = static_cast<unsigned long>(targetFreqFloat);
+        // 4. 查找最接近的可用频率
+        unsigned long nearestFreq = minFreq;
+        unsigned long minDiff = std::abs(static_cast<long>(targetFreq - minFreq));
+        for (const auto &freq : frequencies) {
+            unsigned long diff = std::abs(static_cast<long>(targetFreq - freq));
+            if (diff < minDiff) {
+                minDiff = diff;
+                nearestFreq = freq;
+            }
+        }
+        qInfo() << "Calculated Frequency:" << targetFreq << "Nearest Available Frequency:" << nearestFreq;
+        bool ret = false;
+        ret = UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
+                         CPU_SCALING_MIN_FREQ, QString::number(nearestFreq));
+        if (ret) {
+            qInfo() << "setCore:" << m_cpuCoreId << " MinFreq to " <<nearestFreq;
+        }
+    }
 }
 
 void UpmCpuCoreInfo::setUserSetSpeed(int cpuFrequency)

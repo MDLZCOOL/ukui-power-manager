@@ -19,6 +19,12 @@
 
 #include <QObject>
 #include <QVector>
+#include <QMap>
+#include <QSettings>
+#include <QString>
+#include <QDebug>
+#include <QFile>
+#include <QFileInfo>
 
 #include <QDBusConnection>
 #include <QDBusReply>
@@ -70,6 +76,9 @@ public:
     void setAllCorePolicy(int cpuPolicy);
     void setAllCoreMaxFreq(int cpuFrequency);
     void setAllCoreDefaultMaxFreq();
+    bool setAllCoreMaxFreqLevel(const QString &level); //3个档： max medium min
+    bool setAllCoreMinFreqPercentage(const QString &percentage);
+    bool setCoreMaxFreqLevel(int cpuCoreId, const QString &level);
 
     int getCpuCoreOnlineState(int cpuCoreId);
     void setCpuCoreOnlineState(int cpuCoreId, int online);
@@ -79,8 +88,19 @@ public:
     void enableSystemIdleReserveCpu0(bool enable, int cpuPolicy);
     void enableAutoSwitchCpuCore(bool enable, int cpuPolicy);
 
+     //设置场景下的值
+    void setAllCorePolicyCtl(int mode, QString scene);
+    void setAllCoreMaxFreqLevelCtl(int mode, QString scene);
+    void setAllCoreMinFreqPercentageCtl(int mode, QString scene);
+    void printConfigMap();
+    QMap<QString, QString> getCpuPolicyConfigMap();
+    QMap<QString, QString> getCpuMaxFreqConfigMap();
+    QMap<QString, QString> getCpuMinFreqConfigMap();
+
 private:
     int m_cpuCoreNum;
+    QString m_cpuMaxFreqLevel;
+    QString m_cpuMinFreqPercentage;
     int m_cpuPolicy = -1;
     QVector<UpmCpuCoreInfo *> m_allCpuCoreInfo;
     int m_balanceMaxCpuFrequency = 0;
@@ -92,6 +112,10 @@ private:
     AutoSwitchCpuCoreConfig m_configs[max_policy];
     int m_maxCpuOnlineCore;
     int m_cpuOnlineCore;
+    QMap<QString, QString> m_cpuPolicyConfigMap;
+    QMap<QString, QString> m_cpuMaxFreqConfigMap;
+    QMap<QString, QString> m_cpuMinFreqConfigMap;
+
     int m_onBattery;//0 AC,1 DC
     int m_customedFreqMode = 0; //1 写入 max min节点，2写入 setspeed节点
     QList<QStringList> m_customedConfigList;

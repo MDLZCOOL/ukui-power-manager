@@ -15,6 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include "upmcpucontrol.h"
+#include "../hardware-reader/hardwarereader.h"
 
 #include <QDebug>
 #include <QThread>
@@ -22,6 +23,9 @@
 UpmCpuControl::UpmCpuControl(QObject *parent) : QObject(parent)
 {
     m_onBattery = false; //默认电源模式
+    m_cpuPolicyConfigMap = UpmCustomHardwareConfig::self()->getConfig(UPM_GROUP_CPUPOLICY);
+    m_cpuMaxFreqConfigMap = UpmCustomHardwareConfig::self()->getConfig(UPM_GROUP_CPUMACFREQ);
+    m_cpuMinFreqConfigMap = UpmCustomHardwareConfig::self()->getConfig(UPM_GROUP_CPUMINFREQ);
 
     m_cpuCoreNum = QThread::idealThreadCount();
     qDebug() << "m_cpuCoreNum :" << m_cpuCoreNum;
@@ -401,6 +405,29 @@ void UpmCpuControl::setAllCoreDefaultMaxFreq()
     }
 }
 
+bool UpmCpuControl::setAllCoreMaxFreqLevel(const QString &level)
+{
+    qDebug() << "UpmCpuControl::setAllCoreMaxFreqLevel: " << level;
+    if (level == "max" || level == "medium" || level == "min") {
+        m_cpuMaxFreqLevel = level;
+        for (int cpuCoreNum = 0; cpuCoreNum < m_cpuCoreNum; ++cpuCoreNum) {
+            m_allCpuCoreInfo[cpuCoreNum]->setCoreMaxFreqLevel(level);
+        }
+        return true;
+    }
+    return false;
+}
+
+bool UpmCpuControl::setAllCoreMinFreqPercentage(const QString &percentage)
+{
+    qInfo() << "UpmCpuControl::setAllCoreMinFreqPercentage: " << percentage;
+    m_cpuMinFreqPercentage = percentage;
+    for (int cpuCoreNum = 0; cpuCoreNum < m_cpuCoreNum; ++cpuCoreNum) {
+        m_allCpuCoreInfo[cpuCoreNum]->setCoreMinFreqPercentage(percentage);
+    }
+    return true;
+}
+
 int UpmCpuControl::getCpuCoreOnlineState(int cpuCoreId)
 {
     if (cpuCoreId >= m_cpuCoreNum) {
@@ -509,6 +536,89 @@ void UpmCpuControl::dealAcWatcherMssage()
         setAllCorePolicy(m_cpuPolicy);
     }
 }
+
+void UpmCpuControl::setAllCorePolicyCtl(int mode, QString scene)
+{
+    QString policy = nullptr;
+
+    policy = UpmCustomHardwareConfig::self()->getScenekeyValue(mode, scene, UPM_GROUP_CPUPOLICY, getCpuPolicyConfigMap());
+    qDebug() << "get policy:" << policy;
+    if (policy == "0" || policy == "1" || policy == "2") {
+        // 条件解释:
+        // 1. 如果不是M900设备(false == isPanguM900()) -> 应用CPU控制
+        // 2. 如果是M900但也是PWC30设备(true == isPgwDevice()) -> 应用CPU控制
+        // 3. 只有在是M900且不是PWC30时 -> 跳过CPU控制
+        // 使用HardwareReader
+        HardwareReader *reader = HardwareReader::instance();
+        if (false == reader->isPanguM900() || true == reader->isPgwDevice()) {
+            if (policy.toInt() != m_cpuPolicy)
+                setAllCorePolicy(policy.toInt());
+            else 
+                qInfo() << "already set policy:" << m_cpuPolicy;
+        } else {
+            qInfo() << "Skipping CPU control: device is M900 but not PWC30";
+        }
+    }
+}
+
+void UpmCpuControl::setAllCoreMaxFreqLevelCtl(int mode, QString scene)
+{
+    QString freqLevel = nullptr;
+    freqLevel = UpmCustomHardwareConfig::self()->getScenekeyValue(mode, scene, UPM_GROUP_CPUMACFREQ, getCpuMaxFreqConfigMap());
+    qDebug() << "get freqLevel:" << mode << scene << freqLevel;
+    if (freqLevel == "max" || freqLevel == "medium"  || freqLevel == "min") {
+        if (m_cpuMaxFreqLevel != freqLevel)
+            setAllCoreMaxFreqLevel(freqLevel);
+        else
+            qInfo() << "already set freqLevel:" << freqLevel;
+    } else {
+        qWarning() << "prase config freqLevel fail:" <<  freqLevel;
+    }
+}
+
+void UpmCpuControl::setAllCoreMinFreqPercentageCtl(int mode, QString scene)
+{
+    QString freqPercentage = nullptr;
+    freqPercentage = UpmCustomHardwareConfig::self()->getScenekeyValue(mode, scene, UPM_GROUP_CPUMINFREQ, getCpuMinFreqConfigMap());
+    qInfo() << "get freqPercentage:" << mode << scene << freqPercentage;
+    if (m_cpuMinFreqPercentage != freqPercentage)
+        setAllCoreMinFreqPercentage(freqPercentage);
+    else
+            qInfo() << "already set freqPercentage:" << freqPercentage;
+}
+
+QMap<QString, QString> UpmCpuControl::getCpuPolicyConfigMap()
+{
+    return m_cpuPolicyConfigMap;
+}
+
+QMap<QString, QString> UpmCpuControl::getCpuMaxFreqConfigMap()
+{
+    return m_cpuMaxFreqConfigMap;
+}
+
+QMap<QString, QString> UpmCpuControl::getCpuMinFreqConfigMap()
+{
+    return m_cpuMinFreqConfigMap;
+}
+
+void UpmCpuControl::printConfigMap()
+{
+    QMap<QString, QString>::iterator it;
+
+    for (it = m_cpuPolicyConfigMap.begin(); it != m_cpuPolicyConfigMap.end(); ++it) {
+        qDebug() << it.key() << ":" << it.value();
+    }
+
+    for (it = m_cpuMaxFreqConfigMap.begin(); it != m_cpuMaxFreqConfigMap.end(); ++it) {
+        qDebug() << it.key() << ":" << it.value();
+    }
+
+    for (it = m_cpuMinFreqConfigMap.begin(); it != m_cpuMinFreqConfigMap.end(); ++it) {
+        qDebug() << it.key() << ":" << it.value();
+    }
+}
+
 
 
 

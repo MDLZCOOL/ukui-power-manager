@@ -27,6 +27,7 @@
 #define UPM_CPU_INFO_FILE                     QStringLiteral("/proc/cpuinfo")
 #define UPM_GLOBAL_HARDWARE_CONFIG_FILE       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-global.conf")
 #define UPM_EXTEND_HARDWARE_CONFIG_PATH       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/")
+#define UPM_EXTEND_HARDWARE_ARCH_CONFIG_PATH       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/Arch.config")
 
 #define UPM_GROUP_EXTEND_BRAND_GENERIC_CONFIG   QStringLiteral("Brand-generic-config")
 #define UPM_KEY_FIRST_RUN_DONOT_SUSPEND         QStringLiteral("firstRunDonotSuspend")
@@ -39,6 +40,25 @@
 #define UPM_KEY_DEVICE_IDENTIFICATION         QStringLiteral("deviceIdentification")
 
 #define UPM_GROUP_IGNORE_BRIGHTNESS_NODE      QStringLiteral("ignore-brightness-node")
+
+#define UPM_GROUP_HARDWARE_CONTROL                     QStringLiteral("hardware-control")
+#define UPM_GROUP_CPUPOLICY                            QStringLiteral("cpuPolicy")
+#define UPM_GROUP_CPUMACFREQ                           QStringLiteral("cpuMaxFreq")
+#define UPM_GROUP_CPUMINFREQ                           QStringLiteral("cpuMinFreqPercentage")
+#define UPM_GROUP_DEVFREQPOLICY                        QStringLiteral("devfreqPolicy")
+#define UPM_GROUP_DEVFREQMAX                           QStringLiteral("devfreqMax")
+#define UPM_GROUP_GPUPOLICY                            QStringLiteral("gpuPolicy")
+#define UPM_GROUP_USBRPM                               QStringLiteral("usbRPM")
+#define UPM_GROUP_PCIRPM                               QStringLiteral("pciRPM")
+#define UPM_GROUP_I2CRPM                               QStringLiteral("i2cRPM")
+#define UPM_GROUP_SATARPM                              QStringLiteral("sataRPM")
+#define UPM_GROUP_PCIEASPM                             QStringLiteral("pcieAspm")
+#define UPM_GROUP_SATALINKPOWER                        QStringLiteral("sataLinkPower")
+#define UPM_GROUP_SNAHDAINTELAUDIO                     QStringLiteral("sndHdaIntel")
+#define UPM_GROUP_NETWOl                               QStringLiteral("netWOl")
+#define UPM_GROUP_WAKEUPSOURCE                         QStringLiteral("wakeupSource")
+
+#define UPM_GROUP_KEYVALUE_NOTCONFIG                   QStringLiteral("default")
 
 #define UPM_KEY_EXTEND_BRIGHTNESS_NODE                    QStringLiteral("brightnessNode")
 
@@ -150,10 +170,15 @@ public:
     bool isHygonCpu();
     bool isZhaoxinCpu();
     bool isD3000M();
+    bool isMipsCpu();
     bool brightnessNodeEffective();
     QString getBrightnessNode();
     bool firstRunDonotSuspend();
     bool getExtendConfig(const QString &configKey, QString &config);
+    //获取本机的配置，定制配置覆盖全局配置
+    //参数传配置文件的Group名字
+    QMap<QString, QString> getConfig(const QString &group);
+    QString getScenekeyValue(int policy, QString scene, QString group, QMap<QString, QString> iniMap);
 
 private:
     QString m_hardwareInfo = "";

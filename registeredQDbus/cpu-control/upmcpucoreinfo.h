@@ -27,6 +27,7 @@
 #define CPU_SCALING_AVAILABLE_GOVERNORS    "scaling_available_governors"
 #define CPU_SCALING_MAX_FREQ               "scaling_max_freq"
 #define CPU_SCALING_MIN_FREQ               "scaling_min_freq"
+#define CPU_SCALING_AVAILABLE_FREQ         "scaling_available_frequencies"
 
 #define CPU_SCALING_SETSPEED               "scaling_setspeed"
 
@@ -62,6 +63,8 @@ public:
     void setCoreMinFreq(int cpuFrequency);
     int getDefaultCoreMaxFreq();
     void setDefaultCoreMaxFreq();
+    void setCoreMaxFreqLevel(const QString &level);
+    void setCoreMinFreqPercentage(const QString &percentage);
 
     void setUserSetSpeed(int cpuFrequency);
     QString getCpuCorePolicy();
@@ -76,6 +79,7 @@ private:
     QStringList m_avaiableMode;
     QStringList m_avaiableFreq;
     QStringList m_coreFreqMode = {"performance", "powersave", "powersave"};
+    //QMap<QString, QString> m_cpuPolicyMap;
 signals:
 
 };
