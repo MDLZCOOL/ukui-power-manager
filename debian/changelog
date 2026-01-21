@@ -1,3 +1,17 @@
+ukui-power-manager (4.21.0.0-ok1.0k3.19) v11-2603-preview; urgency=medium
+
+  * BUG:
+    #313535 【整机-联想开天】【N80z pro】【2403】厂商要求不接入电源情况下，平衡模式最大频率为2.3GHz
+    #405055 【需求44872】【电源管理】默认配置情况下，电源计划中使用电池时的模式默认为平衡
+    #480317 【整机导入攻关-长城】【领导反馈待验证】【T350P】【电源】电源为平衡模式及节能模式下，操作出现缓慢或者卡顿
+    #480541 【整机-联想开天】【V11】【X1 carbon】Fn+Q切换电源模式发现CPU频率和CPU SPEC不一致
+    #480571 【整机-联想开天】【V11】【X1 carbon】Fn+Q切换电源模式发现CPU频率和CPU SPEC不一致
+  * 需求: 无
+  * 其他改动说明: 无
+  * 其他改动影响域: 无
+
+ -- 翟康宁 <zhaikangning@kylinos.cn>  Wed, 21 Jan 2026 14:02:42 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k3.18) v11-2603-preview; urgency=medium
 
   * BUG:
