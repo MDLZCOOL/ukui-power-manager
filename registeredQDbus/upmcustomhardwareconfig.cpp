@@ -120,6 +120,14 @@ bool UpmCustomHardwareConfig::isD3000M()
     return false;
 }
 
+bool UpmCustomHardwareConfig::isMipsCpu()
+{
+    if (true == m_cpuType.contains("3A4000", Qt::CaseInsensitive)) {
+        return true;
+    }
+    return false;
+}
+
 bool UpmCustomHardwareConfig::brightnessNodeEffective()
 {
     QVariant value;
@@ -209,7 +217,7 @@ bool UpmCustomHardwareConfig::readConfig(QSettings *settings,
     settings->beginGroup(group);
     value = settings->value(key, UPM_NO_THIS_KEY);
     settings->endGroup();
-
+    qDebug() << "READ" << key << group << value;
     if (UPM_NO_THIS_KEY == value.toString()) {
         return false;
     }
@@ -250,4 +258,127 @@ bool UpmCustomHardwareConfig::readAll(const QString &filePath, QString &content)
     file.close();
 
     return true;
+}
+QMap<QString, QString> UpmCustomHardwareConfig::getConfig(const QString &group)
+{
+    QMap<QString, QString> iniMap;
+    QString m_arch;
+
+    QSettings *settings = new QSettings(UPM_GLOBAL_HARDWARE_CONFIG_FILE, QSettings::IniFormat, this);
+    QSettings *archSettings = new QSettings(UPM_EXTEND_HARDWARE_ARCH_CONFIG_PATH, QSettings::IniFormat, this);
+
+    settings->beginGroup(group);
+    // 获取该section下的所有键
+    QStringList keys = settings->allKeys();
+    // 将所有键值对存入QMap
+    foreach (const QString &key, keys) {
+        iniMap.insert(key, settings->value(key).toString());
+    }
+    settings->endGroup();
+
+    //步骤1、CPU架构配置替换全局配置
+    if (true == UpmCustomHardwareConfig::self()->isHygonCpu()) {
+        m_arch = "Hygon";
+    } else if (true == UpmCustomHardwareConfig::self()->isZhaoxinCpu()) {
+        m_arch = "Zhaoxin";
+    } else if (true == UpmCustomHardwareConfig::self()->isMipsCpu()) {
+        m_arch = "Mips";
+    } else {
+        m_arch = "None";
+    }
+
+    archSettings->beginGroup("Arch");
+    int archEnable = 0;
+    QStringList archKeys = archSettings->childKeys();
+    foreach (const QString &key, archKeys) {
+        if (key == m_arch) {
+            archEnable = archSettings->value(key, 0).toInt();
+            break;
+        }
+    }
+    archSettings->endGroup();
+
+    if (archEnable == 1) {
+        archSettings->beginGroup(m_arch);
+        QStringList subArchKeys = archSettings->childKeys();
+
+        foreach (const QString &key, subArchKeys) {
+            if (iniMap.contains(key)) {
+                qDebug() << "cpu cover key:" << key;
+                iniMap[key] = archSettings->value(key).toString();
+            }
+        }
+        archSettings->endGroup();
+    }
+
+    //步骤2、整机机型配置覆盖全局配置
+    settings->beginGroup(UPM_GROUP_THIS_PRODUCT);
+    QString m_productGroup = settings->value(UPM_KEY_DEVICE_IDENTIFICATION).toString();
+    QString m_extendConfigPath = settings->value(UPM_KEY_EXTEND_CONFIG_PATH).toString();
+    QSettings *m_extendConfig = nullptr;
+    if (false == m_extendConfigPath.isEmpty() &&  false == m_productGroup.isEmpty()) {
+        m_extendConfig = new QSettings(m_extendConfigPath, QSettings::IniFormat, this);
+
+        //如果定制配置存在且可读
+        if (m_extendConfig->status() == QSettings::NoError) {
+            m_extendConfig->beginGroup(m_productGroup);
+            QStringList extendKeys = m_extendConfig->allKeys();
+            foreach (const QString &key, extendKeys) {
+                if (iniMap.contains(key)) {
+                    // 如果全局配置中存在相同的键，则替换值
+                    qDebug() << "cover key:" << key;
+                    iniMap[key] = m_extendConfig->value(key).toString();
+                }
+            }
+            settings->endGroup();
+        }
+    }
+    settings->endGroup();
+
+    return iniMap;
+}
+
+QString UpmCustomHardwareConfig::getScenekeyValue(int policy, QString scene, QString group, QMap<QString, QString> iniMap)
+{
+        //[usbRPM]
+        //defaultPerformanceUsbRPM=on
+        //defaultBalanceUsbRPM=default
+        //defaultPowersaveUsbRPM=auto
+        //配置分三段   default: 场景  Performance：模式  UsbRP：ini 的group名字
+        QString keyGroup = group;
+        // 处理硬件名称：首字母大写，其余保持不变
+
+        // QMap<QString, QString>::iterator it;
+        // for (it = iniMap.begin(); it != iniMap.end(); ++it) {
+        //     qDebug() << it.key() << ":" << it.value();
+        // }
+
+        if (!keyGroup.isEmpty()) {
+                keyGroup[0] = keyGroup[0].toUpper();
+        }
+        qDebug() << "keyGroup:"<< keyGroup;
+
+        QString policyStr;
+        qDebug() << "policy: " << policy;
+        switch(policy) {
+        case 0:
+            policyStr = "Performance";
+            break;
+        case 1:
+            policyStr = "Balance";
+            break;
+        case 2:
+            policyStr = "Powersave";
+            break;
+        }
+
+        // 构建配置键名
+        QString key = QString("%1%2%3").arg(scene).arg(policyStr).arg(keyGroup);
+        // qDebug() << "sceneKey: " << key;
+        // qDebug() << "getScenekeyValue:"<< "key(" << key << "):"<<iniMap.value(key, "default");
+
+        qDebug() << "get key: " << key << " value:" << iniMap.value(key);
+
+        // 从iniMap中获取对应的值，如果键不存在则返回未配置
+        return iniMap.value(key, "default");
 }

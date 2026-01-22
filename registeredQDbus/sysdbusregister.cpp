@@ -18,7 +18,8 @@
 #include "sysdbusregister.h"
 
 #include <QDebug>
-
+#include <QString>
+#include <QStringList>
 
 SysdbusRegister::SysdbusRegister()
 {
@@ -33,9 +34,142 @@ SysdbusRegister::SysdbusRegister()
 
     m_hardwarePowerControl = new HardwarePowerControl(this);
 
+    startMoniTimer = new QTimer(this);
+    startMoniTimer->setInterval(1000*1); //防止硬件初始化未完成就接收信号
+    connect(startMoniTimer, &QTimer::timeout, this, &SysdbusRegister::SignalMonitor);
+    startMoniTimer->start();
+
 }
 
 SysdbusRegister::~SysdbusRegister() {}
+
+void SysdbusRegister::SignalMonitor()
+{
+    startMoniTimer->stop();
+    QDBusConnection connection = QDBusConnection::systemBus();
+    bool connected = connection.connect(
+        "com.kylin.ProcessManagerDaemon",
+        "/com/kylin/ProcessManagerDaemon",
+        "com.kylin.ProcessManagerDaemon",
+        "SceneChanged",
+        this,
+        SLOT(onSceneChanged(QStringList))
+    );
+    if (!connected) {
+        qWarning() << "connnet ProcessManagerDaemon dbus fail";
+    } else {
+        qDebug() << "connnet ProcessManagerDaemon dbus success";
+    }
+}
+
+void SysdbusRegister::onSceneChanged(const QStringList &scenes)
+{
+        qDebug() << "receive SceneChanged single";
+        
+        QString currentScene = "";
+        if (!scenes.isEmpty()) {
+            currentScene = scenes[0];          
+            m_currentScene = currentScene;
+            handleScene(currentScene);
+        }
+}
+
+void SysdbusRegister::handleScene(const QString &scene)
+{
+    qDebug() << "handle scene:" << scene;
+    QString current_scene;
+
+    if (scene == "default") {
+        qInfo() << "change to default scene";
+        current_scene = m_Scene[DEFAULT];
+    }
+    else if (scene == "idle") {
+        qInfo() << "change to idle scene";
+        current_scene = m_Scene[IDLE];
+    }
+    else if (scene.contains("idle")  && scene.contains("no_remote_session")) {
+        qInfo() << "change to no_remote_session scene";
+        current_scene = m_Scene[NO_REMOTE_SESSION];
+    }
+    else if (scene.contains("idle")  && scene.contains("idle_low_Load")) {
+        qInfo() << "change to idle_low_Load scene";
+        current_scene = m_Scene[IDLE_LOW_LOAD];
+    }
+    else if (scene.contains("idle")  && scene.contains("idle_low_power")) {
+        qInfo() << "change to idle_low_power scene";
+        current_scene = m_Scene[IDLE_LOW_POWER];
+    }
+    else if (scene == "log_idle") {
+        qInfo() << "change to log_idle scene";
+        current_scene = m_Scene[LONGIDLE];
+    }
+    else if (scene == "meeting") {
+        qInfo() << "change to meeting scene";
+        current_scene = m_Scene[MEETING];
+    }
+    else if (scene == "office_ppt") {
+        qInfo() << "change to office_ppt scene";
+        current_scene = m_Scene[OFFICEPPT];
+    }
+    else if (scene.contains("office_ppt")  && scene.contains("ppt_busy")) {
+        qInfo() << "change to ppt_busy scene";
+        current_scene = m_Scene[PPT_BUSY];
+    }
+    else if (scene.contains("office_ppt")  && scene.contains("ppt_idle")) {
+        qInfo() << "change to ppt_idle scene";
+        current_scene = m_Scene[PPT_IDLE];
+    }
+    else if (scene == "office_word") {
+        qInfo() << "change to office_word scene";
+        current_scene = m_Scene[OFFICEWORD];
+    }
+    else if (scene.contains("office_word")  && scene.contains("word_busy")) {
+        qInfo() << "change to word_busy scene";
+        current_scene = m_Scene[WORD_BUSY];
+    }
+    else if (scene.contains("office_word")  && scene.contains("word_idle")) {
+        qInfo() << "change to word_idle scene";
+        current_scene = m_Scene[WORD_IDLE];
+    }
+    else if (scene == "office_excel") {
+        qInfo() << "change to office_excel scene";
+        current_scene = m_Scene[OFFICEEXCEL];
+    }
+    else if (scene.contains("office_excel")  && scene.contains("excel_busy")) {
+        qInfo() << "change to excel_busy scene";
+        current_scene = m_Scene[EXCEL_BUSY];
+    }
+    else if (scene.contains("office_excel")  && scene.contains("excel_idle")) {
+        qInfo() << "change to excel_idle scene";
+        current_scene = m_Scene[EXCEL_IDLE];
+    }
+    else if (scene == "video") {
+        qInfo() << "change to video scene";
+        current_scene = m_Scene[VIDEO];
+    }
+    else if (scene.contains("video")  && scene.contains("video_busy")) {
+        qInfo() << "change to video_busy scene";
+        current_scene = m_Scene[VIDEO_BUSY];
+    }
+    else if (scene.contains("video")  && scene.contains("video_idle")) {
+        qInfo() << "change to video_idle scene";
+        current_scene = m_Scene[VIDEO_IDLE];
+    }
+    else {
+        qWarning() << "unkown scene:" << scene;
+    }
+    //设置硬件
+    //m_devPowerControl->SetDevicePowerCtl(m_cpuPolicy, current_scene);
+    m_upmCpuControl->setAllCorePolicyCtl(m_cpuPolicy, current_scene);
+    m_upmCpuControl->setAllCoreMaxFreqLevelCtl(m_cpuPolicy, current_scene);
+    m_upmCpuControl->setAllCoreMinFreqPercentageCtl(m_cpuPolicy, current_scene);
+}
+
+// 获取当前场景（供其他函数使用）
+QString SysdbusRegister::getCurrentScene()
+{
+    return m_currentScene;
+}
 
 bool SysdbusRegister::CanSetBrightness()
 {
@@ -136,12 +270,12 @@ void SysdbusRegister::CpuFrequencyModulation(int strategy)
     // 2. 如果是M900但也是PWC30设备(true == isPgwDevice()) -> 应用CPU控制
     // 3. 只有在是M900且不是PWC30时 -> 跳过CPU控制
     // 使用HardwareReader
-    HardwareReader *reader = HardwareReader::instance();
-    if (false == reader->isPanguM900() || true == reader->isPgwDevice()) {
-        m_upmCpuControl->setAllCorePolicy(strategy);
-    } else {
-        qInfo() << "Skipping CPU control: device is M900 but not PWC30";
-    }
+    // HardwareReader *reader = HardwareReader::instance();
+    // if (false == reader->isPanguM900() || true == reader->isPgwDevice()) {
+    //     m_upmCpuControl->setAllCorePolicy(strategy);
+    // } else {
+    //     qInfo() << "Skipping CPU control: device is M900 but not PWC30";
+    // }
     // 设备电源管理对所有设备类型都应用（保持不变）
     if (Performance == strategy) {
         m_devPowerControl->setAllDevicePerformance();
@@ -150,6 +284,10 @@ void SysdbusRegister::CpuFrequencyModulation(int strategy)
     } else {
         m_devPowerControl->setAllDeviceBalance();
     }
+
+    m_upmCpuControl->setAllCorePolicyCtl(strategy, "default");
+    m_upmCpuControl->setAllCoreMaxFreqLevelCtl(strategy, "default");
+    m_upmCpuControl->setAllCoreMinFreqPercentageCtl(strategy, "default");
 }
 
 bool SysdbusRegister::FirstRunDonotSuspend()

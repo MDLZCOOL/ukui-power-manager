@@ -124,6 +124,7 @@ void UpmCustomDefaultGsettings::setCustomDefaultCpuPolicyBattery()
         m_upmGsettings->set(POWER_POLICY_BATTERY, Balance);
         return ;
     }
+
     if (true == getGlobalCpuDefaultPolicy(UPM_GROUP_DEFAULT_POLICY_BATTERY,
                                           UPM_KEY_POWERSAVE_MODE_BOARD_NAME)) {
         m_upmGsettings->set(POWER_POLICY_BATTERY, EnergySaving);

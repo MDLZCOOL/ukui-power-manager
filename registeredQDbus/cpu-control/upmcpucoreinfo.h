@@ -18,6 +18,7 @@
 #define UPMCPUCOREINFO_H
 
 #include <QObject>
+#include <QDebug>
 
 #define CPU_DEVICES_PATH                   "/sys/devices/system/cpu/cpu%1/"
 #define CPU_CORE_ONLINE                    "online"
@@ -26,7 +27,12 @@
 #define CPU_SCALING_AVAILABLE_GOVERNORS    "scaling_available_governors"
 #define CPU_SCALING_MAX_FREQ               "scaling_max_freq"
 #define CPU_SCALING_MIN_FREQ               "scaling_min_freq"
+#define CPU_SCALING_AVAILABLE_FREQ         "scaling_available_frequencies"
 
+#define CPU_SCALING_SETSPEED               "scaling_setspeed"
+
+#define CPU_AVAILABLE_FREQ                  "scaling_available_frequencies"
+#define CPU_AVAILABLE_GOVERNORS             "scaling_available_governors"
 enum cpu_core_online_state
 {
     cpu_core_offline = 0,
@@ -52,17 +58,28 @@ public:
     void setCpuCoreOnlineState(int online);
 
     void setCorePolicy(int cpuPolicy);
+    void setCorePolicy(QString cpuPolicy);
     void setCoreMaxFreq(int cpuFrequency);
+    void setCoreMinFreq(int cpuFrequency);
     int getDefaultCoreMaxFreq();
     void setDefaultCoreMaxFreq();
+    void setCoreMaxFreqLevel(const QString &level);
+    void setCoreMinFreqPercentage(const QString &percentage);
 
+    void setUserSetSpeed(int cpuFrequency);
     QString getCpuCorePolicy();
+
+    QStringList getAllAvailableFreq();
+    QStringList getAllAvailableGovernors();
 
 private:
     int m_cpuCoreId = -1;
     int m_defaultMaxFreq = 0;
     int m_defaultMinFreq = 0;
+    QStringList m_avaiableMode;
+    QStringList m_avaiableFreq;
     QStringList m_coreFreqMode = {"performance", "powersave", "powersave"};
+    //QMap<QString, QString> m_cpuPolicyMap;
 signals:
 
 };
