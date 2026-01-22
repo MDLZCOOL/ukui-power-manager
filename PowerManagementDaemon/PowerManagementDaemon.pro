@@ -120,6 +120,14 @@ desktop.path = /etc/xdg/autostart/
 upmGsettingsGlobalConf.files += resources/upm-gsettings-global.conf
 upmGsettingsGlobalConf.path = /usr/share/ukui/ukui-power-manager/
 
-INSTALLS += desktop upmGsettingsGlobalConf 
+upmGsettingsExtendConf.files += resources/extend-config/Inspur.config
+upmGsettingsExtendConf.files += resources/extend-config/GreatWall.config
+upmGsettingsExtendConf.files += resources/extend-config/suma.config
+upmGsettingsExtendConf.files += resources/extend-config/Haier.config
+upmGsettingsExtendConf.files += resources/extend-config/Lenovo.config
+upmGsettingsExtendConf.files += resources/extend-config/KaiTian.config
+upmGsettingsExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-gsettings-extend.d/
+
+INSTALLS += desktop upmGsettingsGlobalConf upmGsettingsExtendConf
 
 
