@@ -19,10 +19,25 @@
 
 #include <QObject>
 #include <QVector>
+#include <QMap>
+#include <QSettings>
+#include <QString>
+#include <QDebug>
+#include <QFile>
+#include <QFileInfo>
 
+#include <QDBusConnection>
+#include <QDBusReply>
+#include <QDBusInterface>
 #include "upmcpucoreinfo.h"
 #include "upmcpuoccupy.h"
 #include "../upmcustomhardwareconfig.h"
+
+
+#define UPOWER_PATH                         "/org/freedesktop/UPower"
+#define UPOWER_SERVICE                      "org.freedesktop.UPower"
+#define UPOWER_DISPLAY_PATH                 "/org/freedesktop/UPower/devices/DisplayDevice"
+#define FREEDESKTOP_UPOWER                  "org.freedesktop.DBus.Properties"
 
 enum em_auto_switch_cpu_core_config
 {
@@ -52,12 +67,18 @@ public:
     void setCorePolicy(int cpuCoreId, int cpuPolicy);
     QString getCpuCorePolicy(int cpuCoreId);
     void setCoreMaxFreq(int cpuCoreId, int cpuFrequency);
+    void setCoreMinFreq(int cpuCoreId, int cpuFrequency);
+    void setUserSetSpeed(int cpuCoreId, int cpuFrequency);
+
     int getDefaultCoreMaxFreq(int cpuCoreId);
     void setCoreDefaultMaxFreq(int cpuCoreId);
 
     void setAllCorePolicy(int cpuPolicy);
     void setAllCoreMaxFreq(int cpuFrequency);
     void setAllCoreDefaultMaxFreq();
+    bool setAllCoreMaxFreqLevel(const QString &level); //3个档： max medium min
+    bool setAllCoreMinFreqPercentage(const QString &percentage);
+    bool setCoreMaxFreqLevel(int cpuCoreId, const QString &level);
 
     int getCpuCoreOnlineState(int cpuCoreId);
     void setCpuCoreOnlineState(int cpuCoreId, int online);
@@ -67,9 +88,20 @@ public:
     void enableSystemIdleReserveCpu0(bool enable, int cpuPolicy);
     void enableAutoSwitchCpuCore(bool enable, int cpuPolicy);
 
+     //设置场景下的值
+    void setAllCorePolicyCtl(int mode, QString scene);
+    void setAllCoreMaxFreqLevelCtl(int mode, QString scene);
+    void setAllCoreMinFreqPercentageCtl(int mode, QString scene);
+    void printConfigMap();
+    QMap<QString, QString> getCpuPolicyConfigMap();
+    QMap<QString, QString> getCpuMaxFreqConfigMap();
+    QMap<QString, QString> getCpuMinFreqConfigMap();
+
 private:
     int m_cpuCoreNum;
-    int m_cpuPolicy;
+    QString m_cpuMaxFreqLevel;
+    QString m_cpuMinFreqPercentage;
+    int m_cpuPolicy = -1;
     QVector<UpmCpuCoreInfo *> m_allCpuCoreInfo;
     int m_balanceMaxCpuFrequency = 0;
     bool m_balanceModeSetMaxFreq = false;
@@ -80,14 +112,74 @@ private:
     AutoSwitchCpuCoreConfig m_configs[max_policy];
     int m_maxCpuOnlineCore;
     int m_cpuOnlineCore;
+    QMap<QString, QString> m_cpuPolicyConfigMap;
+    QMap<QString, QString> m_cpuMaxFreqConfigMap;
+    QMap<QString, QString> m_cpuMinFreqConfigMap;
+
+    int m_onBattery;//0 AC,1 DC
+    int m_customedFreqMode = 0; //1 写入 max min节点，2写入 setspeed节点
+    QList<QStringList> m_customedConfigList;
+    const QList<QList<QStringList>> m_customedCpuFreqList ={{//AC max.min.mode位置不能变
+                                                       {UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_MAX_FREQ_AC,
+                                                        UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_MIN_FREQUENCY_AC,
+                                                        UPM_KEY_EXTEND_PERFORMANCE_MODE_AC},
+                                                       {UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_MAX_FREQ_AC,
+                                                        UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_MIN_FREQUENCY_AC,
+                                                        UPM_KEY_EXTEND_BALANCE_MODE_AC},
+                                                       {UPM_KEY_EXTEND_CUSTOMED_SAVE_MODE_MAX_FREQ_AC,
+                                                        UPM_KEY_EXTEND_CUSTOMED_SAVE_MODE_MIN_FREQUENCY_AC,
+                                                        UPM_KEY_EXTEND_SAVE_MODE_AC}
+                                                      },
+                                                      {//DC
+                                                       {UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_MAX_FREQ_DC,
+                                                        UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_MIN_FREQUENCY_DC,
+                                                        UPM_KEY_EXTEND_PERFORMANCE_MODE_DC},
+                                                       {UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_MAX_FREQ_DC,
+                                                        UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_MIN_FREQUENCY_DC,
+                                                        UPM_KEY_EXTEND_BALANCE_MODE_DC},
+                                                       {UPM_KEY_EXTEND_CUSTOMED_SAVE_MODE_MAX_FREQ_DC,
+                                                        UPM_KEY_EXTEND_CUSTOMED_SAVE_MODE_MIN_FREQUENCY_DC,
+                                                        UPM_KEY_EXTEND_SAVE_MODE_DC}
+                                                      }};
+
+
+    const QList<QList<QStringList>> m_customedSetSpeedCpuFreqList ={{//AC max.min.mode位置不能变
+                                                       {UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_FREQ_AC,
+                                                        UPM_KEY_EXTEND_PERFORMANCE_MODE_AC},
+                                                       {UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_FREQ_AC,
+                                                        UPM_KEY_EXTEND_BALANCE_MODE_AC},
+                                                       {UPM_KEY_EXTEND_CUSTOMED_SAVE_MODE_FREQ_AC,
+                                                        UPM_KEY_EXTEND_SAVE_MODE_AC}
+                                                      },
+                                                      {//DC
+                                                       {UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_FREQ_DC,
+                                                        UPM_KEY_EXTEND_PERFORMANCE_MODE_DC},
+                                                       {UPM_KEY_EXTEND_CUSTOMED_BALANCE_MODE_FREQ_DC,
+                                                        UPM_KEY_EXTEND_BALANCE_MODE_DC},
+                                                       {UPM_KEY_EXTEND_CUSTOMED_SAVE_MODE_FREQ_DC,
+                                                        UPM_KEY_EXTEND_SAVE_MODE_DC}
+                                                      }};
 
     void initSystemIdleReserveCpu0();
+
+private:
     void initBalanceModeLimitCpuFreq();
+    /** 初始化定制cpu管控的功能。
+     * @brief initCustomedModeLimitCpuFreq
+     */
+    void initCustomedModeCpuFreq();
+    bool initCustomedMaxMinModeCpuFreq();
+    bool initCustomedSetSpeedModeCpuFreq();
+
     void initAutoSwitchCpuCore();
     void initAutoSwitchCpuCoreConfig(int cpuPolicy);
-
+    void initAcWatcher();
+    void setCustomedMode(int cpuPolicy);
+    void setCustomedModeMaxMin(int cpuPolicy);
+    void setCustomedModeSetSpeed(int cpuPolicy);
 private slots:
     void dealCpuSwitchSignal(bool);
+    void dealAcWatcherMssage();
 
 signals:
 

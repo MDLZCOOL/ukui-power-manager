@@ -19,6 +19,12 @@
 
 #include <QObject>
 #include <QtDBus/QtDBus>
+#include <QDBusInterface>
+#include <QDBusConnection>
+#include <QCoreApplication>
+#include <QDBusReply>
+#include <QDBusMessage>
+#include <QTimer>
 
 
 #define TLP_ORIGIN_CONF             "/usr/share/ukui-power-manager/tlp/origin.conf"
@@ -74,6 +80,9 @@ private:
 
     QString canControl(const QString );
 
+    QTimer *startMoniTimer;
+    void SignalMonitor();
+
     PowerConfig *m_powerConfig;
 
     BrightnessNode *m_brightnessNode;
@@ -107,8 +116,41 @@ private:
      */
     bool readAllNodeToMap();
 
+     QString m_currentScene;
+
+    void handleScene(const QString &scene);
+
+    QString getCurrentScene();
+
+    enum Scene
+    {
+        DEFAULT = 0,
+        IDLE,
+        LONGIDLE,
+        MEETING,
+        OFFICEPPT,
+        OFFICEWORD,
+        OFFICEEXCEL,
+        VIDEO,
+        NO_REMOTE_SESSION,
+        IDLE_LOW_LOAD,
+        PPT_BUSY,
+        PPT_IDLE,
+        WORD_BUSY,
+        WORD_IDLE,
+        EXCEL_BUSY,
+        EXCEL_IDLE,
+        VIDEO_BUSY,
+        VIDEO_IDLE,
+        IDLE_LOW_POWER,
+    };
+    QStringList m_Scene = {"default", "idle", "longidle", "meeting", "officePpt", "officeWord", "officeExcel", "video","noremotesession","idlelowload","pptBusy","pptIdle","wordBusy","wordIdle","excelBusy","excelIdle","videoBusy","videoIdle","idlelowpower"};
+
 signals:
     void cpuPolicyChanged(int);
+
+private slots:
+    void onSceneChanged(const QStringList &scenes);
 
 public slots:
     Q_SCRIPTABLE bool CanSetBrightness();

@@ -13,7 +13,7 @@ LIBS += -lukui-log4qt -lpci
 DESTDIR = .
 INCLUDEPATH += .
 INCLUDEPATH += $$PWD/../shared/include
-DEFINES += QT_NO_DEBUG_OUTPUT
+#DEFINES += QT_NO_DEBUG_OUTPUT
 DEFINES += MODULE_NAME=\\\"pm\\\"
 
 upmDbusAuthorityControlEtc.files += conf/org.ukui.powermanagement.yaml
@@ -33,7 +33,15 @@ INSTALLS += target inst1 inst2
 upmHardwareGlobalConf.files += conf/upm-hardware-global.conf
 upmHardwareGlobalConf.path = /usr/share/ukui/ukui-power-manager/
 
-INSTALLS += upmHardwareGlobalConf
+upmHardwareExtendConf.files += conf/extend-config/Lenovo.config
+upmHardwareExtendConf.files += conf/extend-config/KaiTian.config
+upmHardwareExtendConf.files += conf/extend-config/bxc.config
+upmHardwareExtendConf.files += conf/extend-config/hp.config
+upmHardwareExtendConf.files += conf/extend-config/GreatWall.config
+
+upmHardwareExtendConf.path = /usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/
+
+INSTALLS += upmHardwareGlobalConf upmHardwareExtendConf
 
 HEADERS += \
     brightness-control/brightnessnode.h \
