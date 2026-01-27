@@ -25,7 +25,7 @@ INSTALLS += upmDbusAuthorityControlEtc
 inst1.files += conf/org.ukui.powermanagement.service
 inst1.path = /usr/share/dbus-1/system-services/
 inst2.files += conf/org.ukui.powermanagement.conf
-inst2.path = /etc/dbus-1/system.d/
+inst2.path = /usr/share/dbus-1/system.d/
 
 target.source += $$TARGET
 target.path = /usr/bin
