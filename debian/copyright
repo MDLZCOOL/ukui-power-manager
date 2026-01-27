@@ -6,8 +6,8 @@ Files: *
 Copyright: 2021, KylinSoft Co., Ltd.
 License: GPL-3+
 
-Files: ukui-upower/server/dbus-ukuipower.cpp
-       ukui-upower/server/dbus-ukuipower.h
+Files: ukui-upower/dbus-ukuipower.cpp
+       ukui-upower/dbus-ukuipower.h
 Copyright: 2021, KylinSoft Co., Ltd.
            2020, The Qt Company Ltd.
 License: GPL-3+
