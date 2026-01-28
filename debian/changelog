@@ -1,3 +1,12 @@
+ukui-power-manager (4.20.0.0-ok0.30) nile; urgency=medium
+
+  * BUG号： 无
+  * 需求号：无
+  * 其他改动说明：适配KF6&QT6列表及需修复的lintian告警
+  * 其他改动影响域：无
+
+ -- dongyu <dongyu@kylinos.cn>  Wed, 28 Jan 2026 14:25:07 +0800
+
 ukui-power-manager (4.20.0.0-ok0.29) nile; urgency=medium
 
   * BUG号： 无
