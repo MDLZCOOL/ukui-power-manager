@@ -21,7 +21,7 @@ Build-Depends:
  libxext-dev,
  libxml-parser-perl,
  libxrandr-dev,
- pkg-config,
+ pkgconf,
  qt6-base-dev,
  qt6-base-dev-tools,
  qt6-l10n-tools,
