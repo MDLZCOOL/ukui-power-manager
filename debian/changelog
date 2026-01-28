@@ -1,3 +1,12 @@
+ukui-power-manager (4.21.0.0-ok1.0k3.20) v11-2603-preview; urgency=medium
+
+  * BUG: #484231 长城反馈， devfreq 模式，性能为performance 平衡为simple_ondemand 节能为simple_ondemand
+  * 需求: 无
+  * 其他改动说明: V11电池节能计划，默认电量低于2%时执行休眠任务。
+  * 其他改动影响域: V11电池节能计划，默认电量低于2%时执行休眠任务。
+
+ -- 翟康宁 <zhaikangning@kylinos.cn>  Wed, 28 Jan 2026 16:57:48 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k3.19) v11-2603-preview; urgency=medium
 
   * BUG:
