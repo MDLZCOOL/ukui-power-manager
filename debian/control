@@ -2,9 +2,9 @@ Source: ukui-power-manager
 Section: x11
 Priority: optional
 Maintainer: kylin Team <team+kylin@tracker.debian.org>
-Uploaders:
- hepuyao <hepuyao@kylinos.cn>,
- lizhuoan <lizhuoan@kylinos.cn>,
+Uploaders: handsome_feng <jianfengli@ubuntukylin.com>,
+           xibowen <xibowen@kylinos.cn>,
+           zhangpan <zhangpan@kylinos.cn>
 Build-Depends:
  debhelper-compat (= 12),
  libglib2.0-dev,
@@ -28,9 +28,9 @@ Build-Depends:
  qmake6
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
-Homepage: http://www.ukui.org/
-Vcs-Git: https://github.com/ukui/ukui-power-manager.git
-Vcs-Browser: https://github.com/ukui/ukui-power-manager
+Homepage: https://gitee.com/openkylin/ukui-power-manager
+Vcs-Git: https://gitee.com/openkylin/ukui-power-manager.git
+Vcs-Browser: https://gitee.com/openkylin/ukui-power-manager
 
 Package: ukui-power-manager
 Architecture: any
