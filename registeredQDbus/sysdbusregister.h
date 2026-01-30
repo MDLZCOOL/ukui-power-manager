@@ -27,23 +27,6 @@
 #include <QTimer>
 
 
-#define TLP_ORIGIN_CONF             "/usr/share/ukui-power-manager/tlp/origin.conf"
-#define TLP_ORIGIN_DEFAULT_CONFIG   "/usr/share/ukui-power-manager/tlp/upm_origin.conf"
-#define TLP_ORIGIN_GET_PATH_SH      "/usr/share/ukui-power-manager/tlp/get_tlp_bat_paths.sh"
-
-#define TLP_SET_WHITE_LIST            "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/tlp"
-#define TLP_SET_WHITE_LIST1           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/05-tlp-func-pm"
-#define TLP_SET_WHITE_LIST2           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/10-tlp-func-cpu"
-#define TLP_SET_WHITE_LIST3           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/15-tlp-func-disk"
-#define TLP_SET_WHITE_LIST4           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/20-tlp-func-usb"
-#define TLP_SET_WHITE_LIST5           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/25-tlp-func-rf"
-#define TLP_SET_WHITE_LIST6           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/30-tlp-func-rf-sw"
-#define TLP_SET_WHITE_LIST7           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/35-tlp-func-batt"
-#define TLP_SET_WHITE_LIST8           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/40-tlp-func-bay"
-#define TLP_SET_WHITE_LIST9           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/45-tlp-func-gpu"
-#define TLP_SET_WHITE_LIST10          "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/tlp-func-stat"
-
-
 #include "dev-power-control/devpowercontrol.h"
 #include "brightness-control/brightnessnode.h"
 #include "cpu-control/upmcpucontrol.h"
@@ -52,14 +35,12 @@
 #include "hardware-reader/hardwarereader.h"
 
 
-#define TLP_BAT_CMD                  "/usr/share/ukui-power-manager/tlp/tlp bat"
 #include "powerconfig.h"
 #include "upmcustomhardwareconfig.h"
 
 #include <stdio.h>
 
-class SysdbusRegister : public QObject
-
+class SysdbusRegister : public QObject, protected QDBusContext
 {
     Q_OBJECT
 
@@ -96,25 +77,6 @@ private:
 
     HardwarePowerControl *m_hardwarePowerControl;
 
-    QProcess *m_progress;
-    QMap<QString, QString> m_tlpMap;
-
-    bool checkEnviron(int pid);
-
-    /** 检查tlp默认配置是否存在
-     * @brief checkTlpOrigin
-     */
-    void checkTlpOrigin();
-
-    /** 读取所有的默认节点写入到配置文件内。
-     * @brief genDefaultConfig
-     */
-    bool genDefaultConfig();
-
-    /** 读取缺省值到map内。
-     * @brief readAllNodeToMap
-     */
-    bool readAllNodeToMap();
 
      QString m_currentScene;
 
@@ -152,6 +114,8 @@ signals:
 private slots:
     void onSceneChanged(const QStringList &scenes);
 
+    bool checkEnviron(int pid);
+
 public slots:
     Q_SCRIPTABLE bool CanSetBrightness();
 
@@ -188,12 +152,6 @@ public slots:
     Q_SCRIPTABLE void EnableSystemIdleReserveCpu0(bool, int);
 
     Q_SCRIPTABLE void EnableAutoSwitchCpuCore(bool, int);
-
-    Q_SCRIPTABLE void enterTlp();
-
-    Q_SCRIPTABLE void exitTlp();
-
-    Q_SCRIPTABLE QString printfTlpNodeValue();
 
     Q_SCRIPTABLE int GetCpuCoreNum();
 

@@ -102,9 +102,6 @@ const double BRIGHTNESS_ENHANCEMENT_MAX_PERCENT_150 = 150.0;
 
 #define SYSTEM_IDLE_RESERVE_CPU0    "SystemIdleReserveCpu0"
 
-#define ENTER_TLP                   "enterTlp"
-#define EXIT_TLP                    "exitTlp"
-#define TLP_TIMER 3500
 
 #define SUSPEND                     "Suspend"
 #define TURN_OFF_DISPLAY            "TurnOffDisplay"

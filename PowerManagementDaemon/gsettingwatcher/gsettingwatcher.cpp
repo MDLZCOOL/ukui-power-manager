@@ -17,21 +17,7 @@
 
 #include "gsettingwatcher.h"
 
-GsettingWatcher::GsettingWatcher() {
-
-    QString cpuType = getCpuInfo();
-    m_isIntel = cpuType.contains("intel",Qt::CaseInsensitive);
-    if (m_isIntel) {
-        qDebug() << "use tlp:" << cpuType;
-    } else {
-        qDebug() << "don;t use tlp:" << cpuType;
-    }
-
-    m_ptlpTimer = new QTimer(this);
-    m_ptlpTimer->setSingleShot(true);
-
-    connect(m_ptlpTimer, &QTimer::timeout, this, &GsettingWatcher::setTlp);
-}
+GsettingWatcher::GsettingWatcher() {}
 
 GsettingWatcher::~GsettingWatcher() {}
 
@@ -213,55 +199,8 @@ void GsettingWatcher::dealBatteryPropertiesMessage(QDBusMessage msg)
     }
 }
 
-void GsettingWatcher::setTlp()
-{
-    if (!m_isIntel) {
-        return;
-    }
-
-    if (m_isTlp) {
-        controlPowerManagement(ENTER_TLP);
-    } else {
-        controlPowerManagement(EXIT_TLP);
-    }
-}
-
-QString GsettingWatcher::getCpuInfo()
-{
-    QFile file("/proc/cpuinfo");
-
-    if (file.open(QIODevice::ReadOnly)) {
-        QString buffer = file.readAll();
-        QStringList modelLine = buffer.split('\n').filter(QRegularExpression("^model name"));
-        QStringList modelLineWayland = buffer.split('\n').filter(QRegularExpression("^Hardware"));
-        if (modelLine.isEmpty()) {
-            if (modelLineWayland.isEmpty()) {
-                return "Unknown";
-            }
-            modelLine = modelLineWayland;
-        }
-
-        QString result;
-        result.append(modelLine.first().split(':').at(1));
-        result = result.trimmed();
-        return result;
-    }
-
-    return QString();
-}
-
-void GsettingWatcher::delayStartTlp(bool state)
-{
-    if (m_isTlp != state) {
-        m_isTlp = state;
-        m_ptlpTimer->start(TLP_TIMER);
-    }
-}
-
 void GsettingWatcher::policyAC()
 {
-    delayStartTlp(false);
-
     controlPowerManagement(CPU_FREQUENCY_MODULATION, mPowerPolicyAc);
     controlPowerManagement(GPU_FREQUENCY_MODULATION, mPowerPolicyAc);
     controlPowerManagement(SET_AUDIO_MODE, mPowerPolicyAc);
@@ -276,10 +215,4 @@ void GsettingWatcher::policyBattery()
     controlPowerManagement(SET_AUDIO_MODE, mPowerPolicyBattery);
     controlPowerManagement(SET_PCIE_ASPM_MODE, mPowerPolicyBattery);
     m_powerManagerGsettings->set(POWER_POLICY_CURRENT, mPowerPolicyBattery);
-
-    if (mPowerPolicyBattery == EnergySaving) {
-        delayStartTlp(true);
-    } else {
-        delayStartTlp(false);
-    }
 }
