@@ -19,6 +19,7 @@
 
 #include "../upmcommonfile.h"
 #include "../upmcustomhardwareconfig.h"
+#include <QDebug>
 
 enum system_policy
 {
@@ -87,11 +88,16 @@ void HardwarePowerControl::setGpuFrequencyMode(const int policy)
         return ;
     }
 
-    if (true == UpmCommonFile::exists(GPU_DEVICE0_PATH, GPU_POWER_GOVERNOR)) {
-        UpmCommonFile::write(GPU_DEVICE0_PATH, GPU_POWER_GOVERNOR, m_gpuPowerGovernor[policy]);
-    }
-    if (true == UpmCommonFile::exists(GPU_DEVICE1_PATH, GPU_POWER_GOVERNOR)) {
-        UpmCommonFile::write(GPU_DEVICE1_PATH, GPU_POWER_GOVERNOR, m_gpuPowerGovernor[policy]);
+    QDir devfreqDir(GPU_DEVICE_BASE_PATH);
+    if (devfreqDir.exists()) {
+        QStringList subDirs = devfreqDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+
+        foreach (const QString &subDirName, subDirs) {
+            QString subDirPath = devfreqDir.filePath(subDirName) + "/";
+            if (UpmCommonFile::exists(subDirPath, GPU_POWER_GOVERNOR)) {
+                UpmCommonFile::write(subDirPath, GPU_POWER_GOVERNOR, m_gpuPowerGovernor[policy]);
+            }
+        }
     }
 
     if (true == UpmCommonFile::exists(GPU_DEVICES_PATH, GPU_POWER_DPM_STATE)) {
