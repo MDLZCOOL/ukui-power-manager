@@ -122,7 +122,7 @@ void HardwareReader::getCpuType()
     }
 }
 
-bool HardwareReader::readFile(const QString &filePath, QString &content)
+bool HardwareReader::readFile(const QString &filePath, QString &content) const
 {
     QFile file(filePath);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
@@ -156,4 +156,23 @@ QString HardwareReader::getDMIInfo(const QString field) const
 
     qInfo() << "get DMIInfo " << field << " is " << value;
     return value;
+}
+bool HardwareReader::isGreatWallN80F3OrN90F3() const
+{
+    QString modalias;
+    if (!readFile("/sys/class/dmi/id/modalias", modalias)) {
+        qInfo() << "Failed to read /sys/class/dmi/id/modalias";
+        return false;
+    }
+    
+    QString trimmedModalias = modalias.trimmed();
+    // DMI modalias 格式：dmi:svnGreatWall:pnN80F3:...
+    // 检查产品名称字段 pnN80F3 或 pnN90F3
+    bool result = (trimmedModalias.contains("pnN80F3", Qt::CaseInsensitive) ||
+                   trimmedModalias.contains("pnN90F3", Qt::CaseInsensitive));
+    
+    qDebug() << "Hardware detection - Modalias:" << trimmedModalias
+             << "Is GreatWall N80F3 or N90F3:" << result;
+    
+    return result;
 }
