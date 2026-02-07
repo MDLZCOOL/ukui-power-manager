@@ -19,10 +19,10 @@
 #define HARDWAREPOWERCONTROL_H
 
 #include <QObject>
+#include <QDir>
 
 #define GPU_DEVICES_PATH        "/sys/class/drm/card0/device/"
-#define GPU_DEVICE0_PATH        "/sys/class/devfreq/devfreq0/"
-#define GPU_DEVICE1_PATH        "/sys/class/devfreq/devfreq1/"
+#define GPU_DEVICE_BASE_PATH    "/sys/class/devfreq/"
 #define GPU_POWER_DPM_STATE     "power_dpm_state"
 #define GPU_POWER_GOVERNOR      "governor"
 #define GPU_POWER_DPM_LEVEL     "power_dpm_force_performance_level"
@@ -48,7 +48,7 @@ private:
     QStringList m_gpuPowerDpmState = {"performance", "balanced", "battery"};
     QStringList m_gpuPowerDpmLevel = {"high", "auto", "low"};
     QStringList m_intelAudioMode = {"0", "1", "1"};
-    QStringList m_gpuPowerGovernor = {"performance", "simple_ondemand", "powersave"};
+    QStringList m_gpuPowerGovernor = {"performance", "simple_ondemand", "simple_ondemand"};
 
     void initGpuFrequencyState();
     void initGpuFrequencyLevel();

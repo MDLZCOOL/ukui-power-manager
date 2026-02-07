@@ -105,6 +105,7 @@ void powerwindow::setWindowProperty()
     setProperty("useSystemStyleBlur", true);    //设置毛玻璃效果
     setProperty("useStyleWindowManager", false);
     m_windowHelper = new UkuiWindowHelper(this);
+    m_windowHelper->setWindowRole(UkuiWindowHelper::WindowRole::SystemWindow);
 
     if(false == m_isWayland) {
         KWindowEffects::enableBlurBehind(this->winId(), true);
