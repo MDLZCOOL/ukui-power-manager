@@ -1,3 +1,12 @@
+ukui-power-manager (4.21.0.0-ok1.0k3.21) v11-2603-preview; urgency=medium
+
+  * BUG: #488299 [T350P][TR4A~TR5&6][VB样机] [OS:Kylin-V11-2603-Release-20261230+0128 kpb补丁]点击任务栏电池图标，电池弹窗从任务栏前侧弹出。（FR：2台/2台，6/6次））
+  * 需求: 无
+  * 其他改动说明: 无
+  * 其他改动影响域: 无
+
+ -- 翟康宁 <zhaikangning@kylinos.cn>  Sat, 07 Feb 2026 11:14:59 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k3.20) v11-2603-preview; urgency=medium
 
   * BUG: #484231 长城反馈， devfreq 模式，性能为performance 平衡为simple_ondemand 节能为simple_ondemand
