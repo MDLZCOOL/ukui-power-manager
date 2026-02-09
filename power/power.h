@@ -258,6 +258,7 @@ private:
     void updateWidgetEnabledByKey(const QString &schema, const QString &key);
     QWidget* findWidgetByKey(const QString &schema, const QString &key);
     void initKeyWidgetMapping();
+    static QString unqtify_name(const QString &name);
     
     // 统一的键-控件映射表结构
     struct KeyWidgetMapping {

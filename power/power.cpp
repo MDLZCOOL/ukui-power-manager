@@ -1671,10 +1671,29 @@ bool Power::isDesktop()
     return false; // 非台式机
 }
 
+QString Power::unqtify_name(const QString &name)
+{
+    QString result;
+    result.reserve(name.length() + name.length() / 2); // 预分配空间，考虑可能添加的连字符
+
+    for (int i = 0; i < name.length(); ++i) {
+        QChar c = name.at(i);
+        if (c.isUpper()) {
+            if (!result.isEmpty()) {
+                result.append('-');
+            }
+            result.append(c.toLower());
+        } else {
+            result.append(c);
+        }
+    }
+
+    return result;
+}
+
 bool Power::isGSettingsKeyWritable(const QString &schema, const QString &key)
 {
     QByteArray schemaBytes = schema.toUtf8();
-    QByteArray keyBytes = key.toUtf8();
     
     GSettings *gs = g_settings_new(schemaBytes.constData());
     if (!gs) {
@@ -1682,7 +1701,11 @@ bool Power::isGSettingsKeyWritable(const QString &schema, const QString &key)
         return false;
     }
     
+    // 使用 unqtify_name 将 Qt 风格的键名转换为 GSettings 风格的键名
+    QString newkey = Power::unqtify_name(key);
+    QByteArray keyBytes = newkey.toUtf8();
     gboolean writable = g_settings_is_writable(gs, keyBytes.constData());
+    
     g_object_unref(gs);
     
     return writable;
