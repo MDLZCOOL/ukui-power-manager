@@ -61,6 +61,9 @@ CONFIG(release, debug|release) {
     !system($$PWD/translate_generation.sh): error("Failed to generate translation")
 }
 
+json.files = org.ukui.power-manager.json
+json.path = /opt/system/conf/ukui-security-support/
+
 
 INSTALLS += target \
             trans
