@@ -1,3 +1,14 @@
+ukui-power-manager (4.21.0.0-ok1.0k3.23) v11-2603-preview; urgency=medium
+
+  * BUG:
+    #488019 [T350P][TR4A~TR5&6][VB样机][Kylin-Release-1210系统]屏幕亮度调到最低，还是比较亮
+    #494367 【整机导入攻关-联想】【X1 Carbon】【电源管理】桌面在充满电之后仍显示正在充电，插拔一下后，闪现一下已充满，又显示正在充电
+  * 需求: 无
+  * 其他改动说明: 无
+  * 其他改动影响域: 无
+
+ -- 翟康宁 <zhaikangning@kylinos.cn>  Fri, 13 Mar 2026 17:59:51 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k3.22) v11-2603-preview; urgency=medium
 
   * BUG: #481773 【DF700MR】【ARM64】【V11】网络唤醒设置为g，但是在reboot后变为d
