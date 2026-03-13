@@ -13,6 +13,7 @@ LIBS += -lukui-log4qt -lpci
 DESTDIR = .
 INCLUDEPATH += .
 INCLUDEPATH += $$PWD/../shared/include
+INCLUDEPATH += $$PWD/../shared
 #DEFINES += QT_NO_DEBUG_OUTPUT
 DEFINES += MODULE_NAME=\\\"pm\\\"
 
@@ -58,8 +59,7 @@ HEADERS += \
     dev-power-control/satadevice.h \
     syslog-handler.hpp \
     upmcommonfile.h \
-    upmcustomhardwareconfig.h \
-    hardware-reader/hardwarereader.h
+    upmcustomhardwareconfig.h
 
 SOURCES += \
     brightness-control/brightnessnode.cpp \
@@ -77,5 +77,5 @@ SOURCES += \
     dev-power-control/satadevice.cpp \
     upmcommonfile.cpp \
     upmcustomhardwareconfig.cpp \
-    hardware-reader/hardwarereader.cpp
+    ../shared/hardware-reader/hardwarereader.cpp
 

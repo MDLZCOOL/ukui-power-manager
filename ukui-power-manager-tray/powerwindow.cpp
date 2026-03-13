@@ -329,7 +329,11 @@ void powerwindow::setPowerStateLabelForAcOnlineChanged()
             }
             break;
         case battery_state_charging:
-            m_powerStateLabel->setText(tr("Charging"));
+            if (100 == m_batteryPercentage) {
+                m_powerStateLabel->setText(tr("Fully Charged"));
+            } else {
+                m_powerStateLabel->setText(tr("Charging"));
+            }
             break;
         case battery_state_pending_charge:
             m_powerStateLabel->setText(tr("Not Charging"));
