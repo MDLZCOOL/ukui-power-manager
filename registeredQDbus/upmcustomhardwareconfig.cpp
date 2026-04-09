@@ -259,6 +259,7 @@ bool UpmCustomHardwareConfig::readAll(const QString &filePath, QString &content)
 
     return true;
 }
+
 QMap<QString, QString> UpmCustomHardwareConfig::getConfig(const QString &group)
 {
     QMap<QString, QString> iniMap;
@@ -283,6 +284,8 @@ QMap<QString, QString> UpmCustomHardwareConfig::getConfig(const QString &group)
         m_arch = "Zhaoxin";
     } else if (true == UpmCustomHardwareConfig::self()->isMipsCpu()) {
         m_arch = "Mips";
+    } else if (true == UpmCustomHardwareConfig::self()->isD3000M()) {
+        m_arch = "D3000M";
     } else {
         m_arch = "None";
     }
@@ -326,7 +329,7 @@ QMap<QString, QString> UpmCustomHardwareConfig::getConfig(const QString &group)
             foreach (const QString &key, extendKeys) {
                 if (iniMap.contains(key)) {
                     // 如果全局配置中存在相同的键，则替换值
-                    qDebug() << "cover key:" << key;
+                    qDebug() << "cover key:" << key << "value:" << m_extendConfig->value(key).toString();
                     iniMap[key] = m_extendConfig->value(key).toString();
                 }
             }
@@ -345,21 +348,15 @@ QString UpmCustomHardwareConfig::getScenekeyValue(int policy, QString scene, QSt
         //defaultBalanceUsbRPM=default
         //defaultPowersaveUsbRPM=auto
         //配置分三段   default: 场景  Performance：模式  UsbRP：ini 的group名字
+
         QString keyGroup = group;
         // 处理硬件名称：首字母大写，其余保持不变
-
-        // QMap<QString, QString>::iterator it;
-        // for (it = iniMap.begin(); it != iniMap.end(); ++it) {
-        //     qDebug() << it.key() << ":" << it.value();
-        // }
 
         if (!keyGroup.isEmpty()) {
                 keyGroup[0] = keyGroup[0].toUpper();
         }
-        qDebug() << "keyGroup:"<< keyGroup;
 
         QString policyStr;
-        qDebug() << "policy: " << policy;
         switch(policy) {
         case 0:
             policyStr = "Performance";
@@ -371,14 +368,13 @@ QString UpmCustomHardwareConfig::getScenekeyValue(int policy, QString scene, QSt
             policyStr = "Powersave";
             break;
         }
+        qDebug() << "keyGroup:"<< keyGroup << "policy: " << policyStr;
 
         // 构建配置键名
         QString key = QString("%1%2%3").arg(scene).arg(policyStr).arg(keyGroup);
-        // qDebug() << "sceneKey: " << key;
-        // qDebug() << "getScenekeyValue:"<< "key(" << key << "):"<<iniMap.value(key, "default");
-
-        qDebug() << "get key: " << key << " value:" << iniMap.value(key);
+        qDebug() << "get config key: " << key << " value:" << iniMap.value(key);
 
         // 从iniMap中获取对应的值，如果键不存在则返回未配置
         return iniMap.value(key, "default");
 }
+

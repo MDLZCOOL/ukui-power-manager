@@ -16,22 +16,11 @@
  */
 
 #include "devpowercontrol.h"
+#include <QDebug>
 
 DevPowerControl::DevPowerControl(QObject *parent) : QObject(parent)
 {
-    QString config;
-    if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
-                UPM_KEY_EXTEND_BUS_DEVICE_AUTO_SUSPEND, config)) {
-        if (true == config.contains("pci")) {
-            m_pci = new PciDevice(this);
-        }
-        if (true == config.contains("sata")) {
-            m_sata = new SataDevice(this);
-        }
-        if (true == config.contains("iic")) {
-            m_i2c = new I2cDevice(this);
-        }
-    }
+    InitRpmDeviceMap();
 }
 
 DevPowerControl::~DevPowerControl() {}
@@ -51,23 +40,78 @@ void DevPowerControl::setAllDeviceSave()
     setAllDevice("auto");
 }
 
+//不在调用 转到SetDevicePowerCtl这个接口
 void DevPowerControl::setAllDevice(QString mode)
 {
-    if (m_pci != nullptr) {
-        m_pci->setAllDevicePowerStat(mode);
-    }
+    // if (m_pci != nullptr) {
+    //     m_pci->setAllDevicePowerStat(mode);
+    // }
 
-    if (m_i2c != nullptr) {
-        m_i2c->setAllDevicePowerStat(mode);
-    }
+    // if (m_i2c != nullptr) {
+    //     m_i2c->setAllDevicePowerStat(mode);
+    // }
 
-    if (m_sata != nullptr) {
-        if (mode == "on") {
-            m_sata->setAllDevicePowerStat("max_performance");
-        } else if (mode == "auto") {
-            m_sata->setAllDevicePowerStat("min_power");
-        } else {
-            m_sata->setAllDevicePowerStat(mode);
-        }
-    }
+    // if (m_sata != nullptr) {
+    //     if (mode == "on") {
+    //         m_sata->setAllDevicePowerStat("max_performance");
+    //     } else if (mode == "auto") {
+    //         m_sata->setAllDevicePowerStat("min_power");
+    //     } else {
+    //         m_sata->setAllDevicePowerStat(mode);
+    //     }
+    // }
 }
+
+void DevPowerControl::SetDevicePowerCtl(int mode, QString scene)
+{
+        m_powerPolicy = mode;
+        QString value = nullptr;
+
+        for(const auto &devRpmItem : m_rpmDeviceMap) {
+            value = UpmCustomHardwareConfig::self()->getScenekeyValue(mode, scene, devRpmItem.first, devRpmItem.second->getPowerConfig());
+            qDebug() << devRpmItem.first << ", mode:"<< mode << "scene:" << scene << ", configValue: " << value;
+            devRpmItem.second->setAllDevicePowerStat(value);
+        }
+}
+
+void DevPowerControl::InitRpmDeviceMap()
+{
+    QSettings *m_globalConfig = new QSettings(UPM_GLOBAL_HARDWARE_CONFIG_FILE, QSettings::IniFormat, this);
+    m_globalConfig->beginGroup(UPM_GROUP_HARDWARE_CONTROL);
+    if (m_globalConfig->value(UPM_GROUP_DEVFREQPOLICY).toInt() == 1) {
+        m_rpmDeviceMap[UPM_GROUP_DEVFREQPOLICY] = std::unique_ptr<DevRpmInterface>(new DevFreqPolicyRpm(this));
+    }
+
+    if (m_globalConfig->value(UPM_GROUP_USBRPM).toInt() == 1) {
+        m_rpmDeviceMap[UPM_GROUP_USBRPM] = std::unique_ptr<DevRpmInterface>(new UsbRpmDevice(this));
+    }
+
+    if (m_globalConfig->value(UPM_GROUP_PCIRPM).toInt() == 1) {
+        m_rpmDeviceMap[UPM_GROUP_PCIRPM] = std::unique_ptr<DevRpmInterface>(new PciRpmDevice(this));
+    }
+
+    if (m_globalConfig->value(UPM_GROUP_I2CRPM).toInt() == 1) {
+        m_rpmDeviceMap[UPM_GROUP_I2CRPM] = std::unique_ptr<DevRpmInterface>(new I2cRpmDevice(this));
+    }
+
+    if (m_globalConfig->value(UPM_GROUP_PCIEASPM).toInt() == 1) {
+        m_rpmDeviceMap[UPM_GROUP_PCIEASPM] = std::unique_ptr<DevRpmInterface>(new PcieAspmDevice(this));
+    }
+
+    if (m_globalConfig->value(UPM_GROUP_SATALINKPOWER).toInt() == 1) {
+        m_rpmDeviceMap[UPM_GROUP_SATALINKPOWER] = std::unique_ptr<DevRpmInterface>(new SataLinkRpmDevice(this));
+    }
+    if (m_globalConfig->value(UPM_GROUP_SNAHDAINTELAUDIO).toInt() == 1) {
+        m_rpmDeviceMap[UPM_GROUP_SNAHDAINTELAUDIO] = std::unique_ptr<DevRpmInterface>(new IntelAudioRpmDevice(this));
+    }
+
+    if (m_globalConfig->value(UPM_GROUP_NETWOl).toInt() == 1) {
+        m_rpmDeviceMap[UPM_GROUP_NETWOl] = std::unique_ptr<DevRpmInterface>(new NetWolRpmDevice(this));
+    }
+    if (m_globalConfig->value(UPM_GROUP_WAKEUPSOURCE).toInt() == 1) {
+        m_rpmDeviceMap[UPM_GROUP_WAKEUPSOURCE] = std::unique_ptr<DevRpmInterface>(new WakeSourceRpmDevice(this));
+    }
+
+    m_globalConfig->endGroup();
+}
+

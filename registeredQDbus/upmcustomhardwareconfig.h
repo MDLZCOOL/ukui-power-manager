@@ -20,14 +20,15 @@
 
 #include <QObject>
 #include <QSettings>
+#include <QMap>
 
 #define UPM_NO_THIS_KEY    QStringLiteral("no-this-key")
 
 #define UPM_HARDWARE_INFO_FILE                QStringLiteral("/sys/class/dmi/id/modalias")
 #define UPM_CPU_INFO_FILE                     QStringLiteral("/proc/cpuinfo")
-#define UPM_GLOBAL_HARDWARE_CONFIG_FILE       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-global.conf")
-#define UPM_EXTEND_HARDWARE_CONFIG_PATH       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/")
-#define UPM_EXTEND_HARDWARE_ARCH_CONFIG_PATH       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/Arch.config")
+#define UPM_GLOBAL_HARDWARE_CONFIG_FILE       QStringLiteral("/opt/system/resource/ukui/ukui-power-manager/upm-hardware-global.conf")
+#define UPM_EXTEND_HARDWARE_CONFIG_PATH       QStringLiteral("/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/")
+#define UPM_EXTEND_HARDWARE_ARCH_CONFIG_PATH       QStringLiteral("/opt/system/resource/ukui-power-manager/upm-hardware-extend.d/Arch.config")
 
 #define UPM_GROUP_EXTEND_BRAND_GENERIC_CONFIG   QStringLiteral("Brand-generic-config")
 #define UPM_KEY_FIRST_RUN_DONOT_SUSPEND         QStringLiteral("firstRunDonotSuspend")
@@ -57,6 +58,10 @@
 #define UPM_GROUP_SNAHDAINTELAUDIO                     QStringLiteral("sndHdaIntel")
 #define UPM_GROUP_NETWOl                               QStringLiteral("netWOl")
 #define UPM_GROUP_WAKEUPSOURCE                         QStringLiteral("wakeupSource")
+
+#define FILTER_USB_CLASS                               QStringLiteral("usbRPMClassBasedFilter")
+#define FILTER_PCI_CLASS                               QStringLiteral("pciRPMClassBasedFilter")
+#define IGNORE_USB_DEV                                 QStringLiteral("usbRPMDevIgnore")
 
 #define UPM_GROUP_KEYVALUE_NOTCONFIG                   QStringLiteral("default")
 

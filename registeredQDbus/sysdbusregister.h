@@ -30,7 +30,7 @@
 #include "dev-power-control/devpowercontrol.h"
 #include "brightness-control/brightnessnode.h"
 #include "cpu-control/upmcpucontrol.h"
-#include "hardware-power-control/hardwarepowercontrol.h"
+#include "gpu-power-control/gpupowercontrol.h"
 #include "upmcustomhardwareconfig.h"
 #include "hardware-reader/hardwarereader.h"
 
@@ -75,10 +75,10 @@ private:
 
     DevPowerControl *m_devPowerControl;
 
-    HardwarePowerControl *m_hardwarePowerControl;
+    GpuPowerControl *m_gpuPowerControl;
 
 
-     QString m_currentScene;
+    QString m_currentScene;
 
     void handleScene(const QString &scene);
 
@@ -139,9 +139,7 @@ public slots:
      */
     Q_SCRIPTABLE bool IsBrightnessEnhancementSupported();
 
-    Q_SCRIPTABLE void SetAudioMode(const int);
-
-    Q_SCRIPTABLE void SetPcieAspmMode(const int);
+    Q_SCRIPTABLE void SetDevicePowerCtl(int);
 
     Q_SCRIPTABLE int GetCpuPolicy();
 

@@ -618,7 +618,3 @@ void UpmCpuControl::printConfigMap()
         qDebug() << it.key() << ":" << it.value();
     }
 }
-
-
-
-

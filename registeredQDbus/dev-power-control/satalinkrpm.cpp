@@ -18,16 +18,17 @@
 #include <QDir>
 #include <QDebug>
 
-#include "satadevice.h"
+#include "satalinkrpm.h"
 
-SataDevice::SataDevice(QObject *parent) : QObject(parent)
+SataLinkRpmDevice::SataLinkRpmDevice(QObject *parent) : QObject(parent)
 {
+    m_powerConfigMap = UpmCustomHardwareConfig::self()->getConfig(UPM_GROUP_SATALINKPOWER);
     m_controlFile = QString("/link_power_management_policy");
 
     getDevicePowerInfo();
 }
 
-void SataDevice::getDevicePowerInfo()
+void SataLinkRpmDevice::getDevicePowerInfo()
 {
     QDir deviceDir(SATA_DEVICE_PATH);
     if(!deviceDir.exists()) {
@@ -49,38 +50,9 @@ void SataDevice::getDevicePowerInfo()
     }
 }
 
-int SataDevice::getPCIDeviceNum()
+bool SataLinkRpmDevice::setPowerStat(int deviceIndex, const QString &stat)
 {
-    return m_devicePowerInfo.count();
-}
-
-QString SataDevice::getDeviceName(int deviceIndex)
-{
-    if (deviceIndex < m_devicePowerInfo.count()) {
-        return m_devicePowerInfo[deviceIndex]->getDeviceName();
-    }
-    return "False";
-}
-
-QString SataDevice::getCurrentPowerStat(int deviceIndex)
-{
-    if (deviceIndex < m_devicePowerInfo.count()) {
-        return m_devicePowerInfo[deviceIndex]->getCurrentPowerStat();
-    }
-    return "False";
-}
-
-QString SataDevice::getDefaultPowerStat(int deviceIndex)
-{
-    if (deviceIndex < m_devicePowerInfo.count()) {
-        return m_devicePowerInfo[deviceIndex]->getDefaultPowerStat();
-    }
-    return "False";
-}
-
-bool SataDevice::setPowerStat(int deviceIndex, const QString &stat)
-{
-    if (stat == "min_power" || stat == "max_performance" || stat == "default") {
+    if (stat == "min_power" || stat == "max_performance" || stat == "default" || stat == "medium_power") {
         if (deviceIndex < m_devicePowerInfo.count()) {
             return m_devicePowerInfo[deviceIndex]->setDevicePowerStat(stat);
         }
@@ -89,23 +61,14 @@ bool SataDevice::setPowerStat(int deviceIndex, const QString &stat)
     return false;
 }
 
-bool SataDevice::setAllDevicePowerStat(const QString &stat)
+bool SataLinkRpmDevice::setAllDevicePowerStat(const QString &stat)
 {
-    if (stat == "min_power" || stat == "max_performance" || stat == "default") {
+    qDebug() << "SataLinkRpmDevice: Setting all device to power stat:" << stat;
+    if (stat == "min_power" || stat == "max_performance" || stat == "default" || stat == "medium_power") {
         for (int i = 0; i < m_devicePowerInfo.count(); ++i) {
             m_devicePowerInfo[i]->setDevicePowerStat(stat);
         }
         return true;
     }
     return false;
-}
-
-void SataDevice::printAllDeviceInfo()
-{
-    qDebug() << "stat device";
-    for (int i = 0; i < m_devicePowerInfo.count(); ++i) {
-        qDebug() << "name:" << m_devicePowerInfo[i]->getDeviceName()
-                 << "path:" << m_devicePowerInfo[i]->getDevicePath()
-                 << "stat:" << m_devicePowerInfo[i]->getDefaultPowerStat();
-    }
 }

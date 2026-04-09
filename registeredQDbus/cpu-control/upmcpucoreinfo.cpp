@@ -90,6 +90,7 @@ void UpmCpuCoreInfo::setCorePolicy(int cpuPolicy)
     if (cpuPolicy < Performance || cpuPolicy > Powersave) {
         return ;
     }
+    qDebug() << "set cpu:" << m_cpuCoreId << " to " << m_coreFreqMode[cpuPolicy];
     UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
                          CPU_SCALING_GOVERNORS,
                          m_coreFreqMode[cpuPolicy]);
@@ -158,7 +159,6 @@ void UpmCpuCoreInfo::setCoreMaxFreqLevel(const QString &level)
     }
 
     std::vector<unsigned long> frequencies;
-
     QStringList freqList = availableFreqStr.split(" ", QString::SkipEmptyParts);
 
     foreach (const QString &freq, freqList) {

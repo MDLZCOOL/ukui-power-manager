@@ -27,7 +27,7 @@ DevicePowerInfo::DevicePowerInfo(const QString &devType,
                                  const QString &devName,
                                  const QString &controlFile,
                                  QObject *parent) :
-    QObject(parent), m_devType(devType), m_devPath(devPath), m_devName(devName)
+    QObject(parent), m_devType(devType), m_devPath(devPath), m_devName(devName), m_controlFile(controlFile)
 {
     m_powerControlFilePath = devPath + controlFile;
 
@@ -36,8 +36,14 @@ DevicePowerInfo::DevicePowerInfo(const QString &devType,
         QTextStream textStream(&file);
         m_defaultPowerValue = textStream.readLine();
         m_currentPowerValue = m_defaultPowerValue;
+        qDebug() << "get" << m_powerControlFilePath << " default value:" << m_defaultPowerValue;
         file.close();
     }
+}
+
+QString DevicePowerInfo::getDevType()
+{
+    return m_devType;
 }
 
 QString DevicePowerInfo::getDevicePath()
@@ -60,58 +66,25 @@ QString DevicePowerInfo::getDefaultPowerStat()
     return m_defaultPowerValue;
 }
 
-bool DevicePowerInfo::ignoreDeviceList()
-{
-    if (m_devType == "pci") {
-        if (m_devName.contains("Ethernet", Qt::CaseInsensitive)) {
-            return true;
-        }
-        if (m_devName.contains("usb", Qt::CaseInsensitive)) {
-            return true;
-        }
-    }
-    return false;
-}
-
 bool DevicePowerInfo::setDevicePowerStat(const QString &stat)
 {
     bool ret = false;
 
-    if (true == ignoreDeviceList()) {
+    if(getCurrentPowerStat() == stat) {
+        //qDebug() << "getCurrentPowerStat() == stat" << stat << "not set";
         return false;
     }
 
-    QFile controlFile(m_powerControlFilePath);
-
-    if (!controlFile.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        return false;
-    }
-    QTextStream in(&controlFile);
-
-    if (stat == "default") {
-        in << m_defaultPowerValue << endl;
+    if (stat == "default" && getDevType() != "pcie_aspm") {
+        qInfo() << getDeviceName() << m_powerControlFilePath << " write " << m_defaultPowerValue << " type:" << getDevType();
+        ret = UpmCommonFile::write(m_devPath, m_controlFile, m_defaultPowerValue);
         m_currentPowerValue = m_defaultPowerValue;
-        ret = true;
     } else {
-        if (m_devType == "sata") {
-            if (stat == "min_power" || stat == "max_performance") {
-                in << stat << endl;
-                m_currentPowerValue = stat;
-                ret = true;
-            } else {
-                ret = false;
-            }
-        } else {
-            if (stat == "auto" || stat == "on") {
-                in << stat << endl;
-                m_currentPowerValue = stat;
-                ret = true;
-            } else {
-                ret = false;
-            }
-        }
+        qInfo() << getDeviceName() << m_powerControlFilePath << " write " << stat << " type:" << getDevType();
+        ret = UpmCommonFile::write(m_devPath, m_controlFile, stat);
+        m_currentPowerValue = stat;
     }
-    controlFile.close();
+
     return ret;
 }
 
