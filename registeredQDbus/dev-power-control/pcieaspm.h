@@ -15,42 +15,25 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef SATADEVICE_H
-#define SATADEVICE_H
+#ifndef PCIEASPM_H
+#define PCIEASPM_H
 
-#include <QObject>
-#include <QVector>
+#include "devrpminterface.h"
+#define PCIE_ASPM_PATH       "/sys/module/pcie_aspm/parameters/"
+#define PCIE_ASPM_FILE       "policy"
 
-#include "devicepowerinfo.h"
-
-#define SATA_DEVICE_PATH "/sys/class/scsi_host/"
-
-class SataDevice : public QObject
+class PcieAspmDevice : public QObject, public DevRpmInterface
 {
     Q_OBJECT
 public:
-    explicit SataDevice(QObject *parent = nullptr);
-
-signals:
+    explicit PcieAspmDevice(QObject *parent = nullptr);
 
 private:
-    QVector<DevicePowerInfo *> m_devicePowerInfo;
-
-    QString m_controlFile;
-
     void getDevicePowerInfo();
-    bool checkUsbSupportAutosuspend(const QString &devPath);
-    QString getSataDeviceName(const QString &devPath);
 
 public:
-    int getPCIDeviceNum();
-    QString getDeviceName(int deviceIndex);
-    QString getCurrentPowerStat(int deviceIndex);
-    QString getDefaultPowerStat(int deviceIndex);
-
     bool setPowerStat(int deviceIndex, const QString &stat);
     bool setAllDevicePowerStat(const QString &stat);
-    void printAllDeviceInfo();
 };
 
-#endif // SATADEVICE_H
+#endif // PCIEASPM_H

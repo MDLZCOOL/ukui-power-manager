@@ -28,17 +28,16 @@ SysdbusRegister::SysdbusRegister()
     m_brightnessNode = new BrightnessNode(this);
 
     checkTlpOrigin();
-    m_upmCpuControl = new UpmCpuControl(this);
+    m_upmCpuControl = new UpmCpuControl(this);   //配置CPU
 
-    m_devPowerControl = new DevPowerControl(this);
+    m_devPowerControl = new DevPowerControl(this);  //配置硬件
 
-    m_hardwarePowerControl = new HardwarePowerControl(this);
+    m_gpuPowerControl = new GpuPowerControl(this); //配置硬件GPU 后续把名字改过来
 
     startMoniTimer = new QTimer(this);
     startMoniTimer->setInterval(1000*1); //防止硬件初始化未完成就接收信号
     connect(startMoniTimer, &QTimer::timeout, this, &SysdbusRegister::SignalMonitor);
     startMoniTimer->start();
-
 }
 
 SysdbusRegister::~SysdbusRegister() {}
@@ -159,7 +158,7 @@ void SysdbusRegister::handleScene(const QString &scene)
         qWarning() << "unkown scene:" << scene;
     }
     //设置硬件
-    //m_devPowerControl->SetDevicePowerCtl(m_cpuPolicy, current_scene);
+    m_devPowerControl->SetDevicePowerCtl(m_cpuPolicy, current_scene);
     m_upmCpuControl->setAllCorePolicyCtl(m_cpuPolicy, current_scene);
     m_upmCpuControl->setAllCoreMaxFreqLevelCtl(m_cpuPolicy, current_scene);
     m_upmCpuControl->setAllCoreMinFreqPercentageCtl(m_cpuPolicy, current_scene);
@@ -265,25 +264,19 @@ void SysdbusRegister::CpuFrequencyModulation(int strategy)
     lastCpuPolicy = strategy;
 
     m_cpuPolicy = strategy;
-    // 条件解释:
-    // 1. 如果不是M900设备(false == isPanguM900()) -> 应用CPU控制
-    // 2. 如果是M900但也是PWC30设备(true == isPgwDevice()) -> 应用CPU控制
-    // 3. 只有在是M900且不是PWC30时 -> 跳过CPU控制
-    // 使用HardwareReader
+
+    // 将这部分功能移到setAllCorePolicyCtl() 这个接口中
+    // // 条件解释:
+    // // 1. 如果不是M900设备(false == isPanguM900()) -> 应用CPU控制
+    // // 2. 如果是M900但也是PWC30设备(true == isPgwDevice()) -> 应用CPU控制
+    // // 3. 只有在是M900且不是PWC30时 -> 跳过CPU控制
+    // // 使用HardwareReader
     // HardwareReader *reader = HardwareReader::instance();
     // if (false == reader->isPanguM900() || true == reader->isPgwDevice()) {
     //     m_upmCpuControl->setAllCorePolicy(strategy);
     // } else {
     //     qInfo() << "Skipping CPU control: device is M900 but not PWC30";
     // }
-    // 设备电源管理对所有设备类型都应用（保持不变）
-    if (Performance == strategy) {
-        m_devPowerControl->setAllDevicePerformance();
-    } else if (Powersave == strategy) {
-        m_devPowerControl->setAllDeviceSave();
-    } else {
-        m_devPowerControl->setAllDeviceBalance();
-    }
 
     m_upmCpuControl->setAllCorePolicyCtl(strategy, "default");
     m_upmCpuControl->setAllCoreMaxFreqLevelCtl(strategy, "default");
@@ -301,17 +294,12 @@ bool SysdbusRegister::FirstRunDonotSuspend()
 
 void SysdbusRegister::GpuFrequencyModulation(int strategy)
 {
-    m_hardwarePowerControl->setGpuFrequencyMode(strategy);
+    m_gpuPowerControl->setGpuFrequencyMode(strategy);
 }
 
-void SysdbusRegister::SetAudioMode(int strategy)
+void SysdbusRegister::SetDevicePowerCtl(int strategy)
 {
-    m_hardwarePowerControl->setAudioMode(strategy);
-}
-
-void SysdbusRegister::SetPcieAspmMode(int strategy)
-{
-    m_hardwarePowerControl->setPcieAspmMode(strategy);
+    m_devPowerControl->SetDevicePowerCtl(strategy, "default");
 }
 
 int SysdbusRegister::GetCpuPolicy()

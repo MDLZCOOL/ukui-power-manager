@@ -26,7 +26,6 @@
 #include <QDBusMessage>
 #include <QTimer>
 
-
 #define TLP_ORIGIN_CONF             "/usr/share/ukui-power-manager/tlp/origin.conf"
 #define TLP_ORIGIN_DEFAULT_CONFIG   "/usr/share/ukui-power-manager/tlp/upm_origin.conf"
 #define TLP_ORIGIN_GET_PATH_SH      "/usr/share/ukui-power-manager/tlp/get_tlp_bat_paths.sh"
@@ -47,7 +46,7 @@
 #include "dev-power-control/devpowercontrol.h"
 #include "brightness-control/brightnessnode.h"
 #include "cpu-control/upmcpucontrol.h"
-#include "hardware-power-control/hardwarepowercontrol.h"
+#include "gpu-power-control/gpupowercontrol.h"
 #include "upmcustomhardwareconfig.h"
 #include "hardware-reader/hardwarereader.h"
 
@@ -94,7 +93,7 @@ private:
 
     DevPowerControl *m_devPowerControl;
 
-    HardwarePowerControl *m_hardwarePowerControl;
+    GpuPowerControl *m_gpuPowerControl;
 
     QProcess *m_progress;
     QMap<QString, QString> m_tlpMap;
@@ -116,7 +115,7 @@ private:
      */
     bool readAllNodeToMap();
 
-     QString m_currentScene;
+    QString m_currentScene;
 
     void handleScene(const QString &scene);
 
@@ -175,9 +174,7 @@ public slots:
      */
     Q_SCRIPTABLE bool IsBrightnessEnhancementSupported();
 
-    Q_SCRIPTABLE void SetAudioMode(const int);
-
-    Q_SCRIPTABLE void SetPcieAspmMode(const int);
+    Q_SCRIPTABLE void SetDevicePowerCtl(int);
 
     Q_SCRIPTABLE int GetCpuPolicy();
 

@@ -15,41 +15,25 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef I2CDEVICE_H
-#define I2CDEVICE_H
+#ifndef AUDIORPM_H
+#define AUDIORPM_H
 
-#include <QObject>
-#include <QVector>
+#include "devrpminterface.h"
+#define INTEL_AUDIO_PATH     "/sys/module/snd_hda_intel/parameters/"
+#define INTEL_AUDIO_FILE     "power_save"
 
-#include "devicepowerinfo.h"
-
-#define I2C_DEVICE_PATH "/sys/bus/i2c/devices/"
-class I2cDevice : public QObject
+class IntelAudioRpmDevice : public QObject, public DevRpmInterface
 {
     Q_OBJECT
 public:
-    explicit I2cDevice(QObject *parent = nullptr);
-
-signals:
+    explicit IntelAudioRpmDevice(QObject *parent = nullptr);
 
 private:
-    QVector<DevicePowerInfo *> m_devicePowerInfo;
-
-    QString m_controlFile;
-
     void getDevicePowerInfo();
-    bool deviceHasRuntimePM(const QString &devPath);
-    QString getI2cDeviceName(const QString &devPath);
 
 public:
-    int getPCIDeviceNum();
-    QString getDeviceName(int deviceIndex);
-    QString getCurrentPowerStat(int deviceIndex);
-    QString getDefaultPowerStat(int deviceIndex);
-
     bool setPowerStat(int deviceIndex, const QString &stat);
     bool setAllDevicePowerStat(const QString &stat);
-    void printAllDeviceInfo();
 };
 
-#endif // I2CDEVICE_H
+#endif // AUDIODEVICE_H

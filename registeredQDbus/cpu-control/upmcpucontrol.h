@@ -112,10 +112,6 @@ private:
     AutoSwitchCpuCoreConfig m_configs[max_policy];
     int m_maxCpuOnlineCore;
     int m_cpuOnlineCore;
-    QMap<QString, QString> m_cpuPolicyConfigMap;
-    QMap<QString, QString> m_cpuMaxFreqConfigMap;
-    QMap<QString, QString> m_cpuMinFreqConfigMap;
-
     int m_onBattery;//0 AC,1 DC
     int m_customedFreqMode = 0; //1 写入 max min节点，2写入 setspeed节点
     QList<QStringList> m_customedConfigList;
@@ -142,6 +138,10 @@ private:
                                                         UPM_KEY_EXTEND_SAVE_MODE_DC}
                                                       }};
 
+
+    QMap<QString, QString> m_cpuPolicyConfigMap;
+    QMap<QString, QString> m_cpuMaxFreqConfigMap;
+    QMap<QString, QString> m_cpuMinFreqConfigMap;
 
     const QList<QList<QStringList>> m_customedSetSpeedCpuFreqList ={{//AC max.min.mode位置不能变
                                                        {UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_FREQ_AC,

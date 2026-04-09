@@ -19,7 +19,7 @@
 #define DEVICEPOWERINFO_H
 
 #include <QObject>
-
+#include "../upmcommonfile.h"
 
 class DevicePowerInfo : public QObject
 {
@@ -36,6 +36,7 @@ signals:
 private:
     QString m_devType;
     QString m_devPath;
+    QString m_controlFile;
 
     QString m_powerControlFilePath;
 
@@ -44,9 +45,8 @@ private:
     QString m_defaultPowerValue;
     QString m_currentPowerValue;
 
-    bool ignoreDeviceList();
-
 public:
+    QString getDevType();
     QString getDevicePath();
     QString getDeviceName();
     QString getCurrentPowerStat();

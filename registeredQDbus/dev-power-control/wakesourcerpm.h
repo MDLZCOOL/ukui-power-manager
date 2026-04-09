@@ -15,49 +15,31 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef PCIDEVICE_H
-#define PCIDEVICE_H
+#ifndef WAKESOURCE_H
+#define WAKESOURCE_H
 
-#include <QObject>
-#include <QVector>
+#include "devrpminterface.h"
 
-#include "devicepowerinfo.h"
-extern "C"{
-#include "pci/pci.h"
-}
+#define WAKE_SOURCE_PATH       "/sys/devices/"
+//#define WAKE_SOURCE_FILE       "/device/power"
 
-#define PCI_DEVICE_PATH "/sys/bus/pci/devices/"
-#define PCI_BLOCK_DEVICE_PATH "/sys/block/"
-
-class PciDevice : public QObject
+class WakeSourceRpmDevice : public QObject, public DevRpmInterface
 {
     Q_OBJECT
 public:
-    explicit PciDevice(QObject *parent = nullptr);
+    explicit WakeSourceRpmDevice(QObject *parent = nullptr);
 
 signals:
 
 private:
-    QVector<DevicePowerInfo *> m_devicePowerInfo;
-
-    QString m_controlFile;
-
-    void getPCIDevicePowerInfo();
-    void getAtaDevicePowerInfo(const QString &parentDir);
-    void getBlockDevicePowerInfo();
-    bool deviceHasRuntimePM(const QString &devPath);
-
-    QString lookupPciDeviceName(const QString &devPath);
+    void getDevicePowerInfo();
+    QString extractDevicePathFromWakeupFile(const QString &wakeupFilePath);
+    bool isUsbDevice(const QString &devicePath);
+    bool readFirstLine(const QString &filePath, QString &out);
 
 public:
-    int getPCIDeviceNum();
-    QString getDeviceName(int deviceIndex);
-    QString getCurrentPowerStat(int deviceIndex);
-    QString getDefaultPowerStat(int deviceIndex);
-
     bool setPowerStat(int deviceIndex, const QString &stat);
     bool setAllDevicePowerStat(const QString &stat);
-    void printAllDeviceInfo();
 };
 
-#endif // PCIDEVICE_H
+#endif // WAKESOURCE_H

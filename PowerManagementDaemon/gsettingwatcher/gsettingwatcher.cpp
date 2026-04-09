@@ -264,8 +264,9 @@ void GsettingWatcher::policyAC()
 
     controlPowerManagement(CPU_FREQUENCY_MODULATION, mPowerPolicyAc);
     controlPowerManagement(GPU_FREQUENCY_MODULATION, mPowerPolicyAc);
-    controlPowerManagement(SET_AUDIO_MODE, mPowerPolicyAc);
-    controlPowerManagement(SET_PCIE_ASPM_MODE, mPowerPolicyAc);
+    // controlPowerManagement(SET_AUDIO_MODE, mPowerPolicyAc);
+    // controlPowerManagement(SET_PCIE_ASPM_MODE, mPowerPolicyAc);
+    controlPowerManagement(SET_DEVICE_POWER_CTL, mPowerPolicyAc);
     m_powerManagerGsettings->set(POWER_POLICY_CURRENT, mPowerPolicyAc);
 }
 
@@ -273,8 +274,9 @@ void GsettingWatcher::policyBattery()
 {
     controlPowerManagement(CPU_FREQUENCY_MODULATION, mPowerPolicyBattery);
     controlPowerManagement(GPU_FREQUENCY_MODULATION, mPowerPolicyBattery);
-    controlPowerManagement(SET_AUDIO_MODE, mPowerPolicyBattery);
-    controlPowerManagement(SET_PCIE_ASPM_MODE, mPowerPolicyBattery);
+    // controlPowerManagement(SET_AUDIO_MODE, mPowerPolicyBattery);
+    // controlPowerManagement(SET_PCIE_ASPM_MODE, mPowerPolicyBattery);
+    controlPowerManagement(SET_DEVICE_POWER_CTL, mPowerPolicyBattery);
     m_powerManagerGsettings->set(POWER_POLICY_CURRENT, mPowerPolicyBattery);
 
     if (mPowerPolicyBattery == EnergySaving) {
