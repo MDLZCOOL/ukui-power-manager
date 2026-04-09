@@ -1,3 +1,12 @@
+ukui-power-manager (4.21.0.0-ok1.0k3.24) v11-2603-preview; urgency=medium
+
+  * BUG: 无
+  * 需求: 无
+  * 其他改动说明: 解决电源管理的lintian警告问题
+  * 其他改动影响域: 解决电源管理的lintian警告问题
+
+ -- 翟康宁 <zhaikangning@kylinos.cn>  Thu, 09 Apr 2026 16:58:09 +0800
+
 ukui-power-manager (4.21.0.0-ok1.0k3.23) v11-2603-preview; urgency=medium
 
   * BUG:
