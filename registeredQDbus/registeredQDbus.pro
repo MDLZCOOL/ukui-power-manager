@@ -66,6 +66,7 @@ HEADERS += \
     dev-power-control/pcirpm.h \
     dev-power-control/usbrpm.h \
     dev-power-control/pcieaspm.h \
+    dev-power-control/keyboardbacklight.h \
     dev-power-control/audiorpm.h \
     syslog-handler.hpp \
     upmcommonfile.h \
@@ -94,6 +95,7 @@ SOURCES += \
     dev-power-control/pcirpm.cpp \
     dev-power-control/usbrpm.cpp \
     dev-power-control/pcieaspm.cpp \
+    dev-power-control/keyboardbacklight.cpp \
     upmcommonfile.cpp \
     upmcustomhardwareconfig.cpp \
     hardware-reader/hardwarereader.cpp
