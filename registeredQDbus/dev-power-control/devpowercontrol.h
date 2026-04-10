@@ -28,6 +28,7 @@
 #include "satalinkrpm.h"
 #include "audiorpm.h"
 #include "pcieaspm.h"
+#include "keyboardbacklight.h"
 #include "netwolrpm.h"
 #include "wakesourcerpm.h"
 #include "devrpminterface.h"

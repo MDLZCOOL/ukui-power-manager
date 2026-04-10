@@ -79,6 +79,10 @@ bool DevicePowerInfo::setDevicePowerStat(const QString &stat)
         qInfo() << getDeviceName() << m_powerControlFilePath << " write " << m_defaultPowerValue << " type:" << getDevType();
         ret = UpmCommonFile::write(m_devPath, m_controlFile, m_defaultPowerValue);
         m_currentPowerValue = m_defaultPowerValue;
+    } else if(stat == "off" && getDevType() == "keyboard_backlight"){
+        ret = UpmCommonFile::write(m_devPath, m_controlFile, "0");
+        m_currentPowerValue = stat;
+    
     } else {
         qInfo() << getDeviceName() << m_powerControlFilePath << " write " << stat << " type:" << getDevType();
         ret = UpmCommonFile::write(m_devPath, m_controlFile, stat);
