@@ -29,6 +29,7 @@
 #include "audiorpm.h"
 #include "pcieaspm.h"
 #include "keyboardbacklight.h"
+#include "touchscreen.h"
 #include "netwolrpm.h"
 #include "wakesourcerpm.h"
 #include "devrpminterface.h"

@@ -115,6 +115,10 @@ void DevPowerControl::InitRpmDeviceMap()
     if (m_globalConfig->value(UPM_GROUP_KEYBOARDBACKLIGHT).toInt() == 1) {
         m_rpmDeviceMap[UPM_GROUP_KEYBOARDBACKLIGHT] = std::unique_ptr<DevRpmInterface>(new KeyboardBacklightDevice(this));
     }
+
+    if (m_globalConfig->value(UPM_GROUP_TOUCHSCREEN).toInt() == 1) {
+        m_rpmDeviceMap[UPM_GROUP_TOUCHSCREEN] = std::unique_ptr<DevRpmInterface>(new TouchScreenDevice(this));
+    }
     m_globalConfig->endGroup();
 }
 

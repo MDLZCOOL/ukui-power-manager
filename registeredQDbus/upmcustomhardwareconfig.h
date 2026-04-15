@@ -59,6 +59,7 @@
 #define UPM_GROUP_NETWOl                               QStringLiteral("netWOl")
 #define UPM_GROUP_WAKEUPSOURCE                         QStringLiteral("wakeupSource")
 #define UPM_GROUP_KEYBOARDBACKLIGHT                    QStringLiteral("keyBoardBacklight")
+#define UPM_GROUP_TOUCHSCREEN                          QStringLiteral("touchScreen")
 
 #define FILTER_USB_CLASS                               QStringLiteral("usbRPMClassBasedFilter")
 #define FILTER_PCI_CLASS                               QStringLiteral("pciRPMClassBasedFilter")
