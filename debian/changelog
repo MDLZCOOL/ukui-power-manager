@@ -1,5 +1,6 @@
-ukui-power-manager (4.20.0.0-1) unstable; urgency=medium
+ukui-power-manager (4.20.0.0-0ubuntu1) resolute; urgency=medium
 
+  * New upstream release for UKUI 4.20.
   * Port project to Qt6 and KF6:
     - debian/control: Update Build-Depends from qtbase5-dev/libkf5*
       to t6-base-dev and libkf6* packages (libkf6windowsystem-dev, 
@@ -20,7 +21,7 @@ ukui-power-manager (4.20.0.0-1) unstable; urgency=medium
       executable permissions to TLP scripts. 
     - Add ukui-power-manager.preinst and ukui-power-manager.postrm.
 
- -- zhangpan <zhangpan@kylinos.cn>  Thu, 29 Jan 2026 09:23:35 +0800
+ -- handsome_feng <jianfengli@ubuntukylin.com>  Wed, 15 Apr 2026 18:06:26 +0800
 
 ukui-power-manager (4.0.0.2-1) unstable; urgency=medium
 

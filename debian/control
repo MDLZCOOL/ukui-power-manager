@@ -5,28 +5,27 @@ Maintainer: kylin Team <team+kylin@tracker.debian.org>
 Uploaders: handsome_feng <jianfengli@ubuntukylin.com>,
            xibowen <xibowen@kylinos.cn>,
            zhangpan <zhangpan@kylinos.cn>
-Build-Depends:
- debhelper-compat (= 12),
- libglib2.0-dev,
- libgsettings-qt6-dev,
- libkf6windowsystem-dev,
- libkysdk-applications-dev,
- libkysdk-base-dev,
- libkysdk-system-dev,
- libpci-dev,
- libukcc-dev,
- libukui-log4qt-dev,
- libupower-glib-dev,
- libx11-dev,
- libxext-dev,
- libxml-parser-perl,
- libxrandr-dev,
- pkgconf,
- qt6-base-dev,
- qt6-base-dev-tools,
- qt6-l10n-tools,
- qmake6
-Standards-Version: 4.5.0
+Build-Depends: debhelper-compat (= 13),
+               libglib2.0-dev,
+               libgsettings-qt6-dev,
+               libkf6windowsystem-dev,
+               libkysdk-applications-dev,
+               libkysdk-base-dev,
+               libkysdk-system-dev,
+               libpci-dev,
+               libukcc-dev,
+               libukui-log4qt-dev,
+               libupower-glib-dev,
+               libx11-dev,
+               libxext-dev,
+               libxml-parser-perl,
+               libxrandr-dev,
+               pkgconf,
+               qt6-base-dev,
+               qt6-base-dev-tools,
+               qt6-l10n-tools,
+               qmake6
+Standards-Version: 4.7.2
 Rules-Requires-Root: no
 Homepage: https://gitee.com/openkylin/ukui-power-manager
 Vcs-Git: https://gitee.com/openkylin/ukui-power-manager.git
@@ -34,14 +33,13 @@ Vcs-Browser: https://gitee.com/openkylin/ukui-power-manager
 
 Package: ukui-power-manager
 Architecture: any
-Depends:
- dbus-x11,
- systemd,
- upower,
- ${misc:Depends},
- ${shlibs:Depends},
-Replaces:
- ukui-power-manager-common,
+Depends: dbus-x11,
+         systemd,
+         upower,
+         ${misc:Depends},
+         ${shlibs:Depends},
+Replaces: ukui-control-center(<<3.22.1.25), ukui-power-manager-common
+Breaks: ukui-control-center(<<3.22.1.25), ukui-power-manager-common
 Description: power management tool for the UKUI desktop
  UKUI Power Manager is a session daemon for the UKUI desktop
  that takes care of system or desktop events related to power, and
