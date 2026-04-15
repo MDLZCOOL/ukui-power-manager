@@ -8,7 +8,7 @@ TEMPLATE = app
 CONFIG += console c++11 link_pkgconfig
 CONFIG -= app_bundle
 
-LIBS += -lukui-log4qt -lpci
+LIBS += -lukui-log4qt -lpci -ludev -linput
 
 DESTDIR = .
 INCLUDEPATH += .
@@ -67,6 +67,7 @@ HEADERS += \
     dev-power-control/usbrpm.h \
     dev-power-control/pcieaspm.h \
     dev-power-control/keyboardbacklight.h \
+    dev-power-control/touchscreen.h \
     dev-power-control/audiorpm.h \
     syslog-handler.hpp \
     upmcommonfile.h \
@@ -96,6 +97,7 @@ SOURCES += \
     dev-power-control/usbrpm.cpp \
     dev-power-control/pcieaspm.cpp \
     dev-power-control/keyboardbacklight.cpp \
+    dev-power-control/touchscreen.cpp \
     upmcommonfile.cpp \
     upmcustomhardwareconfig.cpp \
     hardware-reader/hardwarereader.cpp
