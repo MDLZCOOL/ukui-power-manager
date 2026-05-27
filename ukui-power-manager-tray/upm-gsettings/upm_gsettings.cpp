@@ -128,6 +128,9 @@ void UpmGsettings::initPowerGsettings()
                      &UpmGsettings::powerPolicyBatteryChanged);
     addConfigMonitor(GSETTINGS_KEY_DISPLAY_LEFT_TIME,
                      &UpmGsettings::displayLeftTime);
+    // 托盘电池图标阈值：低电量 / 极低电量（gsettings 键名为 kebab-case）
+    addConfigMonitor(GSETTINGS_KEY_PERCENTAGE_LOW,
+                     &UpmGsettings::percentageLowChanged);
 
     connect(m_powerGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
 }
@@ -156,6 +159,14 @@ void UpmGsettings::initStyleGsettings()
                      &UpmGsettings::styleNameChanged);
 
     connect(m_styleGsettings, &QGSettings::changed, this, &UpmGsettings::dealGsettingsKeyChanged);
+}
+
+int UpmGsettings::percentageLowValue() const
+{
+    if (m_powerGsettings) {
+        return m_powerGsettings->get(QStringLiteral(GSETTINGS_KEY_PERCENTAGE_LOW)).toInt();
+    }
+    return 20;
 }
 
 void UpmGsettings::initControlCenterGsettings()

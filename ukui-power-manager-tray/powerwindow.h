@@ -137,6 +137,7 @@ private :
     void resetWindowPosition();
     void setWindowProperty();
     void setSliderValue();
+    void updateBatteryIcon();
 
     bool eventFilter(QObject *watched, QEvent *event);
     void keyPressEvent(QKeyEvent *event);

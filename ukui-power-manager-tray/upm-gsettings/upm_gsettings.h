@@ -32,6 +32,9 @@
 
 #define GSETTINGS_KEY_DISPLAY_LEFT_TIME        "displayLeftTime"
 
+#define GSETTINGS_KEY_PERCENTAGE_LOW           "percentageLow"
+#define GSETTINGS_KEY_PERCENTAGE_CRITICAL      "percentageCritical"
+
 //任务栏 gsettings 配置
 #define PANEL_SETTINGS                         "org.ukui.panel.settings"
 #define GSETTINGS_KEY_PANEL_SIZE               "panelsize"
@@ -90,7 +93,7 @@ Q_SIGNALS:
     void displayLeftTime(QVariant);
 
     void percentageActionChanged(QVariant);
-    void actionCriticalBatteryChanged(QVariant);
+    void percentageLowChanged(QVariant);
 
     void panelsizeChanged(QVariant);
     void panelpositionChanged(QVariant);
@@ -106,6 +109,9 @@ private Q_SLOTS:
 public:
     void setGsettingsConfig(const QString &configName, QVariant value);
     bool getGsettingsConfig(const QString &configName, QVariant &value);
+
+    // 直接读取 percentageLow，避免缓存导致的延迟
+    int percentageLowValue() const;
 };
 
 #endif // UPM_GSETTINGS_H

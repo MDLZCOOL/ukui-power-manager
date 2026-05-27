@@ -19,6 +19,7 @@
 
 #include "powertray.h"
 #include "powerwindow.h"
+#include "batteryiconhelper.h"
 #include "kwindowsystem.h"
 #include "dmi_chassis_type.h"
 
@@ -69,6 +70,15 @@ void PowerTray::initPowerTray()
         setTrayIconToolTipForBatteryInfoChanged(m_batteryPercentage);
         setPowerWindowProperties();
         m_powerWindow->setPowerStateLabelForBatteryInfoChanged();
+    });
+    // 用户调整低电量阈值后，立即刷新托盘与电源窗口图标颜色
+    connect(UpmGsettings::self(), &UpmGsettings::percentageLowChanged,
+            this, [=](QVariant value) {
+        qDebug() << "[BatteryIconColor] percentageLowChanged ->" << value.toInt();
+        updateBatteryInfo();
+        m_trayIconName = UpmUpowerDBus::self()->getBatteryIconName();
+        setTrayIcon(m_trayIconName);
+        setPowerWindowProperties();
     });
 
     if (true == UpmGsettings::self()->getGsettingsConfig(GSETTINGS_KEY_POWER_POLICY_BATTERY, value)) {
@@ -139,10 +149,10 @@ void PowerTray::initPowerWindowUI()
 
 void PowerTray::setPowerWindowProperties()
 {
-    m_powerWindow->setIconName(m_trayIconName);
     m_powerWindow->setAcOnlineState(m_acOnlineState);
     m_powerWindow->setBatteryState(m_batteryState);
     m_powerWindow->setBatteryPercentage(m_batteryPercentage);
+    m_powerWindow->setIconName(m_trayIconName);
     m_powerWindow->setShowPowerLeftTime(m_showBatteryLeftTime);
     m_powerWindow->setBatteryLeftTime(m_timeToFull, m_timeToEmpty);
 }
@@ -249,9 +259,9 @@ void PowerTray::setTrayIconToolTipForBatteryInfoChanged(int percentage)
 
 void PowerTray::setTrayIcon(QString strIconName)
 {
-    qDebug() << "icon name is : " << strIconName;
     if (!strIconName.isNull()) {
-        QIcon icon = QIcon::fromTheme(strIconName);
+        QIcon icon = buildBatteryLevelIcon(strIconName, m_batteryPercentage,
+                                           QStringLiteral("(tray)"));
         m_trayIcon->setIcon(icon);
         m_trayIcon->show();
         QDBusReply<bool> reply = m_upowerInterface->call("SetShowIcon",true);
@@ -319,11 +329,8 @@ void PowerTray::dealBatteryInfoChanged(int index, QStringList batteryInfoChanged
     //deal tray icon
     setTrayIconToolTipForBatteryInfoChanged(m_batteryPercentage);
 
-    QString trayIconName = UpmUpowerDBus::self()->getBatteryIconName();
-    if (m_trayIconName != trayIconName) {
-        m_trayIconName = trayIconName;
-        setTrayIcon(m_trayIconName);
-    }
+    m_trayIconName = UpmUpowerDBus::self()->getBatteryIconName();
+    setTrayIcon(m_trayIconName);
 
     //deal power window
     setPowerWindowProperties();

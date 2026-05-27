@@ -16,6 +16,7 @@
  */
 
 #include "powerwindow.h"
+#include "batteryiconhelper.h"
 #include "xatom-helper.h"
 #include "qdesktopwidget.h"
 
@@ -58,8 +59,11 @@ powerwindow::powerwindow(QWidget *parent) : QWidget(parent),
             setPowerStateLabelForBatteryInfoChanged();
         }
     });
-    connect(UpmGsettings::self(), &UpmGsettings::styleNameChanged, this, [=](QVariant value) {
-        m_iconButton->setIcon(QIcon::fromTheme(m_iconName));
+    connect(UpmGsettings::self(), &UpmGsettings::styleNameChanged, this, [=](QVariant) {
+        updateBatteryIcon();
+    });
+    connect(UpmGsettings::self(), &UpmGsettings::percentageLowChanged, this, [=](QVariant) {
+        updateBatteryIcon();
     });
 
     connect(UpmGsettings::self(), &UpmGsettings::powerPolicyAcChanged, this, [=](QVariant value) {
@@ -246,7 +250,16 @@ void powerwindow::initPlatformType()
 void powerwindow::setIconName(QString iconName)
 {
     m_iconName = iconName;
-    m_iconButton->setIcon(QIcon::fromTheme(m_iconName));
+    updateBatteryIcon();
+}
+
+void powerwindow::updateBatteryIcon()
+{
+    if (m_iconName.isNull() || nullptr == m_iconButton) {
+        return;
+    }
+    m_iconButton->setIcon(buildBatteryLevelIcon(m_iconName, m_batteryPercentage,
+                                                QStringLiteral("(powerWindow)")));
 }
 
 void powerwindow::setAcOnlineState(bool acOnlineState)
@@ -283,7 +296,6 @@ void powerwindow::setBatteryPercentage(int iBatteryPercentage)
     } else {
         m_percentageLabel->hide();
     }
-
 }
 
 void powerwindow::setShowPowerLeftTime(int iShowPowerLeftTime)

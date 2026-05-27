@@ -68,6 +68,7 @@ PKGCONFIG +=  gsettings-qt x11 kysdk-qtwidgets  kysdk-waylandhelper kysdk-ukuiwi
 INCLUDEPATH += $$PWD/../shared/include
 
 SOURCES += \
+    batteryiconhelper.cpp \
     divider.cpp \
     main.cpp \
     powertray.cpp \
@@ -83,6 +84,7 @@ SOURCES += \
 
 
 HEADERS += \
+    batteryiconhelper.h \
     divider.h \
     powertray.h \
     powerwindow.h \
