@@ -156,6 +156,7 @@ void SysdbusRegister::handleScene(const QString &scene)
     else {
         qWarning() << "unkown scene:" << scene;
     }
+
     //设置硬件
     m_devPowerControl->SetDevicePowerCtl(m_cpuPolicy, current_scene);
     m_upmCpuControl->setAllCorePolicyCtl(m_cpuPolicy, current_scene);
@@ -250,6 +251,7 @@ bool SysdbusRegister::IsBrightnessEnhancementSupported()
 void SysdbusRegister::CpuFrequencyModulation(int strategy)
 {
     static int lastCpuPolicy = -1; // 用于记录上一次的策略
+    static int setMinFreqOnce = 0;  //开机，default场景信号可能丢失，只执行一次最低频率设置，其余由场景控制
 
     // 如果当前策略与上一次相同，则不发射信号
     if (lastCpuPolicy == strategy) {
@@ -279,7 +281,10 @@ void SysdbusRegister::CpuFrequencyModulation(int strategy)
 
     m_upmCpuControl->setAllCorePolicyCtl(strategy, "default");
     m_upmCpuControl->setAllCoreMaxFreqLevelCtl(strategy, "default");
-    m_upmCpuControl->setAllCoreMinFreqPercentageCtl(strategy, "default");
+    if(setMinFreqOnce == 0){
+        setMinFreqOnce = 1;
+        m_upmCpuControl->setAllCoreMinFreqPercentageCtl(strategy, "default");
+    }
 }
 
 bool SysdbusRegister::FirstRunDonotSuspend()

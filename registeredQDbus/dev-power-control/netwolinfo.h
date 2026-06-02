@@ -34,7 +34,6 @@
 class NetWolInfo {
 public:
     explicit NetWolInfo(QString name, QString type);
-    //static QString executeCommand(const QString &command);
     bool setNetWolStat(const QString &stat);
     static unsigned int getWOLStatus(const QString &interface);
 private:
@@ -42,10 +41,7 @@ private:
     QString m_netWolName;
     QString m_devType;
     QString m_currentStat;
-    unsigned int m_defaultStat;
-
-
-
+    unsigned int m_initialWOLStatus;
 };
 
 

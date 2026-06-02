@@ -20,6 +20,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QFileInfo>
+#include "hardware-reader/hardwarereader.h"
 
 Q_GLOBAL_STATIC(UpmCustomHardwareConfig, s_upmCustomHardwareConfig)
 
@@ -41,6 +42,10 @@ UpmCustomHardwareConfig::UpmCustomHardwareConfig(QObject *parent) : QObject(pare
             m_extendConfig = new QSettings(m_extendConfigPath, QSettings::IniFormat, this);
             m_extendConfig->beginGroup("product");
 
+            //获取OEM设备类型
+            QString oemDeviceType = HardwareReader::instance()->getOemDeviceType();
+            qDebug() << "OEM device type in constructor:" << oemDeviceType;
+
             //配置文件中group[product]为产品标识，标识与硬件信息对应做为group，标识下的key为配置内容
             QStringList productList = m_extendConfig->allKeys();
             Q_FOREACH (const QString &product, productList) {
@@ -52,10 +57,22 @@ UpmCustomHardwareConfig::UpmCustomHardwareConfig(QObject *parent) : QObject(pare
                     }
                     break;
                 }
+
+                //如果modalias未匹配，尝试使用OEM设备类型匹配
+                if (!oemDeviceType.isEmpty() && product.contains(oemDeviceType, Qt::CaseInsensitive)) {
+                    //扩展配置中，有对应产品型号，将标识写入全局配置
+                    if (1 == m_extendConfig->value(product).toInt()) {
+                        m_productGroup = product;
+                        m_globalConfig->setValue(UPM_KEY_DEVICE_IDENTIFICATION, m_productGroup);
+                        qDebug() << "Product group matched by OEM device type:" << m_productGroup;
+                    }
+                    break;
+                }
             }
             m_extendConfig->endGroup();
         }
         m_globalConfig->setValue(UPM_KEY_FIRST_RUN, 0);
+
     } else {
         //不是首次运行，直接从全局配置中读取配置文件及产品标识
         m_extendConfigPath = m_globalConfig->value(UPM_KEY_EXTEND_CONFIG_PATH).toString();
@@ -112,6 +129,13 @@ bool UpmCustomHardwareConfig::isHygonCpu()
     return false;
 }
 
+bool UpmCustomHardwareConfig::isMipsCpu()
+{
+    if (true == m_cpuType.contains("3A4000", Qt::CaseInsensitive)) {
+        return true;
+    }
+    return false;
+}
 bool UpmCustomHardwareConfig::isD3000M()
 {
     if (true == m_cpuType.contains("D3000M", Qt::CaseInsensitive)) {
@@ -120,9 +144,10 @@ bool UpmCustomHardwareConfig::isD3000M()
     return false;
 }
 
-bool UpmCustomHardwareConfig::isMipsCpu()
+bool UpmCustomHardwareConfig::isFlemingz()
 {
-    if (true == m_cpuType.contains("3A4000", Qt::CaseInsensitive)) {
+    HardwareReader *reader = HardwareReader::instance();
+    if (true ==reader->isFlemingZ() || true == reader->isFlemingZS()) {
         return true;
     }
     return false;
@@ -217,7 +242,7 @@ bool UpmCustomHardwareConfig::readConfig(QSettings *settings,
     settings->beginGroup(group);
     value = settings->value(key, UPM_NO_THIS_KEY);
     settings->endGroup();
-    qDebug() << "READ" << key << group << value;
+
     if (UPM_NO_THIS_KEY == value.toString()) {
         return false;
     }
@@ -231,6 +256,11 @@ bool UpmCustomHardwareConfig::getExtendConfigFile(QString &configFilePath)
     if (true == extendConfigDir.exists()) {
         QStringList extendConfigs = extendConfigDir.entryList(QDir::Files | QDir::NoDotAndDotDot);
         qDebug() << "dirs :" << extendConfigDir;
+
+        // 获取OEM设备类型
+        QString oemDeviceType = HardwareReader::instance()->getOemDeviceType();
+        qDebug() << "OEM device type:" << oemDeviceType;
+
         Q_FOREACH (const QString &extendConfig, extendConfigs) {
             qDebug() << "extend config:" << extendConfig;
             QStringList fileName = extendConfig.split(".");
@@ -238,6 +268,13 @@ bool UpmCustomHardwareConfig::getExtendConfigFile(QString &configFilePath)
             if (m_hardwareInfo.contains(fileName[0], Qt::CaseInsensitive)) {
                 configFilePath = QString(UPM_EXTEND_HARDWARE_CONFIG_PATH) + extendConfig;
                 qDebug() << "configFilePath:" << configFilePath;
+                return true;
+            }
+
+            // 如果modalias未匹配，尝试使用OEM设备类型匹配
+            if (!oemDeviceType.isEmpty() && fileName[0].contains(oemDeviceType, Qt::CaseInsensitive)) {
+                configFilePath = QString(UPM_EXTEND_HARDWARE_CONFIG_PATH) + extendConfig;
+                qDebug() << "configFilePath (matched by OEM device type):" << configFilePath;
                 return true;
             }
         }
@@ -267,11 +304,10 @@ QMap<QString, QString> UpmCustomHardwareConfig::getConfig(const QString &group)
 
     QSettings *settings = new QSettings(UPM_GLOBAL_HARDWARE_CONFIG_FILE, QSettings::IniFormat, this);
     QSettings *archSettings = new QSettings(UPM_EXTEND_HARDWARE_ARCH_CONFIG_PATH, QSettings::IniFormat, this);
+    QSettings *devfreqSettings = new QSettings(UPM_EXTEND_HARDWARE_DEVFREQ_CONFIG_PATH, QSettings::IniFormat, this);
 
     settings->beginGroup(group);
-    // 获取该section下的所有键
     QStringList keys = settings->allKeys();
-    // 将所有键值对存入QMap
     foreach (const QString &key, keys) {
         iniMap.insert(key, settings->value(key).toString());
     }
@@ -286,6 +322,8 @@ QMap<QString, QString> UpmCustomHardwareConfig::getConfig(const QString &group)
         m_arch = "Mips";
     } else if (true == UpmCustomHardwareConfig::self()->isD3000M()) {
         m_arch = "D3000M";
+    } else if (true == UpmCustomHardwareConfig::self()->isFlemingz()) {
+        m_arch = "Flemingz";
     } else {
         m_arch = "None";
     }
@@ -307,48 +345,100 @@ QMap<QString, QString> UpmCustomHardwareConfig::getConfig(const QString &group)
 
         foreach (const QString &key, subArchKeys) {
             if (iniMap.contains(key)) {
-                qDebug() << "cpu cover key:" << key;
                 iniMap[key] = archSettings->value(key).toString();
+                //qDebug() << "cpu cover key:" << key << " value:" << iniMap[key];
             }
         }
         archSettings->endGroup();
     }
+    //步骤2、devfreq policy配置累加全局配置
+    QString targetSuffix;
+    if (group == "devfreqPolicy") {
+        targetSuffix = "Policy";  // 匹配 HoumoPolicy
+    } else if (group == "devfreqMax") {
+        targetSuffix = "Max";     // 匹配 HoumoMax
+    }
 
-    //步骤2、整机机型配置覆盖全局配置
+    // 只有上述两种分组才执行累加逻辑
+    if (!targetSuffix.isEmpty()) {
+        devfreqSettings->beginGroup("Devfreq");
+        QStringList allSwitchKeys = devfreqSettings->childKeys();
+        devfreqSettings->endGroup();
+
+        // 遍历 [Devfreq] 下所有开关，只处理以 targetSuffix 结尾的项
+        foreach (const QString &switchKey, allSwitchKeys) {
+            // 过滤：只处理后缀匹配的项
+            if (!switchKey.endsWith(targetSuffix)) {
+                continue;
+            }
+
+            // 读取开关是否启用（=1）
+            devfreqSettings->beginGroup("Devfreq");
+            int isEnabled = devfreqSettings->value(switchKey, 0).toInt();
+            devfreqSettings->endGroup();
+
+            if (isEnabled == 1) {
+                // 开关=1，读取同名分组下的所有配置并累加
+                devfreqSettings->beginGroup(switchKey);
+                QStringList configKeys = devfreqSettings->childKeys();
+
+                foreach (const QString &key, configKeys) {
+                    if (iniMap.contains(key)) {
+                        QString appendValue = devfreqSettings->value(key).toString();
+                        iniMap[key] = iniMap[key] + "+" + appendValue;
+                        qDebug() << "devfreq append -> key:" << key
+                                 << "group:" << switchKey
+                                 << "result:" << iniMap[key];
+                    }
+                }
+                devfreqSettings->endGroup();
+            }
+        }
+    }
+
+    //步骤3、整机机型配置覆盖全局配置
     settings->beginGroup(UPM_GROUP_THIS_PRODUCT);
     QString m_productGroup = settings->value(UPM_KEY_DEVICE_IDENTIFICATION).toString();
     QString m_extendConfigPath = settings->value(UPM_KEY_EXTEND_CONFIG_PATH).toString();
+    settings->endGroup();
+
     QSettings *m_extendConfig = nullptr;
     if (false == m_extendConfigPath.isEmpty() &&  false == m_productGroup.isEmpty()) {
         m_extendConfig = new QSettings(m_extendConfigPath, QSettings::IniFormat, this);
 
-        //如果定制配置存在且可读
         if (m_extendConfig->status() == QSettings::NoError) {
             m_extendConfig->beginGroup(m_productGroup);
+            
             QStringList extendKeys = m_extendConfig->allKeys();
             foreach (const QString &key, extendKeys) {
-                if (iniMap.contains(key)) {
-                    // 如果全局配置中存在相同的键，则替换值
-                    qDebug() << "cover key:" << key << "value:" << m_extendConfig->value(key).toString();
-                    iniMap[key] = m_extendConfig->value(key).toString();
+                if (group == UPM_GROUP_HARDWARE_CONTROL) {
+                    if (iniMap.contains(key)) {
+                        iniMap[key] = m_extendConfig->value(key).toString();
+                        //qDebug() << "extend config cover hardware-control key:" << key << "value:" << m_extendConfig->value(key).toString();
+                    }
+                } else {
+                    if (iniMap.contains(key)) {
+                        iniMap[key] = m_extendConfig->value(key).toString();
+                        //qDebug() << "product cover key:" << key << "value:" << m_extendConfig->value(key).toString();
+                    }
                 }
             }
-            settings->endGroup();
+            m_extendConfig->endGroup();
         }
+        
+        delete m_extendConfig;
     }
-    settings->endGroup();
 
     return iniMap;
 }
 
-QString UpmCustomHardwareConfig::getScenekeyValue(int policy, QString scene, QString group, QMap<QString, QString> iniMap)
+QString UpmCustomHardwareConfig::getScenekeyValue(int policy, QString scene, QString group, const QMap<QString, QString> &iniMap)
 {
         //[usbRPM]
         //defaultPerformanceUsbRPM=on
         //defaultBalanceUsbRPM=default
         //defaultPowersaveUsbRPM=auto
         //配置分三段   default: 场景  Performance：模式  UsbRP：ini 的group名字
-
         QString keyGroup = group;
         // 处理硬件名称：首字母大写，其余保持不变
 
@@ -368,13 +458,91 @@ QString UpmCustomHardwareConfig::getScenekeyValue(int policy, QString scene, QSt
             policyStr = "Powersave";
             break;
         }
-        qDebug() << "keyGroup:"<< keyGroup << "policy: " << policyStr;
 
         // 构建配置键名
         QString key = QString("%1%2%3").arg(scene).arg(policyStr).arg(keyGroup);
-        qDebug() << "get config key: " << key << " value:" << iniMap.value(key);
+
+        qDebug() << "get key: " << key << " value:" << iniMap.value(key);
 
         // 从iniMap中获取对应的值，如果键不存在则返回未配置
         return iniMap.value(key, "default");
 }
 
+QString UpmCustomHardwareConfig::getScenekeyValueWithSubClass(int policy, QString scene, QString baseGroup, QString subClass, const QMap<QString, QString> &iniMap)
+{
+    QString policyStr;
+    switch(policy) {
+    case 0:
+        policyStr = "Performance";
+        break;
+    case 1:
+        policyStr = "Balance";
+        break;
+    case 2:
+        policyStr = "Powersave";
+        break;
+    }
+
+    QString baseKeyGroup = baseGroup;
+    if (!baseKeyGroup.isEmpty()) {
+        baseKeyGroup[0] = baseKeyGroup[0].toUpper();
+    }
+
+    //qDebug() << "getScenekeyValueWithSubClass ===> baseKeyGroup:"<< baseKeyGroup << "subClass:" << subClass << "policy: " << policyStr;
+    if (!subClass.isEmpty()) {
+        QString specificKeyGroup = baseKeyGroup + subClass;
+        QString actualScene = scene.isEmpty() ? "default" : scene;
+        QString specificKey = QString("%1%2%3").arg(scene).arg(policyStr).arg(specificKeyGroup);
+        if (iniMap.contains(specificKey)) {
+            QString specificValue = iniMap.value(specificKey);
+            qDebug() << "get subClass config key:" << specificKey << "value:" << specificValue;
+            return specificValue;
+        }
+
+        //qDebug() << "specific key not found:" << specificKey;
+    }
+
+    QString actualScene = scene.isEmpty() ? "default" : scene;
+    QString key = QString("%1%2%3").arg(actualScene).arg(policyStr).arg(baseKeyGroup);
+    if (iniMap.contains(key)) {
+        QString SubValue = iniMap.value(key);
+        qDebug() << "getScenekeyValueWithSubClass ===> baseKeyGroup:"<< baseKeyGroup << "subClass:" << subClass << "policy: " << policyStr << "value:" << SubValue;
+        return SubValue;
+    }
+
+    qDebug() << "no config found, return hardcoded default";
+    return "default";
+}
+
+int UpmCustomHardwareConfig::getUsbTypePriority(const QString &usbType)
+{
+    // 首先尝试从专门的优先级配置组中读取（全局默认配置）
+    QMap<QString, QString> priorityConfig = getConfig(UPM_GROUP_USBRPM_PRIORITY);
+
+    if (priorityConfig.contains(usbType)) {
+        bool ok;
+        int priority = priorityConfig.value(usbType).toInt(&ok);
+        if (ok) {
+            qDebug() << "USB type priority from [usbRpmTypePriority] section - Type:" << usbType << "Priority:" << priority;
+            return priority;
+        }
+    }
+
+    // 如果专门配置组中没有，尝试从产品特定配置中读取（兼容格式 usbRpmTypePriority.XXX）
+    QString priorityKey = QString("usbRpmTypePriority%1").arg(usbType);
+
+    // 获取产品特定配置
+    QVariant value;
+    if (readConfig(m_extendConfig, m_productGroup, priorityKey, value)) {
+        bool ok;
+        int priority = value.toString().toInt(&ok);
+        if (ok && !value.toString().isEmpty()) {
+            qDebug() << "USB type priority from product extend config - Type:" << usbType << "Priority:" << priority;
+            return priority;
+        }
+    }
+
+    // 如果配置文件中没有配置，返回默认优先级0
+    qDebug() << "USB type priority not configured, using default - Type:" << usbType << "Priority: 0";
+    return 0;
+}

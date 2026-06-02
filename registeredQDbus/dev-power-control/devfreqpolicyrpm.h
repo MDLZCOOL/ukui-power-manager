@@ -21,7 +21,7 @@
 #include "devrpminterface.h"
 
 #define DEV_FREQ_PATH "/sys/class/devfreq/"
-#define DEV_FREQ_FILE "/governor"
+#define DEV_FREQ_FILE "governor"
 
 class DevFreqPolicyRpm : public QObject, public DevRpmInterface
 {

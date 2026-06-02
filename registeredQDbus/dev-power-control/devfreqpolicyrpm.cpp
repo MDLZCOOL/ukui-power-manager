@@ -29,29 +29,7 @@ DevFreqPolicyRpm::DevFreqPolicyRpm(QObject *parent) : QObject(parent)
 }
 
 void DevFreqPolicyRpm::getDevicePowerInfo()
-{/*
-    QDir deviceDir(NET_WOL_PATH);
-    if(!deviceDir.exists()) {
-        return;
-    }
-
-    QStringList deviceDirs = deviceDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
-    for (int i = 0; i < deviceDirs.size(); ++i) {
-        QString devicePath = NET_WOL_PATH + deviceDirs.at(i);
-        if (!devicePath.isEmpty() && devicePath.back() != '/') {
-            devicePath += "/";
-        }
-
-        const QString tempDevicePath = devicePath + QString::fromStdString(NET_WOL_FILE);
-        QFileInfo checkFile(tempDevicePath);
-        if(checkFile.exists() && checkFile.isFile()) {
-            QString devName = deviceDirs.at(i);
-            qDebug() << "PcieAspmDevice::getPcieAspmDevicePowerInfo(): " << "pcie_aspm device control file is exists: " << tempDevicePath;
-            m_devicePowerInfo.push_back(new DevicePowerInfo("net_wol", devicePath, "net_wol", m_controlFile, this));
-        }
-
-
-    }*/
+{
     QDir deviceDir(DEV_FREQ_PATH);
     if(!deviceDir.exists()) {
         return;
@@ -88,7 +66,8 @@ bool DevFreqPolicyRpm::setPowerStat(int deviceIndex, const QString &stat)
 bool DevFreqPolicyRpm::setAllDevicePowerStat(const QString &stat)
 {
     qDebug() << "DevFreqPolicyRpm::setAllDevicePowerStat: " << stat;
-    if (stat == "powersave" || stat == "simple_ondemand" || stat == "performance" || stat == "userspace") {
+    //if (stat == "powersave" || stat == "simple_ondemand" || stat == "performance" || stat == "userspace") {
+    {   
         for (int i = 0; i < m_devicePowerInfo.count(); ++i) {
             m_devicePowerInfo[i]->setDevicePowerStat(stat);
         }

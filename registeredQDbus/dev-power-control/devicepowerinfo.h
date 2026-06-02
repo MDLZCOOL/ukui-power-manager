@@ -21,6 +21,8 @@
 #include <QObject>
 #include "../upmcommonfile.h"
 
+#define FREQ_SCALING_AVAILABLE_FREQ         "available_frequencies"
+
 class DevicePowerInfo : public QObject
 {
     Q_OBJECT
@@ -45,12 +47,17 @@ private:
     QString m_defaultPowerValue;
     QString m_currentPowerValue;
 
+    QString getMatchedGovernorMax(const QString& inputStr);
+    unsigned long setFreqMaxFreqLevel(const QString path,const QString &level);
+
 public:
     QString getDevType();
     QString getDevicePath();
     QString getDeviceName();
     QString getCurrentPowerStat();
     QString getDefaultPowerStat();
+    bool isGovernorSupported(const QString &governor);
+    QStringList getAvailableGovernors();
 
     void setDevName(const QString &devName);
 

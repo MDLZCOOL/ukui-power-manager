@@ -19,58 +19,57 @@
 
 NetWolInfo::NetWolInfo(QString name, QString type) : m_netWolName(name), m_devType(type)
 {
-    m_currentStat = "enabled";
-    qDebug() << "NetWolInfo::NetWolInfo: name: " << name << ", currentStat: " << m_currentStat;
-    m_defaultStat = getWOLStatus(name);
+    m_initialWOLStatus = getWOLStatus(name);
+    m_currentStat = (m_initialWOLStatus == 0x20) ? "enabled" : "disabled";
+    qDebug() << "NetWolInfo::NetWolInfo: name:" << name 
+             << ", initialWOLStatus:" << QString("0x%1").arg(m_initialWOLStatus, 2, 16, QChar('0'))
+             << ", currentStat:" << m_currentStat;
 }
 
 bool NetWolInfo::setNetWolStat(const QString &stat)
 {
     qDebug() << QString("NetWolInfo::setNetWolStat stat : %1").arg(stat);
-    if(m_currentStat == stat) {
-        qDebug() << QString("NetWolInfo::setNetWolStat m_currentStat is %1").arg(stat);
+    
+    unsigned int param;
+    
+    if (stat == "default") {
+        param = m_initialWOLStatus;
+        qDebug() << "NetWolInfo::setNetWolStat: restoring to initial status:" 
+                 << QString("0x%1").arg(param, 2, 16, QChar('0'));
+    } else if (stat == "enabled") {
+        param = 0x20;
+    } else if (stat == "disabled") {
+        param = 0x00;
+    } else {
+        qDebug() << "NetWolInfo::setNetWolStat: invalid stat:" << stat;
         return false;
     }
 
-
-    unsigned int  param;// = (stat == "enabled") ? 0x20 : 0x00;
-    if(stat == "default")
-    {
-        param = m_defaultStat;
+    if(m_currentStat == stat && stat != "default") {
+        qDebug() << QString("NetWolInfo::setNetWolStat m_currentStat is already %1").arg(stat);
+        return false;
     }
-    else 
-    {
-        param = (stat == "enabled") ? 0x20 : 0x00;
-    }
-
-
-    //QString output = executeCommand(command);
 
     int fd = socket(AF_INET, SOCK_DGRAM, 0);
     if (fd < 0) {
-        //perror("socket 失败");
         qDebug() << "NetWolInfo::setNetWolStat: open socket failed";
         return false;
     }
 
-    // 构造 ethtool 唤醒配置结构体
     struct ethtool_wolinfo wol;
     memset(&wol, 0, sizeof(wol));
 
 
-    wol.cmd = ETHTOOL_SWOL;  // 命令：设置唤醒配置
-    wol.wolopts = param;         // 唤醒掩码设为 0（禁用所有唤醒）; 0x20 开启唤醒源
+    wol.cmd = ETHTOOL_SWOL;
+    wol.wolopts = param;
 
-    // 绑定到指定网卡（显式转换为 char* 匹配 __caddr_t 类型）
     struct ifreq ifr;
     memset(&ifr, 0, sizeof(ifr));
     strncpy(ifr.ifr_name, m_netWolName.toStdString().c_str(), IFNAMSIZ - 1);
-    ifr.ifr_data = (char *)&wol;  // 关键修正：转换为 char*
+    ifr.ifr_data = (char *)&wol;
 
-    // 调用 ioctl 执行设置
     if (ioctl(fd, SIOCETHTOOL, &ifr) < 0) {
-//        perror("ioctl 失败");
-        qDebug() << "NetWolInfo::setNetWolStat::get wakeup mode failed";
+        qInfo() << "NetWolInfo::setNetWolStat::set wakeup mode failed, errno:" << errno;
         close(fd);
         return false;
     }
@@ -78,17 +77,16 @@ bool NetWolInfo::setNetWolStat(const QString &stat)
     close(fd);
 
     m_currentStat = stat;
+    qInfo() << "setNetWolStat to " << stat;
     return true;
 }
 
 unsigned int NetWolInfo::getWOLStatus(const QString &netName)
 {
-
     int fd = socket(AF_INET, SOCK_DGRAM, 0);
     if (fd < 0) {
-        //perror("socket 失败");
         qDebug() << "NetWolInfo::getWOLStatus: open socket failed";
-        return 1;
+        return 0x00;  // 改为返回 0x00 (disabled)
     }
 
     struct ethtool_wolinfo wol;
@@ -98,15 +96,13 @@ unsigned int NetWolInfo::getWOLStatus(const QString &netName)
     strncpy(ifr.ifr_name, netName.toStdString().c_str(), IFNAMSIZ - 1);
     ifr.ifr_data = (char *)&wol;
 
-    // 2. 验证设置结果
-    wol.cmd = ETHTOOL_GWOL;      // 获取当前唤醒配置命令
+    wol.cmd = ETHTOOL_GWOL;
     if (ioctl(fd, SIOCETHTOOL, &ifr) < 0) {
-        //perror("获取唤醒模式失败");
         qDebug() << "NetWolInfo::getWOLStatus::get wakeup mode failed";
         close(fd);
-        return 1;
+        return 0x00;  // 改为返回 0x00 (disabled)
     }
-    qDebug() << "NetWolInfo::getWOLStatus: " << wol.wolopts;
+    qDebug() << "NetWolInfo::getWOLStatus: " << QString("0x%1").arg(wol.wolopts, 2, 16, QChar('0'));
+    close(fd); 
     return wol.wolopts;
-
 }

@@ -21,6 +21,7 @@
 #include <QObject>
 #include <map>
 #include "devfreqpolicyrpm.h"
+#include "devfreqmaxrpm.h"
 #include <memory>
 #include "pcirpm.h"
 #include "i2crpm.h"
@@ -29,6 +30,7 @@
 #include "audiorpm.h"
 #include "pcieaspm.h"
 #include "keyboardbacklight.h"
+#include "clustermode.h"
 #include "touchscreen.h"
 #include "netwolrpm.h"
 #include "wakesourcerpm.h"

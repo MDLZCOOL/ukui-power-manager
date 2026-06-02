@@ -14,7 +14,7 @@ DESTDIR = .
 INCLUDEPATH += .
 INCLUDEPATH += $$PWD/../shared/include
 INCLUDEPATH += $$PWD/../shared
-#DEFINES += QT_NO_DEBUG_OUTPUT
+DEFINES += QT_NO_DEBUG_OUTPUT
 DEFINES += MODULE_NAME=\\\"pm\\\"
 
 upmDbusAuthorityControlEtc.files += conf/org.ukui.powermanagement.yaml
@@ -41,11 +41,16 @@ upmHardwareExtendConf.files += conf/extend-config/hp.config
 upmHardwareExtendConf.files += conf/extend-config/GreatWall.config
 upmHardwareExtendConf.files += conf/extend-config/D525.config
 upmHardwareExtendConf.files += conf/extend-config/JH3KMA01.config
+upmHardwareExtendConf.files += conf/extend-config/Inspur.config
 upmHardwareExtendConf.files += conf/extend-config/Arch.config
+upmHardwareExtendConf.files += conf/extend-config/Devfreq.config
 
 upmHardwareExtendConf.path = /opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/
 
-INSTALLS += upmHardwareGlobalConf upmHardwareExtendConf
+upmHardwarePxejsonConf.files += conf/ukuipowermanager-manifests.json
+upmHardwarePxejsonConf.path = /opt/system/resource/update-manifests/
+
+INSTALLS += upmHardwareGlobalConf upmHardwareExtendConf upmHardwarePxejsonConf
 
 HEADERS += \
     brightness-control/brightnessnode.h \
@@ -53,6 +58,7 @@ HEADERS += \
     cpu-control/upmcpucoreinfo.h \
     cpu-control/upmcpuoccupy.h \
     dev-power-control/devfreqpolicyrpm.h \
+    dev-power-control/devfreqmaxrpm.h \
     dev-power-control/devpowercontrol.h \
     dev-power-control/devrpminterface.h \
     dev-power-control/netwolinfo.h \
@@ -68,6 +74,7 @@ HEADERS += \
     dev-power-control/usbrpm.h \
     dev-power-control/pcieaspm.h \
     dev-power-control/keyboardbacklight.h \
+    dev-power-control/clustermode.h \
     dev-power-control/touchscreen.h \
     dev-power-control/audiorpm.h \
     syslog-handler.hpp \
@@ -81,6 +88,7 @@ SOURCES += \
     cpu-control/upmcpuoccupy.cpp \
     dev-power-control/audiorpm.cpp \
     dev-power-control/devfreqpolicyrpm.cpp \
+    dev-power-control/devfreqmaxrpm.cpp \
     dev-power-control/devpowercontrol.cpp \
     dev-power-control/devrpminterface.cpp \
     dev-power-control/netwolinfo.cpp \
@@ -97,6 +105,7 @@ SOURCES += \
     dev-power-control/usbrpm.cpp \
     dev-power-control/pcieaspm.cpp \
     dev-power-control/keyboardbacklight.cpp \
+    dev-power-control/clustermode.cpp \
     dev-power-control/touchscreen.cpp \
     upmcommonfile.cpp \
     upmcustomhardwareconfig.cpp \

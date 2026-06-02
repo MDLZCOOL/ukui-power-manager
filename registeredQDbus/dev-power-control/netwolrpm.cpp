@@ -30,43 +30,40 @@ NetWolRpmDevice::NetWolRpmDevice(QObject *parent) : QObject(parent)
 
 void NetWolRpmDevice::getDevicePowerInfo()
 {
-    // 遍历 /sys/class/net 下的物理网卡，将其底层 device 的 power/wakeup 纳入统一管理
-        QDir netDir(NET_WOL_PATH);
-        if (!netDir.exists()) return;
+    QDir netDir(NET_WOL_PATH);
+    if (!netDir.exists()) return;
 
-        QStringList ifaces = netDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
-        for (const QString &iface : ifaces) {
-            if (isVirtualIfaceName(iface)) continue;
+    QStringList ifaces = netDir.entryList(QDir::Dirs | QDir::NoDotAndDotDot);
+    for (const QString &iface : ifaces) {
+        if (isVirtualIfaceName(iface)) continue;
 
-            QString devLink = QString("%1/%2/device").arg(NET_WOL_PATH).arg(iface);
-            QFileInfo devLinkInfo(devLink);
-            if (!devLinkInfo.exists()) continue; // 虚拟接口没有 device
+        QString devLink = QString("%1/%2/device").arg(NET_WOL_PATH).arg(iface);
+        QFileInfo devLinkInfo(devLink);
+        if (!devLinkInfo.exists()) continue;
 
-            QString devReal = QFileInfo(devLink + "/").canonicalFilePath();
-            if (devReal.isEmpty()) devReal = devLinkInfo.absoluteFilePath();
+        QString devReal = QFileInfo(devLink + "/").canonicalFilePath();
+        if (devReal.isEmpty()) devReal = devLinkInfo.absoluteFilePath();
 
-            QString wakeFile = devReal + NET_WOL_FILE;
-            QFileInfo wf(wakeFile);
-            if (!wf.exists()) {
-                qDebug() << "wakeupdevice: net iface" << iface << "no power/wakeup support";
-                continue;
-            }
-
-            // 设备名：优先 product，否则取设备目录名
-            QString devName = extractDeviceNameFromPath(devReal);
-
-            //0x20:g ;   0x00:d
-            //if(NetWolInfo::getWOLStatus(iface) == 0x20) 
-            {
-                m_netWolInfoVec.emplace_back(std::unique_ptr<NetWolInfo>(new NetWolInfo(iface, "netwol")));
-                qDebug() << "add NetWolInfo net name: " << iface;
-            }
+        QString wakeFile = devReal + NET_WOL_FILE;
+        QFileInfo wf(wakeFile);
+        if (!wf.exists()) {
+            qDebug() << "wakeupdevice: net iface" << iface << "no power/wakeup support";
+            continue;
         }
+
+        QString devName = extractDeviceNameFromPath(devReal);
+
+        unsigned int wolStatus = NetWolInfo::getWOLStatus(iface);
+        qDebug() << "NetWolRpmDevice: iface" << iface << "initial WOL status:" 
+                 << QString("0x%1").arg(wolStatus, 2, 16, QChar('0'));
+
+        m_netWolInfoVec.emplace_back(std::unique_ptr<NetWolInfo>(new NetWolInfo(iface, "netwol")));
+        qDebug() << "add NetWolInfo net name:" << iface;
+    }
 }
 
 bool NetWolRpmDevice::isVirtualIfaceName(const QString &iface)
 {
-    // 常见虚拟接口前缀过滤
     static const QStringList prefixes = {"lo", "veth", "br", "virbr", "docker", "tun", "tap"};
     for (const QString &p : prefixes) {
         if (iface == p || iface.startsWith(p)) return true;
@@ -77,7 +74,7 @@ bool NetWolRpmDevice::isVirtualIfaceName(const QString &iface)
 bool NetWolRpmDevice::setPowerStat(int deviceIndex, const QString &stat)
 {
 
-    if (stat == "enabled" || stat == "disabled") {
+    if (stat == "enabled" || stat == "disabled" || stat == "default") {
         if (deviceIndex < m_devicePowerInfo.count()) {
             if(m_ethToolAvailable) {
                 return m_netWolInfoVec[deviceIndex]->setNetWolStat(stat);

@@ -50,9 +50,100 @@ bool HardwareReader::isFlemingX()
     return result;
 }
 
+bool HardwareReader::isFlemingXS()
+{
+    QString productName = getSystemProductName();
+    bool result = productName.contains("L540x", Qt::CaseInsensitive);
+    qDebug() << "Hardware detection - Product name:" << productName
+             << "Is FlemingXS:" << result;
+    return result;
+}
+
+bool HardwareReader::isFlemingZ()
+{
+    QString oemDeviceType = getOemDeviceType();
+    bool result = (oemDeviceType == "FZK11");
+    qDebug() << "Hardware detection - OEM device type:" << oemDeviceType
+             << "Is FlemingZ:" << result;
+    return result;
+}
+
+bool HardwareReader::isFlemingZS()
+{
+    QString oemDeviceType = getOemDeviceType();
+    bool result = (oemDeviceType == "FZSK11");
+    qDebug() << "Hardware detection - OEM device type:" << oemDeviceType
+             << "Is FlemingZS:" << result;
+    return result;
+}
+
 QString HardwareReader::getSystemProductName()
 {
     return executeCommand("dmidecode -s system-product-name").trimmed();
+}
+
+QString HardwareReader::getOemDeviceType() const
+{
+    // 使用dmidecode读取OEM String 4
+    QString output = executeCommand("dmidecode -t 11");
+
+    // 检查输出是否为空
+    if (output.isEmpty()) {
+        qWarning() << "dmidecode command returned empty output";
+        return QString();
+    }
+
+    // 解析输出并查找String 4字段
+    QStringList lines = output.split('\n');
+    bool foundString4 = false;
+
+    for (const QString &line : lines) {
+        if (line.contains("String 4:")) {
+            foundString4 = true;
+            QString string4Value = line.split(":").value(1).trimmed();
+            qDebug() << "Found OEM String 4:" << string4Value;
+
+            // 检查设备类型：PWC30、FlemingZ (FZK11) 或 FlemingZS (FZSK11)
+            if (line.contains("PWC30", Qt::CaseInsensitive)) {
+                qDebug() << "OEM device detected: PWC30";
+                return QString("PWC30");
+            } else if (string4Value == "FZK11") {
+                qDebug() << "OEM device detected: FZK11 (FlemingZ)";
+                return QString("FZK11");
+            } else if (string4Value == "FZSK11") {
+                qDebug() << "OEM device detected: FZSK11 (FlemingZS)";
+                return QString("FZSK11");
+            }
+        }
+    }
+
+    if (!foundString4) {
+        qDebug() << "OEM String 4 not found in dmidecode output";
+    }
+
+    bool foundString1 = false;
+    for (const QString &line : lines) {
+        if (line.contains("String 1:")) {
+            foundString1 = true;
+            QString foundString1 = line.split(":").value(1).trimmed();
+            qDebug() << "Found OEM String 1:" << foundString1;
+
+            if (line.contains("T350", Qt::CaseInsensitive)) {
+                qDebug() << "OEM device detected: T350";
+                return QString("T350");
+            }
+            else if (line.contains("T360", Qt::CaseInsensitive)) {
+                qDebug() << "OEM device detected: T360";
+                return QString("T360");
+            }
+        }
+    }
+
+    if (!foundString1) {
+        qDebug() << "OEM String 1 not found in dmidecode output";
+    }
+
+    return QString();
 }
 
 bool HardwareReader::isPgwDevice() const
@@ -157,6 +248,7 @@ QString HardwareReader::getDMIInfo(const QString field) const
     qInfo() << "get DMIInfo " << field << " is " << value;
     return value;
 }
+
 bool HardwareReader::isGreatWallN80F3OrN90F3() const
 {
     QString modalias;

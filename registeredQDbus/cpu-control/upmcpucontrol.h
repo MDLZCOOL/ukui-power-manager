@@ -72,13 +72,13 @@ public:
 
     int getDefaultCoreMaxFreq(int cpuCoreId);
     void setCoreDefaultMaxFreq(int cpuCoreId);
+    bool setCoreMaxFreqLevel(int cpuCoreId, const QString &level);
+    bool setAllCoreMinFreqPercentage(const QString &percentage);
 
     void setAllCorePolicy(int cpuPolicy);
     void setAllCoreMaxFreq(int cpuFrequency);
     void setAllCoreDefaultMaxFreq();
     bool setAllCoreMaxFreqLevel(const QString &level); //3个档： max medium min
-    bool setAllCoreMinFreqPercentage(const QString &percentage);
-    bool setCoreMaxFreqLevel(int cpuCoreId, const QString &level);
 
     int getCpuCoreOnlineState(int cpuCoreId);
     void setCpuCoreOnlineState(int cpuCoreId, int online);
@@ -88,7 +88,7 @@ public:
     void enableSystemIdleReserveCpu0(bool enable, int cpuPolicy);
     void enableAutoSwitchCpuCore(bool enable, int cpuPolicy);
 
-     //设置场景下的值
+    //设置场景下的值
     void setAllCorePolicyCtl(int mode, QString scene);
     void setAllCoreMaxFreqLevelCtl(int mode, QString scene);
     void setAllCoreMinFreqPercentageCtl(int mode, QString scene);
@@ -99,9 +99,9 @@ public:
 
 private:
     int m_cpuCoreNum;
+    int m_cpuPolicy = -1;
     QString m_cpuMaxFreqLevel;
     QString m_cpuMinFreqPercentage;
-    int m_cpuPolicy = -1;
     QVector<UpmCpuCoreInfo *> m_allCpuCoreInfo;
     int m_balanceMaxCpuFrequency = 0;
     bool m_balanceModeSetMaxFreq = false;
@@ -142,7 +142,6 @@ private:
     QMap<QString, QString> m_cpuPolicyConfigMap;
     QMap<QString, QString> m_cpuMaxFreqConfigMap;
     QMap<QString, QString> m_cpuMinFreqConfigMap;
-
     const QList<QList<QStringList>> m_customedSetSpeedCpuFreqList ={{//AC max.min.mode位置不能变
                                                        {UPM_KEY_EXTEND_CUSTOMED_PERFORMANCE_MODE_FREQ_AC,
                                                         UPM_KEY_EXTEND_PERFORMANCE_MODE_AC},
