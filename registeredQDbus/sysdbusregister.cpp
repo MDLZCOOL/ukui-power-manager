@@ -27,18 +27,16 @@ SysdbusRegister::SysdbusRegister()
 
     m_brightnessNode = new BrightnessNode(this);
 
-    checkTlpOrigin();
-    m_upmCpuControl = new UpmCpuControl(this);
+    m_upmCpuControl = new UpmCpuControl(this);   //配置CPU
 
-    m_devPowerControl = new DevPowerControl(this);
+    m_devPowerControl = new DevPowerControl(this);  //配置硬件
 
-    m_hardwarePowerControl = new HardwarePowerControl(this);
+    m_gpuPowerControl = new GpuPowerControl(this); //配置硬件GPU 后续把名字改过来
 
     startMoniTimer = new QTimer(this);
     startMoniTimer->setInterval(1000*1); //防止硬件初始化未完成就接收信号
     connect(startMoniTimer, &QTimer::timeout, this, &SysdbusRegister::SignalMonitor);
     startMoniTimer->start();
-
 }
 
 SysdbusRegister::~SysdbusRegister() {}
@@ -158,8 +156,9 @@ void SysdbusRegister::handleScene(const QString &scene)
     else {
         qWarning() << "unkown scene:" << scene;
     }
+
     //设置硬件
-    //m_devPowerControl->SetDevicePowerCtl(m_cpuPolicy, current_scene);
+    m_devPowerControl->SetDevicePowerCtl(m_cpuPolicy, current_scene);
     m_upmCpuControl->setAllCorePolicyCtl(m_cpuPolicy, current_scene);
     m_upmCpuControl->setAllCoreMaxFreqLevelCtl(m_cpuPolicy, current_scene);
     m_upmCpuControl->setAllCoreMinFreqPercentageCtl(m_cpuPolicy, current_scene);
@@ -252,6 +251,7 @@ bool SysdbusRegister::IsBrightnessEnhancementSupported()
 void SysdbusRegister::CpuFrequencyModulation(int strategy)
 {
     static int lastCpuPolicy = -1; // 用于记录上一次的策略
+    static int setMinFreqOnce = 0;  //开机，default场景信号可能丢失，只执行一次最低频率设置，其余由场景控制
 
     // 如果当前策略与上一次相同，则不发射信号
     if (lastCpuPolicy == strategy) {
@@ -265,29 +265,26 @@ void SysdbusRegister::CpuFrequencyModulation(int strategy)
     lastCpuPolicy = strategy;
 
     m_cpuPolicy = strategy;
-    // 条件解释:
-    // 1. 如果不是M900设备(false == isPanguM900()) -> 应用CPU控制
-    // 2. 如果是M900但也是PWC30设备(true == isPgwDevice()) -> 应用CPU控制
-    // 3. 只有在是M900且不是PWC30时 -> 跳过CPU控制
-    // 使用HardwareReader
+
+    // 将这部分功能移到setAllCorePolicyCtl() 这个接口中
+    // // 条件解释:
+    // // 1. 如果不是M900设备(false == isPanguM900()) -> 应用CPU控制
+    // // 2. 如果是M900但也是PWC30设备(true == isPgwDevice()) -> 应用CPU控制
+    // // 3. 只有在是M900且不是PWC30时 -> 跳过CPU控制
+    // // 使用HardwareReader
     // HardwareReader *reader = HardwareReader::instance();
     // if (false == reader->isPanguM900() || true == reader->isPgwDevice()) {
     //     m_upmCpuControl->setAllCorePolicy(strategy);
     // } else {
     //     qInfo() << "Skipping CPU control: device is M900 but not PWC30";
     // }
-    // 设备电源管理对所有设备类型都应用（保持不变）
-    if (Performance == strategy) {
-        m_devPowerControl->setAllDevicePerformance();
-    } else if (Powersave == strategy) {
-        m_devPowerControl->setAllDeviceSave();
-    } else {
-        m_devPowerControl->setAllDeviceBalance();
-    }
 
     m_upmCpuControl->setAllCorePolicyCtl(strategy, "default");
     m_upmCpuControl->setAllCoreMaxFreqLevelCtl(strategy, "default");
-    m_upmCpuControl->setAllCoreMinFreqPercentageCtl(strategy, "default");
+    if(setMinFreqOnce == 0){
+        setMinFreqOnce = 1;
+        m_upmCpuControl->setAllCoreMinFreqPercentageCtl(strategy, "default");
+    }
 }
 
 bool SysdbusRegister::FirstRunDonotSuspend()
@@ -301,17 +298,12 @@ bool SysdbusRegister::FirstRunDonotSuspend()
 
 void SysdbusRegister::GpuFrequencyModulation(int strategy)
 {
-    m_hardwarePowerControl->setGpuFrequencyMode(strategy);
+    m_gpuPowerControl->setGpuFrequencyMode(strategy);
 }
 
-void SysdbusRegister::SetAudioMode(int strategy)
+void SysdbusRegister::SetDevicePowerCtl(int strategy)
 {
-    m_hardwarePowerControl->setAudioMode(strategy);
-}
-
-void SysdbusRegister::SetPcieAspmMode(int strategy)
-{
-    m_hardwarePowerControl->setPcieAspmMode(strategy);
+    m_devPowerControl->SetDevicePowerCtl(strategy, "default");
 }
 
 int SysdbusRegister::GetCpuPolicy()
@@ -337,142 +329,6 @@ void SysdbusRegister::EnableSystemIdleReserveCpu0(bool enable, int cpuPolicy)
 void SysdbusRegister::EnableAutoSwitchCpuCore(bool enable, int cpuPolicy)
 {
     m_upmCpuControl->enableAutoSwitchCpuCore(enable, cpuPolicy);
-}
-
-void SysdbusRegister::enterTlp()
-{
-    checkTlpOrigin();
-    QProcess::startDetached(TLP_BAT_CMD);
-}
-
-void SysdbusRegister::exitTlp()
-{
-    checkTlpOrigin();//退出不用tlp ac是担心出现配置异常的问题。
-    for (auto it = m_tlpMap.begin(); it != m_tlpMap.end(); ++it) {
-        QFile qfile(it.key());
-        if (!qfile.exists()) {
-            continue;
-        }
-//        UPM_LOG(LOG_DEBUG,"write:%s=%s",it.key().toLatin1().data(), it.value().toLatin1().data());
-        qfile.open(QIODevice::WriteOnly|QIODevice::Text);
-        qfile.write(it.value().toLatin1().data());
-        qfile.close();
-    }
-}
-
-QString SysdbusRegister::printfTlpNodeValue()
-{
-    QFile tlpOrigin(TLP_ORIGIN_CONF);
-    QString allnodes;
-    QStringList nodeList;
-    QString ret = "";
-    if (!tlpOrigin.exists()) {
-        return "";
-    }
-
-    tlpOrigin.open(QIODevice::ReadOnly|QIODevice::Text);
-    allnodes = tlpOrigin.readAll();
-    nodeList = allnodes.split("\n");
-
-    Q_FOREACH (const QString str, nodeList) {
-        QFile nodeFile(str);
-        if (!nodeFile.exists()) {
-            continue;
-        }
-
-        nodeFile.open(QIODevice::ReadOnly|QIODevice::Text);
-        QString nodeValue = nodeFile.readAll();
-        nodeFile.close();
-        ret += str + "=" + nodeValue;
-//        UPM_LOG(LOG_DEBUG,"write:%s=%s",str.toLatin1().data(), nodeValue.toLatin1().data());
-    }
-    return ret;
-}
-
-void SysdbusRegister::checkTlpOrigin()
-{
-
-    QFile tlpOrigin(TLP_ORIGIN_CONF);
-    QFile tlpOriginConf(TLP_ORIGIN_DEFAULT_CONFIG);
-    QString cmd = TLP_ORIGIN_GET_PATH_SH;
-
-    if (tlpOriginConf.exists()) {
-        readAllNodeToMap();
-        return;
-    }
-
-    if (tlpOrigin.exists()) {
-        genDefaultConfig();
-        return;
-    }
-
-    //把可执行程序加入白名单，这样就不会有弹窗报警了。
-    QProcess::startDetached(TLP_SET_WHITE_LIST);
-    QProcess::startDetached(TLP_SET_WHITE_LIST1);
-    QProcess::startDetached(TLP_SET_WHITE_LIST2);
-    QProcess::startDetached(TLP_SET_WHITE_LIST3);
-    QProcess::startDetached(TLP_SET_WHITE_LIST4);
-    QProcess::startDetached(TLP_SET_WHITE_LIST5);
-    QProcess::startDetached(TLP_SET_WHITE_LIST6);
-    QProcess::startDetached(TLP_SET_WHITE_LIST7);
-    QProcess::startDetached(TLP_SET_WHITE_LIST8);
-    QProcess::startDetached(TLP_SET_WHITE_LIST9);
-    QProcess::startDetached(TLP_SET_WHITE_LIST10);
-
-    m_progress = new QProcess(this);
-    connect(m_progress, SIGNAL(finished(int,QProcess::ExitStatus)), this, SLOT(doProcessResult(int,QProcess::ExitStatus)));
-    m_progress->startDetached(cmd);
-}
-
-bool SysdbusRegister::genDefaultConfig()
-{
-    QFile tlpOrigin(TLP_ORIGIN_CONF);
-    QString allnodes;
-    QStringList nodeList;
-
-    if (!tlpOrigin.exists()) {
-        return false;
-    }
-
-    tlpOrigin.open(QIODevice::ReadOnly|QIODevice::Text);
-    allnodes = tlpOrigin.readAll();
-    nodeList = allnodes.split("\n");
-    m_tlpMap.clear();
-
-    Q_FOREACH (const QString str, nodeList) {
-        QFile nodeFile(str);
-        if (!nodeFile.exists()) {
-            continue;
-        }
-
-        nodeFile.open(QIODevice::ReadOnly|QIODevice::Text);
-        QString nodeValue = nodeFile.readAll();
-        if (str.contains("energy_performance_preference") && nodeValue.contains("power")) {
-            //error,异常数据不进行备份。
-            return false;
-        }
-        nodeFile.close();
-        m_tlpMap.insert(str, nodeValue.replace("\n",""));
-    }
-    tlpOrigin.close();
-
-    QSettings settings(TLP_ORIGIN_DEFAULT_CONFIG, QSettings::NativeFormat);
-    for (auto it = m_tlpMap.begin(); it != m_tlpMap.end(); ++it) {
-        settings.setValue(it.key(), it.value());
-    }
-    return true;
-}
-
-bool SysdbusRegister::readAllNodeToMap()
-{
-     QSettings settings(TLP_ORIGIN_DEFAULT_CONFIG, QSettings::IniFormat);
-     QStringList keys = settings.allKeys();
-
-     m_tlpMap.clear();
-     for (const QString &key : keys) {
-         m_tlpMap.insert("/"+key,  settings.value(key).toString());
-     }
-     return true;
 }
 
 int SysdbusRegister::GetCpuCoreNum()
