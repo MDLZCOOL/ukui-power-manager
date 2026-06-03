@@ -22,10 +22,11 @@
 
 UpmCpuControl::UpmCpuControl(QObject *parent) : QObject(parent)
 {
-    m_onBattery = false; //默认电源模式
     m_cpuPolicyConfigMap = UpmCustomHardwareConfig::self()->getConfig(UPM_GROUP_CPUPOLICY);
     m_cpuMaxFreqConfigMap = UpmCustomHardwareConfig::self()->getConfig(UPM_GROUP_CPUMACFREQ);
     m_cpuMinFreqConfigMap = UpmCustomHardwareConfig::self()->getConfig(UPM_GROUP_CPUMINFREQ);
+
+    m_onBattery = false; //默认电源模式
 
     m_cpuCoreNum = QThread::idealThreadCount();
     qDebug() << "m_cpuCoreNum :" << m_cpuCoreNum;
@@ -427,7 +428,6 @@ bool UpmCpuControl::setAllCoreMinFreqPercentage(const QString &percentage)
     }
     return true;
 }
-
 int UpmCpuControl::getCpuCoreOnlineState(int cpuCoreId)
 {
     if (cpuCoreId >= m_cpuCoreNum) {
@@ -524,19 +524,6 @@ void UpmCpuControl::dealCpuSwitchSignal(bool coreOnline)
     }
 }
 
-void UpmCpuControl::dealAcWatcherMssage()
-{
-    QDBusInterface iface(UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
-    QDBusReply<QVariant> reply = iface.call("Get", "org.freedesktop.UPower", "OnBattery");
-    if (reply.isValid()) {
-        m_onBattery = reply.value().toBool();
-    }
-
-    if (m_cpuPolicy >= 0) {
-        setAllCorePolicy(m_cpuPolicy);
-    }
-}
-
 void UpmCpuControl::setAllCorePolicyCtl(int mode, QString scene)
 {
     QString policy = nullptr;
@@ -554,10 +541,22 @@ void UpmCpuControl::setAllCorePolicyCtl(int mode, QString scene)
             if (policy.toInt() != m_cpuPolicy)
                 setAllCorePolicy(policy.toInt());
             else 
-                qInfo() << "already set policy:" << m_cpuPolicy;
+                qDebug() << "already set policy:" << m_cpuPolicy;
         } else {
             qInfo() << "Skipping CPU control: device is M900 but not PWC30";
         }
+    }
+}
+void UpmCpuControl::dealAcWatcherMssage()
+{
+    QDBusInterface iface(UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
+    QDBusReply<QVariant> reply = iface.call("Get", "org.freedesktop.UPower", "OnBattery");
+    if (reply.isValid()) {
+        m_onBattery = reply.value().toBool();
+    }
+
+    if (m_cpuPolicy >= 0) {
+        setAllCorePolicy(m_cpuPolicy);
     }
 }
 
@@ -570,9 +569,9 @@ void UpmCpuControl::setAllCoreMaxFreqLevelCtl(int mode, QString scene)
         if (m_cpuMaxFreqLevel != freqLevel)
             setAllCoreMaxFreqLevel(freqLevel);
         else
-            qInfo() << "already set freqLevel:" << freqLevel;
+            qDebug() << "already set freqLevel:" << freqLevel;
     } else {
-        qWarning() << "prase config freqLevel fail:" <<  freqLevel;
+        qDebug() << "prase config freqLevel fail:" <<  freqLevel;
     }
 }
 
@@ -586,6 +585,7 @@ void UpmCpuControl::setAllCoreMinFreqPercentageCtl(int mode, QString scene)
     else
             qInfo() << "already set freqPercentage:" << freqPercentage;
 }
+
 
 QMap<QString, QString> UpmCpuControl::getCpuPolicyConfigMap()
 {
@@ -618,7 +618,3 @@ void UpmCpuControl::printConfigMap()
         qDebug() << it.key() << ":" << it.value();
     }
 }
-
-
-
-

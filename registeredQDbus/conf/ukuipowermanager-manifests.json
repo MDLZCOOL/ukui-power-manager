@@ -1,0 +1,19 @@
+{
+    "package": "ukuipowermanager",
+    "description": "Ukuipowermanager组件升级文件清单",
+    "manifests": {
+        "upgrade_files": [
+            "/var/opt/system/resource/ukui/ukui-power-manager/upm-hardware-global.conf",
+            "/var/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/Lenovo.config",
+            "/var/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/KaiTian.config",
+            "/var/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/bxc.config",
+            "/var/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/hp.config",
+            "/var/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/GreatWall.config",
+            "/var/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/D525.config",
+            "/var/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/JH3KMA01.config",
+            "/var/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/Inspur.config",
+            "/var/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/Arch.config",
+            "/var/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/Devfreq.config"
+        ]
+    }
+}

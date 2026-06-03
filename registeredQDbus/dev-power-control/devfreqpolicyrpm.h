@@ -15,42 +15,26 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#ifndef SATADEVICE_H
-#define SATADEVICE_H
+#ifndef DEVFREQ_H
+#define DEVFREQ_H
 
-#include <QObject>
-#include <QVector>
+#include "devrpminterface.h"
 
-#include "devicepowerinfo.h"
+#define DEV_FREQ_PATH "/sys/class/devfreq/"
+#define DEV_FREQ_FILE "governor"
 
-#define SATA_DEVICE_PATH "/sys/class/scsi_host/"
-
-class SataDevice : public QObject
+class DevFreqPolicyRpm : public QObject, public DevRpmInterface
 {
     Q_OBJECT
 public:
-    explicit SataDevice(QObject *parent = nullptr);
-
-signals:
+    explicit DevFreqPolicyRpm(QObject *parent = nullptr);
 
 private:
-    QVector<DevicePowerInfo *> m_devicePowerInfo;
-
-    QString m_controlFile;
-
     void getDevicePowerInfo();
-    bool checkUsbSupportAutosuspend(const QString &devPath);
-    QString getSataDeviceName(const QString &devPath);
 
 public:
-    int getPCIDeviceNum();
-    QString getDeviceName(int deviceIndex);
-    QString getCurrentPowerStat(int deviceIndex);
-    QString getDefaultPowerStat(int deviceIndex);
-
     bool setPowerStat(int deviceIndex, const QString &stat);
     bool setAllDevicePowerStat(const QString &stat);
-    void printAllDeviceInfo();
 };
 
-#endif // SATADEVICE_H
+#endif // DEVFREQ_H
