@@ -2,5 +2,7 @@
   
 set -e
 
-path="/usr/lib/`/usr/bin/dpkg-architecture -qDEB_TARGET_MULTIARCH`/ukui-control-center/libpower.so"
+#DEBHELPER#
+
+path="/usr/lib/`dpkg-architecture -qDEB_TARGET_MULTIARCH`/ukui-control-center/libpower.so"
 dpkg-divert --package ukui-power-manager  --rename --divert "$path"".old" --add $path

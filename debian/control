@@ -14,7 +14,7 @@ Build-Depends: debhelper-compat (= 12),
                libxext-dev,
                libxml-parser-perl,
                libxrandr-dev,
-               pkg-config,
+               pkgconf,
                libgsettings-qt-dev,
                libkf5windowsystem-dev,
                libqt5x11extras5-dev,
@@ -23,7 +23,9 @@ Build-Depends: debhelper-compat (= 12),
                libpci-dev,
                libkysdk-soundeffects-dev,
                libukcc-dev,
-               libkysdk-waylandhelper-dev(>= 1.2.0kylin2)
+               libkysdk-waylandhelper-dev(>= 1.2.0kylin2),
+               libinput-dev,
+               libudev-dev
 Standards-Version: 4.5.0
 Rules-Requires-Root: no
 Homepage: http://www.ukui.org/

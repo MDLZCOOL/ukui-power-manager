@@ -90,6 +90,7 @@ void UpmCpuCoreInfo::setCorePolicy(int cpuPolicy)
     if (cpuPolicy < Performance || cpuPolicy > Powersave) {
         return ;
     }
+    qDebug() << "set cpu:" << m_cpuCoreId << " to " << m_coreFreqMode[cpuPolicy];
     UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
                          CPU_SCALING_GOVERNORS,
                          m_coreFreqMode[cpuPolicy]);
@@ -158,7 +159,10 @@ void UpmCpuCoreInfo::setCoreMaxFreqLevel(const QString &level)
     }
 
     std::vector<unsigned long> frequencies;
+<<<<<<< HEAD
 
+=======
+>>>>>>> gerrit/stable/yhkylin/v11
     QStringList freqList = availableFreqStr.split(" ", QString::SkipEmptyParts);
 
     foreach (const QString &freq, freqList) {
@@ -166,9 +170,12 @@ void UpmCpuCoreInfo::setCoreMaxFreqLevel(const QString &level)
         unsigned long value = freq.toULong(&ok);
         if (ok) {
             frequencies.push_back(value);
+<<<<<<< HEAD
             qDebug() << "freq:" << value;
         } else {
             qDebug() << "无效的频率值:" << freq;
+=======
+>>>>>>> gerrit/stable/yhkylin/v11
         }
     }
 
@@ -203,14 +210,22 @@ void UpmCpuCoreInfo::setCoreMaxFreqLevel(const QString &level)
         }
     }
 
+<<<<<<< HEAD
     qDebug() << "setCoreMaxFreqLevel -> targetFreq:" << targetFreq;
+=======
+    qInfo() << "setCoreMaxFreqLevel: " << m_cpuCoreId << " targetFreq: " << targetFreq;
+>>>>>>> gerrit/stable/yhkylin/v11
 
     if (frequencies.size() > 0) {
         bool ret = false;
         ret = UpmCommonFile::write(QString(CPU_DEVICES_FREQ_PATH).arg(m_cpuCoreId),
                          CPU_SCALING_MAX_FREQ, QString::number(targetFreq));
         if (ret) {
+<<<<<<< HEAD
             qInfo() << "setCore:" << m_cpuCoreId << " MaxFreq to " <<targetFreq;
+=======
+            qDebug() << "setCore:" << m_cpuCoreId << " MaxFreq to " <<targetFreq;
+>>>>>>> gerrit/stable/yhkylin/v11
         }
     }
 }
