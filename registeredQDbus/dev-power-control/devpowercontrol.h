@@ -19,10 +19,23 @@
 #define DEVPOWERCONTROL_H
 
 #include <QObject>
+#include <map>
+#include "devfreqpolicyrpm.h"
+#include "devfreqmaxrpm.h"
+#include <memory>
+#include "pcirpm.h"
+#include "i2crpm.h"
+#include "usbrpm.h"
+#include "satalinkrpm.h"
+#include "audiorpm.h"
+#include "pcieaspm.h"
+#include "keyboardbacklight.h"
+#include "clustermode.h"
+#include "touchscreen.h"
+#include "netwolrpm.h"
+#include "wakesourcerpm.h"
+#include "devrpminterface.h"
 
-#include "pcidevice.h"
-#include "i2cdevice.h"
-#include "satadevice.h"
 #include "../upmcustomhardwareconfig.h"
 
 class DevPowerControl : public QObject
@@ -36,13 +49,14 @@ public:
     void setAllDeviceBalance();
     void setAllDeviceSave();
 
+    void SetDevicePowerCtl(int mode, QString scene);
+
 private:
     void setAllDevice(QString mode);
-private:
+    void InitRpmDeviceMap();
 
-    PciDevice *m_pci = nullptr;
-    I2cDevice *m_i2c = nullptr;
-    SataDevice *m_sata = nullptr;
+    int m_powerPolicy;
+    std::map<QString, std::unique_ptr<DevRpmInterface>> m_rpmDeviceMap;
 };
 
 #endif // DEVPOWERCONTROL_H

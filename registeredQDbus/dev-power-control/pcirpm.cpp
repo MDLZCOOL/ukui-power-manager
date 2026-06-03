@@ -20,20 +20,24 @@
 #include <QString>
 #include <QStringList>
 #include <QDebug>
+#include <iostream>
 
-#include "pcidevice.h"
+#include "pcirpm.h"
 
 static struct pci_access *g_pciAccess = NULL;
 
-PciDevice::PciDevice(QObject *parent) : QObject(parent)
+PciRpmDevice::PciRpmDevice(QObject *parent) : QObject(parent)
 {
+    m_powerConfigMap = UpmCustomHardwareConfig::self()->getConfig(UPM_GROUP_PCIRPM);
+    m_devFilterRulesMap = UpmCustomHardwareConfig::self()->getConfig(FILTER_PCI_CLASS);
+    printConfigMap();
     m_controlFile = QString("/power/control");
 
-    getPCIDevicePowerInfo();
+    getDevicePowerInfo();
     getBlockDevicePowerInfo();
 }
 
-void PciDevice::getAtaDevicePowerInfo(const QString &parentDir)
+void PciRpmDevice::getAtaDevicePowerInfo(const QString &parentDir)
 {
     QDir ataDeviceDir(parentDir);
     if(!ataDeviceDir.exists()) {
@@ -52,7 +56,7 @@ void PciDevice::getAtaDevicePowerInfo(const QString &parentDir)
     }
 }
 
-void PciDevice::getPCIDevicePowerInfo()
+void PciRpmDevice::getDevicePowerInfo()
 {
     QDir deviceDir(PCI_DEVICE_PATH);
     if(!deviceDir.exists()) {
@@ -72,7 +76,7 @@ void PciDevice::getPCIDevicePowerInfo()
     }
 }
 
-void PciDevice::getBlockDevicePowerInfo()
+void PciRpmDevice::getBlockDevicePowerInfo()
 {
     QDir blockDeviceDir(PCI_BLOCK_DEVICE_PATH);
     if(!blockDeviceDir.exists()) {
@@ -89,7 +93,7 @@ void PciDevice::getBlockDevicePowerInfo()
     }
 }
 
-bool PciDevice::deviceHasRuntimePM(const QString &devPath)
+bool PciRpmDevice::deviceHasRuntimePM(const QString &devPath)
 {
     QFile pmFile(devPath + m_controlFile);
     if (!pmFile.exists()) {
@@ -123,11 +127,12 @@ bool PciDevice::deviceHasRuntimePM(const QString &devPath)
     return false;
 }
 
-QString PciDevice::lookupPciDeviceName(const QString &devPath)
+QString PciRpmDevice::lookupPciDeviceName(const QString &devPath)
 {
     ulong vendorId = 0;
     ulong deviceId = 0;
     bool ok;
+    QString devNameStr;
 
     QFile file(devPath + "/vendor");
     if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
@@ -150,39 +155,34 @@ QString PciDevice::lookupPciDeviceName(const QString &devPath)
     }
 
     pDevName = pci_lookup_name(g_pciAccess, devName, 512, PCI_LOOKUP_VENDOR | PCI_LOOKUP_DEVICE, vendorId, deviceId);
-    return QString(pDevName);
-}
 
-int PciDevice::getPCIDeviceNum()
-{
-    return m_devicePowerInfo.count();
-}
-
-QString PciDevice::getDeviceName(int deviceIndex)
-{
-    if (deviceIndex < m_devicePowerInfo.count()) {
-        return m_devicePowerInfo[deviceIndex]->getDeviceName();
+    QString pciClassStr;
+    QString pciClass;
+    QString shortClassHex;
+    QFile classfile(devPath + "/class");
+    if (classfile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        pciClassStr = classfile.readLine().trimmed();
+        classfile.close();
     }
-    return "False";
-}
 
-QString PciDevice::getCurrentPowerStat(int deviceIndex)
-{
-    if (deviceIndex < m_devicePowerInfo.count()) {
-        return m_devicePowerInfo[deviceIndex]->getCurrentPowerStat();
+    if (!pciClassStr.isEmpty()) {
+        uint32_t fullClass = pciClassStr.toUInt(nullptr, 16);
+        uint16_t shortClass = static_cast<uint16_t>(fullClass >> 8);
+        shortClassHex = QString("0x%1").arg(shortClass, 4, 16, QChar('0'));
+        pciClass = getPciClassName(shortClassHex.toUInt(nullptr, 16));
     }
-    return "False";
-}
 
-QString PciDevice::getDefaultPowerStat(int deviceIndex)
-{
-    if (deviceIndex < m_devicePowerInfo.count()) {
-        return m_devicePowerInfo[deviceIndex]->getDefaultPowerStat();
+    if (!shortClassHex.isEmpty()) {
+        devNameStr = QString("%1 [%2]: %3")
+                        .arg(pciClass).arg(shortClassHex).arg(pDevName);
+    } else {
+        devNameStr = QString(pDevName);
     }
-    return "False";
+
+    return devNameStr;
 }
 
-bool PciDevice::setPowerStat(int deviceIndex, const QString &stat)
+bool PciRpmDevice::setPowerStat(int deviceIndex, const QString &stat)
 {
     if (stat == "auto" || stat == "on" || stat == "default") {
         if (deviceIndex < m_devicePowerInfo.count()) {
@@ -192,10 +192,12 @@ bool PciDevice::setPowerStat(int deviceIndex, const QString &stat)
     return false;
 }
 
-bool PciDevice::setAllDevicePowerStat(const QString &stat)
+bool PciRpmDevice::setAllDevicePowerStat(const QString &stat)
 {
+    qDebug() << "PciRpmDevice::setAllDevicePowerStat: " << stat;
     if (stat == "auto" || stat == "on" || stat == "default") {
         for (int i = 0; i < m_devicePowerInfo.count(); ++i) {
+            if(ignoreDeviceList(m_devicePowerInfo[i]->getDeviceName())) continue;
             m_devicePowerInfo[i]->setDevicePowerStat(stat);
         }
         return true;
@@ -203,12 +205,22 @@ bool PciDevice::setAllDevicePowerStat(const QString &stat)
     return false;
 }
 
-void PciDevice::printAllDeviceInfo()
+bool PciRpmDevice::ignoreDeviceList(QString deviceName)
 {
-    qDebug() << "pci device";
-    for (int i = 0; i < m_devicePowerInfo.count(); ++i) {
-        qDebug() << "name:" << m_devicePowerInfo[i]->getDeviceName()
-                 << "path:" << m_devicePowerInfo[i]->getDevicePath()
-                 << "stat:" << m_devicePowerInfo[i]->getDefaultPowerStat();
+    //使用PCI类型替代字符串匹配
+    for (auto it = m_devFilterRulesMap.begin(); it != m_devFilterRulesMap.end(); ++it) {
+        const QString &ruleName = it.key();
+        const QString &rulePattern = it.value();
+
+        if (rulePattern.isEmpty()) {
+            continue;
+        }
+
+        if (deviceName.contains(rulePattern, Qt::CaseInsensitive)) {
+            qDebug() << QString("ignore set pci %1").arg(deviceName) << ruleName;
+            return true;
+        }
     }
+
+    return false;
 }

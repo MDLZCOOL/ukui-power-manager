@@ -37,9 +37,14 @@ public:
     static HardwareReader* instance();
 
     bool isPanguM900() const;
+    QString getOemDeviceType() const;
     bool isPgwDevice() const;
     bool isFlemingX();
     bool isGreatWallN80F3OrN90F3() const;
+    bool isFlemingXS();
+    bool isFlemingZ();
+    bool isFlemingZS();
+    QString getSystemProductName();
 
     /**
      * @brief getDMIInfo
@@ -56,7 +61,6 @@ public:
 
 private:
     QString executeCommand(const QString &command) const;
-    QString getSystemProductName();
     bool readFile(const QString &filePath, QString &content) const;
     void getCpuType();
 

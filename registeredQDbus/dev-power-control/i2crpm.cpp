@@ -18,16 +18,20 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QDebug>
-#include "i2cdevice.h"
+#include "i2crpm.h"
 
-I2cDevice::I2cDevice(QObject *parent) : QObject(parent)
+#include "../upmcommonfile.h"
+#include "../upmcustomhardwareconfig.h"
+
+I2cRpmDevice::I2cRpmDevice(QObject *parent) : QObject(parent)
 {
+    m_powerConfigMap = UpmCustomHardwareConfig::self()->getConfig(UPM_GROUP_I2CRPM);
     m_controlFile = QString("/power/control");
 
     getDevicePowerInfo();
 }
 
-void I2cDevice::getDevicePowerInfo()
+void I2cRpmDevice::getDevicePowerInfo()
 {
     QDir deviceDir(I2C_DEVICE_PATH);
     if(!deviceDir.exists()) {
@@ -39,7 +43,7 @@ void I2cDevice::getDevicePowerInfo()
     for (int i = 0; i < deviceDirs.size(); ++i) {
         devicePath = I2C_DEVICE_PATH + deviceDirs.at(i);
 
-        QString devName = getI2cDeviceName(devicePath);
+        QString devName = getI2cRpmDeviceName(devicePath);
 
         QFile pmControlFile(devicePath + "/new_device");
         if (pmControlFile.exists()) {
@@ -52,7 +56,7 @@ void I2cDevice::getDevicePowerInfo()
     }
 }
 
-bool I2cDevice::deviceHasRuntimePM(const QString &devPath)
+bool I2cRpmDevice::deviceHasRuntimePM(const QString &devPath)
 {
     QFile pmFile(devPath + m_controlFile);
     if (!pmFile.exists()) {
@@ -86,7 +90,7 @@ bool I2cDevice::deviceHasRuntimePM(const QString &devPath)
     return false;
 }
 
-QString I2cDevice::getI2cDeviceName(const QString &devPath)
+QString I2cRpmDevice::getI2cRpmDeviceName(const QString &devPath)
 {
     QString deviceName;
     QFile file(devPath + "/name");
@@ -102,36 +106,7 @@ QString I2cDevice::getI2cDeviceName(const QString &devPath)
     return deviceName.remove('\n');
 }
 
-int I2cDevice::getPCIDeviceNum()
-{
-    return m_devicePowerInfo.count();
-}
-
-QString I2cDevice::getDeviceName(int deviceIndex)
-{
-    if (deviceIndex < m_devicePowerInfo.count()) {
-        return m_devicePowerInfo[deviceIndex]->getDeviceName();
-    }
-    return "False";
-}
-
-QString I2cDevice::getCurrentPowerStat(int deviceIndex)
-{
-    if (deviceIndex < m_devicePowerInfo.count()) {
-        return m_devicePowerInfo[deviceIndex]->getCurrentPowerStat();
-    }
-    return "False";
-}
-
-QString I2cDevice::getDefaultPowerStat(int deviceIndex)
-{
-    if (deviceIndex < m_devicePowerInfo.count()) {
-        return m_devicePowerInfo[deviceIndex]->getDefaultPowerStat();
-    }
-    return "False";
-}
-
-bool I2cDevice::setPowerStat(int deviceIndex, const QString &stat)
+bool I2cRpmDevice::setPowerStat(int deviceIndex, const QString &stat)
 {
     if (stat == "auto" || stat == "on" || stat == "default") {
         if (deviceIndex < m_devicePowerInfo.count()) {
@@ -142,8 +117,9 @@ bool I2cDevice::setPowerStat(int deviceIndex, const QString &stat)
     return false;
 }
 
-bool I2cDevice::setAllDevicePowerStat(const QString &stat)
+bool I2cRpmDevice::setAllDevicePowerStat(const QString &stat)
 {
+    qDebug() << "I2cRpmDevice::setAllDevicePowerStat: " << stat;
     if (stat == "auto" || stat == "on" || stat == "default") {
         for (int i = 0; i < m_devicePowerInfo.count(); ++i) {
             m_devicePowerInfo[i]->setDevicePowerStat(stat);
@@ -151,14 +127,4 @@ bool I2cDevice::setAllDevicePowerStat(const QString &stat)
         return true;
     }
     return false;
-}
-
-void I2cDevice::printAllDeviceInfo()
-{
-    qDebug() << "i2c device";
-    for (int i = 0; i < m_devicePowerInfo.count(); ++i) {
-        qDebug() << "name:" << m_devicePowerInfo[i]->getDeviceName()
-                 << "path:" << m_devicePowerInfo[i]->getDevicePath()
-                 << "stat:" << m_devicePowerInfo[i]->getDefaultPowerStat();
-    }
 }

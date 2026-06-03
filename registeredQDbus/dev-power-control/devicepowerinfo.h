@@ -19,7 +19,9 @@
 #define DEVICEPOWERINFO_H
 
 #include <QObject>
+#include "../upmcommonfile.h"
 
+#define FREQ_SCALING_AVAILABLE_FREQ         "available_frequencies"
 
 class DevicePowerInfo : public QObject
 {
@@ -36,6 +38,7 @@ signals:
 private:
     QString m_devType;
     QString m_devPath;
+    QString m_controlFile;
 
     QString m_powerControlFilePath;
 
@@ -44,13 +47,17 @@ private:
     QString m_defaultPowerValue;
     QString m_currentPowerValue;
 
-    bool ignoreDeviceList();
+    QString getMatchedGovernorMax(const QString& inputStr);
+    unsigned long setFreqMaxFreqLevel(const QString path,const QString &level);
 
 public:
+    QString getDevType();
     QString getDevicePath();
     QString getDeviceName();
     QString getCurrentPowerStat();
     QString getDefaultPowerStat();
+    bool isGovernorSupported(const QString &governor);
+    QStringList getAvailableGovernors();
 
     void setDevName(const QString &devName);
 
