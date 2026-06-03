@@ -11,6 +11,7 @@ PKGCONFIG += gsettings-qt kysdk-soundeffects kysdk-sysinfo
 LIBS += -lukui-log4qt
 
 INCLUDEPATH += $$PWD/../shared/include
+INCLUDEPATH += $$PWD/../shared
 
 # The following define makes your compiler emit warnings if you use
 # any Qt feature that has been marked deprecated (the exact warnings
@@ -82,6 +83,8 @@ SOURCES += \
     ukui-power-test-tool/uptttestconfigpage.cpp \
     upmcustomdefaultgsettings.cpp \
     upmexternalinterface.cpp
+    upmexternalinterface.cpp \
+    ../shared/hardware-reader/hardwarereader.cpp
 
 
 HEADERS += \

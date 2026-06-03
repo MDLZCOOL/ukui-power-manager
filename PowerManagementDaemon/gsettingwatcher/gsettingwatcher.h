@@ -71,11 +71,6 @@ private:
 
     int m_percentageLow;
 
-    bool m_isIntel = false;
-
-    bool m_isTlp = false;
-
-    QTimer *m_ptlpTimer = nullptr;
 private slots:
 
     void AcWatcherChanged(const bool &onBattery);
@@ -87,13 +82,6 @@ private slots:
     void resetPowerPolicyBatteryBackup();
 
     void dealBatteryPropertiesMessage(QDBusMessage msg);
-
-    void setTlp();
-private:
-
-    QString getCpuInfo();
-
-    void delayStartTlp(bool state);
 };
 
 #endif // GSETTINGWATCHER_H

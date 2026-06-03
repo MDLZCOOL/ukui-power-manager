@@ -93,6 +93,7 @@ constexpr const char* AUTO_BRIGHTNESS_KEY = "autoBrightness";
 #define GET_MAX_BRIGHTNESS          "GetMaxBrightness"
 #define GPU_FREQUENCY_MODULATION     "GpuFrequencyModulation"
 #define SET_PCIE_ASPM_MODE          "SetPcieAspmMode"
+#define SET_DEVICE_POWER_CTL       "SetDevicePowerCtl"
 #define SET_AUDIO_MODE              "SetAudioMode"
 #define REGULATE_BRIGHTNESS         "RegulateBrightness"
 #define IS_BRIGHTNESS_ENHANCEMENT_SUPPORTED  "IsBrightnessEnhancementSupported"
@@ -102,9 +103,6 @@ const double BRIGHTNESS_ENHANCEMENT_MAX_PERCENT_150 = 150.0;
 
 #define SYSTEM_IDLE_RESERVE_CPU0    "SystemIdleReserveCpu0"
 
-#define ENTER_TLP                   "enterTlp"
-#define EXIT_TLP                    "exitTlp"
-#define TLP_TIMER 3500
 
 #define SUSPEND                     "Suspend"
 #define TURN_OFF_DISPLAY            "TurnOffDisplay"

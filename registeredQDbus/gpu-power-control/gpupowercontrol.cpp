@@ -15,7 +15,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "hardwarepowercontrol.h"
+#include "gpupowercontrol.h"
 
 #include "../upmcommonfile.h"
 #include "../upmcustomhardwareconfig.h"
@@ -28,18 +28,16 @@ enum system_policy
     system_policy_max
 };
 
-HardwarePowerControl::HardwarePowerControl(QObject *parent) : QObject(parent)
+GpuPowerControl::GpuPowerControl(QObject *parent) : QObject(parent)
 {
     initGpuFrequencyState();
 
     initGpuFrequencyLevel();
-
-    initIntelAudioMode();
 }
 
-HardwarePowerControl::~HardwarePowerControl() {}
+GpuPowerControl::~GpuPowerControl() {}
 
-void HardwarePowerControl::initGpuFrequencyState()
+void GpuPowerControl::initGpuFrequencyState()
 {
     QString config;
     if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
@@ -53,7 +51,7 @@ void HardwarePowerControl::initGpuFrequencyState()
     }
 }
 
-void HardwarePowerControl::initGpuFrequencyLevel()
+void GpuPowerControl::initGpuFrequencyLevel()
 {
     QString config;
     if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
@@ -67,31 +65,10 @@ void HardwarePowerControl::initGpuFrequencyLevel()
     }
 }
 
-void HardwarePowerControl::initIntelAudioMode()
-{
-    QString config;
-    if (true == UpmCustomHardwareConfig::self()->getExtendConfig(
-                UPM_KEY_EXTEND_INTEL_AUDIO_MODE, config)) {
-        QStringList intelAudioMode = config.split("-");
-        if (system_policy_max == intelAudioMode.size()) {
-            m_intelAudioMode[system_policy_performance] = intelAudioMode[system_policy_performance];
-            m_intelAudioMode[system_policy_balance] = intelAudioMode[system_policy_balance];
-            m_intelAudioMode[system_policy_powersave] = intelAudioMode[system_policy_powersave];
-        }
-    }
-}
-
-void HardwarePowerControl::setGpuFrequencyMode(const int policy)
+void GpuPowerControl::setGpuFrequencyMode(const int policy)
 {
     if (policy < system_policy_performance || policy > system_policy_powersave) {
         return ;
-    }
-
-    if (true == UpmCommonFile::exists(GPU_DEVICE0_PATH, GPU_POWER_GOVERNOR)) {
-        UpmCommonFile::write(GPU_DEVICE0_PATH, GPU_POWER_GOVERNOR, m_gpuPowerGovernor[policy]);
-    }
-    if (true == UpmCommonFile::exists(GPU_DEVICE1_PATH, GPU_POWER_GOVERNOR)) {
-        UpmCommonFile::write(GPU_DEVICE1_PATH, GPU_POWER_GOVERNOR, m_gpuPowerGovernor[policy]);
     }
 
     if (true == UpmCommonFile::exists(GPU_DEVICES_PATH, GPU_POWER_DPM_STATE)) {
@@ -100,32 +77,4 @@ void HardwarePowerControl::setGpuFrequencyMode(const int policy)
     if (true == UpmCommonFile::exists(GPU_DEVICES_PATH, GPU_POWER_DPM_LEVEL)) {
         UpmCommonFile::write(GPU_DEVICES_PATH, GPU_POWER_DPM_LEVEL, m_gpuPowerDpmLevel[policy]);
     }
-}
-
-void HardwarePowerControl::setAudioMode(const int policy)
-{
-    if (policy < system_policy_performance || policy > system_policy_powersave) {
-        return ;
-    }
-
-    UpmCommonFile::write(INTEL_AUDIO_PATH, INTEL_AUDIO_FILE, m_intelAudioMode[policy]);
-}
-
-void HardwarePowerControl::setPcieAspmMode(const int policy)
-{
-    QStringList pcieAspmMode;
-
-    if(true == UpmCustomHardwareConfig::self()->isHygonCpu()) {
-         pcieAspmMode = QStringList{"performance", "default","powersave"};
-    } else if(true == UpmCustomHardwareConfig::self()->isZhaoxinCpu()) {
-         pcieAspmMode = QStringList{"performance", "default", "default"};
-    } else {
-         pcieAspmMode = QStringList{"default", "powersave", "powersave"};
-    }
-
-    if (policy < system_policy_performance || policy > system_policy_powersave) {
-        return ;
-    }
-
-    UpmCommonFile::write(PCIE_ASPM_PATH, PCIE_ASPM_FILE, pcieAspmMode[policy]);
 }

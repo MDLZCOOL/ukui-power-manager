@@ -1,7 +1,9 @@
 #!/bin/bash
 set -e
 
-multiarch=$(/usr/bin/dpkg-architecture -qDEB_TARGET_MULTIARCH)
+#DEBHELPER#
+
+multiarch=$(dpkg-architecture -qDEB_TARGET_MULTIARCH)
 path="/usr/lib/${multiarch}/ukui-control-center/libpower.so"
 
 case "$1" in

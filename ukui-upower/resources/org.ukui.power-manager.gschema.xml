@@ -28,7 +28,7 @@
       <description>The type of sleeping that should be performed when the computer is inactive.</description>
     </key>
     <key name="action-critical-battery" enum="org.ukui.power-manager.ActionType">
-      <default>'suspend'</default>
+      <default>'hibernate'</default>
       <summary>Battery critical low action</summary>
       <description>The action to take when the battery is critically low.</description>
     </key>
@@ -289,7 +289,7 @@
       <description>The percentage of the battery when it is considered critical. Only valid when use-time-for-policy is false.</description>
     </key>
     <key name="percentage-action" type="i">
-      <default>5</default>
+      <default>2</default>
       <summary>Percentage action is taken</summary>
       <description>The percentage of the battery when the critical action is performed. Only valid when use-time-for-policy is false.</description>
     </key>
