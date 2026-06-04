@@ -105,6 +105,7 @@ void powerwindow::setWindowProperty()
     setProperty("useSystemStyleBlur", true);    //设置毛玻璃效果
     setProperty("useStyleWindowManager", false);
     m_windowHelper = new UkuiWindowHelper(this);
+    m_windowHelper->setWindowRole(UkuiWindowHelper::WindowRole::SystemWindow);
 
     if(false == m_isWayland) {
         KWindowEffects::enableBlurBehind(this->winId(), true);
@@ -115,8 +116,6 @@ void powerwindow::setWindowProperty()
         hints.decorations = MWM_DECOR_BORDER;
         XAtomHelper::getInstance()->setWindowMotifHint(this->winId(), hints);
     } else {
-        // Wayland 下请求置顶，防止被其他窗口遮挡（取决于 compositor 支持）
-        setWindowFlag(Qt::WindowStaysOnTopHint, true);
         resetWindowPosition();
         slideWindowByPanelPosition(m_panelPosition);
         m_windowHelper->setBlurEffect(QRegion(), 0, true);
@@ -330,7 +329,11 @@ void powerwindow::setPowerStateLabelForAcOnlineChanged()
             }
             break;
         case battery_state_charging:
-            m_powerStateLabel->setText(tr("Charging"));
+            if (100 == m_batteryPercentage) {
+                m_powerStateLabel->setText(tr("Fully Charged"));
+            } else {
+                m_powerStateLabel->setText(tr("Charging"));
+            }
             break;
         case battery_state_pending_charge:
             m_powerStateLabel->setText(tr("Not Charging"));

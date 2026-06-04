@@ -16,6 +16,7 @@
  */
 
 #include "eventwatcher.h"
+#include "hardware-reader/hardwarereader.h"
 
 EventWatcher::EventWatcher()
 {
@@ -43,7 +44,9 @@ EventWatcher::EventWatcher()
     connect(m_pInitTimer, SIGNAL(timeout()), this, SLOT(onInitTimerOut()));
     
     m_isFlemingX = checkDeviceModel("isFlemingXModel");
-    m_reserveBrightnessPercent = m_isFlemingX ? 0.0 : 0.1;
+    
+    // 检测是否是 GreatWall N80F3 或 N90F3，如果是则设置预留亮度为 0.05，否则为 0.1
+    m_reserveBrightnessPercent = HardwareReader::instance()->isGreatWallN80F3OrN90F3() ? 0.02 : 0.1;
 }
 
 EventWatcher::~EventWatcher()

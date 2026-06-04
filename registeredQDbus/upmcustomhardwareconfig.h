@@ -20,14 +20,16 @@
 
 #include <QObject>
 #include <QSettings>
+#include <QMap>
 
 #define UPM_NO_THIS_KEY    QStringLiteral("no-this-key")
 
 #define UPM_HARDWARE_INFO_FILE                QStringLiteral("/sys/class/dmi/id/modalias")
 #define UPM_CPU_INFO_FILE                     QStringLiteral("/proc/cpuinfo")
-#define UPM_GLOBAL_HARDWARE_CONFIG_FILE       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-global.conf")
-#define UPM_EXTEND_HARDWARE_CONFIG_PATH       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/")
-#define UPM_EXTEND_HARDWARE_ARCH_CONFIG_PATH       QStringLiteral("/usr/share/ukui/ukui-power-manager/upm-hardware-extend.d/Arch.config")
+#define UPM_GLOBAL_HARDWARE_CONFIG_FILE       QStringLiteral("/opt/system/resource/ukui/ukui-power-manager/upm-hardware-global.conf")
+#define UPM_EXTEND_HARDWARE_CONFIG_PATH       QStringLiteral("/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/")
+#define UPM_EXTEND_HARDWARE_ARCH_CONFIG_PATH      QStringLiteral("/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/Arch.config")
+#define UPM_EXTEND_HARDWARE_DEVFREQ_CONFIG_PATH   QStringLiteral("/opt/system/resource/ukui/ukui-power-manager/upm-hardware-extend.d/Devfreq.config")
 
 #define UPM_GROUP_EXTEND_BRAND_GENERIC_CONFIG   QStringLiteral("Brand-generic-config")
 #define UPM_KEY_FIRST_RUN_DONOT_SUSPEND         QStringLiteral("firstRunDonotSuspend")
@@ -57,11 +59,23 @@
 #define UPM_GROUP_SNAHDAINTELAUDIO                     QStringLiteral("sndHdaIntel")
 #define UPM_GROUP_NETWOl                               QStringLiteral("netWOl")
 #define UPM_GROUP_WAKEUPSOURCE                         QStringLiteral("wakeupSource")
+#define UPM_GROUP_KEYBOARDBACKLIGHT                    QStringLiteral("keyBoardBacklight")
+#define UPM_GROUP_CLUSTERMODE                          QStringLiteral("clusterMode")
+#define UPM_GROUP_TOUCHSCREEN                          QStringLiteral("touchScreen")
+
+#define FILTER_USB_CLASS                               QStringLiteral("usbRPMClassBasedFilter")
+#define FILTER_PCI_CLASS                               QStringLiteral("pciRPMClassBasedFilter")
+#define IGNORE_USB_DEV                                 QStringLiteral("usbRPMDevIgnore")
+
+// USB设备类型优先级配置
+#define UPM_GROUP_USBRPM_PRIORITY                      QStringLiteral("usbRpmTypePriority")
 
 #define UPM_GROUP_KEYVALUE_NOTCONFIG                   QStringLiteral("default")
 
+//背光节点名字， 此项配置无需更改
 #define UPM_KEY_EXTEND_BRIGHTNESS_NODE                    QStringLiteral("brightnessNode")
 
+//停CPU核， 此项配置对功耗无影响，配置保留后续新设备不在定制
 #define UPM_KEY_EXTEND_PERFORMANCE_IDEL_RESERVE_CPU0      QStringLiteral("performanceIdleReserveCpu0")
 #define UPM_KEY_EXTEND_BALANCE_IDEL_RESERVE_CPU0          QStringLiteral("balanceIdleReserveCpu0")
 #define UPM_KEY_EXTEND_POWERSAVE_IDEL_RESERVE_CPU0        QStringLiteral("powersaveIdleReserveCpu0")
@@ -142,20 +156,27 @@
 /*平衡模式  定义开始*/
 //平衡模式下空闲调整频率
 
+//跟场景不冲突，保留不处理
 #define UPM_KEY_EXTEND_BALANCE_MODE_REDUCE_FREQUENCY      QStringLiteral("balanceModeReduceFrequency")
-
 //平衡模式最大频率
 #define UPM_KEY_EXTEND_BALANCE_MODE_MAX_FREQUENCY         QStringLiteral("balanceModeMaxFrequency")
 /*定制平衡模式  定义结束*/
 
-
-
+//hp的机器上有定制
 #define UPM_KEY_EXTEND_PERFORMANCE_AUTO_SWITCH_CPU_CORE   QStringLiteral("performanceAutoSwitchCpuCore")
 #define UPM_KEY_EXTEND_BALANCE_AUTO_SWITCH_CPU_CORE       QStringLiteral("balanceAutoSwitchCpuCore")
 #define UPM_KEY_EXTEND_POWERSAVE_AUTO_SWITCH_CPU_CORE     QStringLiteral("powersaveAutoSwitchCpuCore")
-#define UPM_KEY_EXTEND_BUS_DEVICE_AUTO_SUSPEND            QStringLiteral("busDeviceAutoSuspend")
+
+//这个配置不需要了， 每个硬件都需要配置， 不需要额外定制
+//#define UPM_KEY_EXTEND_BUS_DEVICE_AUTO_SUSPEND            QStringLiteral("busDeviceAutoSuspend")
+
+//这个也不需要了，可以用场景的替代
+//#define UPM_KEY_EXTEND_INTEL_AUDIO_MODE                   QStringLiteral("intelAudioMode")
+
+//无这两项配置，这个功能通用兼容
 #define UPM_KEY_EXTEND_GPU_FREQUENCY_STATE                QStringLiteral("gpuFrequencyState")
 #define UPM_KEY_EXTEND_GPU_FREQUENCY_LEVEL                QStringLiteral("gpuFrequencyLevel")
+
 #define UPM_KEY_EXTEND_INTEL_AUDIO_MODE                   QStringLiteral("intelAudioMode")
 
 class UpmCustomHardwareConfig : public QObject
@@ -169,8 +190,9 @@ public:
     bool isPanguM900();
     bool isHygonCpu();
     bool isZhaoxinCpu();
-    bool isD3000M();
     bool isMipsCpu();
+    bool isD3000M();
+    bool isFlemingz();
     bool brightnessNodeEffective();
     QString getBrightnessNode();
     bool firstRunDonotSuspend();
@@ -178,7 +200,11 @@ public:
     //获取本机的配置，定制配置覆盖全局配置
     //参数传配置文件的Group名字
     QMap<QString, QString> getConfig(const QString &group);
-    QString getScenekeyValue(int policy, QString scene, QString group, QMap<QString, QString> iniMap);
+    QString getScenekeyValueWithSubClass(int policy, QString scene, QString baseGroup, QString subClass, const QMap<QString, QString> &iniMap);
+    QString getScenekeyValue(int policy, QString scene, QString group, const QMap<QString, QString> &iniMap);
+
+    // 获取USB设备类型优先级
+    int getUsbTypePriority(const QString &usbType);
 
 private:
     QString m_hardwareInfo = "";
