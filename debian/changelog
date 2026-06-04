@@ -1,3 +1,14 @@
+ukui-power-manager (4.21.0.0-ok1.6) nile; urgency=medium
+
+  * BUG号：#577885 【中组部】【OEM】【D80F3】【电源管理】控制面板-电源界面，最大化显示时。“此时间后关闭显示器”的间距异常
+  * 需求: 无
+  * 其他改动说明: 
+  电源管理代码结构优化-剔除无用的代码目录
+  同步内网代码
+  * 其他改动影响域: 电源管理代码结构优化-剔除无用的代码目录 
+
+ -- zhaikangning <zhaikangning@kylinos.cn>  Thu, 04 Jun 2026 16:31:38 +0800
+
 ukui-power-manager (4.21.0.0-ok1.5) nile; urgency=medium
 
   * BUG号：#313535 【整机-联想开天】【N80z pro】【2403】厂商要求不接入电源情况下，平衡模式最大频率为2.3GHz
