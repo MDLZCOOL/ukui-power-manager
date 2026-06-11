@@ -5,3 +5,5 @@ B.使用工具qdbusxml2cpp从XML文件生成继承自QDBusAbstractAdaptor的类,
 qdbusxml2cpp org.ukui.upower.xml -i dbus.h -a dbus-ukuipower
 
 https://blog.51cto.com/9291927/2118468
+此方法废弃
+

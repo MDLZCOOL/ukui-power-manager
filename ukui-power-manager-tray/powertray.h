@@ -19,20 +19,14 @@
 #define POWERTRAY_H
 
 #include <QMainWindow>
-#include <QGSettings>
 #include <QSystemTrayIcon>
 #include <QMenu>
-#include <QScrollArea>
-#include <QDBusObjectPath>
-#include <QDBusMessage>
-#include <QDBusConnection>
-#include <QMap>
-#include <QListWidgetItem>
-#include <QWidgetAction>
-#include <QLabel>
 #include <QTimer>
-#include <QTime>
-#include <powerwindow.h>
+#include <QDBusInterface>
+#include "upm-gsettings/upm_gsettings.h"
+#include "upower-dbus/upm_upowerdbus.h"
+
+#include "powerwindow.h"
 
 class PowerTray : public QObject
 {
@@ -40,25 +34,51 @@ class PowerTray : public QObject
 public:
     explicit PowerTray(QObject *parent = 0);
     ~PowerTray();
-    void initPowerTray();
-    QString getMachineType();
-    void initUi();
 
 private:
-    powerwindow *powerWindow;
-    QSystemTrayIcon* trayIcon;
-    QList<QDBusObjectPath> deviceNames;
-    QGSettings * settings;
-    QMenu *menu;
-    QDBusInterface *iface;
-    QDBusInterface *batIface;
-//    bool m_isPowerWindowInit = false;
+    void initPowerTray();
+    void setTrayIconToolTipForAcOnlineChanged(bool acOnlineState, int percentage);
+    void setTrayIconToolTipForBatteryInfoChanged(int percentage);
+    void setTrayIcon(QString strIconName);
+    void initTrayMenuUI();
+    void initPowerWindowUI();
+    void setPowerWindowProperties();
+    void updateBatteryInfo();
+    void acOnlineStateChangedAction();
+    bool isDesktop();
+    void applyTooltipIfChanged(const QString& tip);
+private:
+    QTimer          *m_acChangeTimer;
+    bool            m_isPowerSupplyChange;
+
+    int             m_showBatteryLeftTime = 1;
+    QMenu           *m_TrayMenu = nullptr;
+
+    powerwindow     *m_powerWindow = nullptr;
+    QSystemTrayIcon *m_trayIcon;
+
+    bool            m_acOnlineState;
+    int             m_batteryState;
+    double          m_batteryPercentage;
+    QString         m_trayIconName;
+    QString m_lastTooltip;
+
+    int     m_oldPolicy;
+    int     m_correctionTime = 0;
+    qint64  m_correctionTimeToEmpty;
+    bool    m_policyChanged = false;
+
+    qint64  m_timeToFull;
+    qint64  m_timeToEmpty;
+    QDBusInterface *m_upowerInterface;
 private Q_SLOTS:
-    void set_preference_func();
-    void onSumChanged(QString str);
-    void IconChanged(QString str);
     void onActivatedIcon(QSystemTrayIcon::ActivationReason reason);
 
+    void dealAcOnlineStateChanged(int, bool);
+    void dealBatteryInfoChanged(int, QStringList);
+    void dealPowerPolicyBatteryChanged(QVariant);
+    void dealWakeUpSignal(bool);
+    void dealDeviceChanged();
 };
 
 #endif // POWERTRAY_H

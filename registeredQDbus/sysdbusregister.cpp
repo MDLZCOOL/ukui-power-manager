@@ -18,394 +18,463 @@
 #include "sysdbusregister.h"
 
 #include <QDebug>
-#include <QSharedPointer>
-#include <QRegExp>
-#include <stdlib.h>
-#include <QX11Info>
+#include <QString>
+#include <QStringList>
 
-SysdbusRegister::SysdbusRegister() : m_conf(new PowerConfig)
+SysdbusRegister::SysdbusRegister()
 {
-    if (1 == getBacklightFileNum()) {
-        m_modelName = OTHER;
-    } else if (1 > getBacklightFileNum()) {
-        m_CanSetBrightness = false;
-    } else {
-        m_modelName = getCpuInfo();
-    }
-    m_susThenHibSet = new QSettings(QString("/etc/systemd/sleep.conf"), QSettings::IniFormat, this);
-    m_susThenHibSet->setIniCodec("UTF-8");
-    getCpuFreqMode();
-    if (m_CanSetBrightness) {
-        m_maxBrightness = GetMaxBrightness();
-        m_conf->initBrightness(GetBrightness());
-    } else {
-        m_maxBrightness = 1;
-    }
+    m_powerConfig = new PowerConfig(this);
+
+    m_brightnessNode = new BrightnessNode(this);
+
+    checkTlpOrigin();
+    m_upmCpuControl = new UpmCpuControl(this);   //配置CPU
+
+    m_devPowerControl = new DevPowerControl(this);  //配置硬件
+
+    m_gpuPowerControl = new GpuPowerControl(this); //配置硬件GPU 后续把名字改过来
+
+    startMoniTimer = new QTimer(this);
+    startMoniTimer->setInterval(1000*1); //防止硬件初始化未完成就接收信号
+    connect(startMoniTimer, &QTimer::timeout, this, &SysdbusRegister::SignalMonitor);
+    startMoniTimer->start();
 }
 
 SysdbusRegister::~SysdbusRegister() {}
 
-void SysdbusRegister::ExitService()
+void SysdbusRegister::SignalMonitor()
 {
-    qApp->exit(0);
+    startMoniTimer->stop();
+    QDBusConnection connection = QDBusConnection::systemBus();
+    bool connected = connection.connect(
+        "com.kylin.ProcessManagerDaemon",
+        "/com/kylin/ProcessManagerDaemon",
+        "com.kylin.ProcessManagerDaemon",
+        "SceneChanged",
+        this,
+        SLOT(onSceneChanged(QStringList))
+    );
+    if (!connected) {
+        qWarning() << "connnet ProcessManagerDaemon dbus fail";
+    } else {
+        qDebug() << "connnet ProcessManagerDaemon dbus success";
+    }
+}
+
+void SysdbusRegister::onSceneChanged(const QStringList &scenes)
+{
+        qDebug() << "receive SceneChanged single";
+        
+        QString currentScene = "";
+        if (!scenes.isEmpty()) {
+            currentScene = scenes[0];          
+            m_currentScene = currentScene;
+            handleScene(currentScene);
+        }
+}
+
+void SysdbusRegister::handleScene(const QString &scene)
+{
+    qDebug() << "handle scene:" << scene;
+    QString current_scene;
+
+    if (scene == "default") {
+        qInfo() << "change to default scene";
+        current_scene = m_Scene[DEFAULT];
+    }
+    else if (scene == "idle") {
+        qInfo() << "change to idle scene";
+        current_scene = m_Scene[IDLE];
+    }
+    else if (scene.contains("idle")  && scene.contains("no_remote_session")) {
+        qInfo() << "change to no_remote_session scene";
+        current_scene = m_Scene[NO_REMOTE_SESSION];
+    }
+    else if (scene.contains("idle")  && scene.contains("idle_low_Load")) {
+        qInfo() << "change to idle_low_Load scene";
+        current_scene = m_Scene[IDLE_LOW_LOAD];
+    }
+    else if (scene.contains("idle")  && scene.contains("idle_low_power")) {
+        qInfo() << "change to idle_low_power scene";
+        current_scene = m_Scene[IDLE_LOW_POWER];
+    }
+    else if (scene == "log_idle") {
+        qInfo() << "change to log_idle scene";
+        current_scene = m_Scene[LONGIDLE];
+    }
+    else if (scene == "meeting") {
+        qInfo() << "change to meeting scene";
+        current_scene = m_Scene[MEETING];
+    }
+    else if (scene == "office_ppt") {
+        qInfo() << "change to office_ppt scene";
+        current_scene = m_Scene[OFFICEPPT];
+    }
+    else if (scene.contains("office_ppt")  && scene.contains("ppt_busy")) {
+        qInfo() << "change to ppt_busy scene";
+        current_scene = m_Scene[PPT_BUSY];
+    }
+    else if (scene.contains("office_ppt")  && scene.contains("ppt_idle")) {
+        qInfo() << "change to ppt_idle scene";
+        current_scene = m_Scene[PPT_IDLE];
+    }
+    else if (scene == "office_word") {
+        qInfo() << "change to office_word scene";
+        current_scene = m_Scene[OFFICEWORD];
+    }
+    else if (scene.contains("office_word")  && scene.contains("word_busy")) {
+        qInfo() << "change to word_busy scene";
+        current_scene = m_Scene[WORD_BUSY];
+    }
+    else if (scene.contains("office_word")  && scene.contains("word_idle")) {
+        qInfo() << "change to word_idle scene";
+        current_scene = m_Scene[WORD_IDLE];
+    }
+    else if (scene == "office_excel") {
+        qInfo() << "change to office_excel scene";
+        current_scene = m_Scene[OFFICEEXCEL];
+    }
+    else if (scene.contains("office_excel")  && scene.contains("excel_busy")) {
+        qInfo() << "change to excel_busy scene";
+        current_scene = m_Scene[EXCEL_BUSY];
+    }
+    else if (scene.contains("office_excel")  && scene.contains("excel_idle")) {
+        qInfo() << "change to excel_idle scene";
+        current_scene = m_Scene[EXCEL_IDLE];
+    }
+    else if (scene == "video") {
+        qInfo() << "change to video scene";
+        current_scene = m_Scene[VIDEO];
+    }
+    else if (scene.contains("video")  && scene.contains("video_busy")) {
+        qInfo() << "change to video_busy scene";
+        current_scene = m_Scene[VIDEO_BUSY];
+    }
+    else if (scene.contains("video")  && scene.contains("video_idle")) {
+        qInfo() << "change to video_idle scene";
+        current_scene = m_Scene[VIDEO_IDLE];
+    }
+    else {
+        qWarning() << "unkown scene:" << scene;
+    }
+    //设置硬件
+    m_devPowerControl->SetDevicePowerCtl(m_cpuPolicy, current_scene);
+    m_upmCpuControl->setAllCorePolicyCtl(m_cpuPolicy, current_scene);
+    m_upmCpuControl->setAllCoreMaxFreqLevelCtl(m_cpuPolicy, current_scene);
+    m_upmCpuControl->setAllCoreMinFreqPercentageCtl(m_cpuPolicy, current_scene);
+}
+
+// 获取当前场景（供其他函数使用）
+QString SysdbusRegister::getCurrentScene()
+{
+    return m_currentScene;
 }
 
 bool SysdbusRegister::CanSetBrightness()
 {
-    return m_CanSetBrightness;
+    return m_brightnessNode->canSetBrightness();
 }
 
-QString SysdbusRegister::executeLinuxCmd(QString strCmd)
+bool SysdbusRegister::checkEnviron(int pid)
 {
-    //调用linux终端命令
-    m_process.start("bash", QStringList() << "-c" << strCmd);
-    m_process.waitForFinished();
-    QString strResult = m_process.readAllStandardOutput() + m_process.readAllStandardError();
-    return strResult;
-}
-
-QString SysdbusRegister::canControl(const QString control)
-{
-    QDBusInterface iface(
-        "org.freedesktop.login1",
-        "/org/freedesktop/login1",
-        "org.freedesktop.login1.Manager",
-        QDBusConnection::systemBus());
-    QDBusReply<QString> reply = iface.call(control);
-    if (reply.isValid()) {
-        if ("yes" == reply.value()) {
-            return reply;
-        } else {
-            QDBusMessage message = QDBusMessage::createSignal("/", "org.ukui.powermanagement.interface", "CanControl");
-            message << reply.value();
-            QDBusConnection::systemBus().send(message);
-            return reply;
-        }
-    } else {
-        return "error";
+    QString filePath = QString("/proc/%1/environ").arg(pid);
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qDebug() << "file.open failed" << filePath;
+        return false;
     }
-}
-
-void SysdbusRegister::controlLogin1Connection(QString type)
-{
-    bool ctrl = 1;
-    QDBusInterface iface(
-        "org.freedesktop.login1",
-        "/org/freedesktop/login1",
-        "org.freedesktop.login1.Manager",
-        QDBusConnection::systemBus());
-    iface.call(type, ctrl);
+    QTextStream in(&file);
+    QString data = in.readAll();
+    file.close();
+    data.replace('\0', '\n');
+    QStringList environVars = data.split('\n');
+    for (const QString &var : environVars) {
+        if (!var.isEmpty()) {
+            int pos = var.indexOf('=');
+            if (pos != -1) {
+                QString key = var.left(pos);
+                if (key == "LD_PRELOAD" || key == "LD_LIBRARY_PATH" || key == "LD_AUDIT") {
+                    return false;
+                }
+            }
+        }
+    }
+    return true;
 }
 
 qulonglong SysdbusRegister::GetMaxBrightness()
 {
-    qulonglong maxValue;
-    switch (m_modelName) {
-        case ZHAOXIN:
-            maxValue = executeLinuxCmd("cat /sys/class/backlight/acpi_video0/max_brightness").toInt();
-            break;
-        case Phytium:
-            maxValue = executeLinuxCmd("cat /sys/class/backlight/ec_bl/max_brightness").toInt();
-            break;
-        case Loongson3A5000:
-            maxValue = executeLinuxCmd(
-                           QString("cat /sys/class/backlight/%1/max_brightness").arg(getBacklightFile(Loongson3A5000)))
-                           .toInt();
-            break;
-        case OTHER:
-            maxValue = executeLinuxCmd("cat /sys/class/backlight/*/max_brightness").toInt();
-            break;
-        default:
-            break;
+    if (false == m_brightnessNode->canSetBrightness()) {
+        return 0;
     }
-    return maxValue;
+
+    return m_brightnessNode->getMaxBrightness();
 }
 
-int SysdbusRegister::GetBrightness()
+qulonglong SysdbusRegister::GetBrightness()
 {
-    qulonglong value;
-    switch (m_modelName) {
-        case ZHAOXIN:
-            value = executeLinuxCmd("cat /sys/class/backlight/acpi_video0/actual_brightness").toInt();
-            break;
-        case Phytium:
-            value = executeLinuxCmd("cat /sys/class/backlight/ec_bl/actual_brightness").toInt();
-            break;
-        case Loongson3A5000:
-            value = executeLinuxCmd(
-                        QString("cat /sys/class/backlight/%1/actual_brightness").arg(getBacklightFile(Loongson3A5000)))
-                        .toInt();
-            break;
-        case OTHER:
-            value = executeLinuxCmd("cat /sys/class/backlight/*/actual_brightness").toInt();
-            break;
-        default:
-            break;
-    }   
-    return convertbrightness(value);
-}
 
-QString SysdbusRegister::RegulateBrightness(int brightness)
-{
-    QString msg;
-    qulonglong sysBrightness = convertbrightness(brightness);
-    switch (m_modelName) {
-        case ZHAOXIN:
-            msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/acpi_video0/brightness").arg(brightness));
-            break;
-        case Phytium:
-            msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/ec_bl/brightness").arg(sysBrightness));
-            break;
-        case Loongson3A5000:
-            msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/%2/brightness")
-                                      .arg(sysBrightness)
-                                      .arg(getBacklightFile(Loongson3A5000)));
-            break;
-        case OTHER:
-            msg = executeLinuxCmd(QString("echo %1 | tee /sys/class/backlight/*/brightness").arg(sysBrightness));
-            break;
-        default:
-            break;
+    if (false == m_brightnessNode->canSetBrightness()) {
+        return 0;
     }
-    msg = QString("%1 brightness").arg(sysBrightness);
-    return msg;
+
+    return m_brightnessNode->getCurrentBrightness();
 }
 
-int SysdbusRegister::convertbrightness(const qulonglong sysBrightness)
+QString SysdbusRegister::RegulateBrightness(qulonglong brightness)
 {
-    float brightness = sysBrightness * 100 / m_maxBrightness;
-    return brightness;
+    if (false == m_brightnessNode->canSetBrightness()) {
+        return "no effective node";
+    }
+
+    m_currentBrightness = brightness;
+    return m_brightnessNode->setCurrentBrightness(brightness);
 }
 
-qulonglong SysdbusRegister::convertbrightness(const int brightness)
+QString SysdbusRegister::resetBrightness()
 {
-    qulonglong sysbrightness;
-    if (1 > brightness) {
-        sysbrightness = m_maxBrightness * 0.01;
+    if (m_currentBrightness < 0){
+        return "unset";
+    }
+    if (false == m_brightnessNode->canSetBrightness()) {
+        return "no effective node";
+    }
+
+    return m_brightnessNode->setCurrentBrightness(m_currentBrightness);
+}
+
+bool SysdbusRegister::IsBrightnessEnhancementSupported()
+{
+    return m_brightnessNode->isBrightnessEnhancementSupported();
+}
+
+void SysdbusRegister::CpuFrequencyModulation(int strategy)
+{
+    static int lastCpuPolicy = -1; // 用于记录上一次的策略
+
+    // 如果当前策略与上一次相同，则不发射信号
+    if (lastCpuPolicy == strategy) {
+        qDebug() << "CpuFrequencyModulation: No change in CPU policy, skipping signal emission.";
     } else {
-        if (100 < brightness) {
-            sysbrightness = m_maxBrightness;
-        } else {
-            sysbrightness = brightness * m_maxBrightness * 0.01;
-        }
+        emit cpuPolicyChanged(strategy);
+        qDebug() << "CpuFrequencyModulation: CPU policy changed, signal emitted.";
     }
-    return sysbrightness;
+
+    // 更新上一次的策略
+    lastCpuPolicy = strategy;
+
+    m_cpuPolicy = strategy;
+
+    // 将这部分功能移到setAllCorePolicyCtl() 这个接口中
+    // // 条件解释:
+    // // 1. 如果不是M900设备(false == isPanguM900()) -> 应用CPU控制
+    // // 2. 如果是M900但也是PWC30设备(true == isPgwDevice()) -> 应用CPU控制
+    // // 3. 只有在是M900且不是PWC30时 -> 跳过CPU控制
+    // // 使用HardwareReader
+    // HardwareReader *reader = HardwareReader::instance();
+    // if (false == reader->isPanguM900() || true == reader->isPgwDevice()) {
+    //     m_upmCpuControl->setAllCorePolicy(strategy);
+    // } else {
+    //     qInfo() << "Skipping CPU control: device is M900 but not PWC30";
+    // }
+
+    m_upmCpuControl->setAllCorePolicyCtl(strategy, "default");
+    m_upmCpuControl->setAllCoreMaxFreqLevelCtl(strategy, "default");
+    m_upmCpuControl->setAllCoreMinFreqPercentageCtl(strategy, "default");
 }
 
-QString SysdbusRegister::getBacklightFile(int type)
+bool SysdbusRegister::FirstRunDonotSuspend()
 {
-    if (Loongson3A5000 == type) {
-        QFile loongsonGpuFile("/sys/class/backlight/loongson-gpu");
-        if (loongsonGpuFile.exists()) {
-            return QString("loongson-gpu");
-        } else {
-            return QString("loongson_laptop");
+    if (1 == m_powerConfig->getPowerManagerRunTimes()
+    &&  true == UpmCustomHardwareConfig::self()->firstRunDonotSuspend()) {
+        return true;
+    }
+    return false;
+}
+
+void SysdbusRegister::GpuFrequencyModulation(int strategy)
+{
+    m_gpuPowerControl->setGpuFrequencyMode(strategy);
+}
+
+void SysdbusRegister::SetDevicePowerCtl(int strategy)
+{
+    m_devPowerControl->SetDevicePowerCtl(strategy, "default");
+}
+
+int SysdbusRegister::GetCpuPolicy()
+{
+    return m_cpuPolicy;
+}
+
+void SysdbusRegister::SystemIdleReserveCpu0(bool systemIdle)
+{
+    m_upmCpuControl->systemIdleReserveCpu0(systemIdle);
+}
+
+void SysdbusRegister::EnableReduceCpuFrequency(bool enable)
+{
+    m_upmCpuControl->enableBalanceModeFrequency(enable);
+}
+
+void SysdbusRegister::EnableSystemIdleReserveCpu0(bool enable, int cpuPolicy)
+{
+    m_upmCpuControl->enableSystemIdleReserveCpu0(enable, cpuPolicy);
+}
+
+void SysdbusRegister::EnableAutoSwitchCpuCore(bool enable, int cpuPolicy)
+{
+    m_upmCpuControl->enableAutoSwitchCpuCore(enable, cpuPolicy);
+}
+
+void SysdbusRegister::enterTlp()
+{
+    checkTlpOrigin();
+    QProcess::startDetached(TLP_BAT_CMD);
+}
+
+void SysdbusRegister::exitTlp()
+{
+    checkTlpOrigin();//退出不用tlp ac是担心出现配置异常的问题。
+    for (auto it = m_tlpMap.begin(); it != m_tlpMap.end(); ++it) {
+        QFile qfile(it.key());
+        if (!qfile.exists()) {
+            continue;
         }
-    } else {
-        return QString("*");
+//        UPM_LOG(LOG_DEBUG,"write:%s=%s",it.key().toLatin1().data(), it.value().toLatin1().data());
+        qfile.open(QIODevice::WriteOnly|QIODevice::Text);
+        qfile.write(it.value().toLatin1().data());
+        qfile.close();
     }
 }
 
-int SysdbusRegister::getBacklightFileNum()
+QString SysdbusRegister::printfTlpNodeValue()
 {
-    QDir dir("/sys/class/backlight");
-    QStringList filter;
-    QStringList filterAll;
-    filter << ".*";
-    dir.setNameFilters(filter);
-    QList<QFileInfo> fileInfo = dir.entryInfoList(filter);
-    int num = fileInfo.count();
-    fileInfo = dir.entryInfoList(filterAll);
-    int numAll = fileInfo.count();
-    return numAll - num;
+    QFile tlpOrigin(TLP_ORIGIN_CONF);
+    QString allnodes;
+    QStringList nodeList;
+    QString ret = "";
+    if (!tlpOrigin.exists()) {
+        return "";
+    }
+
+    tlpOrigin.open(QIODevice::ReadOnly|QIODevice::Text);
+    allnodes = tlpOrigin.readAll();
+    nodeList = allnodes.split("\n");
+
+    Q_FOREACH (const QString str, nodeList) {
+        QFile nodeFile(str);
+        if (!nodeFile.exists()) {
+            continue;
+        }
+
+        nodeFile.open(QIODevice::ReadOnly|QIODevice::Text);
+        QString nodeValue = nodeFile.readAll();
+        nodeFile.close();
+        ret += str + "=" + nodeValue;
+//        UPM_LOG(LOG_DEBUG,"write:%s=%s",str.toLatin1().data(), nodeValue.toLatin1().data());
+    }
+    return ret;
 }
 
-void SysdbusRegister::TurnOffDisplay()
+void SysdbusRegister::checkTlpOrigin()
 {
-    //关闭显示器由后台处理
-}
 
-void SysdbusRegister::CpuFreqencyModulation(const int strategy)
-{
-    if (m_policy == strategy) {
+    QFile tlpOrigin(TLP_ORIGIN_CONF);
+    QFile tlpOriginConf(TLP_ORIGIN_DEFAULT_CONFIG);
+    QString cmd = TLP_ORIGIN_GET_PATH_SH;
+
+    if (tlpOriginConf.exists()) {
+        readAllNodeToMap();
         return;
     }
-    m_policy = strategy;
-    switch (m_policy) {
-    case Performance:
-        setCpuFreqMode("performance");
-        break;
-    case Balance:
-        if (-1 == m_cpuMode.indexOf("schedutil")) {
-            if (-1 == m_cpuMode.indexOf("ondemand")) {
-                setCpuFreqMode("powersave");
-            } else {
-                setCpuFreqMode("ondemand");
-            }
-        } else {
-            setCpuFreqMode("schedutil");
+
+    if (tlpOrigin.exists()) {
+        genDefaultConfig();
+        return;
+    }
+
+    //把可执行程序加入白名单，这样就不会有弹窗报警了。
+    QProcess::startDetached(TLP_SET_WHITE_LIST);
+    QProcess::startDetached(TLP_SET_WHITE_LIST1);
+    QProcess::startDetached(TLP_SET_WHITE_LIST2);
+    QProcess::startDetached(TLP_SET_WHITE_LIST3);
+    QProcess::startDetached(TLP_SET_WHITE_LIST4);
+    QProcess::startDetached(TLP_SET_WHITE_LIST5);
+    QProcess::startDetached(TLP_SET_WHITE_LIST6);
+    QProcess::startDetached(TLP_SET_WHITE_LIST7);
+    QProcess::startDetached(TLP_SET_WHITE_LIST8);
+    QProcess::startDetached(TLP_SET_WHITE_LIST9);
+    QProcess::startDetached(TLP_SET_WHITE_LIST10);
+
+    m_progress = new QProcess(this);
+    connect(m_progress, SIGNAL(finished(int,QProcess::ExitStatus)), this, SLOT(doProcessResult(int,QProcess::ExitStatus)));
+    m_progress->startDetached(cmd);
+}
+
+bool SysdbusRegister::genDefaultConfig()
+{
+    QFile tlpOrigin(TLP_ORIGIN_CONF);
+    QString allnodes;
+    QStringList nodeList;
+
+    if (!tlpOrigin.exists()) {
+        return false;
+    }
+
+    tlpOrigin.open(QIODevice::ReadOnly|QIODevice::Text);
+    allnodes = tlpOrigin.readAll();
+    nodeList = allnodes.split("\n");
+    m_tlpMap.clear();
+
+    Q_FOREACH (const QString str, nodeList) {
+        QFile nodeFile(str);
+        if (!nodeFile.exists()) {
+            continue;
         }
-        break;
-    case EnergySaving:
-        setCpuFreqMode("powersave");
-        break;
-    default:
-        break;
-    }
-}
 
-void SysdbusRegister::getCpuFreqMode()
-{
-    QFile file("/sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors");
-    if (!file.open(QIODevice::ReadOnly)) {
-        qCritical() << "get svaling available governors error:" << file.errorString();
-    }
-    m_cpuMode = file.readAll();
-    file.close();
-}
-
-void SysdbusRegister::setCpuFreqMode(const QString mode)
-{
-    int cpuQuantity = executeLinuxCmd("grep -c 'processor' /proc/cpuinfo").toInt();
-    for (int var = 0; var < cpuQuantity; ++var) {
-        executeLinuxCmd(
-            QString("echo %1 | tee /sys/devices/system/cpu/cpu%2/cpufreq/scaling_governor").arg(mode).arg(var));
-    }
-}
-
-void SysdbusRegister::GpuFreqencyModulation(int strategy)
-{
-    QFile radeonFile("/sys/class/drm/card0/device/power_dpm_state");
-    QFile amdgpuFile("/sys/class/drm/card0/device/power_dpm_force_performance_level");
-    if (radeonFile.exists()) {
-        switch (strategy) {
-            case Performance:
-                executeLinuxCmd(QString("echo performance | tee /sys/class/drm/card0/device/power_dpm_state"));
-                break;
-            case Balance:
-                executeLinuxCmd(QString("echo balanced | tee /sys/class/drm/card0/device/power_dpm_state"));
-                break;
-            case EnergySaving:
-                executeLinuxCmd(QString("echo battery | tee /sys/class/drm/card0/device/power_dpm_state"));
-                break;
-            default:
-                break;
+        nodeFile.open(QIODevice::ReadOnly|QIODevice::Text);
+        QString nodeValue = nodeFile.readAll();
+        if (str.contains("energy_performance_preference") && nodeValue.contains("power")) {
+            //error,异常数据不进行备份。
+            return false;
         }
+        nodeFile.close();
+        m_tlpMap.insert(str, nodeValue.replace("\n",""));
     }
-    if (amdgpuFile.exists()) {
-        switch (strategy) {
-            case Performance:
-                executeLinuxCmd(
-                    QString("echo high | tee /sys/class/drm/card0/device/power_dpm_force_performance_level"));
-                break;
-            case Balance:
-                executeLinuxCmd(
-                    QString("echo auto | tee /sys/class/drm/card0/device/power_dpm_force_performance_level"));
-                break;
-            case EnergySaving:
-                executeLinuxCmd(
-                    QString("echo low | tee /sys/class/drm/card0/device/power_dpm_force_performance_level"));
-                break;
-            default:
-                break;
-        }
+    tlpOrigin.close();
+
+    QSettings settings(TLP_ORIGIN_DEFAULT_CONFIG, QSettings::NativeFormat);
+    for (auto it = m_tlpMap.begin(); it != m_tlpMap.end(); ++it) {
+        settings.setValue(it.key(), it.value());
     }
+    return true;
 }
 
-void SysdbusRegister::SetAudioMode(int strategy)
+bool SysdbusRegister::readAllNodeToMap()
 {
-    if (Performance == strategy) {
-        executeLinuxCmd(QString("echo 1 | tee /sys/module/snd_hda_intel/parameters/power_save"));
-    } else {
-        executeLinuxCmd(QString("echo 0 | tee /sys/module/snd_hda_intel/parameters/power_save"));
-    }
+     QSettings settings(TLP_ORIGIN_DEFAULT_CONFIG, QSettings::IniFormat);
+     QStringList keys = settings.allKeys();
+
+     m_tlpMap.clear();
+     for (const QString &key : keys) {
+         m_tlpMap.insert("/"+key,  settings.value(key).toString());
+     }
+     return true;
 }
 
-QString SysdbusRegister::SetPcieAspmMode(int strategy)
+int SysdbusRegister::GetCpuCoreNum()
 {
-    QString str = "null";
-    switch (getCpuInfo()) {
-        case Phytium:
-            str = "phytium";
-            break;
-        case Loongson3A5000:
-        case ZHAOXIN:
-        case OTHER:
-            if (Performance == strategy) {
-                str = executeLinuxCmd(QString("echo performance | tee /sys/module/pcie_aspm/parameters/policy"));
-            } else {
-                str = executeLinuxCmd(QString("echo powersave | tee /sys/module/pcie_aspm/parameters/policy"));
-            }
-            break;
-        default:
-            str = "unknow";
-            break;
-    }
-    return str;
+    return m_upmCpuControl->getCpuCoreNum();
 }
 
-void SysdbusRegister::SetPowerConfig(const QString key, const QDBusVariant value)
+QString SysdbusRegister::GetCpuCorePolicy(int cpuCoreId)
 {
-    m_conf->updateConfData(key, value.variant());
+    return m_upmCpuControl->getCpuCorePolicy(cpuCoreId);
 }
 
-void SysdbusRegister::Hibernate(const bool state)
+bool SysdbusRegister::isFlemingXModel()
 {
-    if ("yes" == canControl("CanHibernate") && state) {
-        controlLogin1Connection("Hibernate");
-    }
-}
-
-void SysdbusRegister::Suspend(const bool state)
-{
-    if ("yes" == canControl("CanSuspend") && state) {
-        controlLogin1Connection("Suspend");
-    }
-}
-
-void SysdbusRegister::PowerOff(const bool state)
-{
-    if ("yes" == canControl("CanPowerOff") && state) {
-        controlLogin1Connection("PowerOff");
-    }
-}
-
-void SysdbusRegister::Reboot(const bool state)
-{
-    if ("yes" == canControl("CanReboot") && state) {
-        controlLogin1Connection("Reboot");
-    }
-}
-
-void SysdbusRegister::SuspendThenHibernate(const bool state)
-{
-    if ("yes" == canControl("CanSuspendThenHibernate") && state) {
-        m_susThenHibSet->beginGroup("Sleep");
-        m_susThenHibSet->setValue("HibernateDelaySec", 7200);
-        m_susThenHibSet->endGroup();
-        m_susThenHibSet->sync();
-        controlLogin1Connection("SuspendThenHibernate");
-    }
-}
-
-int SysdbusRegister::getCpuInfo()
-{
-    QFile file("/proc/cpuinfo");
-    if (!file.open(QIODevice::ReadOnly)) {
-        qDebug() << file.errorString();
-    }
-    m_cpuType = file.readAll();
-    QString type = m_cpuType;
-    file.close();
-    if (-1 != type.indexOf("ZHAOXIN", 0, Qt::CaseInsensitive)) {
-        return ZHAOXIN;
-    } else if (-1 != type.indexOf("D2000", 0, Qt::CaseInsensitive)) {
-        return Phytium;
-    } else if (-1 != type.indexOf("3A5000", 0, Qt::CaseInsensitive)) {
-        return Loongson3A5000;
-    } else if (-1 != type.indexOf("Phytium", 0, Qt::CaseInsensitive)) {
-        return Phytium;
-    } else {
-        return OTHER;
-    }
+    HardwareReader reader;
+    return reader.isFlemingX();
 }

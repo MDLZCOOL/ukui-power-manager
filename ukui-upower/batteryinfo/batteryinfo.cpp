@@ -18,127 +18,83 @@
 #include <QDebug>
 #include "batteryinfo.h"
 
-BatteryInfo::BatteryInfo(QObject *parent)
-    : QObject(parent)
-    , m_upower(new UPowerInfo)
-    , m_settings(new QSettings(POWER_MANAGER_CONF_PATH, QSettings::NativeFormat))
-    , m_fileWatcher(new QFileSystemWatcher)
+BatteryInfo::BatteryInfo(QObject *parent) : QObject(parent)
 {
-    if (m_settings->status() != QSettings::NoError) {
-        qCritical() << "qsettings init error!";
-    }
-    QString batteryPath = m_upower->getBatteryPath();
-    m_iface = QSharedPointer<QDBusInterface>(
-        new QDBusInterface(UPOWER_SERVICE, batteryPath, FREEDESKTOP_UPOWER, QDBusConnection::systemBus()));
-    m_percentage = Percentage();
-    initBatteryInfo(m_bat1);
+    const QByteArray id("org.ukui.power-manager");
+    mPowerManagementGsettings = new QGSettings(id);
+    mUpower = new UPowerInfo;
+    QString batteryPath = mUpower->getBatteryPath();
+    iface = new QDBusInterface(UPOWER_SERVICE, batteryPath, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
+    initBatteryInfo(mBat1);
     showBatteryInfo();
-    initConnect(batteryPath);
+    connect(mPowerManagementGsettings, &QGSettings::changed, this, [=] { readSettings(); });
+    if (batteryPath.contains("battery_")) {
+        QDBusConnection::systemBus().connect(UPOWER_SERVICE,
+                                             batteryPath,
+                                             FREEDESKTOP_UPOWER,
+                                             "PropertiesChanged",
+                                             this,
+                                             SLOT(dealMessage(QDBusMessage)));
+    }
 }
 
-BatteryInfo::~BatteryInfo() {}
+BatteryInfo::~BatteryInfo()
+{
+    delete iface;
+    delete mUpower;
+    delete mPowerManagementGsettings;
+}
 
 void BatteryInfo::initBatteryInfo(BatInfo &data)
 {
     readSettings();
-    initLowBatteryState();
-    QDBusMessage msg = m_iface->call("GetAll", "org.freedesktop.UPower.Device");
+    mLowBatteryState = false;
+    QDBusMessage msg = iface->call("GetAll","org.freedesktop.UPower.Device");
     qDebug() << "get all bat msg type :" << msg.type();
     if (msg.type() == QDBusMessage::ReplyMessage) {
         const QDBusArgument &dbusArg = msg.arguments().at(0).value<QDBusArgument>();
-        QMap<QString, QVariant> map;
+        QMap<QString,QVariant> map;
         dbusArg >> map;
         data.isPresent = (map.value(QString("IsPresent")).toBool());
         data.percentage = map.value(QString("Percentage")).toDouble();
-        data.percentage = ((float)((int)((data.percentage + 0.05) * 10))) / 10;
+        data.percentage = ( (float)( (int)( (data.percentage + 0.05) * 10 ) ) ) / 10;
         data.state = map.value(QString("State")).toInt();
         data.timeToEmpty = map.value(QString("TimeToEmpty")).toLongLong();
         data.timeToFull = map.value(QString("TimeToFull")).toLongLong();
-        data.warninglevel = map.value(QString("WarningLevel")).toInt();
+        data.warnlevel = map.value(QString("WarningLevel")).toInt();
     } else {
         qDebug() << "init battery data faile";
     }
 }
 
-void BatteryInfo::initConnect(const QString &batPath)
-{
-    m_fileWatcher->addPath(POWER_MANAGER_CONF_PATH);
-    connect(m_fileWatcher, &QFileSystemWatcher::fileChanged, this, [=](QString filePath) {
-        qDebug() << "file changed" << m_fileWatcher->files();
-        m_fileWatcher->addPath(filePath);
-        m_settings->sync();
-        readSettings();
-        getBatteryInfo();
-        dealLowBatteryMessage(m_batteryState);
-        dealBatterySaverAutoMessage(m_batteryState, m_percentage);
-    });
-    QDBusConnection::systemBus().connect(
-        UPOWER_SERVICE, batPath, FREEDESKTOP_UPOWER, "PropertiesChanged", this, SLOT(dealMessage(QDBusMessage)));
-    QDBusConnection::systemBus().connect(
-        "org.freedesktop.login1",
-        "/org/freedesktop/login1",
-        "org.freedesktop.login1.Manager",
-        "PrepareForSleep",
-        this,
-        SLOT(dealSleepChanged(bool)));
-}
-
-void BatteryInfo::initLowBatteryState()
-{
-    m_lowBatteryState = LowBatteryState();
-    if (Critical == getWarningLevel()) {
-        m_veryLowBatteryState = true;
-        m_lowBatteryState = true;
-    } else {
-        if (Low == LowBatteryState()) {
-            m_lowBatteryState = true;
-        } else {
-            m_lowBatteryState = true;
-        }
-        m_veryLowBatteryState = false;
-    }
-}
-
 void BatteryInfo::dealMessage(QDBusMessage msg)
 {
-    msgAnalysis(msg);
+    readSettings();
     getBatteryInfo();
-    dealLowBatteryMessage(m_batteryState);
-    dealBatteryIconMessage(m_batteryState, m_percentage);
-    dealBatterySaverAutoMessage(m_batteryState, m_percentage);
-}
-
-void BatteryInfo::dealSleepChanged(bool state)
-{
-    if (!state && m_veryLowBatteryState) {
-        emit LowBatteryChanged(Critical);
-    }
+    dealLowBatteryMessage(batteryState);
+    dealBatteryIconMessage(batteryState, mPercentage);
+    msgAnalysis(msg);
 }
 
 void BatteryInfo::readSettings()
 {
-    m_settings->beginGroup("config");
-    m_setPercentageLow = m_settings->value(LOW_BATTERY).toInt();
-    m_percentageAction = m_settings->value(CRITICAL_BATTERY).toInt();
-    m_batterySaverAuto = m_settings->value(BATTERY_SAVER_AUTO).toBool();
-    m_batterySaverPercent = m_settings->value(BATTERY_SAVER_PERCENT).toInt();
-    m_settings->endGroup();
-    qDebug() << "low battery:" << m_setPercentageLow << "criticla battery:" << m_percentageAction;
+    mSetPercentageLow = mPowerManagementGsettings->get("percentageLow").toInt();
+    mPercentageAction = mPowerManagementGsettings->get("percentageAction").toInt();
 }
 
 void BatteryInfo::getBatteryInfo()
 {
     QThread::msleep(500);
-    m_batteryState = m_upower->OnBattery();
-    m_percentage = Percentage();
+    batteryState = mUpower->OnBattery();
+    mPercentage = Percentage();
 }
 
 void BatteryInfo::msgAnalysis(QDBusMessage batData)
 {
     const QDBusArgument &dbusArgs = batData.arguments().at(1).value<QDBusArgument>();
-    QMap<QString, QVariant> map;
+    QMap<QString,QVariant> map;
     dbusArgs >> map;
-    putBatteryInfo(map, m_bat1);
+    putBatteryInfo(map,mBat1);
     showBatteryInfo();
 }
 
@@ -146,158 +102,162 @@ void BatteryInfo::putBatteryInfo(QMap<QString, QVariant> &map, BatInfo &data)
 {
     if (map.contains("TimeToFull")) {
         data.timeToFull = map.value(QString("TimeToFull")).toLongLong();
-    }
-    if (map.contains("TimeToEmpty")) {
+    } if (map.contains("TimeToEmpty")) {
         data.timeToEmpty = map.value(QString("TimeToEmpty")).toLongLong();
-    }
-    if (map.contains("WarningLevel")) {
-        data.warninglevel = map.value(QString("WarningLevel")).toInt();
-    }
-    if (map.contains("State")) {
-        data.state = map.value(QString("State")).toInt();
-        emit BatteryStateChanged(data.state);
-    }
-    if (map.contains("Percentage")) {
+    } if (map.contains("WarnLevel")) {
+        data.warnlevel = map.value(QString("WarnLevel")).toInt();
+    } if (map.contains("State")) {
+        data.state = map.value(QString("State")).toUInt();
+    } if (map.contains("Percentage")) {
         data.percentage = map.value(QString("Percentage")).toDouble();
-        data.percentage = ((float)((int)((data.percentage + 0.05) * 10))) / 10;
-    }
-    if (map.contains("IsPresent")) {
+        data.percentage = ( (float)( (int)( (data.percentage + 0.05) * 10 ) ) ) / 10;
+        emit PercentageChanged(data.percentage);
+    } if (map.contains("IsPresent")) {
         data.isPresent = (map.value(QString("IsPresent")).toBool());
     }
 }
 
 void BatteryInfo::showBatteryInfo()
 {
-    qDebug() << "TimeToFull" << m_bat1.timeToFull;
-    qDebug() << "TimeToEmpty" << m_bat1.timeToEmpty;
-    qDebug() << "WarningLevel" << m_bat1.warninglevel;
-    qDebug() << "State" << m_bat1.state;
-    qDebug() << "Percentage" << m_bat1.percentage;
-    qDebug() << "IsPresent" << m_bat1.isPresent;
+    qDebug() << "TimeToFull" << mBat1.timeToFull;
+    qDebug() << "TimeToEmpty" << mBat1.timeToEmpty;
+    qDebug() << "WarnLevel" << mBat1.warnlevel;
+    qDebug() << "State" << mBat1.state;
+    qDebug() << "Percentage" << mBat1.percentage;
+    qDebug() << "IsPresent" << mBat1.isPresent;
 }
 
 QString BatteryInfo::IconName()
 {
     getBatteryInfo();
-    double num = m_percentage;
-    if (true == m_batteryState) {
-        m_iconMessage = QString("battery-level-%1-symbolic").arg((int)num / 10 * 10);
+    double num = mPercentage;
+    if(!IsPresent()){
+        mIconMessage = QString("battery-error-charging-symbolic");
+    }else if (true == batteryState) {
+        mIconMessage = QString("battery-level-%1-symbolic").arg(qRound(num / 10.0) * 10);
     } else {
-        m_iconMessage = QString("battery-level-%1-charging-symbolic").arg((int)num / 10 * 10);
+        mIconMessage = QString("battery-level-%1-charging-symbolic").arg(qRound(num / 10.0) * 10);
     }
-    return m_iconMessage;
-}
-
-int BatteryInfo::LowBatteryState()
-{
-    if (m_setPercentageLow > m_percentage) {
-        return Low;
-    } else {
-        return None;
-    }
+    return mIconMessage;
 }
 
 double BatteryInfo::Percentage()
 {
-    return getPropertyValue("Percentage").toDouble();
+    double value;
+    QDBusReply<QVariant> reply = iface->call("Get", UPOWER_DIVICES_SERVICE, "Percentage");
+    if (reply.isValid()) {
+        value = reply.value().toDouble();
+        return value;
+    } else {
+        qDebug() << "Get percentage failed";
+        return -1.0;
+    }
 }
 
 int BatteryInfo::TimeToFull()
 {
-    return getPropertyValue("TimeToFull").toInt();
+    //    QDBusInterface iface(UPOWER_SERVICE,UPOWER_DISPLAY_PATH,
+    //                          FREEDESKTOP_UPOWER,
+    //                          QDBusConnection::systemBus());
+    QDBusReply<QVariant> reply = iface->call("Get", UPOWER_DIVICES_SERVICE, "TimeToFull");
+    if (reply.isValid()) {
+        return reply.value().toInt();
+    } else {
+        qDebug() << "Get time to full failed";
+        return -1;
+    }
 }
 
 int BatteryInfo::TimeToEmpty()
 {
-    return getPropertyValue("TimeToEmpty").toInt();
+    QDBusInterface iface(UPOWER_SERVICE, UPOWER_DISPLAY_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
+    QDBusReply<QVariant> reply = iface.call("Get", UPOWER_DIVICES_SERVICE, "TimeToEmpty");
+    if (reply.isValid()) {
+        return reply.value().toInt();
+    } else {
+        qDebug() << "Get time to empty failed";
+        return -1;
+    }
 }
 
 bool BatteryInfo::IsPresent()
 {
-    return getPropertyValue("IsPresent").toBool();
+    QDBusReply<QVariant> reply = iface->call("Get", UPOWER_DIVICES_SERVICE, "IsPresent");
+    if (reply.isValid()) {
+        return reply.value().toInt();
+    } else {
+        qDebug() << "Get is present failed";
+        return false;
+    }
+}
+
+bool BatteryInfo::LowBatteryState()
+{
+    readSettings();
+    getBatteryInfo();
+    if (mSetPercentageLow > mPercentage) {
+        return true;
+    } else {
+        qDebug() << "Get low battery state failed";
+        return false;
+    }
 }
 
 int BatteryInfo::getBatteryState()
 {
-    return getPropertyValue("State").toInt();
-}
-
-int BatteryInfo::getWarningLevel()
-{
-    return getPropertyValue("WarningLevel").toInt();
-}
-
-bool BatteryInfo::getBatterySaverState()
-{
-    return m_batterySaverAutoState;
-}
-
-QVariant BatteryInfo::getPropertyValue(const QString &method)
-{
-    QDBusReply<QVariant> reply = m_iface->call("Get", UPOWER_DIVICES_SERVICE, method);
+    QDBusReply<QVariant> reply = iface->call("Get", UPOWER_DIVICES_SERVICE, "State");
     if (reply.isValid()) {
-        return reply.value();
+        return reply.value().toInt();
     } else {
-        qCritical() << QString("Get %1 failed").arg(method);
-        return 0;
+        qDebug() << "Get Battery State failed";
+        return -1;
     }
 }
 
 void BatteryInfo::dealLowBatteryMessage(const bool &state)
 {
-    if (Critical == getWarningLevel() && state) {
-        if (!m_veryLowBatteryState) {
-            m_lowBatteryState = true;
-            m_veryLowBatteryState = true;
-            emit LowBatteryChanged(Critical);
+    if (state) {
+        if (mSetPercentageLow >= mPercentage) {
+            if (!mLowBatteryState) {
+                mLowBatteryState = true;
+                emit LowBatteryChanged(mLowBatteryState);
+            }
+            if (mPercentageAction >= mPercentage) {
+                mVeryLowBatteryState = true;
+                emit VeryLowBatteryChanged(mVeryLowBatteryState);
+            }
         } else {
-            return;
+            if (mLowBatteryState) {
+                mLowBatteryState = false;
+                emit LowBatteryChanged(mLowBatteryState);
+            }
+            if (mVeryLowBatteryState) {
+                mVeryLowBatteryState = false;
+                emit VeryLowBatteryChanged(mVeryLowBatteryState);
+            }
         }
-    } else if (m_setPercentageLow > m_percentage && state) {
-        if (!m_lowBatteryState) {
-            m_lowBatteryState = true;
-            m_veryLowBatteryState = false;
-            emit LowBatteryChanged(Low);
-        } else {
-            return;
+    } else {
+        if (mLowBatteryState) {
+            mLowBatteryState = false;
+            emit LowBatteryChanged(mLowBatteryState);
         }
-    } else if (m_lowBatteryState || m_veryLowBatteryState) {
-        m_lowBatteryState = false;
-        m_veryLowBatteryState = false;
-        emit LowBatteryChanged(None);
+        if (mVeryLowBatteryState) {
+            mVeryLowBatteryState = false;
+            emit VeryLowBatteryChanged(mVeryLowBatteryState);
+        }
     }
 }
 
 void BatteryInfo::dealBatteryIconMessage(const bool &state, const double &precentage)
 {
     double num = precentage;
-    if (true == state) {
-        m_iconMessage = QString("battery-level-%1-symbolic").arg((int)num / 10 * 10);
+    if(!IsPresent()){
+        mIconMessage = QString("battery-error-charging-symbolic");
+    }
+    else if (true == state) {
+        mIconMessage = QString("battery-level-%1-symbolic").arg((int)num / 10 * 10);
     } else {
-        m_iconMessage = QString("battery-level-%1-charging-symbolic").arg((int)num / 10 * 10);
+        mIconMessage = QString("battery-level-%1-charging-symbolic").arg((int)num / 10 * 10);
     }
-    emit BatteryIconChanged(m_iconMessage);
-}
-
-void BatteryInfo::dealBatterySaverAutoMessage(const bool &state, const double &precentage)
-{
-    qDebug() << state << precentage << m_batterySaverAutoState << m_batterySaverPercent << m_batterySaverAuto;
-    if (false == state) {
-        if (m_batterySaverAutoState) {
-            m_batterySaverAutoState = false;
-            emit BatterySaverAutoChanged(m_batterySaverAutoState);
-        }
-        return;
-    }
-    if (precentage <= m_batterySaverPercent && m_batterySaverAuto) {
-        if (!m_batterySaverAutoState) {
-            m_batterySaverAutoState = true;
-            emit BatterySaverAutoChanged(m_batterySaverAutoState);
-        }
-    } else {
-        if (m_batterySaverAutoState) {
-            m_batterySaverAutoState = false;
-            emit BatterySaverAutoChanged(m_batterySaverAutoState);
-        }
-    }
+    emit BatteryIconChanged(mIconMessage);
 }

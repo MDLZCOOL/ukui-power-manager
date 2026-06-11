@@ -22,10 +22,32 @@
 #include <QObject>
 #include <QProcess>
 #include <QGSettings>
+#include <QLocalSocket>
+
 #include "common.h"
+#include "globalconfig.h"
+#include "hardware/huawei/flemingx.h"
+
+#define LOGIN1_DBUS_SET_POWEROFF            "PowerOff"
+#define LOGIN1_DBUS_SET_SUSPEND             "Suspend"
+#define LOGIN1_DBUS_SET_HIBERNATE           "Hibernate"
+
 class EventWatcher : public QObject
 {
     Q_OBJECT
+private:
+    qulonglong mReserveBrightness;
+    qulonglong mDynamicBrightness;
+
+    double m_reserveBrightnessPercent = 0.1;
+
+    QLocalSocket *m_socket = nullptr;
+    GlobalConfig *m_globalConfig = nullptr;
+    QTimer       *m_pInitTimer = nullptr;
+    bool    isSyncGlobal = true;
+    static constexpr double DEFAULT_BRIGHTNESS_PERCENT = 70.0;
+    int m_brightness350Nit;
+
 public:
     EventWatcher();
     ~EventWatcher();
@@ -35,6 +57,7 @@ public:
      */
     void initEventWatcher();
 
+    void initAcpiSocket();
     /**
      * @brief initBrightness
      * 初始化亮度
@@ -59,14 +82,21 @@ public:
      */
     void setBrightness();
 
+    void setGsettings(QString key, QVariant value);
+
+    bool isNeedConfig();
+
     /**
      * @brief controlPowerManagement
      * 控制电源管理dbus建立
      */
     int controlPowerManagement(const QString &type);
     void controlPowerManagement(const QString &type, const int &value);
+    void controlPowerManagement(const QString &type, const bool &value);
     void controlPowerManagement(const QString &type, const QString &contrl);
     void controlPowerManagement(const QString &type, const qulonglong &brightness);
+
+    void controlLogin1Manager(QString action);
 
     /**
      * @brief turnOffDisplay
@@ -79,12 +109,6 @@ public:
      * 打开显示器
      */
     void turnOnDisplay();
-
-    /**
-     * @brief lock
-     * 锁屏
-     */
-    void lock();
 
     /**
      * @brief suspend
@@ -104,12 +128,23 @@ public:
      */
     void powerOff();
 
+
+    void turnOffDisplaySignal(bool state);
+
+    void percentageLowRegulateBrightness(bool);
+
+    static bool checkDeviceModel(const QString &methodName);
+
     /*
      * ===============================================
      * 以下为成员变量，包括gsettings等设置相关变量
      * ===============================================
      */
-    QGSettings *mPowerManagementGsettings;
+    QGSettings *m_powerManagerGsettings;
+
+    QGSettings *m_screenSaverGsettings;
+
+    QGSettings *m_autoBrightnessGsettings = nullptr;
 
     /**
      * @brief mMaxBrightness
@@ -129,7 +164,53 @@ public:
      */
     qulonglong mUserBrightness;
 
+    bool m_isFlemingX = false;
+    
+    FlemingX *m_flx = nullptr;
+    /**
+     * @brief m_isBrightnessEnhancement‌Supported
+     * 是否支持亮度增强
+     */
+    bool m_isBrightnessEnhancementSupported = false;
+
+    enum policy
+    {
+        Performance = 0,
+        Balance,
+        EnergySaving,
+        Unknown,
+    };
+
+    /**
+     * @brief handlePowerStateChange
+     * 处理电源状态变化，重新设置睡眠转休眠时间
+     * @param onBattery 是否使用电池
+     */
+     void handlePowerStateChange(bool onBattery);
+
+private:
+    /**
+     * @brief SyncFromGlobalConfig
+     * 从全局电源配置同步到当前用户配置
+     */
+    void syncFromGlobalConfig();
+
+    void setSuspend2HibernateTime(int seconds);
+
+    /**
+     * @brief readOnBattery
+     * 获取当前电源状态（是否使用电池）
+     * @return true表示使用电池，false表示使用AC
+     */
+    bool readOnBattery();
+
+public Q_SLOTS:
+    void handleMiniBrightness();
+private Q_SLOTS:
+    void userActiveSlot(bool);
+    void onInitTimerOut();
 signals:
+    void allUserSyncFinished();
 };
 
 #endif // EVENTWATCHER_H

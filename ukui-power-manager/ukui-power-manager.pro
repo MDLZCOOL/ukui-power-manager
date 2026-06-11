@@ -1,4 +1,4 @@
-QT       += core gui dbus KWindowSystem x11extras
+QT       += core gui dbus
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 TARGET = ukui-power-manager
@@ -18,7 +18,8 @@ DEFINES += QT_DEPRECATED_WARNINGS
 # In order to do so, uncomment the following line.
 # You can also select to disable deprecated APIs only up to a certain version of Qt.
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
-TRANSLATIONS += translations/ukui-power-manager_zh_CN.ts \
+TRANSLATIONS+=\
+    translations/ukui-power-manager_zh_CN.ts \
 
 
 QM_FILES_INSTALL_PATH = /usr/share/ukui-power-manager/daemon/translations/
@@ -45,38 +46,27 @@ INSTALLS += qm_files
 DEFINES += QM_FILES_INSTALL_PATH='\\"$${QM_FILES_INSTALL_PATH}\\"'
 
 SOURCES += \
-    src/batterysaving.cpp \
     src/brightness.cpp \
-    src/compatibleinterface.cpp \
     src/config.cpp \
     src/idle.cpp \
     src/lid.cpp \
     src/lowbattery.cpp \
     src/main.cpp \
-    src/notification.cpp \
     src/powermanagercenter.cpp \
     src/powermanagercontrol.cpp \
-    src/dialog.cpp \
-    ../common/xatom-helper.cpp
+    src/powerpolicy.cpp
 
 HEADERS += \
-    src/batterysaving.h \
     src/brightness.h \
-    src/compatibleinterface.h \
     src/config.h \
+    src/error.h \
+    src/common.h \
     src/idle.h \
     src/lid.h \
     src/lowbattery.h \
-    src/notification.h \
     src/powermanagercenter.h \
     src/powermanagercontrol.h \
-    src/dialog.h \
-    ../common/xatom-helper.h \
-    ../common/common.h
-
-# 适配窗口管理器圆角阴影
-LIBS +=-lpthread
-LIBS +=-lX11
+    src/powerpolicy.h
 
 # Default rules for deployment.
 qnx: target.path = /tmp/usr/bin

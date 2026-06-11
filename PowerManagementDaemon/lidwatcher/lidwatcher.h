@@ -39,10 +39,12 @@ private:
     bool getBatteryState();
     QDBusUnixFileDescriptor m_logindLock;
 
+    void resetLidAction();
+
     bool m_displayState;
     bool m_lidState;
 private slots:
-    void dealLidWatcherMssage(void);
+    void dealLidWatcherMssage(QDBusMessage);
     void dealWakeUpSignal(bool);
 };
 

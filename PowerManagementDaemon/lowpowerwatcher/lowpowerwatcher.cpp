@@ -29,7 +29,7 @@ void LowPowerWatcher::initLowPowerWatcher()
     mContrlTimer = new QTimer;
     initConnect();
     mPercentageLow = readPercentage();
-    if (mSetPercentageLow > mPercentageLow) {
+    if (mSetPercentageLow >= mPercentageLow) {
         mLowPowerState = true;
     } else {
         mLowPowerState = false;
@@ -40,7 +40,7 @@ void LowPowerWatcher::initLowPowerWatcher()
 void LowPowerWatcher::initConnect()
 {
     readSettings();
-    connect(mPowerManagementGsettings, &QGSettings::changed, this, [=](const QString &key) {
+    connect(m_powerManagerGsettings, &QGSettings::changed, this, [=](const QString &key) {
         readSettings();
         if (key == PERCENTAGE_ACTION || key == ACTION_CRITICAL_BATTERY) {
             veryLowBatteryContrlStop();
@@ -55,15 +55,15 @@ void LowPowerWatcher::initConnect()
         SLOT(dealPowerStateMssage(bool)));
     QDBusConnection::sessionBus().connect(
         UKUI_UPOWER_SERVICE,
-        UKUI_UPOWER_PATH,
-        UKUI_UPOWER_INTERFACE,
+        UKUI_UPOWER_BATTERY_PATH,
+        UKUI_UPOWER_BATTERY_INTERFACE,
         "LowBatteryState",
         this,
         SLOT(dealLowBatteryMssage(bool)));
     QDBusConnection::sessionBus().connect(
         UKUI_UPOWER_SERVICE,
-        UKUI_UPOWER_PATH,
-        UKUI_UPOWER_INTERFACE,
+        UKUI_UPOWER_BATTERY_PATH,
+        UKUI_UPOWER_BATTERY_INTERFACE,
         "VeryLowBatteryState",
         this,
         SLOT(dealVeryLowBatteryMssage(bool)));
@@ -75,11 +75,11 @@ void LowPowerWatcher::initConnect()
 
 void LowPowerWatcher::readSettings()
 {
-    mSetPercentageLow = mPowerManagementGsettings->get(PERCENTAGE_LOW).toInt();
+    mSetPercentageLow = m_powerManagerGsettings->get(PERCENTAGE_LOW).toInt();
     qDebug() << "mSetPercentageLow:" << mSetPercentageLow;
-    mPercentageAction = mPowerManagementGsettings->get(PERCENTAGE_ACTION).toInt();
+    mPercentageAction = m_powerManagerGsettings->get(PERCENTAGE_ACTION).toInt();
     qDebug() << "mPercentageAction:" << mPercentageAction;
-    mActionCriticalBattery = mPowerManagementGsettings->get(ACTION_CRITICAL_BATTERY).toString();
+    mActionCriticalBattery = m_powerManagerGsettings->get(ACTION_CRITICAL_BATTERY).toString();
     qDebug() << "mActionCriticalBattery:" << mActionCriticalBattery;
 }
 
@@ -99,22 +99,36 @@ double LowPowerWatcher::readPercentage()
 void LowPowerWatcher::dealLowBatteryMssage(bool state)
 {
     mLowPowerState = state;
+    qWarning()<<"LowPowerWatcher::dealLowBatteryMssage state is :"<< state;
     if (mLowPowerState) {
         lowBatteryNotify();
     }
+    emit percentageLowSignal(mLowPowerState);
 }
 
 void LowPowerWatcher::dealVeryLowBatteryMssage(bool state)
 {
-    if (state && !mNotifyState) {
-        veryLowBatteryNotify(mActionCriticalBattery);
+    qInfo() << "critical battery state:" << state;
+    if (true == state) {
+        if (false == mNotifyState) {
+            veryLowBatteryNotify(mActionCriticalBattery);
+        }
+    } else {
+        if (m_criticalBatteryNotificationId != 0) {
+            closeNotify(m_criticalBatteryNotificationId);
+            m_criticalBatteryNotificationId = 0;
+        }
+        veryLowBatteryContrlStop();
     }
 }
 
 void LowPowerWatcher::dealPowerStateMssage(bool state)
 {
     if (!state) {
-        veryLowBatteryContrlStop();
+        if (m_notificationId != 0) {
+            closeNotify(m_notificationId);
+            m_notificationId = 0;
+        }
     }
 }
 
@@ -128,8 +142,8 @@ void LowPowerWatcher::lowBatteryNotify()
     mPercentageLow = readPercentage();
     if (mPercentageLow > mPercentageAction) {
         QString mType = tr("Low battery notification");
-        notifySend(mType, tr("The system enters a low battery state"));
-        qDebug() << "low battery notify send success";
+        m_notificationId = notifySend(mType, tr("The system enters a low battery state"),"battery-low");
+        qInfo() << "low battery notification id:" << m_notificationId;
     }
 }
 
@@ -137,21 +151,27 @@ void LowPowerWatcher::veryLowBatteryNotify(const QString &msg)
 {
     mPercentageLow = readPercentage();
     QString mType = tr("Very low battery notification");
-    if ("blank" == msg) {
-        notifySend(
-            mType,
-            QString(tr("Current power is：%1%. The system will turn off the display in one minute"))
-                .arg(mPercentageLow));
-    } else if ("suspend" == msg) {
-        notifySend(
-            mType, QString(tr("Current power is：%1%，The system will suspend in one minute")).arg(mPercentageLow));
-    } else if ("shutdown" == msg) {
-        notifySend(
-            mType, QString(tr("Current power is：%1%，The system will shutdown in one minute")).arg(mPercentageLow));
-    } else if ("hibernate" == msg) {
-        notifySend(
-            mType, QString(tr("Current power is：%1%，The system will hibernate in one minute")).arg(mPercentageLow));
+    QString sound = "battery-low";
+
+    if (m_criticalBatteryNotificationId == 0) {
+        if ("blank" == msg) {
+            m_criticalBatteryNotificationId = notifySend(mType,
+                QString(tr("Current power is：%1%. The system will turn off the display in one minute")).arg(mPercentageLow),sound);
+        } else if ("suspend" == msg) {
+            m_criticalBatteryNotificationId = notifySend(mType,
+                QString(tr("Current power is：%1%，The system will suspend in one minute")).arg(mPercentageLow),sound);
+        } else if ("shutdown" == msg) {
+            m_criticalBatteryNotificationId = notifySend(mType,
+                QString(tr("Current power is：%1%，The system will shutdown in one minute")).arg(mPercentageLow),sound);
+        } else if ("hibernate" == msg) {
+            m_criticalBatteryNotificationId = notifySend(mType,
+                QString(tr("Current power is：%1%，The system will hibernate in one minute")).arg(mPercentageLow),sound);
+        }
+        qInfo() << "new critical battery notification id:" << m_criticalBatteryNotificationId;
+    } else {
+        qInfo() << "old critical battery notification id:" << m_criticalBatteryNotificationId;
     }
+
     mNotifyState = true;
     mContrlTimer->start(60000);
 }
@@ -159,6 +179,11 @@ void LowPowerWatcher::veryLowBatteryNotify(const QString &msg)
 void LowPowerWatcher::veryLowBatteryContrl(const QString &contrl)
 {
     if ("blank" == contrl) {
+        QProcess process;
+        //执行命令
+        process.start("ukui-screensaver-command -b lid");
+        //等待命令执行结束
+        process.waitForFinished();
         turnOffDisplay();
     } else if ("suspend" == contrl) {
         suspend();
@@ -178,7 +203,7 @@ void LowPowerWatcher::veryLowBatteryContrlStop()
     }
 }
 
-void LowPowerWatcher::notifySend(const QString &type, const QString &arg)
+quint32 LowPowerWatcher::notifySend(const QString &type, const QString &arg, QString soundName)
 {
     QDBusInterface iface(
         "org.freedesktop.Notifications",
@@ -188,9 +213,29 @@ void LowPowerWatcher::notifySend(const QString &type, const QString &arg)
     QList<QVariant> args;
     QStringList argg;
     QMap<QString, QVariant> pear_map;
+
+    pear_map.insert("sound-name", soundName);
+    pear_map.insert("x-ukui-popup-timeout", -1);
+
     args << tr("Power Manager") << ((unsigned int)0) << QString("ukui-power-manager")
          << type //显示的是什么类型的信息//系统升级
          << arg  //显示的具体信息
-         << argg << pear_map << (int)-1;
-    iface.callWithArgumentList(QDBus::AutoDetect, "Notify", args);
+         << argg << pear_map << (int)0;
+    QDBusReply<quint32> reply = iface.callWithArgumentList(QDBus::AutoDetect, "Notify", args);
+    if (reply.isValid()) {
+        return reply.value();
+    }
+    return 0;
 }
+
+void LowPowerWatcher::closeNotify(quint32 notificationId)
+{
+    QDBusInterface iface(
+        "org.freedesktop.Notifications",
+        "/org/freedesktop/Notifications",
+        "org.freedesktop.Notifications",
+        QDBusConnection::sessionBus());
+    iface.call("CloseNotification", notificationId);
+    qInfo() << "close notify id:" << notificationId;
+}
+

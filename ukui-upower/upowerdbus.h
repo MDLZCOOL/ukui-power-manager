@@ -53,7 +53,7 @@ public slots:
      * @return
      * 机器类型判断
      */
-    int MachineType();
+    QString MachineType();
 
     /**
      * @brief OnBattery

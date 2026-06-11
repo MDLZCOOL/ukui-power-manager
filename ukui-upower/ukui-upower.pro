@@ -11,7 +11,7 @@ greaterThan(QT_MAJOR_VERSION, 4):QT += widgets
 TARGET = ukui-upower
 TEMPLATE = app
 
-CONFIG += c++11 link_pkgconfig
+CONFIG += c++14 link_pkgconfig
 PKGCONFIG += gsettings-qt
 
 LIBS += -lukui-log4qt
@@ -20,22 +20,15 @@ SOURCES += main.cpp\
     batterydbus.cpp \
     batteryinfo/batteryinfo.cpp \
     dbus.cpp \
-    powerdbus.cpp \
-    powermanager/powermanager.cpp \
     upowerdbus.cpp \
-    upowerinfo/upowerinfo.cpp \
-
+    upowerinfo/upowerinfo.cpp
 
 HEADERS  += batteryinfo/batteryinfo.h \
     batterydbus.h \
-#    common/common.h \
+    common/common.h \
     dbus.h \
-    powerdbus.h \
-    powermanager/powermanager.h \
     upowerdbus.h \
-    upowerinfo/upowerinfo.h \
-    ../common/common.h \
-
+    upowerinfo/upowerinfo.h
 
 
 # Default rules for deployment.
@@ -45,14 +38,21 @@ else: unix:!android: target.path = /usr/bin
 
 desktop.files += resources/ukui-upower.desktop
 desktop.path = /etc/xdg/autostart/
+INSTALLS += desktop
+
 
 xorg.files += resources/10-monitor.conf
 xorg.path = /usr/share/X11/xorg.conf.d/
+INSTALLS += xorg
 
 conf.files += resources/org.ukui.power-manager.gschema.xml
 conf.path=/usr/share/glib-2.0/schemas/
+INSTALLS += conf
 
 cf.files += resources/power-manager.conf
-cf.path = /etc/power
+cf.path = /etc/ukui/power
+INSTALLS += cf
 
-INSTALLS += desktop xorg conf cf
+dbus_service.files += resources/org.ukui.upower.service
+dbus_service.path = /usr/share/dbus-1/services/
+INSTALLS += dbus_service

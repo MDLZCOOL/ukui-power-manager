@@ -83,7 +83,7 @@ private:
      */
     void veryLowBatteryContrlStop();
 
-    void notifySend(const QString &type, const QString &arg);
+    quint32 notifySend(const QString &type, const QString &arg, QString soundName);
 
     /**
      * @brief mPercentageLow
@@ -117,12 +117,22 @@ private:
 
     bool mNotifyState;
 
+    quint32 m_notificationId = 0;
+    quint32 m_criticalBatteryNotificationId = 0;
+
     // signals:
     //    /**
     //     * @brief lowPowerChanged
     //     * 进入低电量状态信号
     //     */
     //    void lowPowerChanged(bool);
+
+    //降低亮度
+    void reduceBrightness();
+    //增加亮度
+    void increaseBrightness();
+
+    void closeNotify(quint32 notificationId);
 
 private slots:
 
@@ -131,5 +141,8 @@ private slots:
     void dealLowBatteryMssage(bool state);
 
     void dealVeryLowBatteryMssage(bool state);
+
+signals:
+    void percentageLowSignal(bool);
 };
 #endif // LOWPOWERWATCHER_H

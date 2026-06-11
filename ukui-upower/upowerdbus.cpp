@@ -42,7 +42,7 @@ QString UpowerDBus::CanHibernate()
     return upowerinfo->CanHibernate();
 }
 
-int UpowerDBus::MachineType()
+QString UpowerDBus::MachineType()
 {
     showServiceMsg();
     return upowerinfo->MachineType();

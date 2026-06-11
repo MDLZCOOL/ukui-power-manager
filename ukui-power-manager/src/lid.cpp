@@ -1,21 +1,5 @@
-/*
- * Copyright 2021 KylinSoft Co., Ltd.
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
-
 #include "lid.h"
+#include "error.h"
 
 Lid::Lid(QObject *parent) : QObject(parent)
 {
@@ -27,8 +11,9 @@ Lid::Lid(QObject *parent) : QObject(parent)
 
 Lid::~Lid() {}
 
-void Lid::inhibitSystemdLogin()
+int Lid::inhibitSystemdLogin()
 {
+    int ret(0);
     QDBusInterface manager(
         QStringLiteral(LOGIN1_SERVICE),
         QStringLiteral(LOGIN1_PATH),
@@ -38,22 +23,26 @@ void Lid::inhibitSystemdLogin()
         QStringLiteral("Inhibit"),
         QStringLiteral("handle-lid-switch"),
         QStringLiteral("powermanagment"),
-        QStringLiteral("LidWatcher is in da house!"),
+        QStringLiteral("ukui-powermanagement blocked LidSwitch!"),
         QStringLiteral("block"));
     if (reply.isValid()) {
         logindLock = reply.value();
         qDebug() << "Inhibit got:" << logindLock.fileDescriptor();
     } else {
-        qCritical() << "error code: " << INIT_LID_ERROR << ", msg: " << reply.error();
+        ret = INIT_LID_ERROR;
+        qCritical() << "error code: " << ret << ", msg: " << reply.error();
     }
+    return ret;
 }
 
-void Lid::initLidConnection()
+int Lid::initLidConnection()
 {
+    int ret(0);
     bool result = QDBusConnection::systemBus().connect(
         LOGIN1_SERVICE, LOGIN1_PATH, LOGIN1_MANAGER, "PrepareForSleep", this, SLOT(dealWakeUpSignal(bool)));
     if (!result) {
-        qCritical() << "error code: " << LID_CREATE_LOGIN1_CONNECTION_ERROR;
+        ret = LID_CREATE_LOGIN1_CONNECTION_ERROR;
+        qCritical() << "error code: " << ret;
     }
     result = QDBusConnection::sessionBus().connect(
         UKUI_UPOWER_SERVICE,
@@ -63,8 +52,10 @@ void Lid::initLidConnection()
         this,
         SLOT(dealLidWatcherMssage(bool)));
     if (!result) {
-        qCritical() << "error code: " << LID_CREATE_UPOWER_CONNECTION_ERROR;
+        ret = LID_CREATE_UPOWER_CONNECTION_ERROR;
+        qCritical() << "error code: " << ret;
     }
+    return ret;
 }
 
 bool Lid::readLidState()
@@ -88,6 +79,6 @@ void Lid::dealWakeUpSignal(bool isWakeup)
     }
     if (m_lidIsClosed) {
         qWarning() << "Sleep is awakened unexpectedly!";
-        emit lidChanged(m_lidIsClosed);
+        lidChanged(m_lidIsClosed);
     }
 }

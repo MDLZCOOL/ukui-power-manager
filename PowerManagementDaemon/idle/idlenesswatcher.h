@@ -23,6 +23,8 @@
 
 #include <QTimer>
 
+#define CANNOT_SUSPEND     1
+
 /**
  * @brief The IdlenessWatchcer class
  * 监听空闲的类
@@ -44,6 +46,8 @@ public:
      *
      */
     void initIdleWatcher();
+
+    bool getBatteryState();
 
 private:
     /*
@@ -77,6 +81,7 @@ private:
      * @return
      */
     int suspendTime();
+
     /*
      * ===============================================
      * 以下为成员变量，包括定时器，亮度值
@@ -143,6 +148,13 @@ private:
      */
     const int mSessionTime = 60;
 
+    bool m_idleReduceBrightness = false;
+    int m_idleBrightnessPercentage;
+    bool m_idlePowerPolicyAuto = false;
+    bool m_firstRunDonotSuspend = false;
+
+    void isFirstRunDonotSuspend();
+
 private slots:
 
     /**
@@ -162,12 +174,27 @@ private slots:
      * 停止计时
      */
     void timingStop();
+    void startTimer();
 
     /**
      * @brief reduceBrightnessTiming
      * 降低屏幕亮度计时
      */
     void reduceBrightness();
+
+    void idleReduceBrightness();
+    void recoveryBrightness();
+    void idleSwitchPowerPolicy();
+    void recoveryPowerPolicy();
+
+    /**
+     * @brief isDisablePowerOption
+     * @return 电源选项是否被禁用。
+     */
+    bool isDisablePowerOption();
+
+    bool isSuspendSupply();
+
 };
 
 #endif // IDLENESSWATCHER_H

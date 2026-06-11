@@ -31,8 +31,9 @@ void LidWatcher::initLidWatcher()
                                          this,
                                          SLOT(dealWakeUpSignal(bool)));
     QDBusConnection::systemBus().connect(
-        UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, "PropertiesChanged", this, SLOT(dealLidWatcherMssage(void)));
+        UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, "PropertiesChanged", this, SLOT(dealLidWatcherMssage(QDBusMessage)));
     m_displayState = true;
+    m_lidState = false;
 }
 
 void LidWatcher::inhibitSystemdLogin()
@@ -46,7 +47,7 @@ void LidWatcher::inhibitSystemdLogin()
         QStringLiteral("Inhibit"),
         QStringLiteral("handle-lid-switch"),
         QStringLiteral("powermanagment"),
-        QStringLiteral("LidWatcher is in da house!"),
+        QStringLiteral("ukui-powermanagement blocked LidSwitch!"),
         QStringLiteral("block"));
     if (reply.isValid()) {
         m_logindLock = reply.value();
@@ -56,23 +57,31 @@ void LidWatcher::inhibitSystemdLogin()
     }
 }
 
-void LidWatcher::dealLidWatcherMssage(void)
+void LidWatcher::dealLidWatcherMssage(QDBusMessage msg)
 {
-    QString contrl;
-    QDBusInterface iface(UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
-    QDBusReply<QVariant> reply = iface.call("Get", "org.freedesktop.UPower", "LidIsClosed");
-    if (reply.isValid()) {
-        m_lidState = reply.value().toBool();
-        qDebug() << "lid state:" << m_lidState;
+    const QDBusArgument &dbusArgs = msg.arguments().at(1).value<QDBusArgument>();
+    QMap<QString,QVariant> map;
+    dbusArgs >> map;
+
+    if (map.contains("LidIsClosed")) {
+        m_lidState = map.value(QString("LidIsClosed")).toBool();
+        QString contrl;
         if (getBatteryState()) {
-            contrl = mPowerManagementGsettings->get(BUTTON_LID_BATTERY).toString();
+            contrl = m_powerManagerGsettings->get(BUTTON_LID_BATTERY).toString();
+            qDebug() << "lid close contrl on battery state：" << contrl;
         } else {
-            contrl = mPowerManagementGsettings->get(BUTTON_LID_AC).toString();
+            contrl = m_powerManagerGsettings->get(BUTTON_LID_AC).toString();
+            qDebug() << "lid close contrl on ac state：" << contrl;
         }
-        qDebug() << "lid close contrl：" << contrl;
-        if (m_lidState) {
+        if (true == m_lidState) {
             if ("blank" == contrl) {
+                QProcess process;
+                //执行命令
+                process.start("ukui-screensaver-command -b lid");
+                //等待命令执行结束
+                process.waitForFinished();
                 turnOffDisplay();
+                turnOffDisplaySignal(true);
                 m_displayState = false;
             } else if ("suspend" == contrl) {
                 suspend();
@@ -84,6 +93,48 @@ void LidWatcher::dealLidWatcherMssage(void)
         } else {
             if ("blank" == contrl && false == m_displayState) {
                 turnOnDisplay();
+                turnOffDisplaySignal(false);
+                m_displayState = true;
+            }
+        }
+    }
+}
+
+void LidWatcher::resetLidAction(void)
+{
+    QString contrl;
+    QDBusInterface iface(UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
+    QDBusReply<QVariant> reply = iface.call("Get", "org.freedesktop.UPower", "LidIsClosed");
+    if (reply.isValid()) {
+        m_lidState = reply.value().toBool();
+        qDebug() << "lid state:" << m_lidState;
+        if (getBatteryState()) {
+            contrl = m_powerManagerGsettings->get(BUTTON_LID_BATTERY).toString();
+        } else {
+            contrl = m_powerManagerGsettings->get(BUTTON_LID_AC).toString();
+        }
+        qDebug() << "lid close contrl：" << contrl;
+        if (m_lidState) {
+            if ("blank" == contrl) {
+                QProcess process;
+                //执行命令
+                process.start("ukui-screensaver-command -b lid");
+                //等待命令执行结束
+                process.waitForFinished();
+                turnOffDisplay();
+                turnOffDisplaySignal(true);
+                m_displayState = false;
+            } else if ("suspend" == contrl) {
+                suspend();
+            } else if ("shutdown" == contrl) {
+                powerOff();
+            } else if ("hibernate" == contrl) {
+                hibernate();
+            }
+        } else {
+            if ("blank" == contrl && false == m_displayState) {
+                turnOnDisplay();
+                turnOffDisplaySignal(false);
                 m_displayState = true;
             }
         }
@@ -98,19 +149,20 @@ bool LidWatcher::getBatteryState()
     QDBusReply<QVariant> reply = iface.call("Get", "org.freedesktop.UPower", "OnBattery");
     if (reply.isValid()) {
         return reply.value().toBool();
-    } else {
-        qDebug() << "The battery status obtained by closing the cover is abnormal!";
     }
+    qDebug() << "The battery status obtained by closing the cover is abnormal!";
+    return false;
 }
 
 void LidWatcher::dealWakeUpSignal(bool isSleepState)
 {
+    //在合盖后，通过其他唤醒源将机器唤醒时，保证合盖操作
     if (isSleepState) {
         qDebug() << "The computer is going to sleep ";
     } else {
         if (m_lidState) {
             qWarning() << "Sleep is awakened unexpectedly!";
-            suspend();
+            resetLidAction();
         } else {
             qDebug() << "The computer wakes up ";
         }

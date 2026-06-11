@@ -16,43 +16,79 @@
  */
 
 #include "acwatcher.h"
+#include "dmi_chassis_type.h"
 
-AcWatcher::AcWatcher()
+#include <ksoundeffects.h>
+using namespace kdk;
+
+AcWatcher::AcWatcher():mOnBattery(false)
 {
 
 }
 
-AcWatcher::~AcWatcher() {}
 
 void AcWatcher::initAcWatcher()
 {
-    QDBusConnection::systemBus().connect(
-        UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, "PropertiesChanged", this, SLOT(dealAcWatcherMssage(void)));
-    mOnBattery = readOnBattery();
-    // qDebug()<<"mOnBattery:"<<mOnBattery;
+    if (hasBattery()) {
+        QDBusConnection::systemBus().connect(
+                    UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, "PropertiesChanged", this, SLOT(dealAcWatcherMssage(void)));
+        mOnBattery = readOnBattery();
+    }
 }
 
 void AcWatcher::dealAcWatcherMssage()
 {
     bool value;
     value = readOnBattery();
-    // qDebug()<<"当前onBattery:"<<mOnBattery;
     if (mOnBattery != value) {
         mOnBattery = value;
         emit acChanged(mOnBattery);
         qDebug() << "Power status change signal transmission";
+
+        if (false == mOnBattery) {
+            KSoundEffects::playSound(POWER_PLUG);
+        }
     }
 }
 
 bool AcWatcher::readOnBattery()
 {
-    bool value;
     QDBusInterface iface(UPOWER_SERVICE, UPOWER_PATH, FREEDESKTOP_UPOWER, QDBusConnection::systemBus());
     QDBusReply<QVariant> reply = iface.call("Get", "org.freedesktop.UPower", "OnBattery");
     if (reply.isValid()) {
-        value = reply.value().toBool();
-    } else {
-        qDebug() << "OnBattery error!";
+        return reply.value().toBool();
     }
-    return value;
+    qDebug() << "OnBattery error!";
+    return false;
+}
+
+bool AcWatcher::hasBattery()
+{
+    QFile file("/sys/class/dmi/id/chassis_type");
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        qWarning() << "Failed to open chassis_type file";
+        return false;
+    }
+
+    QString chassisTypeStr = file.readAll().trimmed();
+    file.close();
+
+    bool ok = false;
+    int chassisTypeInt = chassisTypeStr.toInt(&ok);
+    if (!ok) {
+        qWarning() << "Invalid chassis_type format:" << chassisTypeStr;
+        return false;
+    }
+
+    switch (static_cast<DmiChassisType>(chassisTypeInt)) {
+        case DmiChassisType::Laptop:
+        case DmiChassisType::Notebook:
+        case DmiChassisType::Tablet:
+        case DmiChassisType::Convertible:
+        case DmiChassisType::Detachable:
+            return true;
+        default:
+            qDebug() << "Device type not supported for battery:" << chassisTypeInt;
+            return false;
+    }
 }

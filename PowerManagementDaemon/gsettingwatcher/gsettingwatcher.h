@@ -15,7 +15,6 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-
 #ifndef GSETTINGWATCHER_H
 #define GSETTINGWATCHER_H
 
@@ -30,11 +29,16 @@ class GsettingWatcher : public EventWatcher
 public:
     GsettingWatcher();
     ~GsettingWatcher();
-    /**
-     * @brief initGsettingWatcher
-     * 初始化GsettingWatcher
-     */
+
     void initGsettingWatcher();
+
+public slots:
+    void afterSyncGlobalConfig(){
+        qInfo() << "afterSyncGlobalConfig" << mAcWatcher.mPowerState;
+        if(mAcWatcher.mPowerState == false){
+            resetPowerPolicyBatteryBackup();
+        }
+    };
 
 private:
     enum policy
@@ -42,136 +46,54 @@ private:
         Performance = 0,
         Balance,
         EnergySaving,
+        Unknow,
     };
-    /*
-     * ===============================================
-     * 以下为相关成员函数
-     * ===============================================
-     */
 
-    /**
-     * @brief initSettingsConnect
-     * 初始化连接
-     */
     void initSettingsConnect();
 
-    /**
-     * @brief policyAC
-     * 电源时使用策略
-     */
     void policyAC();
 
-    /**
-     * @brief policyBattery
-     * 电池时使用策略
-     */
     void policyBattery();
 
-    /**
-     * @brief getCpuFreqMode
-     * 获取CPU支持的调频策略
-     */
-    void getCpuFreqMode();
-
-    /**
-     * @brief setCpuFreq
-     * 设置CPU调频
-     */
-    void setCpuFreq(const int &policy);
-
-    /**
-     * @brief setGpuFreq
-     * @param policy
-     * 设置GPU模式
-     */
-    void setGpuFreq(const int &policy);
-
-    /**
-     * @brief setPolicy
-     * @param policyState
-     * 根据电池状态设置相应模式
-     */
-    void setPolicy(const bool &policyState);
-
-    /**
-     * @brief setBrightness
-     * @param value
-     * 电池状态改变时亮度调整
-     */
-    void setBrightness(const bool &value);
-
-    bool lowBatteryState();
-
-    /*
-     * ===============================================
-     * 以下为成员变量
-     * ===============================================
-     */
-    /**
-     * @brief mPowerPolicyAc
-     * AC状态电源策略
-     */
     int mPowerPolicyAc;
 
-    /**
-     * @brief mPowerPolicyBattery
-     * 电池状态电源策略
-     */
     int mPowerPolicyBattery;
 
-    /**
-     * @brief mOnBatteryAutoSave
-     * 低电量时自动开启节能模式
-     */
-    int mOnBatteryAutoSave;
-
-    /**
-     * @brief mLowBatteryAutoSave
-     * 低电量时自动开启节能模式
-     */
     int mLowBatteryAutoSave;
 
-    /**
-     * @brief mLowPrecentState
-     * 低电量状态
-     */
-    bool mLowPrecentState;
-
-    QByteArray mCpuMode;
+    bool mLowPrecentState = false;
 
     AcWatcher mAcWatcher;
+
+    int m_powerPolicyBatteryBackup = Unknow;
+
+    int m_batteryPercentage;
+
+    int m_percentageLow;
+
+    bool m_isIntel = false;
+
+    bool m_isTlp = false;
+
+    QTimer *m_ptlpTimer = nullptr;
 private slots:
-    /**
-     * @brief readSettings
-     * 读取用户配置信息
-     */
-    void readSettings();
 
-    /**
-     * @brief AcWatcherChanged
-     * @param start
-     * 供电状态改变
-     */
-    void AcWatcherChanged(const bool &start);
+    void AcWatcherChanged(const bool &onBattery);
 
-    /**
-     * @brief setLowPowerState
-     * @param lowPowerState
-     * 更改低电量状态
-     */
     void setLowPowerState(bool lowPowerState);
 
-    /**
-     * @brief increaseBrightness
-     * 增加亮度
-     */
-    void increaseBrightness();
+    void initLowPowerAutoSave();
 
-    /**
-     * @brief reduceBrightness
-     * 调低亮度
-     */
-    void reduceBrightness();
+    void resetPowerPolicyBatteryBackup();
+
+    void dealBatteryPropertiesMessage(QDBusMessage msg);
+
+    void setTlp();
+private:
+
+    QString getCpuInfo();
+
+    void delayStartTlp(bool state);
 };
 
 #endif // GSETTINGWATCHER_H

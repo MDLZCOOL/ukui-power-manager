@@ -24,7 +24,9 @@ class AcWatcher : public EventWatcher
     Q_OBJECT
 public:
     AcWatcher();
-    ~AcWatcher();
+    ~AcWatcher(){
+
+    }
 
     /**
      * @brief initAcWatcher
@@ -46,6 +48,8 @@ signals:
      * 电源状态改变信号
      */
     void acChanged(bool);
+private:
+    bool hasBattery();
 
 private slots:
     /**

@@ -18,32 +18,33 @@
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusError>
-
 #include <QDebug>
 #include <QStandardPaths>
-#include <ukui-log4qt.h>
 #include "sysdbusregister.h"
+#include "syslog-handler.hpp"
+
+// 初始化静态成员变量
+QMutex SyslogHandler::mutex;
 
 int main(int argc, char *argv[])
 {
-    initUkuiLog4qt("ukui-power-manager-service");
     QCoreApplication app(argc, argv);
     app.setOrganizationName("Kylin Team");
-    app.setApplicationName("ukui-power-management-service");
-    qCritical() << "ukui-powermanagement-service";
+    app.setApplicationName("ukui-powermanagement-service");
+
+    // 安装消息处理程序
+    qInstallMessageHandler(SyslogHandler::staticMessageHandler);
+
     QDBusConnection systemBus = QDBusConnection::systemBus();
     if (!systemBus.registerService("org.ukui.powermanagement")) {
         qCritical() << "QDbus register service failed reason:" << systemBus.lastError();
-        exit(1);
+        exit(0);
     }
 
     if (!systemBus.registerObject(
-            "/",
-            new SysdbusRegister(),
-            QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals
-                | QDBusConnection::ExportAllProperties)) {
+            "/", new SysdbusRegister(), QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals | QDBusConnection::ExportAllProperties)) {
         qCritical() << "QDbus register object failed reason:" << systemBus.lastError();
-        exit(2);
+        exit(0);
     }
 
     return app.exec();

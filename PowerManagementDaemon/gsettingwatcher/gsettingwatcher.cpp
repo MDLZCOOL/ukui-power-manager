@@ -17,188 +17,271 @@
 
 #include "gsettingwatcher.h"
 
-GsettingWatcher::GsettingWatcher() {}
+GsettingWatcher::GsettingWatcher() {
+
+    QString cpuType = getCpuInfo();
+    m_isIntel = cpuType.contains("intel",Qt::CaseInsensitive);
+    if (m_isIntel) {
+        qDebug() << "use tlp:" << cpuType;
+    } else {
+        qDebug() << "don;t use tlp:" << cpuType;
+    }
+
+    m_ptlpTimer = new QTimer(this);
+    m_ptlpTimer->setSingleShot(true);
+
+    connect(m_ptlpTimer, &QTimer::timeout, this, &GsettingWatcher::setTlp);
+}
 
 GsettingWatcher::~GsettingWatcher() {}
 
 void GsettingWatcher::initGsettingWatcher()
 {
-    initSettingsConnect();
     mAcWatcher.initAcWatcher();
+
+    initSettingsConnect();
+
+    initLowPowerAutoSave();
 }
 
 void GsettingWatcher::initSettingsConnect()
 {
-    readSettings();
-    connect(mPowerManagementGsettings, &QGSettings::changed, this, [=](const QString &key) {
-        if (key == POWER_POLICY_AC || key == POWER_POLICY_BATTERY || key == LOW_BATTERY_ATUO_SAVE) {
-            readSettings();
-            setPolicy(mAcWatcher.mPowerState);
+    mPowerPolicyAc = m_powerManagerGsettings->get(POWER_POLICY_AC).toInt();
+    mPowerPolicyBattery = m_powerManagerGsettings->get(POWER_POLICY_BATTERY).toInt();
+    if (false == mAcWatcher.mPowerState) {
+        policyAC();
+    } else {
+        policyBattery();
+    }
+
+    connect(m_powerManagerGsettings, &QGSettings::changed, this, [=](const QString &key) {
+        if (key == POWER_POLICY_AC) {
+            mPowerPolicyAc = m_powerManagerGsettings->get(POWER_POLICY_AC).toInt();
+            if (false == mAcWatcher.mPowerState) {
+                policyAC();
+            }
+        }
+        if (key == POWER_POLICY_BATTERY) {
+            mPowerPolicyBattery = m_powerManagerGsettings->get(POWER_POLICY_BATTERY).toInt();
+            if (true == mAcWatcher.mPowerState) {
+                policyBattery();
+                if (EnergySaving != mPowerPolicyBattery && Unknow != m_powerPolicyBatteryBackup) {
+                    m_powerPolicyBatteryBackup = Unknow;
+                    m_powerManagerGsettings->set(POWER_POLICY_BATTERY_BACKUP, Unknow);
+                }
+            }
         }
     });
-    setPolicy(mAcWatcher.mPowerState);
+
     connect(&mAcWatcher, SIGNAL(acChanged(bool)), this, SLOT(AcWatcherChanged(bool)));
-    QDBusConnection::sessionBus().connect(
-        UKUI_UPOWER_SERVICE,
-        UKUI_UPOWER_PATH,
-        UKUI_UPOWER_INTERFACE,
-        "LowBatteryState",
-        this,
-        SLOT(setLowPowerState(bool)));
-    setLowPowerState(lowBatteryState());
 }
 
-void GsettingWatcher::readSettings()
+void GsettingWatcher::AcWatcherChanged(const bool &onBattery)
 {
-    mPowerPolicyAc = mPowerManagementGsettings->get(POWER_POLICY_AC).toInt();
-    mPowerPolicyBattery = mPowerManagementGsettings->get(POWER_POLICY_BATTERY).toInt();
-    qDebug() << "policy ac :" << mPowerPolicyAc << "policy battery:" << mPowerPolicyBattery;
-    mOnBatteryAutoSave = mPowerManagementGsettings->get(ON_BATTERY_AUTO_SAVE).toInt();
-    mLowBatteryAutoSave = mPowerManagementGsettings->get(LOW_BATTERY_ATUO_SAVE).toInt();
-    qDebug() << "On Battery Auto Save:" << mOnBatteryAutoSave << "Low Battery Auto Save:" << mLowBatteryAutoSave;
-}
-
-void GsettingWatcher::AcWatcherChanged(const bool &start)
-{
-    setPolicy(start);
-    setBrightness(start);
-}
-
-void GsettingWatcher::setPolicy(const bool &policyState)
-{
-    if (true == policyState) {
-        qDebug() << "power state is battery";
-        policyBattery();
-    } else {
-        qDebug() << "power state is ac";
+    if (false == onBattery) {
         policyAC();
-    }
-}
-
-void GsettingWatcher::setBrightness(const bool &value)
-{
-    if (true == value) {
-        // 亮度降低
-        reduceBrightness();
+        setLowPowerState(false);
     } else {
-        // 亮度增高
-        increaseBrightness();
+        if (m_percentageLow >= m_batteryPercentage) {
+            setLowPowerState(true);
+        } else {
+            policyBattery();
+        }
     }
+    // 直接传入已知的电源状态，避免重复调用readOnBattery()
+    handlePowerStateChange(onBattery);
 }
 
 void GsettingWatcher::setLowPowerState(bool lowPowerState)
 {
+    if (mLowPrecentState == lowPowerState) {
+        return;
+    }
+    if (true == lowPowerState) {
+        if (1 == mLowBatteryAutoSave) {
+            if (Unknow == m_powerPolicyBatteryBackup) {
+                m_powerPolicyBatteryBackup = mPowerPolicyBattery;
+                m_powerManagerGsettings->set(POWER_POLICY_BATTERY, EnergySaving);
+                m_powerManagerGsettings->set(POWER_POLICY_BATTERY_BACKUP, m_powerPolicyBatteryBackup);
+                qInfo() << "battery policy backup:" << m_powerPolicyBatteryBackup;
+            }
+        }
+    } else {
+        resetPowerPolicyBatteryBackup();
+        qDebug() << "exit low battery mode";
+    }
+
     mLowPrecentState = lowPowerState;
-    setPolicy(mAcWatcher.readOnBattery());
-    qDebug() << "Is it currently in a low battery state：" << mLowPrecentState;
+}
+
+void GsettingWatcher::initLowPowerAutoSave()
+{
+    mLowBatteryAutoSave = m_powerManagerGsettings->get(LOW_BATTERY_ATUO_SAVE).toInt();
+    m_powerPolicyBatteryBackup = m_powerManagerGsettings->get(POWER_POLICY_BATTERY_BACKUP).toInt();
+    m_percentageLow = m_powerManagerGsettings->get(PERCENTAGE_LOW).toInt();
+
+    QDBusInterface dBusInterface(UPOWER_SERVICE,
+                                 UPOWER_DISPLAY_PATH,
+                                 FREEDESKTOP_UPOWER,
+                                 QDBusConnection::systemBus());
+    QDBusReply<QVariant> reply = dBusInterface.call("Get", "org.freedesktop.UPower.Device", "Percentage");
+    if (reply.isValid()) {
+        m_batteryPercentage = reply.value().toDouble();
+    } else {
+        qDebug() << "get power percentage failed!";
+        m_batteryPercentage = 0;
+    }
+
+    if (true == mAcWatcher.mPowerState) {
+        if (m_percentageLow >= m_batteryPercentage) {
+            setLowPowerState(true);
+        } else {
+            resetPowerPolicyBatteryBackup();
+        }
+    } else {
+        resetPowerPolicyBatteryBackup();
+    }
+
+    connect(m_powerManagerGsettings, &QGSettings::changed, this, [=](const QString &key) {
+        if (key == LOW_BATTERY_ATUO_SAVE) {
+            qInfo() << "low battery auto save changed" << mLowBatteryAutoSave;
+            int newValue = m_powerManagerGsettings->get(LOW_BATTERY_ATUO_SAVE).toInt();
+            if (mLowBatteryAutoSave == newValue) {
+                return;
+            }
+            mLowBatteryAutoSave = m_powerManagerGsettings->get(LOW_BATTERY_ATUO_SAVE).toInt();
+            if (1 == mLowBatteryAutoSave) {
+                if (true == mLowPrecentState) {
+                    m_powerPolicyBatteryBackup = mPowerPolicyBattery;
+                    m_powerManagerGsettings->set(POWER_POLICY_BATTERY, EnergySaving);
+                }
+            } else {
+                if (true == mLowPrecentState) {
+                    m_powerPolicyBatteryBackup = Unknow;
+                }
+            }
+            m_powerManagerGsettings->set(POWER_POLICY_BATTERY_BACKUP, m_powerPolicyBatteryBackup);
+        }
+        if (key == PERCENTAGE_LOW) {
+            qInfo() << "percentage low changed" << m_percentageLow;
+            int newPercentageLowValue = m_powerManagerGsettings->get(PERCENTAGE_LOW).toInt();
+            if (m_percentageLow == newPercentageLowValue) {
+                return;
+            }
+            m_percentageLow = m_powerManagerGsettings->get(PERCENTAGE_LOW).toInt();
+            if (true == mAcWatcher.mPowerState) {
+                if (m_percentageLow >= m_batteryPercentage) {
+                    setLowPowerState(true);
+                } else {
+                    setLowPowerState(false);
+                }
+            }
+        }
+    });
+
+    QDBusConnection::systemBus().connect(
+                UPOWER_SERVICE, UPOWER_DISPLAY_PATH, FREEDESKTOP_UPOWER,
+                "PropertiesChanged", this, SLOT(dealBatteryPropertiesMessage(QDBusMessage)));
+}
+
+void GsettingWatcher::resetPowerPolicyBatteryBackup()
+{
+    m_powerPolicyBatteryBackup = m_powerManagerGsettings->get(POWER_POLICY_BATTERY_BACKUP).toInt();
+    if (Unknow != m_powerPolicyBatteryBackup) {
+        m_powerManagerGsettings->set(POWER_POLICY_BATTERY, m_powerPolicyBatteryBackup);
+        m_powerPolicyBatteryBackup = Unknow;
+        m_powerManagerGsettings->set(POWER_POLICY_BATTERY_BACKUP, m_powerPolicyBatteryBackup);
+    }
+}
+
+void GsettingWatcher::dealBatteryPropertiesMessage(QDBusMessage msg)
+{
+    const QDBusArgument &dbusArgs = msg.arguments().at(1).value<QDBusArgument>();
+    QMap<QString, QVariant> map;
+    dbusArgs >> map;
+
+    if (map.contains("Percentage")) {
+        int batteryPercentage = map.value(QString("Percentage")).toDouble();
+        if (m_batteryPercentage != batteryPercentage) {
+            m_batteryPercentage = batteryPercentage;
+            if (true == mAcWatcher.mPowerState) {
+                if (m_percentageLow >= m_batteryPercentage) {
+                    setLowPowerState(true);
+                }
+            }
+        }
+    }
+}
+
+void GsettingWatcher::setTlp()
+{
+    if (!m_isIntel) {
+        return;
+    }
+
+    if (m_isTlp) {
+        controlPowerManagement(ENTER_TLP);
+    } else {
+        controlPowerManagement(EXIT_TLP);
+    }
+}
+
+QString GsettingWatcher::getCpuInfo()
+{
+    QFile file("/proc/cpuinfo");
+
+    if (file.open(QIODevice::ReadOnly)) {
+        QString buffer = file.readAll();
+        QStringList modelLine = buffer.split('\n').filter(QRegularExpression("^model name"));
+        QStringList modelLineWayland = buffer.split('\n').filter(QRegularExpression("^Hardware"));
+        if (modelLine.isEmpty()) {
+            if (modelLineWayland.isEmpty()) {
+                return "Unknown";
+            }
+            modelLine = modelLineWayland;
+        }
+
+        QString result;
+        result.append(modelLine.first().split(':').at(1));
+        result = result.trimmed();
+        return result;
+    }
+
+    return QString();
+}
+
+void GsettingWatcher::delayStartTlp(bool state)
+{
+    if (m_isTlp != state) {
+        m_isTlp = state;
+        m_ptlpTimer->start(TLP_TIMER);
+    }
 }
 
 void GsettingWatcher::policyAC()
 {
-    setCpuFreq(mPowerPolicyAc);
-    setGpuFreq(mPowerPolicyAc);
+    delayStartTlp(false);
+
+    controlPowerManagement(CPU_FREQUENCY_MODULATION, mPowerPolicyAc);
+    controlPowerManagement(GPU_FREQUENCY_MODULATION, mPowerPolicyAc);
+    // controlPowerManagement(SET_AUDIO_MODE, mPowerPolicyAc);
+    // controlPowerManagement(SET_PCIE_ASPM_MODE, mPowerPolicyAc);
+    controlPowerManagement(SET_DEVICE_POWER_CTL, mPowerPolicyAc);
+    m_powerManagerGsettings->set(POWER_POLICY_CURRENT, mPowerPolicyAc);
 }
 
 void GsettingWatcher::policyBattery()
 {
-    if (EnergySaving == mPowerPolicyBattery) {
-        setCpuFreq(mPowerPolicyBattery); //控制面板设置节能模式
-        setGpuFreq(mPowerPolicyBattery);
+    controlPowerManagement(CPU_FREQUENCY_MODULATION, mPowerPolicyBattery);
+    controlPowerManagement(GPU_FREQUENCY_MODULATION, mPowerPolicyBattery);
+    // controlPowerManagement(SET_AUDIO_MODE, mPowerPolicyBattery);
+    // controlPowerManagement(SET_PCIE_ASPM_MODE, mPowerPolicyBattery);
+    controlPowerManagement(SET_DEVICE_POWER_CTL, mPowerPolicyBattery);
+    m_powerManagerGsettings->set(POWER_POLICY_CURRENT, mPowerPolicyBattery);
+
+    if (mPowerPolicyBattery == EnergySaving) {
+        delayStartTlp(true);
     } else {
-        if (0 == mLowBatteryAutoSave || !mLowPrecentState) {
-            setCpuFreq(mPowerPolicyBattery); //低电量不自动开启平衡模式 或 非低电量
-            setCpuFreq(mPowerPolicyBattery);
-        } else {
-            setCpuFreq(EnergySaving); //低电量自动开启省电模式 低电量
-            setGpuFreq(EnergySaving);
-        }
+        delayStartTlp(false);
     }
-}
-
-void GsettingWatcher::setCpuFreq(const int &policy)
-{
-    switch (policy) {
-        case Performance:
-            controlPowerManagement(CPU_FREQENCY_MODULATION, "performance");
-            break;
-        case Balance:
-            getCpuFreqMode();
-            if (-1 == mCpuMode.indexOf("schedutil")) {
-                if (-1 == mCpuMode.indexOf("ondemand")) {
-                    controlPowerManagement(CPU_FREQENCY_MODULATION, "powersave");
-                } else {
-                    controlPowerManagement(CPU_FREQENCY_MODULATION, "ondemand");
-                }
-            } else {
-                controlPowerManagement(CPU_FREQENCY_MODULATION, "schedutil");
-            }
-            break;
-        case EnergySaving:
-            controlPowerManagement(CPU_FREQENCY_MODULATION, "powersave");
-            break;
-        default:
-            break;
-    }
-}
-
-void GsettingWatcher::setGpuFreq(const int &policy)
-{
-    // qDebug()<<"设置GPU频率";
-    controlPowerManagement(GPU_FREQENCY_MODULATION, policy);
-}
-
-bool GsettingWatcher::lowBatteryState()
-{
-    bool value;
-    QDBusInterface iface(UKUI_UPOWER_SERVICE, UKUI_UPOWER_PATH, UKUI_UPOWER_INTERFACE, QDBusConnection::sessionBus());
-    QDBusReply<bool> reply = iface.call("LowBattery");
-    if (reply.isValid()) {
-        value = reply.value();
-    } else {
-        value = false;
-        qDebug() << "low battery state error!";
-    }
-    return value;
-}
-
-void GsettingWatcher::reduceBrightness()
-{
-    if (10.0 < mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
-        mMaxBrightness = controlPowerManagement(GET_MAX_BRIGHTNESS);
-        mUserBrightness = mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble() - 10;
-        if (10 > mUserBrightness) {
-            mUserBrightness = 10;
-        }
-        mBrightness = mUserBrightness * 0.01 * mMaxBrightness;
-        mPowerManagementGsettings->set(BRIGHTNESS_AC, mUserBrightness);
-        qDebug() << "the brightness value is:" << mBrightness;
-    } else {
-        qDebug() << "Brightness is the lowest value";
-    }
-}
-
-void GsettingWatcher::increaseBrightness()
-{
-    if (100.0 > mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble()) {
-        mMaxBrightness = controlPowerManagement(GET_MAX_BRIGHTNESS);
-        mUserBrightness = mPowerManagementGsettings->get(BRIGHTNESS_AC).toDouble() + 10;
-        if (100 < mUserBrightness) {
-            mUserBrightness = 100;
-        }
-        mBrightness = mUserBrightness * 0.01 * mMaxBrightness;
-        mPowerManagementGsettings->set(BRIGHTNESS_AC, mUserBrightness);
-        qDebug() << "the brightness value is:" << mBrightness;
-    } else {
-        qDebug() << "Brightness is the highest value";
-    }
-}
-
-void GsettingWatcher::getCpuFreqMode()
-{
-    QFile file("/sys/devices/system/cpu/cpu0/cpufreq/scaling_available_governors");
-    if (!file.open(QIODevice::ReadOnly)) {
-        qDebug() << file.errorString();
-    }
-    mCpuMode = file.readAll();
-    file.close();
 }

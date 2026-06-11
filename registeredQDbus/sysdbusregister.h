@@ -14,224 +14,193 @@
  * You should have received a copy of the GNU General Public License
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
-
 #ifndef SYSDBUSREGISTER_H
 #define SYSDBUSREGISTER_H
 
-#include <QCoreApplication>
-#include <QProcess>
-#include <QDir>
-#include <QDBusMessage>
-#include <QtDBus/QDBusInterface>
+#include <QObject>
+#include <QtDBus/QtDBus>
+#include <QDBusInterface>
 #include <QDBusConnection>
+#include <QCoreApplication>
 #include <QDBusReply>
+#include <QDBusMessage>
+#include <QTimer>
+
+#define TLP_ORIGIN_CONF             "/usr/share/ukui-power-manager/tlp/origin.conf"
+#define TLP_ORIGIN_DEFAULT_CONFIG   "/usr/share/ukui-power-manager/tlp/upm_origin.conf"
+#define TLP_ORIGIN_GET_PATH_SH      "/usr/share/ukui-power-manager/tlp/get_tlp_bat_paths.sh"
+
+#define TLP_SET_WHITE_LIST            "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/tlp"
+#define TLP_SET_WHITE_LIST1           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/05-tlp-func-pm"
+#define TLP_SET_WHITE_LIST2           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/10-tlp-func-cpu"
+#define TLP_SET_WHITE_LIST3           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/15-tlp-func-disk"
+#define TLP_SET_WHITE_LIST4           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/20-tlp-func-usb"
+#define TLP_SET_WHITE_LIST5           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/25-tlp-func-rf"
+#define TLP_SET_WHITE_LIST6           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/30-tlp-func-rf-sw"
+#define TLP_SET_WHITE_LIST7           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/35-tlp-func-batt"
+#define TLP_SET_WHITE_LIST8           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/40-tlp-func-bay"
+#define TLP_SET_WHITE_LIST9           "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/45-tlp-func-gpu"
+#define TLP_SET_WHITE_LIST10          "kysec_set -n exectl -v verified /usr/share/ukui-power-manager/tlp/func.d/tlp-func-stat"
+
+
+#include "dev-power-control/devpowercontrol.h"
+#include "brightness-control/brightnessnode.h"
+#include "cpu-control/upmcpucontrol.h"
+#include "gpu-power-control/gpupowercontrol.h"
+#include "upmcustomhardwareconfig.h"
+#include "hardware-reader/hardwarereader.h"
+
+
+#define TLP_BAT_CMD                  "/usr/share/ukui-power-manager/tlp/tlp bat"
 #include "powerconfig.h"
+#include "upmcustomhardwareconfig.h"
 
 #include <stdio.h>
+
 class SysdbusRegister : public QObject
+
 {
     Q_OBJECT
 
     Q_CLASSINFO("D-Bus Interface", "org.ukui.powermanagement.interface")
+
+    Q_PROPERTY(int CpuPolicy READ GetCpuPolicy NOTIFY cpuPolicyChanged)
+
 public:
     explicit SysdbusRegister();
-
     ~SysdbusRegister();
-
-    /**
-     * @brief executeLinuxCmd
-     * @return 返回执行命令后返回内容
-     * 调用linux终端
-     */
-    QString executeLinuxCmd(QString strCmd);
 
 private:
     /**
      * @brief controlLogin1Connection
      * 创建与login1的dbus连接
      */
-    void controlLogin1Connection(QString);
+    void controlLogin1Connection(QString );
 
-    QString canControl(const QString);
+    QString canControl(const QString );
 
-    /**
-     * @brief setSuspendThenHibernate
-     * 设置S3转S4时间（2小时）
+    QTimer *startMoniTimer;
+    void SignalMonitor();
+
+    PowerConfig *m_powerConfig;
+
+    BrightnessNode *m_brightnessNode;
+    qint64 m_currentBrightness = -1;
+
+    UpmCpuControl *m_upmCpuControl;
+    bool m_isPanguM900 = false;
+    int m_cpuPolicy;
+
+    DevPowerControl *m_devPowerControl;
+
+    GpuPowerControl *m_gpuPowerControl;
+
+    QProcess *m_progress;
+    QMap<QString, QString> m_tlpMap;
+
+    bool checkEnviron(int pid);
+
+    /** 检查tlp默认配置是否存在
+     * @brief checkTlpOrigin
      */
-    void setSuspendThenHibernate();
+    void checkTlpOrigin();
 
-    //目前用来区分CPU
-    /**
-     * @brief getCpuInfo
-     * 获取CPU信息
-     * @return
+    /** 读取所有的默认节点写入到配置文件内。
+     * @brief genDefaultConfig
      */
-    int getCpuInfo();
+    bool genDefaultConfig();
 
-    /**
-     * @brief getBacklightFile
-     * 查看backlight中文件
-     * @return
+    /** 读取缺省值到map内。
+     * @brief readAllNodeToMap
      */
-    QString getBacklightFile(int);
+    bool readAllNodeToMap();
 
-    /**
-     * @brief getBacklightFileNum
-     * 获取backlight中文件个数
-     * @return
-     */
-    int getBacklightFileNum();
+    QString m_currentScene;
 
-    /**
-     * @brief getCpuFreqMode
-     * 获取CPU支持模式
-     */
-    void getCpuFreqMode();
+    void handleScene(const QString &scene);
 
-    /**
-     * @brief setCpuFreqMode
-     * 设置CPU模式
-     */
-    void setCpuFreqMode(const QString mode);
+    QString getCurrentScene();
 
-    /**
-     * @brief GetMaxBrightness
-     * 获取屏幕亮度的最大值
-     */
-
-    qulonglong GetMaxBrightness();
-
-    /**
-     * @brief GetMaxBrightness
-     * 获取屏幕当前亮度
-     */
-    int GetBrightness();
-    qulonglong convertbrightness(const int brightness);
-
-    int convertbrightness(const qulonglong sysBrightness);
-
-    bool m_CanSetBrightness = true;
-
-    QProcess m_process;
-
-    QByteArray m_cpuType;
-
-    QByteArray m_cpuMode;
-
-    QSettings *m_susThenHibSet;
-
-    QPointer<PowerConfig> m_conf;
-
-    qulonglong m_maxBrightness;
-
-    int m_modelName;
-
-    int m_policyCpu;
-    int m_policyGpu;
-    int m_policy;
-
-    int version;
-    enum policy
+    enum Scene
     {
-        Performance = 0,
-        Balance,
-        EnergySaving,
-
+        DEFAULT = 0,
+        IDLE,
+        LONGIDLE,
+        MEETING,
+        OFFICEPPT,
+        OFFICEWORD,
+        OFFICEEXCEL,
+        VIDEO,
+        NO_REMOTE_SESSION,
+        IDLE_LOW_LOAD,
+        PPT_BUSY,
+        PPT_IDLE,
+        WORD_BUSY,
+        WORD_IDLE,
+        EXCEL_BUSY,
+        EXCEL_IDLE,
+        VIDEO_BUSY,
+        VIDEO_IDLE,
+        IDLE_LOW_POWER,
     };
-
-    enum cpuModelName
-    {
-        OTHER = 0,
-        Intel,
-        ZHAOXIN,
-        Phytium,
-        Loongson3A5000,
-        HUAWEI,
-    };
+    QStringList m_Scene = {"default", "idle", "longidle", "meeting", "officePpt", "officeWord", "officeExcel", "video","noremotesession","idlelowload","pptBusy","pptIdle","wordBusy","wordIdle","excelBusy","excelIdle","videoBusy","videoIdle","idlelowpower"};
 
 signals:
-//    Q_SCRIPTABLE void nameChanged(QString);
+    void cpuPolicyChanged(int);
+
+private slots:
+    void onSceneChanged(const QStringList &scenes);
 
 public slots:
-
-    Q_SCRIPTABLE void ExitService();
-
-    /**
-     * @brief RegulateBrightness
-     * 调整屏幕亮度
-     */
-    Q_SCRIPTABLE QString RegulateBrightness(int);
-
-    /**
-     * @brief TurnOffDisplay
-     * 关闭显示器
-     */
-    Q_SCRIPTABLE void TurnOffDisplay();
-
-    /**
-     * @brief CpuFreqencyModulation
-     * cpu调频策略修改
-     */
-    Q_SCRIPTABLE void CpuFreqencyModulation(const int);
-
-    /**
-     * @brief GpuFreqencyModulation
-     * gpu调频策略修改
-     */
-    Q_SCRIPTABLE void GpuFreqencyModulation(const int);
-
-    /**
-     * @brief Hibernate
-     * 重写休眠接口，以适应不同项目的休眠需求
-     */
-    Q_SCRIPTABLE void Hibernate(const bool);
-
-    /**
-     * @brief Suspend
-     * 重写睡眠接口，以适应不同项目的休眠需求
-     */
-    Q_SCRIPTABLE void Suspend(const bool);
-    /**
-     * @brief PowerOff
-     * 关机接口
-     */
-    Q_SCRIPTABLE void PowerOff(const bool);
-    /**
-     * @brief Reboot
-     * 重启接口
-     */
-    Q_SCRIPTABLE void Reboot(const bool);
-
-    /**
-     * @brief SetPowerConfig
-     * 设置电源配置项
-     */
-    Q_SCRIPTABLE void SetPowerConfig(const QString, const QDBusVariant);
-
-    /**
-     * @brief SuspendThenHibernate
-     * 睡眠转休眠（时间默认设置为2小时）
-     */
-    Q_SCRIPTABLE void SuspendThenHibernate(const bool);
-
-    /**
-     * @brief TurnOffDisplay
-     * 声音设置
-     */
-    Q_SCRIPTABLE void SetAudioMode(const int);
-
-    /**
-     * @brief TurnOffDisplay
-     * pcie相关设置
-     */
-    Q_SCRIPTABLE QString SetPcieAspmMode(const int);
-
-    /**
-     * @brief CanSetBrightness
-     * @return
-     * 电源管理是否调整调整亮度
-     */
     Q_SCRIPTABLE bool CanSetBrightness();
+
+    Q_SCRIPTABLE QString RegulateBrightness(qulonglong);
+
+    Q_SCRIPTABLE QString resetBrightness();
+
+    Q_SCRIPTABLE void CpuFrequencyModulation(int);
+
+    Q_SCRIPTABLE void GpuFrequencyModulation(const int);
+
+    Q_SCRIPTABLE qulonglong GetMaxBrightness();
+
+    Q_SCRIPTABLE qulonglong GetBrightness();
+
+    /**
+     * @brief IsBrightnessEnhancement‌
+     * 是否支持亮度增强
+     * false 不支持（默认）；true 支持
+     * @return
+     */
+    Q_SCRIPTABLE bool IsBrightnessEnhancementSupported();
+
+    Q_SCRIPTABLE void SetDevicePowerCtl(int);
+
+    Q_SCRIPTABLE int GetCpuPolicy();
+
+    Q_SCRIPTABLE void SystemIdleReserveCpu0(bool);
+
+    Q_SCRIPTABLE void EnableReduceCpuFrequency(bool);
+
+    Q_SCRIPTABLE void EnableSystemIdleReserveCpu0(bool, int);
+
+    Q_SCRIPTABLE void EnableAutoSwitchCpuCore(bool, int);
+
+    Q_SCRIPTABLE void enterTlp();
+
+    Q_SCRIPTABLE void exitTlp();
+
+    Q_SCRIPTABLE QString printfTlpNodeValue();
+
+    Q_SCRIPTABLE int GetCpuCoreNum();
+
+    Q_SCRIPTABLE QString GetCpuCorePolicy(int);
+
+    Q_SCRIPTABLE bool FirstRunDonotSuspend();
+
+    Q_SCRIPTABLE bool isFlemingXModel();
+private:
+    Q_PROPERTY(QString IsBrightnessEnhancementSupported READ IsBrightnessEnhancementSupported)
 };
 
 #endif // SYSDBUSREGISTER_H

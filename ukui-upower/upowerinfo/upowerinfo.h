@@ -24,6 +24,23 @@
 #include <QDBusInterface>
 #include "../common/common.h"
 
+enum up_device_type
+{
+    up_device_type_unknown = 0,
+    up_device_type_line_power,
+    up_device_type_battery,
+    up_device_type_ups,
+    up_device_type_monitor,
+    up_device_type_mouse,
+    up_device_type_keyboard,
+    up_device_type_pda,
+    up_device_type_phone,
+    up_device_type_media_player,
+    up_device_type_tablet,
+    up_device_type_computer,
+    up_device_type_max
+};
+
 class UPowerInfo : public QObject
 {
     Q_OBJECT
@@ -60,7 +77,7 @@ public:
      * @return
      * 机器类型判断
      */
-    int MachineType();
+    QString MachineType();
 
     bool CanAdjustBacklight();
 
@@ -83,15 +100,13 @@ private:
 
     QDBusInterface *iface;
 
+    bool m_hasBattery;
+
     bool mOnBattery;
 
     bool mLidIsClosed;
 
-    enum Machine
-    {
-        DesktopPc = 0,
-        Laptop,
-    };
+    int getDeviceType(const QString &dBusPath);
 
 signals:
     /**

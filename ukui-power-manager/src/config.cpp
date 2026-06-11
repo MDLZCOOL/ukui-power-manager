@@ -1,181 +1,129 @@
-/*
- * Copyright 2021 KylinSoft Co., Ltd.
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <http://www.gnu.org/licenses/>.
- */
-
-#include <QFile>
-#include <QThread>
+#include <QGSettings>
+#include <QSettings>
 #include "config.h"
 #include "error.h"
+#include "brightness.h"
 
-Config::Config(QObject *parent)
-    : QObject(parent)
-    , m_settings(new QSettings(POWER_MANAGER_CONF_PATH, QSettings::NativeFormat))
-    , m_fileWatcher(new QFileSystemWatcher)
+Config::Config(QObject *parent) : QObject(parent), m_gsettings(new QGSettings((QByteArray)POWER_MANAGER_SETTINGS))
 {
-    if (m_settings->status() != QSettings::NoError) {
-        int ret = CONFIG_QSET_INIT_ERROR;
-        qCritical() << "error code: " << ret;
+    if (isNeedConfig()) {
+        initConfig();
     }
-    m_machineType = getMachineType();
-    getConfData(m_machineType);
-    initConnect();
+
 }
 
 Config::~Config() {}
 
-int Config::machineType()
+void Config::setGsettings(const QString &key, const QVariant &value)
 {
-    return m_machineType;
+    m_gsettings->set(key,value);
 }
 
-SysData Config::getSysData()
+QVariant Config::getGsettings(const QString &key)
 {
-    return m_sysData;
+    return m_gsettings->get(key);;
 }
 
-void Config::setBrightness(const double value)
+bool Config::isNeedConfig()
 {
-    m_sysData.sysBrightness = value;
-}
-
-void Config::initConnect()
-{
-    m_fileWatcher->addPath(POWER_MANAGER_CONF_PATH);
-    connect(m_fileWatcher, &QFileSystemWatcher::fileChanged, this, [=](QString filePath) {
-        qDebug() << "file changed" << m_fileWatcher->files();
-        m_fileWatcher->addPath(filePath);
-        m_settings->sync();
-        QStringList diffData = diffSysData();
-        qDebug() << "diff data type is :" << diffData;
-        emit configChanged(diffData);
-    });
-}
-
-void Config::getConfData(const int &model)
-{
-    m_settings->sync();
-    m_settings->beginGroup(CONFIG);
-    m_sysData.sysPowerPolicyAc = m_settings->value(POWER_POLICY_AC).toInt();
-    m_sysData.sysSleepComputerAc = m_settings->value(SLEEP_COMPUTER_AC).toInt();
-    m_sysData.sysSleepDisplayAc = m_settings->value(SLEEP_DISPLAY_AC_KEY).toInt();
-    if (Laptop == model) {
-        m_sysData.sysPowerPolicyBat = m_settings->value(POWER_POLICY_BATTERY).toInt();
-        m_sysData.sysPowerPolicyBackup = m_settings->value(POWER_POLICY_BACKUP).toInt();
-        m_sysData.sysSleepComputerBat = m_settings->value(SLEEP_COMPUTER_BATTERY).toInt();
-        m_sysData.sysSleepDisplayBat = m_settings->value(SLEEP_DISPLAY_BAT_KEY).toInt();
-        m_sysData.sysButtonLidBat = m_settings->value(BUTTON_LID_BATTERY).toString();
-        m_sysData.sysButtonLidAc = m_settings->value(BUTTON_LID_AC).toString();
-        m_sysData.sysBrightness = m_settings->value(BRIGHTNESS).toInt();
-        m_sysData.sysLowBattery = m_settings->value(LOW_BATTERY).toInt();
-        m_sysData.sysCriticalBattery = m_settings->value(CRITICAL_BATTERY).toInt();
-        m_sysData.sysActionCriticalBat = m_settings->value(ACTION_CRITICAL_BATTERY).toString();
-        m_sysData.sysBatterySaver = m_settings->value(BATTERY_SAVER).toInt();
-        m_sysData.sysBatterySaverPercent = m_settings->value(BATTERY_SAVER_PERCENT).toInt();
-        m_sysData.sysBatterySaverAuto = m_settings->value(BATTERY_SAVER_AUTO).toBool();
-        m_sysData.sysBatterySaverBrightness = m_settings->value(BATTERY_SAVER_BRIGHTNESS).toBool();
+    if (m_gsettings->get(INIT_POWER_MANAGER).toBool()) {
+        qDebug() << "power manager need init config";
+        return true;
+    } else {
+        qDebug() << "power manager need't init config";
+        return false;
     }
-    m_settings->endGroup();
-    qDebug() << "init sys data";
 }
 
-QStringList Config::diffSysData()
-{
-    QStringList str;
-    QHash<QString, QVariant> cache;
-    int data1;
-    QString data2;
-    m_settings->beginGroup(CONFIG);
-    str = m_settings->childKeys();
-    for (int var = 0; var < str.size(); ++var) {
-        cache.insert(str.at(var), m_settings->value(str.at(var)));
-    }
-    m_settings->endGroup();
-    str.clear();
-    str << dataJudgment(POWER_POLICY_AC, m_sysData.sysPowerPolicyAc, data1 = cache.value(POWER_POLICY_AC).toInt());
-    str << dataJudgment(
-        SLEEP_COMPUTER_AC, m_sysData.sysSleepComputerAc, data1 = cache.value(SLEEP_COMPUTER_AC).toInt());
-    str << dataJudgment(
-        SLEEP_DISPLAY_AC_KEY, m_sysData.sysSleepDisplayAc, data1 = cache.value(SLEEP_DISPLAY_AC_KEY).toInt());
-    if (Laptop == m_machineType) {
-        bool data3;
-        str << dataJudgment(BUTTON_LID_AC, m_sysData.sysButtonLidAc, data2 = cache.value(BUTTON_LID_AC).toString());
-        str << dataJudgment(BRIGHTNESS, m_sysData.sysBrightness, data1 = cache.value(BRIGHTNESS).toInt());
-        str << dataJudgment(LOW_BATTERY, m_sysData.sysLowBattery, data1 = cache.value(LOW_BATTERY).toInt());
-        str << dataJudgment(BATTERY_SAVER, m_sysData.sysBatterySaver, data1 = cache.value(BATTERY_SAVER).toInt());
-        str << dataJudgment(
-            POWER_POLICY_BATTERY, m_sysData.sysPowerPolicyBat, data1 = cache.value(POWER_POLICY_BATTERY).toInt());
-        str << dataJudgment(
-            POWER_POLICY_BATTERY, m_sysData.sysPowerPolicyBackup, data1 = cache.value(POWER_POLICY_BACKUP).toInt());
-        str << dataJudgment(
-            BUTTON_LID_BATTERY, m_sysData.sysButtonLidBat, data2 = cache.value(BUTTON_LID_BATTERY).toString());
-        str << dataJudgment(
-            CRITICAL_BATTERY, m_sysData.sysCriticalBattery, data1 = cache.value(CRITICAL_BATTERY).toInt());
-        str << dataJudgment(
-            SLEEP_DISPLAY_BAT_KEY, m_sysData.sysSleepDisplayBat, data1 = cache.value(SLEEP_DISPLAY_BAT_KEY).toInt());
-        str << dataJudgment(
-            SLEEP_COMPUTER_BATTERY, m_sysData.sysSleepComputerBat, data1 = cache.value(SLEEP_COMPUTER_BATTERY).toInt());
-        str << dataJudgment(
-            BATTERY_SAVER_AUTO, m_sysData.sysBatterySaverAuto, data3 = cache.value(BATTERY_SAVER_AUTO).toBool());
-        str << dataJudgment(
-            ACTION_CRITICAL_BATTERY,
-            m_sysData.sysActionCriticalBat,
-            data2 = cache.value(ACTION_CRITICAL_BATTERY).toString());
-        str << dataJudgment(
-            BATTERY_SAVER_PERCENT,
-            m_sysData.sysBatterySaverPercent,
-            data1 = cache.value(BATTERY_SAVER_PERCENT).toInt());
-        str << dataJudgment(
-            BATTERY_SAVER_BRIGHTNESS,
-            m_sysData.sysBatterySaverBrightness,
-            data3 = cache.value(BATTERY_SAVER_BRIGHTNESS).toBool());
-    }
-    str.removeAll(QString(""));
-    return str;
-}
-
-int Config::getMachineType()
+void Config::initConfig()
 {
     int ret(0);
-    QDBusReply<int> reply;
-    m_iface = QSharedPointer<QDBusInterface>(new QDBusInterface(
-        UKUI_UPOWER_SERVICE, UKUI_UPOWER_PATH, UKUI_UPOWER_INTERFACE, QDBusConnection::sessionBus()));
-    while (!m_iface->isValid()) {
-        qDebug() << "ukui upower will reconnection";
-        QThread::sleep(1);
-        m_iface = QSharedPointer<QDBusInterface>(new QDBusInterface(
-            UKUI_UPOWER_SERVICE, UKUI_UPOWER_PATH, UKUI_UPOWER_INTERFACE, QDBusConnection::sessionBus()));
-    }
-    reply = m_iface->call("MachineType");
-    if (reply.isValid()) {
-        qDebug() << "MachineType is :" << reply.value();
-        return reply.value();
-    } else {
-        ret = CONFIG_GET_MACHINE_TYPE_ERROR;
+    QStringList str;
+    QString proName;
+    QSettings Settings("/etc/ukui/power/power-manager.conf", QSettings::NativeFormat);
+    if (Settings.status() != QSettings::NoError) {
+        ret = CONFIG_QSET_INIT_ERROR;
         qCritical() << "error code: " << ret;
-        return -1;
+        return;
     }
+    proName = getProduct();
+    Settings.beginGroup("product");
+    str = Settings.childKeys();
+    Settings.endGroup();
+    if (-1 == str.indexOf(proName)) {
+        qDebug() << "vendor special treatment";
+        vendorSpecialTreatment();
+    } else {
+        qDebug() << "produce special treatement";
+        Settings.beginGroup(proName);
+        str = Settings.childKeys();
+        for (int var = 0; var < str.size(); ++var) {
+            setGsettings(str.at(var), Settings.value(str.at(var)));
+        }
+        Settings.endGroup();
+    }
+    qDebug() << "Config" << SUCCESS;
 }
 
-template <typename data>
-QString Config::dataJudgment(const QString &type, data &D1, data &D2)
+QString Config::getProduct()
 {
-    if (D1 != D2) {
-        D1 = D2;
-        return type;
+    int ret(0);
+    QString name("null");
+    QFile file("/sys/class/dmi/id/product_name");
+    if (!file.open(QIODevice::ReadOnly)) {
+        ret = CONFIG_GET_CONF_DATA_ERROR;
+        qCritical() << "error code: " << ret << ", msg: " << file.errorString();
+        return name;
+    }
+    QByteArray data = file.readAll();
+    file.close();
+    name.prepend(data);
+    name = name.simplified();
+    qDebug() << "product name is :" << name;
+    return name;
+}
+
+int Config::getManufacturer()
+{
+    int ret(0);
+    QString vendor;
+    QFile file("/sys/class/dmi/id/board_vendor");
+    if (!file.open(QIODevice::ReadOnly)) {
+        ret = CONFIG_VENDOR_GET_ERROR;
+        qCritical() << "error code: " << ret << ", msg: " << file.errorString();
+        return Unknown;
+    }
+    QByteArray data = file.readAll();
+    file.close();
+    if (data.isEmpty()) {
+        ret = CONFIG_GET_CONF_DATA_ERROR;
+        qCritical() << "error code: " << ret;
+        return Unknown;
+    }
+    vendor.prepend(data);
+    vendor = vendor.simplified();
+    return vendorTypeMatch(vendor);
+}
+
+int Config::vendorTypeMatch(const QString &type)
+{
+    int vendor;
+    if (QString("Greatwall") == type) {
+        vendor = Greatwall;
     } else {
-        return "";
+        vendor = Unknown;
+    }
+    qDebug() << "Manufacturer is :" << vendor;
+    return vendor;
+}
+
+void Config::vendorSpecialTreatment()
+{
+    switch (getManufacturer()) {
+    case Greatwall:
+        setGsettings(POWER_POLICY_BATTERY, 1);
+        break;
+    default:
+        break;
     }
 }
