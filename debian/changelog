@@ -1,3 +1,12 @@
+ukui-power-manager (4.24.0.0-ok1.0) huanghe; urgency=medium
+
+  * BUG: 无
+  * 需求: 无
+  * 其他改动说明: 修改版本号制作huanghe分支版本4.24.0.0-ok1.0
+  * 其他改动影响域: 无
+
+ -- zhaikangning <zhaikangning@kylinos.cn>  Thu, 11 Jun 2026 20:12:58 +0800
+
 ukui-power-manager (4.21.0.0-ok1.6) huanghe; urgency=medium
 
   * BUG: 无
