@@ -1,2 +1,4 @@
-version=4
-https://gitee.com/openkylin/ukui-power-manager/releases .*/ukui-power-manager_(\d\S+)\.orig\.tar\.gz
+version=5
+
+Source: https://gitee.com/openkylin/@PACKAGE@/releases/
+Matching-Pattern: download/debian/\d[\d.]*(?:-\d+)?/@PACKAGE@_@ANY_VERSION@.orig@ARCHIVE_EXT@

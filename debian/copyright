@@ -6,6 +6,10 @@ Files: *
 Copyright: 2020-2025, KylinSoft Co., Ltd.
 License: GPL-3+
 
+Files: debian/*
+Copyright: 2018-2026, KylinSoft Co., Ltd.
+License: GPL-3+
+
 Files: 3rd/*
 Copyright: 2024, Thomas Koch <linrunner at gmx.net> and others.
 License: GPL-2
