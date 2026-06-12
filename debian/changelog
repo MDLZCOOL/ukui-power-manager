@@ -1,3 +1,14 @@
+ukui-power-manager (4.24.0.0-ok1.1) huanghe; urgency=medium
+
+  * BUG: 无
+  * 需求: 无
+  * 其他改动说明: 
+    revert tlp，删除项目配置以及源码中调用tlp的部分
+    修改版本号制作huanghe分支版本4.24.0.0-ok1.1
+  * 其他改动影响域: 无
+
+ -- zhaikangning <zhaikangning@kylinos.cn>  Fri, 12 Jun 2026 15:09:12 +0800
+
 ukui-power-manager (4.24.0.0-ok1.0) huanghe; urgency=medium
 
   * BUG: 无
