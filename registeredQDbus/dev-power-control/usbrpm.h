@@ -31,10 +31,12 @@ enum class UsbDeviceType {
     HID,                // 03 - 人机交互设备
     Physical,           // 05 - 物理设备
     Image,              // 06 - 图像设备
+    Mtp,                // 06 - MTP 设备
+    Ptp,                // 06 - PTP 设备
     Printer,            // 07 - 打印机
     MassStorage,        // 08 - 存储设备
     Hub,                // 09 - USB集线器
-    CDCData,            // 0a - WWAN数据设备
+    CDCData,            // 0a - WWAN 数据设备
     SmartCard,          // 0b - 智能卡设备
     ContentSecurity,    // 0c - 安全设备
     Video,              // 0e - 视频设备
@@ -46,11 +48,7 @@ enum class UsbDeviceType {
     Miscellaneous,      // ef - 多功能设备
     ApplicationSpecific,// fe - 应用专用设备
     VendorSpecific,     // ff - 厂商自定义设备
-    // 保持向后兼容的别名
-    WWan = CDCData,
-    Mtp = Image,
-    Adb = VendorSpecific,
-    Ptp = Image
+    Adb,                // ff - ADB 设备
 };
 
 inline uint qHash(UsbDeviceType key, uint seed = 0) Q_DECL_NOTHROW
@@ -59,27 +57,27 @@ inline uint qHash(UsbDeviceType key, uint seed = 0) Q_DECL_NOTHROW
 }
 
 static const QMap<QString, QString> USB_CLASS_MAP = {
-    {"00", "Unspecified (Vendor Specific)"},
+    {"00", "Unspecified"},
     {"01", "Audio"},          // 音频设备
     {"02", "Communications"}, // 通信设备
     {"03", "HID"},            // 人机交互设备
     {"05", "Physical"},       // 物理设备
-    {"06", "Image"},          // 图像设备
+    {"06", "Image"},          // 图像设备（Mtp/Ptp 同 06 类，由接口信息区分）
     {"07", "Printer"},        // 打印机
-    {"08", "Mass Storage "},  //存储设备
-    {"09", "Hub"},            //USB集线器
-    {"0a", "CDC-Data"},       //WWAN数据设备
-    {"0b", "Smart Card"},     //智能卡设备
-    {"0c", "Content Security"},       //安全设备
-    {"0e", "Video"},          //视频设备
-    {"0f", "Personal Healthcare"},    //医疗设备
-    {"10", "Audio/Video"},    //音视频复合设备
-    {"11", "Billboard"},      //Billboard设备
-    {"dc", "Diagnostic Device"},     //诊断设备
-    {"e0", "Wireless Controller"},   //无线控制器
-    {"ef", "Miscellaneous"},         //多功能设备
-    {"fe", "Application Specific"},  //应用专用设备
-    {"ff", "Vendor Specific"}        //厂商自定义设备
+    {"08", "MassStorage"},    // 存储设备
+    {"09", "Hub"},            // USB集线器
+    {"0a", "CDCData"},        // WWAN 数据设备
+    {"0b", "SmartCard"},      // 智能卡设备
+    {"0c", "ContentSecurity"},// 安全设备
+    {"0e", "Video"},          // 视频设备
+    {"0f", "Healthcare"},     // 医疗设备
+    {"10", "AudioVideo"},     // 音视频复合设备
+    {"11", "Billboard"},      // Billboard设备
+    {"dc", "Diagnostic"},     // 诊断设备
+    {"e0", "WirelessController"}, // 无线控制器
+    {"ef", "Miscellaneous"},  // 多功能设备
+    {"fe", "ApplicationSpecific"}, // 应用专用设备
+    {"ff", "VendorSpecific"}, // 厂商自定义设备（Adb 同 ff 类，由接口信息区分）
 };
 
 class UsbRpmDevice : public QObject, public DevRpmInterface

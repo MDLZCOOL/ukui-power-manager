@@ -226,7 +226,7 @@ QString UsbRpmDevice::getDeviceTypeSuffix(int deviceIndex) const
             if (!suffixes.contains("Audio")) suffixes.append("Audio");
             break;
         case UsbDeviceType::Communications:
-            if (!suffixes.contains("Comm")) suffixes.append("Comm");
+            if (!suffixes.contains("Communications")) suffixes.append("Communications");
             break;
         case UsbDeviceType::HID:
             if (!suffixes.contains("HID")) suffixes.append("HID");
@@ -237,23 +237,29 @@ QString UsbRpmDevice::getDeviceTypeSuffix(int deviceIndex) const
         case UsbDeviceType::Image:
             if (!suffixes.contains("Image")) suffixes.append("Image");
             break;
+        case UsbDeviceType::Mtp:
+            if (!suffixes.contains("Mtp")) suffixes.append("Mtp");
+            break;
+        case UsbDeviceType::Ptp:
+            if (!suffixes.contains("Ptp")) suffixes.append("Ptp");
+            break;
         case UsbDeviceType::Printer:
             if (!suffixes.contains("Printer")) suffixes.append("Printer");
             break;
         case UsbDeviceType::MassStorage:
-            if (!suffixes.contains("Storage")) suffixes.append("Storage");
+            if (!suffixes.contains("MassStorage")) suffixes.append("MassStorage");
             break;
         case UsbDeviceType::Hub:
             if (!suffixes.contains("Hub")) suffixes.append("Hub");
             break;
         case UsbDeviceType::CDCData:
-            if (!suffixes.contains("WWan")) suffixes.append("WWan");
+            if (!suffixes.contains("CDCData")) suffixes.append("CDCData");
             break;
         case UsbDeviceType::SmartCard:
             if (!suffixes.contains("SmartCard")) suffixes.append("SmartCard");
             break;
         case UsbDeviceType::ContentSecurity:
-            if (!suffixes.contains("Security")) suffixes.append("Security");
+            if (!suffixes.contains("ContentSecurity")) suffixes.append("ContentSecurity");
             break;
         case UsbDeviceType::Video:
             if (!suffixes.contains("Video")) suffixes.append("Video");
@@ -262,7 +268,7 @@ QString UsbRpmDevice::getDeviceTypeSuffix(int deviceIndex) const
             if (!suffixes.contains("Healthcare")) suffixes.append("Healthcare");
             break;
         case UsbDeviceType::AudioVideo:
-            if (!suffixes.contains("AV")) suffixes.append("AV");
+            if (!suffixes.contains("AudioVideo")) suffixes.append("AudioVideo");
             break;
         case UsbDeviceType::Billboard:
             if (!suffixes.contains("Billboard")) suffixes.append("Billboard");
@@ -271,19 +277,21 @@ QString UsbRpmDevice::getDeviceTypeSuffix(int deviceIndex) const
             if (!suffixes.contains("Diagnostic")) suffixes.append("Diagnostic");
             break;
         case UsbDeviceType::WirelessController:
-            if (!suffixes.contains("Wireless")) suffixes.append("Wireless");
+            if (!suffixes.contains("WirelessController")) suffixes.append("WirelessController");
             break;
         case UsbDeviceType::Miscellaneous:
-            if (!suffixes.contains("Misc")) suffixes.append("Misc");
+            if (!suffixes.contains("Miscellaneous")) suffixes.append("Miscellaneous");
             break;
         case UsbDeviceType::ApplicationSpecific:
-            if (!suffixes.contains("AppSpecific")) suffixes.append("AppSpecific");
+            if (!suffixes.contains("ApplicationSpecific")) suffixes.append("ApplicationSpecific");
             break;
         case UsbDeviceType::VendorSpecific:
-            if (!suffixes.contains("Vendor")) suffixes.append("Vendor");
+            if (!suffixes.contains("VendorSpecific")) suffixes.append("VendorSpecific");
+            break;
+        case UsbDeviceType::Adb:
+            if (!suffixes.contains("Adb")) suffixes.append("Adb");
             break;
         case UsbDeviceType::Unknown:
-            // Unknown 类型不显示后缀
             break;
         }
     }
@@ -395,7 +403,7 @@ bool UsbRpmDevice::shouldFilterDeviceByType(int deviceIndex, const QString &usbT
         return false;
     }
 
-    // 步骤2：构建过滤配置的key名称，例如 usbRPMFilterAudio
+    // 步骤2：构建过滤配置的 key 名称，例如 usbRPMFilterAudio、usbRPMFilterHID
     QString filterKey = QString("usbRPMFilter%1").arg(usbType);
 
     // 步骤3：优先检查定制配置（extendConfig）中是否有该key的配置

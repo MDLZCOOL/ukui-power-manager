@@ -136,6 +136,14 @@ bool UpmCustomHardwareConfig::isMipsCpu()
     }
     return false;
 }
+
+bool UpmCustomHardwareConfig::isLoongsonCpu()
+{
+    if (true == m_cpuType.contains("Loongson", Qt::CaseInsensitive)) {
+        return true;
+    }
+    return false;
+}
 bool UpmCustomHardwareConfig::isD3000M()
 {
     if (true == m_cpuType.contains("D3000M", Qt::CaseInsensitive)) {
@@ -320,6 +328,8 @@ QMap<QString, QString> UpmCustomHardwareConfig::getConfig(const QString &group)
         m_arch = "Zhaoxin";
     } else if (true == UpmCustomHardwareConfig::self()->isMipsCpu()) {
         m_arch = "Mips";
+    } else if (true == UpmCustomHardwareConfig::self()->isLoongsonCpu()) {  //先判断Mips再判断Loongson，
+        m_arch = "Loongson";
     } else if (true == UpmCustomHardwareConfig::self()->isD3000M()) {
         m_arch = "D3000M";
     } else if (true == UpmCustomHardwareConfig::self()->isFlemingz()) {
@@ -519,9 +529,10 @@ int UpmCustomHardwareConfig::getUsbTypePriority(const QString &usbType)
     // 首先尝试从专门的优先级配置组中读取（全局默认配置）
     QMap<QString, QString> priorityConfig = getConfig(UPM_GROUP_USBRPM_PRIORITY);
 
-    if (priorityConfig.contains(usbType)) {
+    QString priorityKey = QString("usbRpmTypePriority%1").arg(usbType);
+    if (priorityConfig.contains(priorityKey)) {
         bool ok;
-        int priority = priorityConfig.value(usbType).toInt(&ok);
+        int priority = priorityConfig.value(priorityKey).toInt(&ok);
         if (ok) {
             qDebug() << "USB type priority from [usbRpmTypePriority] section - Type:" << usbType << "Priority:" << priority;
             return priority;
@@ -529,7 +540,6 @@ int UpmCustomHardwareConfig::getUsbTypePriority(const QString &usbType)
     }
 
     // 如果专门配置组中没有，尝试从产品特定配置中读取（兼容格式 usbRpmTypePriority.XXX）
-    QString priorityKey = QString("usbRpmTypePriority%1").arg(usbType);
 
     // 获取产品特定配置
     QVariant value;

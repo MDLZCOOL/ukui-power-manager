@@ -102,13 +102,16 @@ void DevPowerControl::SetDevicePowerCtl(int mode, QString scene)
                         QString bestMatchType;
                         int highestPriority = -1;
                         QString bestMatchValue;
+                        bool deviceFullyFiltered = true;
 
                         for (const QString &type : typeList) {
                             // 首先检查该类型是否应该被过滤（基于实际设备接口信息匹配）
                             if (usbDevice->shouldFilterDeviceByType(i, type)) {
-                                qDebug() << "USB device type filtered, skipping:" << type;
+                                qInfo() << "USB device type filtered, skipping:" << type;
                                 continue;
                             }
+
+                            deviceFullyFiltered = false;
 
                             QString testValue = UpmCustomHardwareConfig::self()->getScenekeyValueWithSubClass(mode, scene,
                                                                             "UsbRPM", type, usbConfigMap);
@@ -130,8 +133,11 @@ void DevPowerControl::SetDevicePowerCtl(int mode, QString scene)
                                      << "priority:" << highestPriority << ", mode:"<< mode << "scene:" << scene
                                      << ", configValue: " << bestMatchValue;
                             usbDevice->setPowerStat(i, bestMatchValue);
+                        } else if (deviceFullyFiltered) {
+                            qDebug() << "USB device fully filtered by class, skipping:" << usbDevice->getDeviceName(i);
+                            continue;
                         } else {
-                            // 如果没有找到任何特定类型的配置（可能都被过滤了），使用通用的USB RPM配置
+                            // 无类型专属配置时，使用通用的 USB RPM 配置
                             value = UpmCustomHardwareConfig::self()->getScenekeyValue(mode, scene, group, usbConfigMap);
                             qDebug() << "UsbRPM index (fallback): " << i <<", mode:"<< mode << "scene:" << scene << ", configValue: " << value;
                             usbDevice->setPowerStat(i, value);

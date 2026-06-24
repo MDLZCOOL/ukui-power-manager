@@ -191,6 +191,7 @@ public:
     bool isHygonCpu();
     bool isZhaoxinCpu();
     bool isMipsCpu();
+    bool isLoongsonCpu();
     bool isD3000M();
     bool isFlemingz();
     bool brightnessNodeEffective();
