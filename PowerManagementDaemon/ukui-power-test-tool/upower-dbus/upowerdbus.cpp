@@ -42,7 +42,7 @@ UPowerDBus::UPowerDBus(QObject *parent) : QObject(parent)
             int upDeviceType = getDeviceType(dBusObjectPath.path());
             if (up_device_type_line_power == upDeviceType) {
                 m_linePowerPathList << dBusObjectPath.path();
-            } else if (up_device_type_battery == upDeviceType) {
+            } else if (up_device_type_battery == upDeviceType || up_device_type_ups == upDeviceType) {
                 m_batteryPathList << dBusObjectPath.path();
             }
         }

@@ -56,7 +56,7 @@ void UPowerDBus::refreshDevicePathLists()
             if (up_device_type_line_power == upDeviceType) {
                 m_linePowerPathList << dBusObjectPath.path();
                 qDebug() << "line_power dBusObjectPath:" << dBusObjectPath.path();
-            } else if (up_device_type_battery == upDeviceType) {
+            } else if (up_device_type_battery == upDeviceType || up_device_type_ups == upDeviceType) {
                 m_batteryPathList << dBusObjectPath.path();
                 qDebug() << "battery dBusObjectPath:" << dBusObjectPath.path();
             }

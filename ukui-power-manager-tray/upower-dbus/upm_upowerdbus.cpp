@@ -215,7 +215,8 @@ void UpmUpowerDBus::onDeviceAdded(QDBusObjectPath devicePath)
 {
     const QString path = devicePath.path();
     qInfo() << "Device added:" << path;
-    if(m_upowerDBus->getDeviceType(path) == up_device_type_battery) {
+    int devType = m_upowerDBus->getDeviceType(path);
+    if(devType == up_device_type_battery || devType == up_device_type_ups) {
         rebuildBatteryObjects();
         Q_EMIT deviceChanged();
     }
@@ -225,7 +226,7 @@ void UpmUpowerDBus::onDeviceRemoved(QDBusObjectPath devicePath)
 {
     const QString path = devicePath.path();
     qInfo() << "Device removed:" << path;
-    if(path.contains("BAT")) {
+    if(path.contains("BAT") || path.contains("ups")) {
         rebuildBatteryObjects();
         Q_EMIT deviceChanged();
     }

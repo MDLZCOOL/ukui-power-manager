@@ -160,7 +160,7 @@ QString UPowerInfo::getBatteryPath()
     if (dface.isValid()) {
         for (QDBusObjectPath op : reply.value()) {
             int upDeviceType = getDeviceType(op.path());
-            if (up_device_type_battery == upDeviceType) {
+            if (up_device_type_battery == upDeviceType || up_device_type_ups == upDeviceType) {
                 batteryPath = op.path();
                 m_hasBattery = true;
                 break;
